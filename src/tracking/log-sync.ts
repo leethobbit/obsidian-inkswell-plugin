@@ -38,6 +38,9 @@ export interface LogSyncDeps {
   /** Folder for a NEW note (existing notes are found by id wherever they live). */
   folder: () => string;
   markSelfWrite: (path: string) => void;
+  /** True while data.json saves are held (the session runs on a backup, main.ts):
+   *  mirroring then would copy a stale log over this device's newer note. */
+  paused?: () => boolean;
 }
 
 export class LogSync extends Component {
@@ -136,7 +139,7 @@ export class LogSync extends Component {
   }
 
   private async writeOwn(): Promise<void> {
-    if (!this.enabled) return;
+    if (!this.enabled || this.deps.paused?.()) return;
     const own = this.ownNote();
     // The note's `device` property wins (the user can rename the device there).
     const fmName = own ? this.frontmatter(own)?.["device"] : undefined;

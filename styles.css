@@ -5362,3 +5362,8 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   display: inline-flex;
   order: -1;
 }
+
+/* "Use the backup" in the waiting-for-data.json notice (main.ts showRecoveryNotice). */
+.inkswell-notice-action {
+  margin-top: var(--size-4-2);
+}

@@ -5,8 +5,6 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Inkswell-Schreibeditor",
   "app.ribbon": "Inkswell-Projekte",
-  "app.recovered":
-    "Inkswell konnte seine Datendatei nicht lesen und hat deine Einstellungen und deinen Schreibverlauf aus der Sicherung vom {date} geladen. Änderungen nach diesem Tag fehlen möglicherweise.",
   "app.recoveredKept":
     "Inkswell konnte seine Datendatei nicht lesen und hat deine Einstellungen und deinen Schreibverlauf aus der Sicherung vom {date} geladen. Änderungen nach diesem Tag fehlen möglicherweise. Die unlesbare Datei wurde als {file} aufbewahrt.",
   "app.categoryNotice":
