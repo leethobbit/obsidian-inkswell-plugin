@@ -113,6 +113,8 @@ export class StructurePanel {
     const disabled = this.plugin.settings.disabledFeatures;
     const views = VIEWS.filter((v) => !v.feature || featureEnabled(disabled, v.feature));
     if (!views.some((v) => v.id === this.view)) this.view = "tree";
+    // The Grid fills the pane and scrolls itself, so its header row can stay pinned (CSS).
+    container.toggleClass("is-grid", this.view === "grid");
 
     // Switcher: a segmented control, one active view at a time. A single remaining
     // view needs no switcher.
