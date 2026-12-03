@@ -150,8 +150,32 @@ export function debounce<A extends unknown[]>(
 
 export class Modal {
   app: unknown;
+  private els: { container: HTMLElement; modal: HTMLElement; content: HTMLElement } | null = null;
   constructor(app: unknown) {
     this.app = app;
+  }
+  /** Obsidian's nesting (container > modal > content), built on first use so
+   *  node-env tests that never touch it need no DOM. */
+  private dom(): { container: HTMLElement; modal: HTMLElement; content: HTMLElement } {
+    if (!this.els) {
+      const container = document.createElement("div");
+      container.className = "modal-container";
+      const modal = container.appendChild(document.createElement("div"));
+      modal.className = "modal";
+      const content = modal.appendChild(document.createElement("div"));
+      content.className = "modal-content";
+      this.els = { container, modal, content };
+    }
+    return this.els;
+  }
+  get containerEl(): HTMLElement {
+    return this.dom().container;
+  }
+  get modalEl(): HTMLElement {
+    return this.dom().modal;
+  }
+  get contentEl(): HTMLElement {
+    return this.dom().content;
   }
   open(): void {}
   close(): void {}
@@ -181,8 +205,29 @@ export class Menu {
   showAtMouseEvent(_e: unknown): void {}
 }
 
+/** Inert button: every setter chains, nothing renders. */
+class FakeButtonComponent {
+  setButtonText(_text: string): this {
+    return this;
+  }
+  setCta(): this {
+    return this;
+  }
+  onClick(_cb: () => void): this {
+    return this;
+  }
+}
+
 export class Setting {
   constructor(_el: unknown) {}
+  addButton(cb: (b: FakeButtonComponent) => unknown): this {
+    cb(new FakeButtonComponent());
+    return this;
+  }
+  then(cb: (s: this) => unknown): this {
+    cb(this);
+    return this;
+  }
 }
 
 export function setIcon(_el: unknown, _icon: string): void {}

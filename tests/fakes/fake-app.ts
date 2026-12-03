@@ -37,6 +37,11 @@ class Emitter {
   trigger(name: string, ...args: unknown[]): void {
     for (const cb of this.handlers.get(name) ?? []) cb(...args);
   }
+
+  /** Obsidian's unsubscribe for a ref returned by `on`. */
+  offref(ref: { detach: () => void }): void {
+    ref.detach();
+  }
 }
 
 /** Frontmatter block at the top of a note: [full match incl. fences+newline, yaml text]. */

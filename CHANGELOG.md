@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- **The Edit scene window shows your changes as you make them.** Picking a character, location or plotline in the window you open from a scene card (Board, Grid, Beats, Home or a scene's right-click menu) saved it but didn't show it until you closed the window, and removing one with × looked like it did nothing. The chip now appears or disappears right away and the menu stops offering what you've already added. The same goes for your own fields from Customize. Each pick was always saved straight away; **Done** only closes the window. Reported in [#79](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/79).
+
 ## [1.26.0] - 2026-11-12
 
 Keep your Codex and plan in view while you write. Sidebar companions show this scene's cast, this chapter's beats and synopses, the whole outline, your progress and what's left to revise, in any Obsidian sidebar, following the scene you're writing. Inside Write, the column beside the editor now holds Codex and Plan too, and Ctrl/Cmd-hovering a name shows its Codex card. Write remembers your place in every scene, gets a focus mode, and Inkswell is now ready for other languages, with first drafts in six of them.
