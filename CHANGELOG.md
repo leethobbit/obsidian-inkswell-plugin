@@ -10,6 +10,10 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.26.1] - 2026-12-03
+
+Two small fixes. The Edit scene window now shows a character, location or plotline as soon as you pick it, and the Plot grid keeps its plotline names at the top while you scroll.
+
 ### Fixed
 - **The Edit scene window shows your changes as you make them.** Picking a character, location or plotline in the window you open from a scene card (Board, Grid, Beats, Home or a scene's right-click menu) saved it but didn't show it until you closed the window, and removing one with × looked like it did nothing. The chip now appears or disappears right away and the menu stops offering what you've already added. The same goes for your own fields from Customize. Each pick was always saved straight away; **Done** only closes the window. Reported in [#79](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/79).
 - **The Plot grid keeps its column headings in view.** Scrolling down a long grid in Plan → Structure → Grid used to take the plotline names off the top of the screen. The grid now scrolls inside its own frame, so the headings stay at the top and the chapter names stay on the left, and on a wide grid the sideways scrollbar sits at the bottom of the window instead of below the last chapter.
@@ -535,7 +539,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.1...HEAD
+[1.26.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.0...1.26.1
 [1.26.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.25.0...1.26.0
 [1.25.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.24.1...1.25.0
 [1.24.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.24.0...1.24.1
