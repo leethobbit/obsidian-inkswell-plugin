@@ -3,8 +3,11 @@ export const app = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Inkswell Write editor",
   "app.ribbon": "Inkswell projects",
-  "app.recovered":
-    "Inkswell couldn't read its data file, so it loaded your settings and writing history from the backup of {date}. Changes made after that day may be missing.",
+  "app.recovery.waiting":
+    "Inkswell's data file hasn't arrived on this device yet (is your sync service still downloading it?), so you're seeing your settings and writing history from the backup of {date}. Inkswell won't save anything until the file arrives, so this device can't overwrite newer history from another one. If it never arrives, use the backup instead.",
+  "app.recovery.useBackup": "Use the backup",
+  "app.recovery.usingBackup": "Inkswell is using the backup of {date} and saving again.",
+  "app.recovery.arrived": "Inkswell's data file has arrived. Your settings and writing history are up to date.",
   "app.recoveredKept":
     "Inkswell couldn't read its data file, so it loaded your settings and writing history from the backup of {date}. Changes made after that day may be missing. The unreadable file was kept as {file}.",
   "app.categoryNotice":

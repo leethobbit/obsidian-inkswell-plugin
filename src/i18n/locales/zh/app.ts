@@ -5,8 +5,6 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Inkswell 写作编辑器",
   "app.ribbon": "Inkswell 项目",
-  "app.recovered":
-    "Inkswell 无法读取数据文件，已从 {date} 的备份中载入你的设置和写作记录。该日期之后的更改可能已丢失。",
   "app.recoveredKept":
     "Inkswell 无法读取数据文件，已从 {date} 的备份中载入你的设置和写作记录。该日期之后的更改可能已丢失。无法读取的文件已保留为 {file}。",
   "app.categoryNotice":

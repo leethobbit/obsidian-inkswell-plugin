@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- **Your writing history no longer rolls back when your sync service is slow.** If Inkswell's data file hadn't arrived on a device yet when Obsidian started (common with iCloud on a phone that's short of space), Inkswell loaded its newest backup, which could be weeks old, and then saved that over the real file once it arrived. Your other device's history since the backup day was lost; your writing itself was never affected. Inkswell now waits: it saves nothing until the real file arrives, then keeps everything in it and adds what you did in the meantime. A notice explains the wait, and **Use the backup** carries on from the backup if the file never comes. If your history went back to an earlier day recently, copy the `backups` folder inside `.obsidian/plugins/inkswell` on each device before those copies rotate out (Inkswell keeps 7).
+
 ## [1.26.2] - 2026-12-03
 
 A housekeeping fix with no visible change: the Plot grid's styling no longer uses a selector the community store warns about.
