@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- **No more store warning on the Plot grid's styling.** 1.26.1's fix for the grid's column headings used a CSS selector (`:has`) that the community store warns can slow pages down. It now uses a plain class instead. Nothing changes in how the grid looks or scrolls.
+
 ## [1.26.1] - 2026-12-03
 
 Two small fixes. The Edit scene window now shows a character, location or plotline as soon as you pick it, and the Plot grid keeps its plotline names at the top while you scroll.

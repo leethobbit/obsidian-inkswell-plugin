@@ -113,8 +113,12 @@ export class StructurePanel {
     const disabled = this.plugin.settings.disabledFeatures;
     const views = VIEWS.filter((v) => !v.feature || featureEnabled(disabled, v.feature));
     if (!views.some((v) => v.id === this.view)) this.view = "tree";
-    // The Grid fills the pane and scrolls itself, so its header row can stay pinned (CSS).
-    container.toggleClass("is-grid", this.view === "grid");
+    // The Grid fills the pane and scrolls itself, so its header row can stay
+    // pinned (CSS). The pane is the host's `.inkswell-content`; it's rebuilt on
+    // every full host render, so the class can't outlive this panel.
+    const fill = this.view === "grid";
+    container.toggleClass("is-grid", fill);
+    container.parentElement?.toggleClass("inkswell-content--fill", fill);
 
     // Switcher: a segmented control, one active view at a time. A single remaining
     // view needs no switcher.

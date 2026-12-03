@@ -1634,8 +1634,9 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
    Sticky cells pin to their nearest scroller: while the page scrolled instead,
    that scroller grew to the grid's full height, so the header row scrolled away
    with it (and the horizontal scrollbar sat at the grid's very bottom).
-   Without :has() support the page scrolls as before. */
-.inkswell-content:has(> .inkswell-structure.is-grid) {
+   StructurePanel sets --fill on the content pane; not :has(), which the
+   store flags (lint:css enforces it). */
+.inkswell-content.inkswell-content--fill {
   display: flex;
   flex-direction: column;
 }
