@@ -167,6 +167,7 @@ export const revise = {
   "revision.type.character": "Character",
   "revision.type.research": "Research",
   "revision.type.newScene": "New scene",
+  "revision.type.marker": "Marker",
 
   // --- Revision log: grouping + filter chips (src/revisions/revision-work.ts)
   "revision.wholeProject": "Whole project",
@@ -191,6 +192,11 @@ export const revise = {
 
   // --- Revision rows (src/revisions/revision-rows.ts) -----------------------
   "todo.row.line": "L{line}",
+  "todo.moveToLog": "Move to log",
+  "todo.moveToLog.hint": "Take this marker out of the scene and keep it in the revision log as done",
+  "todo.moveToLog.done": "Marker moved to the revision log.",
+  "todo.moveToLog.moved": "That marker isn't where it was in the scene any more, so nothing was changed. Open the scene to resolve it.",
+  "todo.moveToLog.failed": "Couldn't update the scene. The marker is still there.",
   "revision.row.reopen": "Reopen",
   "revision.row.markApplied": "Mark applied",
   "revision.row.edit": "Edit decision",
@@ -213,7 +219,7 @@ export const revise = {
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "No projects found.",
   "revise.work.intro":
-    "Everything left to revise — inline markers ({todo}, {research}, …) and logged decisions, grouped by scene. Click a marker to jump to it in Write; tick a decision once you've applied it.",
+    "Everything left to revise — inline markers ({todo}, {research}, …) and logged decisions, grouped by scene. Click a marker to jump to it in Write, or its ✓ to take it out of the scene and keep it here as done; tick a decision once you've applied it.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Nothing to revise yet. Drop a {todo} marker while drafting, or log a decision to act on later.",
   "revise.work.noMatch": "Nothing matches this filter.",

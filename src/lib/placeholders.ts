@@ -249,6 +249,8 @@ export interface GapHit extends PlaceholderMatch {
   line: number;
   /** The token's line, trimmed (and truncated if long), for list display. */
   excerpt: string;
+  /** The marker itself, exactly as typed (`[TODO: check the tides]`). */
+  token: string;
 }
 
 const EXCERPT_MAX = 120;
@@ -276,7 +278,63 @@ export function findGaps(text: string, set: MarkerSet = DEFAULT_MARKERS): GapHit
     if (lineEnd === -1) lineEnd = text.length;
     const raw = text.slice(lineStart, lineEnd).trim();
     const excerpt = raw.length > EXCERPT_MAX ? `${raw.slice(0, EXCERPT_MAX - 1)}…` : raw;
-    hits.push({ ...m, line, excerpt });
+    hits.push({ ...m, line, excerpt, token: text.slice(m.from, m.to) });
   }
   return hits;
+}
+
+/** A resolved marker's note for the revision log: the marker without its
+ *  brackets (`[TODO: check the tides]` → `TODO: check the tides`). */
+export function markerNote(token: string): string {
+  return token.replace(/^\[/, "").replace(/\]$/, "").trim();
+}
+
+const isBlank = (c: string | undefined): boolean => c === " " || c === "\t";
+/** Punctuation a marker can sit right before ("word [TODO: x]." → "word."). */
+const CLOSING_PUNCT = /^[.,;:!?)\]}»”’…]/;
+
+/**
+ * Take one marker out of `body` ("\n"-separated, frontmatter already split
+ * off), tidying the space it leaves (#83). Inside a line one of the spaces
+ * around it goes too; a marker alone on its line takes the line with it, and
+ * a paragraph break stays one blank line. The marker is looked for at `from`
+ * first, then as the only copy of `token` in the text (an edit above it since
+ * the scan shifts offsets). Null when it's gone or there are several copies to
+ * choose from: then nothing may be written. Pure.
+ */
+export function removeMarker(body: string, from: number, token: string): string | null {
+  let at = token && body.startsWith(token, from) ? from : -1;
+  if (at < 0) {
+    const first = token ? body.indexOf(token) : -1;
+    if (first < 0 || body.indexOf(token, first + 1) >= 0) return null;
+    at = first;
+  }
+  const end = at + token.length;
+  const lineStart = body.lastIndexOf("\n", at - 1) + 1;
+  const nl = body.indexOf("\n", end);
+  const lineEnd = nl < 0 ? body.length : nl;
+
+  if (!body.slice(lineStart, at).trim() && !body.slice(end, lineEnd).trim()) {
+    // Alone on its line: the line goes, with its line break.
+    const cutTo = nl < 0 ? body.length : nl + 1;
+    return tidySeam(body.slice(0, lineStart) + body.slice(cutTo), lineStart);
+  }
+
+  let s = at;
+  let e = end;
+  if (isBlank(body[e]) && (s === lineStart || isBlank(body[s - 1]))) e++;
+  else if (s > lineStart && isBlank(body[s - 1]) && (e === lineEnd || CLOSING_PUNCT.test(body.slice(e)))) s--;
+  return body.slice(0, s) + body.slice(e);
+}
+
+/** Where a removed line joined two others: a paragraph break stays one blank
+ *  line, and no blank line is left at the start or end of the text. */
+function tidySeam(text: string, at: number): string {
+  let a = at;
+  while (a > 0 && text[a - 1] === "\n") a--;
+  let b = at;
+  while (b < text.length && text[b] === "\n") b++;
+  const run = b - a;
+  const keep = a === 0 ? 0 : b === text.length ? Math.min(run, 1) : Math.min(run, 2);
+  return text.slice(0, a) + "\n".repeat(keep) + text.slice(b);
 }

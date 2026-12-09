@@ -12,6 +12,7 @@ time the version bump renames that section to the new version and date.
 
 ### Added
 - **Widen Home's scene details and the Codex entry pane** ([#84](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/84)). Drag the line on the left of either column, as you already could for Write's side panel. Double-click the line to go back to the default width, or focus it and use the arrow keys. Each device remembers its own widths.
+- **Move a to-do marker into the revision log** ([#83](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/83)). Each marker in Revise → Revision log and in Write's Revision panel now has a ✓ button, **Move to log**. It takes the marker out of the scene and keeps it in the log as a done entry of the new **Marker** type, like a decision you've ticked off, so a `[NOTE: …]` you've dealt with leaves the prose without being lost. Any unsaved typing is saved first. If the marker has moved or changed since the log was drawn, nothing is changed.
 
 ### Changed
 - **One-scene chapters read on one line in the stream** ([#83](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/83)). In Write → Stream, a chapter that holds a single scene now shows its name on that scene's title row ("Four · The Archivist's Bargain"), as Write's scene list already did, instead of a chapter heading with the scene title under it. Chapters with several scenes keep their heading.

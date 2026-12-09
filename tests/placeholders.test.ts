@@ -9,8 +9,10 @@ import {
   insertableMarkers,
   isValidKeyword,
   markerClass,
+  markerNote,
   markerSet,
   markerTemplate,
+  removeMarker,
   scanPlaceholders,
   stripPlaceholders,
 } from "../src/lib/placeholders";
@@ -226,5 +228,54 @@ describe("findUnknownMarkers", () => {
 
   it("ignores bare tokens and lowercase brackets (ordinary prose far more often)", () => {
     expect(findUnknownMarkers("[REDACTED] and [sic: x] and [Note: y]")).toEqual([]);
+  });
+});
+
+describe("resolving a marker (#83)", () => {
+  const T = "[TODO: check the tides]";
+  const remove = (body: string, token = T) => removeMarker(body, body.indexOf(token), token);
+
+  it("records the marker without its brackets", () => {
+    expect(markerNote(T)).toBe("TODO: check the tides");
+    expect(markerNote("[TK]")).toBe("TK");
+  });
+
+  it("gives each gap its exact token", () => {
+    expect(findGaps(`She ran. ${T} Then`).map((g) => g.token)).toEqual([T]);
+  });
+
+  it("takes one of the spaces around a marker inside a line", () => {
+    expect(remove(`She ran ${T} to the sea.`)).toBe("She ran to the sea.");
+    expect(remove(`${T} She ran.`)).toBe("She ran.");
+    expect(remove(`She ran ${T}`)).toBe("She ran");
+    expect(remove(`She ran${T} fast`)).toBe("She ran fast");
+  });
+
+  it("closes up before punctuation", () => {
+    expect(remove(`She ran ${T}.`)).toBe("She ran.");
+    expect(remove(`She ran ${T}, fast`)).toBe("She ran, fast");
+  });
+
+  it("takes a marker's own line, keeping a paragraph break to one blank line", () => {
+    expect(remove(`One.\n\n${T}\n\nTwo.`)).toBe("One.\n\nTwo.");
+    expect(remove(`One.\n${T}\nTwo.`)).toBe("One.\nTwo.");
+    expect(remove(`  ${T}  \n\nTwo.`)).toBe("Two.");
+    expect(remove(`One.\n\n${T}\n`)).toBe("One.\n");
+    expect(remove(`One.\n\n${T}`)).toBe("One.\n");
+  });
+
+  it("finds the marker by its text when an edit above moved it", () => {
+    expect(removeMarker(`New line.\nShe ran ${T} on.`, 3, T)).toBe("New line.\nShe ran on.");
+  });
+
+  it("writes nothing when the marker is gone or appears twice", () => {
+    expect(removeMarker("She ran on.", 0, T)).toBeNull();
+    expect(removeMarker(`${T} and ${T}`, 99, T)).toBeNull();
+    expect(removeMarker("text", 0, "")).toBeNull();
+  });
+
+  it("removes the copy at the scanned offset even when the text repeats it", () => {
+    const body = `${T} and ${T}`;
+    expect(removeMarker(body, body.lastIndexOf(T), T)).toBe(`${T} and`);
   });
 });

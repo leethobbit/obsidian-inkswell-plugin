@@ -170,9 +170,14 @@ export class InkswellView extends ItemView {
     this.codex.onOpenInWrite = (path, hl) => this.openSceneInWrite(path, hl);
     this.write = new WritePanel(this.app, plugin, store, plugin.sprints);
     this.stats = new StatsPanel(this.app, plugin, tracker, store, stats);
-    this.todos = new RevisionWorkPanel(this.app, plugin, store, (path, hl) =>
-      this.openSceneInWrite(path, hl)
-    );
+    this.todos = new RevisionWorkPanel(this.app, plugin, store, (path, hl) => this.openSceneInWrite(path, hl), {
+      // "Move to log" rewrites a scene: save the editor's text first, and let
+      // an editor showing that scene reload (or raise its conflict banner).
+      flush: () => this.write.flushPendingSave(),
+      changed: (path) => {
+        if (this.write.currentScenePath() === path) this.write.handleExternalChange(path);
+      },
+    });
     this.audit = new AuditPanel(
       this.app,
       store,

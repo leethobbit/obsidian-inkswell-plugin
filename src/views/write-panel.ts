@@ -316,7 +316,13 @@ export class WritePanel implements HoverParent {
       store,
       plugin.activeProject,
       (path, from, to) => this.jumpToRevision(path, from, to),
-      () => this.markers()
+      () => this.markers(),
+      {
+        flush: () => this.flushPendingSave(),
+        changed: (path) => {
+          if (this.currentScenePath() === path) this.handleExternalChange(path);
+        },
+      }
     );
     // Keep in step with SIDE_PANELS (right-panel.ts), which names these for commands.
     this.rightPanels = [

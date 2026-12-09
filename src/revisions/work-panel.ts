@@ -5,8 +5,8 @@
  * Revision panel (same shared grouping and row renderers), filterable by a
  * single chip row across both facets.
  *
- * Markers are jump-only (resolve one by editing the prose in Write); decisions
- * are interactive (tick applied, click to edit, menu to delete). Decision
+ * Markers jump to their spot in Write, and "Move to log" takes one out of the
+ * prose into the log as an applied entry (#83); decisions are interactive (tick applied, click to edit, menu to delete). Decision
  * writes are marked as self-writes so the host softens the resulting store
  * notify into `softRefresh()` — the row updates in place, no pane teardown
  * (which is what makes this panel fully usable on phones).
@@ -25,6 +25,7 @@ import { persistRevisions } from "./revisions";
 import { RevisionModal } from "./revision-modal";
 import { openSceneOnModClick } from "../scenes/scene-actions";
 import { DecisionRowContext, renderRevisionGroupItems } from "./revision-rows";
+import { MoveToLogHooks, moveMarkerToLog } from "./move-to-log";
 import {
   WorkFilter,
   applyWorkFilter,
@@ -61,7 +62,9 @@ export class RevisionWorkPanel {
     app: App,
     plugin: InkswellPlugin,
     store: ProjectStore,
-    onOpenInWrite: (path: string, highlight?: TodoHighlight) => void
+    onOpenInWrite: (path: string, highlight?: TodoHighlight) => void,
+    /** Write's editor, which may hold a scene "Move to log" rewrites. */
+    private editor: Pick<MoveToLogHooks, "flush" | "changed">
   ) {
     this.app = app;
     this.plugin = plugin;
@@ -172,6 +175,8 @@ export class RevisionWorkPanel {
       },
       markWrite: this.markWrite,
       markers: this.markers(),
+      moveToLog: (project, scene, hit) =>
+        void moveMarkerToLog(this.app, project, scene, hit, { ...this.editor, markWrite: this.markWrite }),
     };
   }
 

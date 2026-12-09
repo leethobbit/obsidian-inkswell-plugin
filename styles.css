@@ -943,6 +943,11 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   flex: 1;
   color: var(--text-muted);
 }
+/* "Move to log" (#83): takes the marker out of the scene, keeps it logged. */
+.inkswell-todos__move {
+  flex: none;
+  align-self: center;
+}
 
 /* --- Search panel (cross-scene full-text search) --- */
 .inkswell-search {
