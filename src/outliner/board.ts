@@ -27,6 +27,8 @@ export interface BoardItem {
   pov?: string;
   synopsis?: string;
   color?: string;
+  /** Archived: the card stays, dimmed; the column count leaves it out (#83). */
+  inactive?: boolean;
 }
 
 export interface BoardColumn {

@@ -66,6 +66,25 @@ describe("ProjectStore", () => {
     expect(alpha?.inkswell?.overview?.theme).toBe("Grief");
   });
 
+  it("flags an archived scene, and clears the flag when it's unarchived (#83)", async () => {
+    const first = app.file("Books/Alpha/Scenes/First.md") as never;
+    const flagged = () =>
+      store.getProject("Books/Alpha/Alpha.md")?.scenes.filter((s) => s.inactive).map((s) => s.title);
+    expect(flagged()).toEqual([]);
+
+    await app.fileManager.processFrontMatter(first, (fm) => {
+      fm["inactive"] = true;
+    });
+    await flushAsync();
+    expect(flagged()).toEqual(["First"]);
+
+    await app.fileManager.processFrontMatter(first, (fm) => {
+      delete fm["inactive"];
+    });
+    await flushAsync();
+    expect(flagged()).toEqual([]);
+  });
+
   it("classifies folder contents: unknown files listed, ignored files excluded", () => {
     const alpha = store.getProject("Books/Alpha/Alpha.md");
     expect(alpha?.unknownFiles).toEqual(["Stray"]);

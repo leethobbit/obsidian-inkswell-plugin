@@ -303,8 +303,11 @@ export function buildPlotGrid(
   return { columns, configuredCount: cfg.length, groups, byChapter: hasChapters, totals };
 }
 
+/** Archived scenes keep their (dimmed) chips but aren't counted (#83). */
 function countCells(rows: PlotGridRow[], cols: number): number[] {
   const counts = new Array<number>(cols).fill(0);
-  for (const row of rows) row.cells.forEach((cell, i) => (counts[i] += cell.length));
+  for (const row of rows) {
+    row.cells.forEach((cell, i) => (counts[i] += cell.filter((s) => !s.inactive).length));
+  }
   return counts;
 }

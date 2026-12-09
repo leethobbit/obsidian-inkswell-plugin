@@ -385,7 +385,11 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
-.inkswell-scene.is-inactive {
+.inkswell-scene.is-inactive,
+.inkswell-write__scene.is-inactive,
+.inkswell-outline__row.is-inactive,
+.inkswell-board__card.is-inactive,
+.inkswell-companion__scenerow.is-inactive {
   opacity: 0.5;
 }
 /* Each status maps to a theme accent via --inkswell-status-rgb (Obsidian's
@@ -2166,6 +2170,16 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 }
 .inkswell-stream__section.is-live .inkswell-stream__title {
   color: var(--text-accent);
+}
+/* An archived scene stays on the page, dimmed and labelled (#83); the one
+   you're working in is full strength. */
+.inkswell-stream__section.is-archived:not(.is-live) {
+  opacity: 0.55;
+}
+.inkswell-stream__archived {
+  padding: 0 var(--size-4-1);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
 }
 .inkswell-stream__words {
   margin-left: auto;

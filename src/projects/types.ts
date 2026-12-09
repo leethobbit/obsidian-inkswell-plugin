@@ -73,6 +73,10 @@ export interface Project {
 export interface ResolvedScene extends IndentedScene {
   /** Vault path the scene resolves to, or null if the file is missing. */
   path: string | null;
+  /** The scene is archived (its own frontmatter `inactive: true`). Set by the
+   *  store at refresh; absent for a live scene. Read it through
+   *  {@link countedScenes}. */
+  inactive?: true;
 }
 
 /**
@@ -148,4 +152,16 @@ export interface InkswellProjectData {
 
 export function isMultiScene(draft: Draft): draft is MultipleSceneDraft {
   return draft.format === "scenes";
+}
+
+/**
+ * The scenes that make up the manuscript: every scene except archived ones
+ * (`inactive`), in manuscript order. Compile and every count or total (words,
+ * scene counts, Track's breakdowns, targets, the stream) read this. Lists keep
+ * reading `project.scenes` and show an archived scene dimmed, because its
+ * place in the order is still the writer's. Not to be confused with an
+ * archived BOOK (`inkswell.archived`), which hides but never excludes.
+ */
+export function countedScenes(project: Pick<Project, "scenes">): ResolvedScene[] {
+  return project.scenes.filter((s) => !s.inactive);
 }

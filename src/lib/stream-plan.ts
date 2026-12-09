@@ -27,6 +27,8 @@ export interface StreamRow {
   /** As stored: wikilinks ("[[Anna]]") or plain names. */
   characters?: string[];
   status?: string;
+  /** The scene is archived: the stream still shows it, dimmed (#83). */
+  archived?: boolean;
 }
 
 /** A value the filter can take, with the label the picker shows. */

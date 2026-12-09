@@ -93,6 +93,7 @@ export class BoardPanel {
         pov: m.pov,
         synopsis: m.synopsis,
         color: m.color,
+        ...(scene.inactive ? { inactive: true } : {}),
       });
     }
 
@@ -146,7 +147,9 @@ export class BoardPanel {
   private renderColumn(board: HTMLElement, col: BoardColumn, project: Project): void {
     const el = board.createDiv({ cls: "inkswell-board__col" });
     const head = el.createDiv({ cls: "inkswell-board__colhead" });
-    head.createSpan({ text: t("board.column.head", { label: col.label, count: formatNumber(col.items.length) }) });
+    // Archived cards stay in their column, dimmed, but aren't counted (#83).
+    const counted = col.items.filter((it) => !it.inactive).length;
+    head.createSpan({ text: t("board.column.head", { label: col.label, count: formatNumber(counted) }) });
     // Structural context (a chapter column's act) as a muted second line.
     if (col.sub) head.createDiv({ cls: "inkswell-board__colsub", text: col.sub });
     const list = el.createDiv({ cls: "inkswell-board__list" });
@@ -168,6 +171,7 @@ export class BoardPanel {
 
   private renderCard(list: HTMLElement, it: BoardItem, project: Project): void {
     const card = list.createDiv({ cls: "inkswell-board__card" });
+    if (it.inactive) card.addClass("is-inactive");
     card.draggable = true;
     if (it.color) card.style.borderLeft = `3px solid ${it.color}`;
     const head = card.createDiv({ cls: "inkswell-board__cardhead" });

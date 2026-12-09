@@ -26,13 +26,13 @@ import {
 import { ChallengeProgress, WritingChallenge, showEndedResult } from "../goals/challenge";
 import { renderHint } from "../help/hint";
 import { tallyBy } from "../insight/breakdown";
-import { ChapterRunsResult, chapterRuns } from "../outliner/outline";
+import { ChapterRunsResult, chapterRuns, countedRuns } from "../outliner/outline";
 import { formatReadTime, heatLevel } from "./format";
 import { resolveActive } from "../projects/active-project";
 import { ProjectStats } from "../projects/project-stats";
 import { ProjectStore } from "../projects/project-store";
 import { baseDraft, draftLabel, groupIntoStories, projectArchived, storyOf } from "../projects/stories";
-import { Project, isMultiScene } from "../projects/types";
+import { Project, countedScenes, isMultiScene } from "../projects/types";
 import { SCENE_STATUSES, readSceneMeta, statusLabel, visibleStatuses } from "../scenes/scene-meta";
 import { sprintSeconds, sprintStats, sprintWpm } from "../sprints/sprint-stats";
 import { WritingTracker } from "../tracking/writing-tracker";
@@ -340,7 +340,7 @@ export class StatsPanel {
 
     const row = parent.createDiv({ cls: "inkswell-stats__overview" });
     const words = this.card(row, "type", "…", t("stats.card.words"));
-    this.card(row, "file-text", project ? `${project.scenes.length}` : "—", t("stats.card.scenes"));
+    this.card(row, "file-text", project ? `${countedScenes(project).length}` : "—", t("stats.card.scenes"));
     const read = this.card(row, "book-open", "…", t("stats.card.readTime"));
     this.card(row, "pencil", formatNumber(this.tracker.todayWords()), t("stats.card.today"));
 
@@ -482,11 +482,15 @@ export class StatsPanel {
       return;
     }
 
-    const metas = project.scenes.map((s) => {
+    const allMetas = project.scenes.map((s) => {
       if (!s.path) return {};
       const f = this.app.vault.getAbstractFileByPath(s.path);
       return f instanceof TFile ? readSceneMeta(this.app, f) : ({});
     });
+    // Archived scenes are out of every tally (#83). The chapter runs below still
+    // start from every scene, so an archived anchor can't merge two chapters.
+    const archived = (i: number) => project.scenes[i].inactive === true;
+    const metas = allMetas.filter((_, i) => !archived(i));
 
     body.createDiv({ cls: "inkswell-stats__muted", text: t("stats.structure.byStatus") });
     const statusOverride = this.plugin.settings.listOverrides["scene.status"];
@@ -519,11 +523,15 @@ export class StatsPanel {
     // One bar per chapter as it runs through the manuscript, never per chapter
     // string: two chapters may share a name (#58).
     const runs = chapterRuns(
-      project.scenes.map((s, i) => ({ title: s.title, chapter: metas[i].chapter })),
+      project.scenes.map((s, i) => ({ title: s.title, chapter: allMetas[i].chapter })),
       project.inkswell?.chapters
     );
-    const chapterTallies = runs.runs.map((r) => ({ key: r.title, count: r.indices.length }));
-    if (runs.unassigned.length > 0) chapterTallies.push({ key: NONE_KEY, count: runs.unassigned.length });
+    const chapterTallies = countedRuns(runs.runs, archived).map((r) => ({
+      key: r.title,
+      count: r.indices.length,
+    }));
+    const unassigned = runs.unassigned.filter((i) => !archived(i)).length;
+    if (unassigned > 0) chapterTallies.push({ key: NONE_KEY, count: unassigned });
     this.tallyBars(body, chapterTallies);
 
     // Read-only mirror of any per-chapter word targets (managed in Plan → Structure).
@@ -537,7 +545,11 @@ export class StatsPanel {
     { runs, planned }: ChapterRunsResult
   ): Promise<void> {
     const rows = [
-      ...runs.map((r) => ({ cfg: r.cfg, paths: r.indices.map((i) => project.scenes[i].path) })),
+      // A chapter whose scenes are all archived keeps its target row, at 0.
+      ...runs.map((r) => ({
+        cfg: r.cfg,
+        paths: r.indices.filter((i) => !project.scenes[i].inactive).map((i) => project.scenes[i].path),
+      })),
       ...planned.map((p) => ({ cfg: p.cfg, paths: [] as Array<string | null> })),
     ].filter((r) => r.cfg?.targetWords);
     if (rows.length === 0) return;
@@ -600,7 +612,7 @@ export class StatsPanel {
         row.createSpan({ cls: "inkswell-draft__label", text: draftLabel(d, storyIndex) });
         wordCells.push(row.createSpan({ cls: "inkswell-draft__num", text: "…" }));
         deltaCells.push(row.createSpan({ cls: "inkswell-draft__num inkswell-draft__delta" }));
-        const scenes = isMultiScene(d.draft) ? d.scenes.length : 1;
+        const scenes = isMultiScene(d.draft) ? countedScenes(d).length : 1;
         row.createSpan({ cls: "inkswell-draft__num", text: `${scenes}` });
         this.statusMix(row.createSpan({ cls: "inkswell-draft__mix" }), d);
         row.createSpan({ cls: "inkswell-draft__num", text: this.draftAge(d) });
@@ -633,7 +645,7 @@ export class StatsPanel {
       host.createSpan({ cls: "inkswell-stats__muted", text: t("stats.drafts.singleNote") });
       return;
     }
-    const statuses = project.scenes.map((s) => {
+    const statuses = countedScenes(project).map((s) => {
       if (!s.path) return undefined;
       const f = this.app.vault.getAbstractFileByPath(s.path);
       return f instanceof TFile ? readSceneMeta(this.app, f).status : undefined;

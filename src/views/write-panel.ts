@@ -101,7 +101,7 @@ import { resolveActive } from "../projects/active-project";
 import { updateNextUp } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project } from "../projects/types";
-import { SceneMeta, SceneStatus, readSceneMeta, statusLabel } from "../scenes/scene-meta";
+import { SceneMeta, SceneStatus, inspectorFields, readSceneMeta, statusLabel } from "../scenes/scene-meta";
 import {
   ChapterStop,
   StreamField,
@@ -1649,6 +1649,7 @@ export class WritePanel implements HoverParent {
   ): void {
     const row = nav.createDiv({ cls: "inkswell-write__scene" });
     if (scene.path === this.selectedScene) row.addClass("is-active");
+    if (scene.inactive) row.addClass("is-inactive");
     if (scene.path) row.dataset.scenePath = scene.path;
     if (this.stream && scene.path === this.streamInView) row.addClass("is-inview");
     if (chapterLabel) {
@@ -2225,6 +2226,7 @@ export class WritePanel implements HoverParent {
         plotlines: m.plotlines,
         characters: m.characters,
         status: m.status,
+        ...(s.inactive ? { archived: true } : {}),
       });
     });
     return rows;
@@ -2232,6 +2234,11 @@ export class WritePanel implements HoverParent {
 
   private streamSpecs(shown: StreamRow[]): StreamSceneSpec[] {
     const o = this.plugin.settings.listOverrides["scene.status"];
+    // An archived scene stays on the page, dimmed, under the field's own
+    // (possibly renamed) label: the page reads like the scene list (#83).
+    const archivedLabel =
+      inspectorFields(this.plugin.settings.listOverrides["scene.fields"]).find((f) => f.id === "inactive")
+        ?.label ?? t("scene.field.inactive");
     return shown.map((r, i) => ({
       path: r.path,
       title: r.title,
@@ -2239,6 +2246,7 @@ export class WritePanel implements HoverParent {
       // when a filter left out its first scenes).
       chapterHead: r.run && shown[i - 1]?.run?.id !== r.run.id ? r.run.title : null,
       status: r.status ? { id: r.status, label: statusLabel(r.status as SceneStatus, o) } : null,
+      archived: r.archived ? archivedLabel : null,
     }));
   }
 
@@ -2339,11 +2347,13 @@ export class WritePanel implements HoverParent {
       value.onchange = () => this.setStreamFilter({ field: filter.field, value: value.value });
     }
 
+    // Counts leave archived scenes out, though the page still shows them (#83).
+    const counted = (list: readonly StreamRow[]) => list.filter((r) => !r.archived).length;
     bar.createSpan({
       cls: "inkswell-stream__count",
       text: filter
-        ? t("stream.count.filtered", { shown: formatNumber(shown.length), total: formatNumber(rows.length) })
-        : tp("common.scenes", rows.length),
+        ? t("stream.count.filtered", { shown: formatNumber(counted(shown)), total: formatNumber(counted(rows)) })
+        : tp("common.scenes", counted(rows)),
     });
   }
 

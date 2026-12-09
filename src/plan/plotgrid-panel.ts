@@ -390,7 +390,10 @@ export class PlotGridPanel {
       setIcon(chev, isExpanded ? "chevron-down" : "chevron-right");
       label.createSpan({ text: row.label });
       if (row.kind === "planned") label.createSpan({ cls: "inkswell-stats__muted", text: t("grid.row.planned") });
-      else label.createSpan({ cls: "inkswell-plotgrid__rowcount", text: formatNumber(row.scenes.length) });
+      else {
+        const counted = row.scenes.filter((s) => !s.inactive).length;
+        label.createSpan({ cls: "inkswell-plotgrid__rowcount", text: formatNumber(counted) });
+      }
       label.onclick = () => {
         if (this.expanded.has(row.key)) this.expanded.delete(row.key);
         else this.expanded.add(row.key);

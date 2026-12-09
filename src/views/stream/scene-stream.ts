@@ -37,6 +37,9 @@ export interface StreamSceneSpec {
   chapterHead: string | null;
   /** Status chip, if the scene has one. */
   status: { id: string; label: string } | null;
+  /** The archived field's label when the scene is archived (it's drawn dimmed
+   *  with that chip), else null. */
+  archived: string | null;
 }
 
 export interface SceneStreamOptions {
@@ -302,6 +305,7 @@ export class SceneStream {
     if (s.spec.chapterHead) {
       s.top.createDiv({ cls: "inkswell-stream__chapter", text: s.spec.chapterHead });
     }
+    s.el.toggleClass("is-archived", s.spec.archived !== null);
     const head = s.top.createDiv({ cls: "inkswell-stream__head" });
     head.createSpan({ cls: "inkswell-stream__title", text: s.spec.title });
     if (s.spec.status) {
@@ -309,6 +313,9 @@ export class SceneStream {
         cls: `inkswell-status inkswell-status--${s.spec.status.id}`,
         text: s.spec.status.label,
       });
+    }
+    if (s.spec.archived !== null) {
+      head.createSpan({ cls: "inkswell-stream__archived", text: s.spec.archived });
     }
     s.wordsEl = head.createSpan({ cls: "inkswell-stream__words" });
     if (s.text !== null) s.wordsEl.setText(wordsText(countWords(s.text)));
@@ -579,7 +586,8 @@ function sameSpec(a: StreamSceneSpec, b: StreamSceneSpec): boolean {
     a.title === b.title &&
     a.chapterHead === b.chapterHead &&
     a.status?.id === b.status?.id &&
-    a.status?.label === b.status?.label
+    a.status?.label === b.status?.label &&
+    a.archived === b.archived
   );
 }
 

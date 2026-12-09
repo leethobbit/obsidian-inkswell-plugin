@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- **Archived scenes are now really left out of your book** ([#83](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/83)). A scene's **Archived** box always said "excluded from compile & stats", but it only dimmed the scene on Home. Now an archived scene stays out of the compiled manuscript (every format) and out of every count: word totals on Home and Track, book targets and pace, scene counts, Track's breakdowns by status, POV, act and chapter, chapter targets, the Plan outline, Board and Plot grid counts, and the manuscript analysis. It still keeps its place, dimmed, everywhere scenes are listed, including Write's scene list and the stream, and you can still open and edit it. **Your totals may drop after this update** if you've archived scenes: the new numbers are the right ones. Words you type in an archived scene still count toward your daily goal.
+
 ## [1.26.3] - 2026-12-03
 
 A fix for writers who sync with iCloud or another service: Inkswell no longer replaces your writing history with an old backup when its data file is slow to arrive.

@@ -13,7 +13,7 @@ import { attachRowMenu } from "../../lib/row-menu";
 import { resolveCoverSrc } from "../../projects/cover";
 import { ProjectStats } from "../../projects/project-stats";
 import { baseDraftFor } from "../../projects/stories";
-import { Project, isMultiScene } from "../../projects/types";
+import { Project, countedScenes, isMultiScene } from "../../projects/types";
 import { projectSeries } from "../../series/series";
 
 export interface BookCardContext {
@@ -101,7 +101,7 @@ export function renderBookCard(grid: HTMLElement, project: Project, ctx: BookCar
     badge.setAttribute("aria-label", t("home.project.draftsHint"));
   }
   const stat = meta.createSpan({ cls: "inkswell-card__stat" });
-  const scenes = isMultiScene(project.draft) ? project.scenes.length : null;
+  const scenes = isMultiScene(project.draft) ? countedScenes(project).length : null;
   const scenesText = scenes != null ? tp("common.scenes", scenes) : "";
   stat.setText(scenesText);
 

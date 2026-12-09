@@ -34,7 +34,7 @@ import { MessageKey, isMessageKey, t, tp } from "../i18n";
 import { resolveActive } from "../projects/active-project";
 import { updateCompile } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
-import { Project } from "../projects/types";
+import { Project, countedScenes, isMultiScene } from "../projects/types";
 import { sanitizeSegment } from "../settings/folders";
 import type InkswellPlugin from "../../main";
 
@@ -383,8 +383,9 @@ export class CompilePanel {
       results.createDiv({ cls: "inkswell-stats__muted", text: t("compile.preflight.checking") });
       const scenes: SceneText[] = [];
       const missing: string[] = [];
-      const sources = project.scenes.length
-        ? project.scenes
+      // What compile reads: archived scenes are left out of the manuscript.
+      const sources = isMultiScene(project.draft)
+        ? countedScenes(project)
         : [{ title: project.draft.title, path: project.vaultPath }];
       for (const s of sources) {
         if (!s.path) {

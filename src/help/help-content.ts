@@ -222,6 +222,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     body: (el) => {
       p(el, "help.home.hub");
       p(el, "help.home.archive");
+      p(el, "help.home.archiveScene");
       p(el, "help.home.focused");
       p(el, "help.home.ideas");
       h4(el, "help.home.seriesHeading");

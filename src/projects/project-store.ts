@@ -21,6 +21,7 @@ import {
 } from "obsidian";
 import { t } from "../i18n";
 import { tryFileOp } from "../lib/notify";
+import { readSceneMeta } from "../scenes/scene-meta";
 import { parseDraft } from "./draft-serialization";
 import { renameSceneInIndex } from "./index-writer";
 import { consumeExpectedRename, planSceneRename } from "./rename-heal";
@@ -352,10 +353,14 @@ export class ProjectStore extends Component {
     }
 
     const folderPath = this.resolveSceneFolder(indexFile, draft.sceneFolder);
-    const scenes: ResolvedScene[] = draft.scenes.map((s) => ({
-      ...s,
-      path: this.resolveScenePath(folderPath, s.title),
-    }));
+    const scenes: ResolvedScene[] = draft.scenes.map((s) => {
+      const path = this.resolveScenePath(folderPath, s.title);
+      // Read off the metadata cache, which is current here: the store
+      // refreshes on its `changed` event, after the re-index.
+      const file = path ? this.app.vault.getAbstractFileByPath(path) : null;
+      const inactive = file instanceof TFile && readSceneMeta(this.app, file).inactive;
+      return inactive ? { ...s, path, inactive: true } : { ...s, path };
+    });
 
     const known = new Set(draft.scenes.map((s) => s.title));
     const ignored = new Set(draft.ignoredFiles);

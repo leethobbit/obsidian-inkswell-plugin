@@ -61,10 +61,13 @@ export class ScenesCompanionView extends CompanionView {
   private renderChapter(host: HTMLElement, project: Project, ch: ChapterNode, current: string | null): void {
     if (ch.scenes.length === 0) return;
     const holdsCurrent = ch.scenes.some((s) => s.path === current);
+    // Archived scenes are listed (dimmed) but not counted (#83).
+    const archived = new Set(project.scenes.filter((s) => s.inactive).map((s) => s.path));
+    const counted = ch.scenes.filter((s) => !archived.has(s.path)).length;
     this.section(
       host,
       `chapter:${ch.id}`,
-      `${ch.title} · ${tp("companion.scenes.count", ch.scenes.length)}`,
+      `${ch.title} · ${tp("companion.scenes.count", counted)}`,
       (inner) => {
         for (const s of ch.scenes) this.renderScene(inner, project, s, current);
       },
@@ -83,6 +86,7 @@ export class ScenesCompanionView extends CompanionView {
       return;
     }
     const meta = readSceneMeta(this.app, file);
+    if (meta.inactive) row.addClass("is-inactive");
     if (meta.status) {
       row.createSpan({
         cls: `inkswell-status inkswell-status--${meta.status}`,
