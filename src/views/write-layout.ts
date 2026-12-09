@@ -8,6 +8,8 @@
  * No Obsidian import, so the parsing and clamping are unit-tested.
  */
 
+import { clampWidth } from "./column-widths";
+
 /** The column's width before anyone drags it (matches the stylesheet). */
 export const SIDE_WIDTH_DEFAULT = 260;
 export const SIDE_WIDTH_MIN = 220;
@@ -43,11 +45,7 @@ export const DEFAULT_WRITE_LAYOUT: WriteLayout = {
  * keeps EDITOR_WIDTH_MIN of it. The minimum wins when the two can't both hold.
  */
 export function clampSideWidth(width: number, available?: number): number {
-  let max = SIDE_WIDTH_MAX;
-  if (available !== undefined && Number.isFinite(available)) {
-    max = Math.min(max, available - EDITOR_WIDTH_MIN);
-  }
-  return Math.round(Math.max(SIDE_WIDTH_MIN, Math.min(width, max)));
+  return clampWidth(width, { min: SIDE_WIDTH_MIN, max: SIDE_WIDTH_MAX }, available, EDITOR_WIDTH_MIN);
 }
 
 /** Read a stored layout, tolerating anything (older shape, hand edits, junk). */

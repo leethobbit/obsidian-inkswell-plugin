@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Added
+- **Widen Home's scene details and the Codex entry pane** ([#84](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/84)). Drag the line on the left of either column, as you already could for Write's side panel. Double-click the line to go back to the default width, or focus it and use the arrow keys. Each device remembers its own widths.
+
 ### Fixed
 - **Archived scenes are now really left out of your book** ([#83](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/83)). A scene's **Archived** box always said "excluded from compile & stats", but it only dimmed the scene on Home. Now an archived scene stays out of the compiled manuscript (every format) and out of every count: word totals on Home and Track, book targets and pace, scene counts, Track's breakdowns by status, POV, act and chapter, chapter targets, the Plan outline, Board and Plot grid counts, and the manuscript analysis. It still keeps its place, dimmed, everywhere scenes are listed, including Write's scene list and the stream, and you can still open and edit it. **Your totals may drop after this update** if you've archived scenes: the new numbers are the right ones. Words you type in an archived scene still count toward your daily goal.
 

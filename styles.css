@@ -221,10 +221,16 @@
 }
 
 .inkswell-inspector-col {
-  width: 280px;
+  /* Dragged wider on this device (#84), else the default. */
+  width: var(--inkswell-home-side-w, 280px);
+  max-width: calc(100% - 320px);
   flex-shrink: 0;
   border-left: 1px solid var(--background-modifier-border);
   overflow-y: auto;
+}
+/* The divider draws the line between the content and the column. */
+.inkswell-resizer + .inkswell-inspector-col {
+  border-left: none;
 }
 
 /* Scene Inspector */
@@ -542,10 +548,16 @@
   min-width: 0;
 }
 .inkswell-codex__detail {
-  width: 300px;
+  /* Dragged wider on this device (#84), else the default. */
+  width: var(--inkswell-codex-detail-w, 300px);
+  max-width: calc(100% - 320px);
   flex-shrink: 0;
   border-left: 1px solid var(--background-modifier-border);
   padding-left: var(--size-4-3);
+}
+.inkswell-resizer + .inkswell-codex__detail {
+  border-left: none;
+  padding-left: 0;
 }
 .inkswell-codex__detail-head {
   display: flex;
@@ -2512,15 +2524,18 @@ body.inkswell-phone .inkswell-write__cm .cm-milestone-gutter {
 }
 /* The divider between the editor and the side column: a 1px line with a wider
    invisible grab area, so it reads as a border until you reach for it. */
-.inkswell-write__resizer {
+/* A column divider (Write's side panel, Home's scene details, the Codex entry
+   pane): a 1px line with a wider invisible grip. */
+.inkswell-resizer {
   position: relative;
   flex: none;
+  align-self: stretch;
   width: 1px;
   background: var(--background-modifier-border);
   cursor: col-resize;
   touch-action: none;
 }
-.inkswell-write__resizer::after {
+.inkswell-resizer::after {
   content: "";
   position: absolute;
   top: 0;
@@ -2529,9 +2544,9 @@ body.inkswell-phone .inkswell-write__cm .cm-milestone-gutter {
   width: 9px;
   z-index: 1;
 }
-.inkswell-write__resizer:hover,
-.inkswell-write__resizer.is-dragging,
-.inkswell-write__resizer:focus-visible {
+.inkswell-resizer:hover,
+.inkswell-resizer.is-dragging,
+.inkswell-resizer:focus-visible {
   background: var(--interactive-accent);
   box-shadow: 0 0 0 1px var(--interactive-accent);
   outline: none;
@@ -4142,10 +4157,10 @@ body.is-mobile .inkswell-write__inspector {
   width: var(--inkswell-write-side-w, clamp(196px, 26vw, 260px));
 }
 body.is-mobile .inkswell-inspector-col {
-  width: clamp(208px, 28vw, 280px);
+  width: var(--inkswell-home-side-w, clamp(208px, 28vw, 280px));
 }
 body.is-mobile .inkswell-codex__detail {
-  width: clamp(220px, 30vw, 300px);
+  width: var(--inkswell-codex-detail-w, clamp(220px, 30vw, 300px));
 }
 
 /* --- Touch targets: primary tappable rows/controls get a ~44px hit area on
@@ -4363,6 +4378,7 @@ body.inkswell-phone .inkswell-main {
 }
 body.inkswell-phone .inkswell-inspector-col {
   width: 100%;
+  max-width: none;
 }
 
 /* Codex master-detail → single-column drill-down. List screen hides the (empty)
@@ -4374,6 +4390,7 @@ body.inkswell-phone .inkswell-codex__body {
 body.inkswell-phone .inkswell-codex__list,
 body.inkswell-phone .inkswell-codex__detail {
   width: 100%;
+  max-width: none;
 }
 body.inkswell-phone .inkswell-codex__detail {
   display: none;

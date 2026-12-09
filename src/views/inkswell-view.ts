@@ -11,6 +11,7 @@
 
 import { ItemView, Menu, Notice, Platform, TFile, WorkspaceLeaf, setIcon } from "obsidian";
 import { isMobileApp, isPhone, renderPhoneRedirect } from "../lib/platform";
+import { attachColumnResize } from "./column-widths";
 import { preserveFocus } from "../lib/focus-preserve";
 import { preserveScroll, preserveUi, tagScroller } from "../lib/scroll-preserve";
 import { MarkKind } from "../lib/inline-format";
@@ -882,7 +883,10 @@ export class InkswellView extends ItemView {
       // Home shows the host's active-file Inspector as a second column — wide
       // screens only. On phones the inspector is a drill-down screen (renderContent).
       if (this.mode === "home" && !isPhone()) {
+        // Drag the divider to widen the details (#84); remembered per device.
+        const handle = main.createDiv({ cls: "inkswell-resizer" });
         this.inspectorEl = main.createDiv({ cls: "inkswell-inspector-col" });
+        attachColumnResize(handle, this.inspectorEl, main, "home-side", this.app.vault.getName());
         tagScroller(this.inspectorEl, `home-inspector:${this.activeFile?.path ?? ""}`);
         this.updateInspector();
       }

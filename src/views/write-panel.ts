@@ -102,6 +102,7 @@ import { updateNextUp } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project } from "../projects/types";
 import { SceneMeta, SceneStatus, inspectorFields, readSceneMeta, statusLabel } from "../scenes/scene-meta";
+import { wireColumnResize } from "../lib/column-resize";
 import {
   ChapterStop,
   StreamField,
@@ -1082,7 +1083,7 @@ export class WritePanel implements HoverParent {
     if (streaming) this.renderStream(main);
     else this.renderEditor(main);
     // The divider between the editor and the side column (drag to resize).
-    this.wireResizer(main.createDiv({ cls: "inkswell-write__resizer" }), main);
+    this.wireResizer(main.createDiv({ cls: "inkswell-resizer inkswell-write__resizer" }), main);
     this.inspectorHost = main.createDiv({ cls: "inkswell-write__inspector" });
     this.applyLayout();
     this.renderRightColumn();
@@ -1207,54 +1208,23 @@ export class WritePanel implements HoverParent {
   }
 
   /**
-   * Make `handle` resize the side column: drag, double-click to reset, or
-   * focus it and use the arrow keys. The width is a CSS variable on the panel,
-   * so a drag re-lays-out without rebuilding anything (the editor re-measures
-   * itself). Saved when the drag ends.
+   * Make `handle` resize the side column (drag, double-click to reset, arrow
+   * keys; `wireColumnResize`). The width is a CSS variable on the panel, so a
+   * drag re-lays-out without rebuilding anything (the editor re-measures
+   * itself). Saved when the gesture ends.
    */
   private wireResizer(handle: HTMLElement, main: HTMLElement): void {
-    handle.setAttribute("role", "separator");
-    handle.setAttribute("aria-orientation", "vertical");
-    handle.setAttribute("aria-label", t("write.side.resize"));
-    handle.tabIndex = 0;
-
-    const current = () => this.inspectorHost?.offsetWidth || SIDE_WIDTH_DEFAULT;
     // What the editor and the side column share: the row minus the scene list.
     const available = () => main.clientWidth - (this.navEl?.offsetWidth ?? 0);
-    const setWidth = (width: number | null, save: boolean) => {
-      this.layout.sideWidth = width === null ? null : clampSideWidth(width, available());
-      this.applyLayout();
-      if (save) this.saveLayout();
-    };
-
-    let drag: { x: number; width: number } | null = null;
-    handle.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      // Keep the caret in the editor, and don't start a text selection.
-      e.preventDefault();
-      handle.setPointerCapture(e.pointerId);
-      drag = { x: e.clientX, width: current() };
-      handle.addClass("is-dragging");
-    });
-    handle.addEventListener("pointermove", (e) => {
-      // The column is on the right: dragging left makes it wider.
-      if (drag) setWidth(drag.width + (drag.x - e.clientX), false);
-    });
-    const end = () => {
-      if (!drag) return;
-      drag = null;
-      handle.removeClass("is-dragging");
-      this.saveLayout();
-    };
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
-    handle.addEventListener("dblclick", () => setWidth(null, true));
-    handle.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") setWidth(current() + SIDE_WIDTH_STEP, true);
-      else if (e.key === "ArrowRight") setWidth(current() - SIDE_WIDTH_STEP, true);
-      else if (e.key === "Home") setWidth(null, true);
-      else return;
-      e.preventDefault();
+    wireColumnResize(handle, {
+      label: t("write.side.resize"),
+      current: () => this.inspectorHost?.offsetWidth || SIDE_WIDTH_DEFAULT,
+      set: (width, done) => {
+        this.layout.sideWidth = width === null ? null : clampSideWidth(width, available());
+        this.applyLayout();
+        if (done) this.saveLayout();
+      },
+      step: SIDE_WIDTH_STEP,
     });
   }
 

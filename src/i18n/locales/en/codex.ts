@@ -110,6 +110,7 @@ export const codex = {
 
   // --- Codex panel: detail pane (codex-panel.ts) ---
   "codex.detail.empty": "Select a codex entry to edit its profile.",
+  "codex.detail.resize": "Resize the entry pane (double-click to reset)",
   "codex.detail.fieldsFrom": "Fields from {template} · {openNote}",
   "codex.detail.openNoteLink": "open note",
   "codex.detail.customizeFields": "Customize fields…",
