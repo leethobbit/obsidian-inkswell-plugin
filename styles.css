@@ -221,10 +221,16 @@
 }
 
 .inkswell-inspector-col {
-  width: 280px;
+  /* Dragged wider on this device (#84), else the default. */
+  width: var(--inkswell-home-side-w, 280px);
+  max-width: calc(100% - 320px);
   flex-shrink: 0;
   border-left: 1px solid var(--background-modifier-border);
   overflow-y: auto;
+}
+/* The divider draws the line between the content and the column. */
+.inkswell-resizer + .inkswell-inspector-col {
+  border-left: none;
 }
 
 /* Scene Inspector */
@@ -385,7 +391,11 @@
   color: var(--text-muted);
   white-space: nowrap;
 }
-.inkswell-scene.is-inactive {
+.inkswell-scene.is-inactive,
+.inkswell-write__scene.is-inactive,
+.inkswell-outline__row.is-inactive,
+.inkswell-board__card.is-inactive,
+.inkswell-companion__scenerow.is-inactive {
   opacity: 0.5;
 }
 /* Each status maps to a theme accent via --inkswell-status-rgb (Obsidian's
@@ -538,10 +548,16 @@
   min-width: 0;
 }
 .inkswell-codex__detail {
-  width: 300px;
+  /* Dragged wider on this device (#84), else the default. */
+  width: var(--inkswell-codex-detail-w, 300px);
+  max-width: calc(100% - 320px);
   flex-shrink: 0;
   border-left: 1px solid var(--background-modifier-border);
   padding-left: var(--size-4-3);
+}
+.inkswell-resizer + .inkswell-codex__detail {
+  border-left: none;
+  padding-left: 0;
 }
 .inkswell-codex__detail-head {
   display: flex;
@@ -926,6 +942,11 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 .inkswell-todos__text {
   flex: 1;
   color: var(--text-muted);
+}
+/* "Move to log" (#83): takes the marker out of the scene, keeps it logged. */
+.inkswell-todos__move {
+  flex: none;
+  align-self: center;
 }
 
 /* --- Search panel (cross-scene full-text search) --- */
@@ -2161,11 +2182,37 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 .inkswell-stream__title {
   font-weight: var(--font-semibold);
 }
+/* A one-scene chapter: its name leads the scene's title row (#83), which keeps
+   the chapter break, the space above and the rule below. */
+.inkswell-stream__head.is-chapter {
+  margin-top: var(--size-4-8);
+  padding-bottom: var(--size-4-1);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.inkswell-stream__headchapter {
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+.inkswell-stream__headchapter::after {
+  content: " ·";
+  color: var(--text-muted);
+}
 .inkswell-stream__head:hover .inkswell-stream__title {
   color: var(--text-normal);
 }
 .inkswell-stream__section.is-live .inkswell-stream__title {
   color: var(--text-accent);
+}
+/* An archived scene stays on the page, dimmed and labelled (#83); the one
+   you're working in is full strength. */
+.inkswell-stream__section.is-archived:not(.is-live) {
+  opacity: 0.55;
+}
+.inkswell-stream__archived {
+  padding: 0 var(--size-4-1);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
 }
 .inkswell-stream__words {
   margin-left: auto;
@@ -2498,15 +2545,18 @@ body.inkswell-phone .inkswell-write__cm .cm-milestone-gutter {
 }
 /* The divider between the editor and the side column: a 1px line with a wider
    invisible grab area, so it reads as a border until you reach for it. */
-.inkswell-write__resizer {
+/* A column divider (Write's side panel, Home's scene details, the Codex entry
+   pane): a 1px line with a wider invisible grip. */
+.inkswell-resizer {
   position: relative;
   flex: none;
+  align-self: stretch;
   width: 1px;
   background: var(--background-modifier-border);
   cursor: col-resize;
   touch-action: none;
 }
-.inkswell-write__resizer::after {
+.inkswell-resizer::after {
   content: "";
   position: absolute;
   top: 0;
@@ -2515,9 +2565,9 @@ body.inkswell-phone .inkswell-write__cm .cm-milestone-gutter {
   width: 9px;
   z-index: 1;
 }
-.inkswell-write__resizer:hover,
-.inkswell-write__resizer.is-dragging,
-.inkswell-write__resizer:focus-visible {
+.inkswell-resizer:hover,
+.inkswell-resizer.is-dragging,
+.inkswell-resizer:focus-visible {
   background: var(--interactive-accent);
   box-shadow: 0 0 0 1px var(--interactive-accent);
   outline: none;
@@ -4128,10 +4178,10 @@ body.is-mobile .inkswell-write__inspector {
   width: var(--inkswell-write-side-w, clamp(196px, 26vw, 260px));
 }
 body.is-mobile .inkswell-inspector-col {
-  width: clamp(208px, 28vw, 280px);
+  width: var(--inkswell-home-side-w, clamp(208px, 28vw, 280px));
 }
 body.is-mobile .inkswell-codex__detail {
-  width: clamp(220px, 30vw, 300px);
+  width: var(--inkswell-codex-detail-w, clamp(220px, 30vw, 300px));
 }
 
 /* --- Touch targets: primary tappable rows/controls get a ~44px hit area on
@@ -4349,6 +4399,7 @@ body.inkswell-phone .inkswell-main {
 }
 body.inkswell-phone .inkswell-inspector-col {
   width: 100%;
+  max-width: none;
 }
 
 /* Codex master-detail → single-column drill-down. List screen hides the (empty)
@@ -4360,6 +4411,7 @@ body.inkswell-phone .inkswell-codex__body {
 body.inkswell-phone .inkswell-codex__list,
 body.inkswell-phone .inkswell-codex__detail {
   width: 100%;
+  max-width: none;
 }
 body.inkswell-phone .inkswell-codex__detail {
   display: none;

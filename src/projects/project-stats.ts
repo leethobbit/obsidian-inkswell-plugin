@@ -5,7 +5,7 @@
 
 import { App, TFile } from "obsidian";
 import { countWords } from "../lib/wordcount";
-import { Project, isMultiScene } from "./types";
+import { Project, countedScenes, isMultiScene } from "./types";
 
 interface CacheEntry {
   mtime: number;
@@ -33,13 +33,14 @@ export class ProjectStats {
     return words;
   }
 
-  /** Total word count across a project's scenes (or its single note). */
+  /** Total word count across a project's scenes (or its single note).
+   *  Archived scenes don't count (see `countedScenes`). */
   async projectWords(project: Project): Promise<number> {
     if (!isMultiScene(project.draft)) {
       return this.sceneWords(project.vaultPath);
     }
     let total = 0;
-    for (const scene of project.scenes) {
+    for (const scene of countedScenes(project)) {
       total += await this.sceneWords(scene.path);
     }
     return total;

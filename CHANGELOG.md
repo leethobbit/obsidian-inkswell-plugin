@@ -10,6 +10,20 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-09
+
+Archived scenes now really stay out of your book: out of the compiled manuscript and out of every word and scene count. Also new: drag Home's scene details and the Codex entry pane wider, move a to-do marker you've dealt with out of the prose and into the revision log, and one-scene chapters read on a single line in the stream. If you've archived scenes, your totals may drop after this update; the new numbers are the right ones.
+
+### Added
+- **Widen Home's scene details and the Codex entry pane** ([#84](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/84)). Drag the line on the left of either column, as you already could for Write's side panel. Double-click the line to go back to the default width, or focus it and use the arrow keys. Each device remembers its own widths.
+- **Move a to-do marker into the revision log** ([#83](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/83)). Each marker in Revise → Revision log and in Write's Revision panel now has a ✓ button, **Move to log**. It takes the marker out of the scene and keeps it in the log as a done entry of the new **Marker** type, like a decision you've ticked off, so a `[NOTE: …]` you've dealt with leaves the prose without being lost. Any unsaved typing is saved first. If the marker has moved or changed since the log was drawn, nothing is changed.
+
+### Changed
+- **One-scene chapters read on one line in the stream** ([#83](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/83)). In Write → Stream, a chapter that holds a single scene now shows its name on that scene's title row ("Four · The Archivist's Bargain"), as Write's scene list already did, instead of a chapter heading with the scene title under it. Chapters with several scenes keep their heading.
+
+### Fixed
+- **Archived scenes are now really left out of your book** ([#83](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/83)). A scene's **Archived** box always said "excluded from compile & stats", but it only dimmed the scene on Home. Now an archived scene stays out of the compiled manuscript (every format) and out of every count: word totals on Home and Track, book targets and pace, scene counts, Track's breakdowns by status, POV, act and chapter, chapter targets, the Plan outline, Board and Plot grid counts, and the manuscript analysis. It still keeps its place, dimmed, everywhere scenes are listed, including Write's scene list and the stream, and you can still open and edit it. **Your totals may drop after this update** if you've archived scenes: the new numbers are the right ones. Words you type in an archived scene still count toward your daily goal.
+
 ## [1.26.3] - 2026-12-03
 
 A fix for writers who sync with iCloud or another service: Inkswell no longer replaces your writing history with an old backup when its data file is slow to arrive.
@@ -553,7 +567,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.3...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...HEAD
+[1.27.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.3...1.27.0
 [1.26.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.2...1.26.3
 [1.26.2]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.1...1.26.2
 [1.26.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.0...1.26.1

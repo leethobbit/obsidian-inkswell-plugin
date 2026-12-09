@@ -8,7 +8,7 @@ import { App, TFile } from "obsidian";
 import { formatNumber, t } from "../i18n";
 import { ActiveProject, resolveActive } from "../projects/active-project";
 import { ProjectStore } from "../projects/project-store";
-import { Project } from "../projects/types";
+import { Project, countedScenes } from "../projects/types";
 import { assembleManuscriptText, findEchoes, readability, wordFrequency } from "./analysis";
 import { compositionProfile } from "./composition";
 
@@ -41,7 +41,8 @@ export class AnalysisPanel {
 
   private async analyze(results: HTMLElement, project: Project): Promise<void> {
     const scenes: { title: string; text: string }[] = [];
-    for (const scene of project.scenes) {
+    // The manuscript as it compiles: archived scenes are left out (#83).
+    for (const scene of countedScenes(project)) {
       if (!scene.path) continue;
       const file = this.app.vault.getAbstractFileByPath(scene.path);
       if (file instanceof TFile) {

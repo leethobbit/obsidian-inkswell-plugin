@@ -204,6 +204,77 @@ describe("runCompile (md)", () => {
   });
 });
 
+describe("runCompile: archived scenes (#83)", () => {
+  const scene = (chapter: string, prose: string) => `---\nchapter: ${chapter}\n---\n${prose}\n`;
+  const BY_CHAPTER: CompileConfig = {
+    ...CONFIG,
+    sceneSteps: [
+      { id: "strip-frontmatter", options: {} },
+      { id: "group-by-chapter", options: { level: 2, sceneBreak: "* * *" } },
+    ],
+    manuscriptSteps: [],
+  };
+
+  function archivedProject(
+    app: FakeApp,
+    scenes: Array<{ title: string; inactive?: boolean }>,
+    chapters?: Array<{ id: string; title: string; firstScene?: string }>
+  ): Project {
+    const p = project(
+      app,
+      scenes.map((s) => ({ title: s.title, path: `Book/Scenes/${s.title}.md` }))
+    );
+    scenes.forEach((s, i) => {
+      if (s.inactive) p.scenes[i].inactive = true;
+    });
+    if (chapters) p.inkswell = { chapters };
+    return p;
+  }
+
+  it("leaves an archived scene out of the manuscript", async () => {
+    const app = seededApp();
+    const p = archivedProject(app, [{ title: "One", inactive: true }, { title: "Two" }]);
+    const result = await runCompile(app.asApp(), p, CONFIG);
+    const out = app.vault.raw(result.outputPath) ?? "";
+    expect(out).not.toContain("Scene one prose.");
+    expect(out).toContain("Scene two prose");
+  });
+
+  it("refuses to compile when every scene is archived", async () => {
+    const app = seededApp();
+    const p = archivedProject(app, [
+      { title: "One", inactive: true },
+      { title: "Two", inactive: true },
+    ]);
+    await expect(runCompile(app.asApp(), p, CONFIG)).rejects.toThrow(
+      "No scenes with content to compile."
+    );
+  });
+
+  it("keeps two same-named chapters apart when the scene that anchors the second is archived", async () => {
+    const app = new FakeApp({
+      "Book/Scenes/A1.md": scene("Alice", "a one"),
+      "Book/Scenes/A2.md": scene("Alice", "a two"),
+      "Book/Scenes/B1.md": scene("Alice", "b one"),
+      "Book/Scenes/B2.md": scene("Alice", "b two"),
+    });
+    const p = archivedProject(
+      app,
+      [{ title: "A1" }, { title: "A2" }, { title: "B1", inactive: true }, { title: "B2" }],
+      [
+        { id: "ch-a", title: "Alice", firstScene: "A1" },
+        { id: "ch-b", title: "Alice", firstScene: "B1" },
+      ]
+    );
+    const result = await runCompile(app.asApp(), p, BY_CHAPTER);
+    const out = app.vault.raw(result.outputPath) ?? "";
+    expect(out).not.toContain("b one");
+    // Two chapter headings: the second chapter now opens at B2.
+    expect(out.match(/^## Alice$/gm)).toHaveLength(2);
+    expect(out.indexOf("b two")).toBeGreaterThan(out.lastIndexOf("## Alice"));
+  });
+});
+
 describe("runCompile (built-in docx)", () => {
   const DOCX: CompileConfig = { ...DEFAULT_COMPILE_CONFIG, format: "docx" };
   const AUTHOR = { author: { name: "Jane Writer", contact: "jane@example.com" } };

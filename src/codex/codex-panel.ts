@@ -72,6 +72,8 @@ import {
 } from "./types";
 import { openCategoryEditor } from "./category-actions";
 import { Project } from "../projects/types";
+import { isPhone } from "../lib/platform";
+import { attachColumnResize } from "../views/column-widths";
 import { groupIntoSeries, orderSeries } from "../series/series";
 import { archivedStoryTitles, baseDraftFor } from "../projects/stories";
 import type InkswellPlugin from "../../main";
@@ -269,7 +271,10 @@ export class CodexPanel {
 
     const body = container.createDiv({ cls: "inkswell-codex__body" });
     this.listEl = body.createDiv({ cls: "inkswell-codex__list" });
+    // Side by side, the divider widens the entry pane (#84); a phone stacks them.
+    const handle = isPhone() ? null : body.createDiv({ cls: "inkswell-resizer" });
     this.detailEl = body.createDiv({ cls: "inkswell-codex__detail" });
+    if (handle) attachColumnResize(handle, this.detailEl, body, "codex-detail", this.app.vault.getName());
     this.renderList();
     this.renderDetail();
   }

@@ -25,7 +25,11 @@ export type RevisionType =
   | "rewrite"
   | "character"
   | "research"
-  | "new-scene";
+  | "new-scene"
+  /** A to-do marker taken out of the prose with "Move to log" (#83): logged
+   *  as applied, the marker's text as the entry. Never offered for new
+   *  entries; set only by the resolve action. */
+  | "marker";
 
 export type RevisionPriority = "low" | "med" | "high";
 
@@ -47,6 +51,7 @@ export const REVISION_TYPES: { id: RevisionType; label: string }[] = [
   revisionType("character", "revision.type.character"),
   revisionType("research", "revision.type.research"),
   revisionType("new-scene", "revision.type.newScene"),
+  revisionType("marker", "revision.type.marker"),
 ];
 
 /**

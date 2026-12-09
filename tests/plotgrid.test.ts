@@ -133,6 +133,15 @@ describe("buildPlotGrid", () => {
     expect(grid.totals).toEqual([2, 2, 1]);
   });
 
+  it("keeps an archived scene in its cells but leaves it out of the totals (#83)", () => {
+    const withArchived = scenes.map((s) => (s.title === "S2" ? { ...s, inactive: true } : s));
+    const grid = buildPlotGrid(withArchived, PL, chapterCfg, [{ id: "a-1", title: "Act I" }]);
+    expect(grid.totals).toEqual([1, 1, 1]);
+    expect(grid.groups[0].counts.slice(0, 2)).toEqual([1, 1]);
+    const one = grid.groups[0].rows[0];
+    expect(one.cells[0].map((s) => s.title)).toEqual(["S1", "S2"]);
+  });
+
   it("groups chapter rows under acts, appending loose/planned/unassigned in a tier-less group", () => {
     const grid = buildPlotGrid(scenes, PL, chapterCfg, [{ id: "a-1", title: "Act I" }]);
     expect(grid.byChapter).toBe(true);

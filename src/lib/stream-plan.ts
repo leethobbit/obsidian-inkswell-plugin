@@ -20,13 +20,16 @@ export interface StreamFilter {
 export interface StreamRow {
   path: string;
   title: string;
-  /** The chapter run this scene belongs to, if any. */
-  run: { id: string; title: string } | null;
+  /** The chapter run this scene belongs to, if any; `size` counts all its
+   *  scenes, shown or not. */
+  run: { id: string; title: string; size: number } | null;
   pov?: string;
   plotlines?: string[];
   /** As stored: wikilinks ("[[Anna]]") or plain names. */
   characters?: string[];
   status?: string;
+  /** The scene is archived: the stream still shows it, dimmed (#83). */
+  archived?: boolean;
 }
 
 /** A value the filter can take, with the label the picker shows. */
@@ -112,6 +115,28 @@ export function chapterStops(rows: readonly StreamRow[]): ChapterStop[] {
     out.push({ runId: r.run.id, title: r.run.title, path: r.path });
   }
   return out;
+}
+
+/** A chapter's name as the stream shows it above a scene. */
+export interface ChapterHeading {
+  title: string;
+  /** The chapter is this one scene: its name goes on the scene's own title
+   *  row, as Write's scene list shows it (#83), not on a line of its own. */
+  inline: boolean;
+}
+
+/**
+ * The chapter heading over each shown scene (aligned to `shown`): one where a
+ * chapter starts on the page, which is also mid-chapter when a filter left
+ * out its first scenes; null elsewhere. A one-scene chapter folds into the
+ * title row. That's decided by the chapter's own size, never by how many of
+ * its scenes the filter shows, so filtering can't flip the layout.
+ */
+export function chapterHeadings(shown: readonly StreamRow[]): Array<ChapterHeading | null> {
+  return shown.map((r, i) => {
+    if (!r.run || shown[i - 1]?.run?.id === r.run.id) return null;
+    return { title: r.run.title, inline: r.run.size === 1 };
+  });
 }
 
 /**

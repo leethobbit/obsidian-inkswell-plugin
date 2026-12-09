@@ -169,6 +169,26 @@ export function chapterRuns(
   return { runs, planned, unassigned };
 }
 
+/**
+ * The runs as the manuscript has them once archived scenes are left out
+ * (`isArchived` takes a manuscript index): each run keeps only its counted
+ * members, and a run of nothing but archived scenes is dropped. Work the runs
+ * out on the FULL scene list first and filter after: dropping scenes before
+ * {@link chapterRuns} would lose an archived anchor scene and merge two
+ * same-named chapters. Indices still point into the full list. Pure.
+ */
+export function countedRuns(
+  runs: readonly ChapterRun[],
+  isArchived: (index: number) => boolean
+): ChapterRun[] {
+  const out: ChapterRun[] = [];
+  for (const run of runs) {
+    const indices = run.indices.filter((i) => !isArchived(i));
+    if (indices.length) out.push({ ...run, indices });
+  }
+  return out;
+}
+
 /** An id `chapterRuns` derived for a second-or-later unconfigured run of a
  *  title — an artifact of the split, dropped once it empties. */
 export function isDerivedDuplicateId(id: string): boolean {

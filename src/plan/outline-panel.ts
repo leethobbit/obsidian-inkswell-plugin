@@ -51,6 +51,8 @@ export class OutlinePanel {
   private active: ActiveProject;
   private tree: OutlineTree = { acts: [], looseChapters: [], unassignedScenes: [] };
   private project: Project | null = null;
+  /** Paths of archived scenes: listed dimmed, left out of the counts (#83). */
+  private archived = new Set<string>();
   private container: HTMLElement | null = null;
   /** Collapsed act/chapter ids (`act:<id>` / `ch:<id>`) — in-memory view state
    *  that survives host re-renders, because panels are constructed once
@@ -134,6 +136,9 @@ export class OutlinePanel {
   // --- Build / counts ------------------------------------------------------
 
   private build(project: Project): OutlineTree {
+    this.archived = new Set(
+      project.scenes.filter((s) => s.inactive && s.path).map((s) => s.path as string)
+    );
     const scenes = project.scenes.map((s) => {
       const f = s.path ? this.app.vault.getAbstractFileByPath(s.path) : null;
       const meta = f instanceof TFile ? readSceneMeta(this.app, f) : {};
@@ -149,9 +154,10 @@ export class OutlinePanel {
     for (const c of this.allChapters()) {
       const fill = fills.get(c.id);
       if (!fill) continue;
+      const counted = c.scenes.filter((s) => !s.path || !this.archived.has(s.path));
       let words = 0;
-      for (const s of c.scenes) words += await this.plugin.stats.sceneWords(s.path);
-      fill({ words, scenes: c.scenes.length });
+      for (const s of counted) words += await this.plugin.stats.sceneWords(s.path);
+      fill({ words, scenes: counted.length });
     }
   }
 
@@ -286,6 +292,7 @@ export class OutlinePanel {
 
   private renderScene(parent: HTMLElement, scene: SceneRef, chapterId: string | null): void {
     const row = parent.createDiv({ cls: "inkswell-outline__row is-scene" });
+    if (scene.path && this.archived.has(scene.path)) row.addClass("is-inactive");
     this.grip(row);
     const name = row.createSpan({ cls: "inkswell-outline__name inkswell-outline__scene", text: scene.title });
     if (scene.path) {

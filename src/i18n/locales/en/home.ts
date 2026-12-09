@@ -258,6 +258,7 @@ export const home = {
   "scene.form.noPlotlines": "No plotlines yet — create them in Plan → Grid.",
   "scene.form.notesReadOnly": "This scene's notes property isn't plain text, so it's read-only here.",
   "scene.form.notesPlaceholder": "Outline, reminders, anything to keep beside the draft…",
+  "home.side.resize": "Resize the scene details (double-click to reset)",
   "scene.form.inactive": "Archived / inactive (excluded from compile & stats)",
   "scene.form.inactiveRenamed": "{label} (excluded from compile & stats)",
   "scene.audit.saveFailed": "Couldn't save the audit change.",

@@ -50,7 +50,7 @@ Flat top-level keys on each scene file. Field names match StoryLine where they o
 | `act` | string | Act label (free-form; drives Board/compile grouping) |
 | `chapter` | string | Chapter label (free-form; drives compile group-by-chapter) |
 | `color` | string | Hex tint, e.g. `#FF6B6B` |
-| `inactive` | boolean | `true` = archived; excluded from compile + stats |
+| `inactive` | boolean | `true` = archived; excluded from compile + stats (every count and total), still listed dimmed |
 | `characters` | string[] | Linked codex characters as wikilinks, e.g. `["[[Anna]]"]` |
 | `location` | wikilink \| wikilink[] | Linked codex location(s). Since 1.18 a scene may link **several** (a YAML list of wikilinks); one location is always written as the plain string (byte-identical to pre-1.18 output). Readers fold a string into a one-element list; pre-1.18 readers treat a list as unset. |
 | `plotlines` | string[] | Plotlines this scene advances — plain titles matching `inkswell.plotlines` entries (like `act`/`chapter` strings, NOT wikilinks) |
@@ -122,7 +122,7 @@ Ordered `[{id, title, color?}]` (edited in Plan → **Grid**). Array order = col
 ### `inkswell.revisions` — invisible-revision decision log
 Array of `{id, text, scene: string|null, status, created, type?, priority?}`.
 - `status`: `pending` · `applied`
-- `type`: `continuity` (default if absent) · `plot-hole` · `rewrite` · `character` · `research` · `new-scene` — `research` and `new-scene` are **legacy as of 1.8**: still read, displayed, filtered, and preserved on edit, but no longer offered when logging a new decision (that work is directed to `[RESEARCH: ]` / `[SCENE: ]` prose markers)
+- `type`: `continuity` (default if absent) · `plot-hole` · `rewrite` · `character` · `research` · `new-scene` · `marker` — `research` and `new-scene` are **legacy as of 1.8**: still read, displayed, filtered, and preserved on edit, but no longer offered when logging a new decision (that work is directed to `[RESEARCH: ]` / `[SCENE: ]` prose markers). `marker` (1.27) is written only by a to-do marker's **Move to log** action: the marker is removed from the scene and logged here as `applied`, its text (brackets dropped) as `text`, its scene as `scene`. Never offered when logging by hand; an older Inkswell shows the raw id as the label.
 - `priority`: `low` · `med` · `high` — **legacy as of 1.8**: still read, displayed as a badge, and preserved on edit, but no longer offered when logging a decision (a rank never changes behavior in a prose-order revision pass)
 
 ### `inkswell.revisionChecklist` — project Story/Chapter/Page checklists

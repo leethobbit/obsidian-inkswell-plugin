@@ -8,6 +8,7 @@ import {
   OutlineTree,
   buildOutline,
   chapterRuns,
+  countedRuns,
   isDerivedDuplicateId,
   moveScene,
   sceneSlotForChapter,
@@ -442,5 +443,45 @@ describe("numberRepeats (menu labels)", () => {
   it("numbers only the labels that repeat, by occurrence", () => {
     expect(numberRepeats(["Alice", "Bob", "Alice", "Carol"])).toEqual(["Alice (1)", "Bob", "Alice (2)", "Carol"]);
     expect(numberRepeats([])).toEqual([]);
+  });
+});
+
+describe("countedRuns (#83: archived scenes)", () => {
+  const runsOf = (chapters: Array<string | undefined>, cfg?: StructureGroup[]) =>
+    chapterRuns(
+      chapters.map((chapter, i) => ({ title: `s${i}`, chapter })),
+      cfg
+    ).runs;
+
+  it("drops archived members and keeps indices into the full list", () => {
+    const runs = runsOf(["A", "A", "B"]);
+    const out = countedRuns(runs, (i) => i === 0);
+    expect(out.map((r) => [r.title, r.indices])).toEqual([
+      ["A", [1]],
+      ["B", [2]],
+    ]);
+  });
+
+  it("drops a run whose scenes are all archived", () => {
+    const out = countedRuns(runsOf(["A", "B", "C"]), (i) => i === 1);
+    expect(out.map((r) => r.title)).toEqual(["A", "C"]);
+  });
+
+  it("keeps an archived anchor's chapter apart from its same-named neighbour", () => {
+    const cfg: StructureGroup[] = [
+      { id: "a1", title: "Alice", firstScene: "s0" },
+      { id: "a2", title: "Alice", firstScene: "s2" },
+    ];
+    const out = countedRuns(runsOf(["Alice", "Alice", "Alice", "Alice"], cfg), (i) => i === 2);
+    expect(out.map((r) => [r.id, r.indices])).toEqual([
+      ["a1", [0, 1]],
+      ["a2", [3]],
+    ]);
+  });
+
+  it("returns new runs and leaves the input untouched", () => {
+    const runs = runsOf(["A", "A"]);
+    countedRuns(runs, () => true);
+    expect(runs[0].indices).toEqual([0, 1]);
   });
 });

@@ -22,6 +22,7 @@ import { decisionsOf, filterDecisions } from "./decisions";
 import { persistRevisions } from "./revisions";
 import { RevisionModal } from "./revision-modal";
 import { DecisionRowContext, renderRevisionGroupItems } from "./revision-rows";
+import { MoveToLogHooks, moveMarkerToLog } from "./move-to-log";
 import { scanProjectTodos } from "./todos-scan";
 import { RevisionDecision } from "./types";
 import { RevisionGroup, buildRevisionGroups } from "./revision-work";
@@ -48,7 +49,10 @@ export class RevisionSidebar implements RightPanel {
     private active: ActiveProject,
     private onJump: RevisionJump,
     /** The effective to-do markers, read at render time (gotcha 17). */
-    private getMarkers: () => MarkerSet = () => DEFAULT_MARKERS
+    private getMarkers: () => MarkerSet = () => DEFAULT_MARKERS,
+    /** Write's editor, which may hold a scene "Move to log" rewrites; no
+     *  "Move to log" button without it. */
+    private editor?: Pick<MoveToLogHooks, "flush" | "changed">
   ) {}
 
   render(host: HTMLElement, file: TFile | null): void {
@@ -134,10 +138,14 @@ export class RevisionSidebar implements RightPanel {
   /** Row context: sidebar writes stay unmarked — in Write mode the store notify
    *  is absorbed by the editor fast path, which is the proven behavior. */
   private rowContext(): DecisionRowContext {
+    const editor = this.editor;
     return {
       app: this.app,
       persist: (project, transform) => this.persist(project, transform),
       markers: this.getMarkers(),
+      moveToLog: editor
+        ? (project, scene, hit) => void moveMarkerToLog(this.app, project, scene, hit, editor)
+        : undefined,
     };
   }
 

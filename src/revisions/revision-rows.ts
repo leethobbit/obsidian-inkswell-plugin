@@ -3,14 +3,15 @@
  * a decision row is built. Consumed by the merged Revise → Revision log panel and the
  * Write → Revision sidebar, so the two surfaces can't drift apart.
  *
- * Marker rows are jump-only (resolve one by editing the prose in Write).
+ * Marker rows jump to the marker on click, and "Move to log" takes one out of
+ * the prose into the log as an applied entry (#83, `move-to-log.ts`).
  * Decision rows are interactive: checkbox = applied/reopen, click text = edit
  * in the modal, row menu = Edit…/Delete. Persistence is an injected callback —
  * the hosting surface decides how a write is followed up (e.g. the Revise
  * panel marks it as a self-write for the host's soft-refresh path).
  */
 
-import { App, Menu } from "obsidian";
+import { App, Menu, setIcon, setTooltip } from "obsidian";
 import { MessageKey, t } from "../i18n";
 import { attachRowMenu } from "../lib/row-menu";
 import { DEFAULT_MARKERS, GapHit, MarkerSet, markerLabel } from "../lib/placeholders";
@@ -45,15 +46,19 @@ export interface DecisionRowContext {
   markWrite?: (path: string) => void;
   /** The effective to-do markers, resolved at render time (badge labels). */
   markers?: MarkerSet;
+  /** "Move to log" on a marker row; the row has no such button without it. */
+  moveToLog?: (project: Project, scene: { title: string; path: string }, hit: GapHit) => void;
 }
 
-/** One inline to-do marker: kind badge + line + excerpt; click jumps to it. */
+/** One inline to-do marker: kind badge + line + excerpt; click jumps to it,
+ *  and its button (when `onMove` is given) moves it into the log. */
 export function renderMarkerRow(
   parent: HTMLElement,
   path: string,
   hit: GapHit,
   onJump: MarkerJump,
-  markers: MarkerSet = DEFAULT_MARKERS
+  markers: MarkerSet = DEFAULT_MARKERS,
+  onMove?: () => void
 ): void {
   const row = parent.createDiv({ cls: "inkswell-todos__row" });
   // Custom markers share one badge style; shipped ones keep their own hue.
@@ -65,6 +70,17 @@ export function renderMarkerRow(
   row.createSpan({ cls: "inkswell-todos__line", text: t("todo.row.line", { line: hit.line }) });
   row.createSpan({ cls: "inkswell-todos__text", text: hit.excerpt });
   row.onclick = () => onJump(path, hit.from, hit.to);
+  if (onMove) {
+    const move = row.createEl("button", { cls: "clickable-icon inkswell-todos__move" });
+    setIcon(move, "check");
+    move.setAttribute("aria-label", t("todo.moveToLog"));
+    setTooltip(move, t("todo.moveToLog.hint"));
+    move.onclick = (e) => {
+      e.stopPropagation(); // not a jump
+      move.disabled = true;
+      onMove();
+    };
+  }
 }
 
 /** One logged decision: applied checkbox, click-to-edit text, Edit…/Delete menu. */
@@ -132,5 +148,11 @@ export function renderRevisionGroupItems(
   onJump: MarkerJump
 ): void {
   for (const d of g.decisions) renderDecisionRow(box, project, d, ctx);
-  if (g.path) for (const hit of g.todos) renderMarkerRow(box, g.path, hit, onJump, ctx.markers);
+  const path = g.path;
+  if (!path) return;
+  const move = ctx.moveToLog;
+  for (const hit of g.todos) {
+    const onMove = move ? () => move(project, { title: g.title, path }, hit) : undefined;
+    renderMarkerRow(box, path, hit, onJump, ctx.markers, onMove);
+  }
 }

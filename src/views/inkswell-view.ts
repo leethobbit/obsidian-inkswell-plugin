@@ -11,6 +11,7 @@
 
 import { ItemView, Menu, Notice, Platform, TFile, WorkspaceLeaf, setIcon } from "obsidian";
 import { isMobileApp, isPhone, renderPhoneRedirect } from "../lib/platform";
+import { attachColumnResize } from "./column-widths";
 import { preserveFocus } from "../lib/focus-preserve";
 import { preserveScroll, preserveUi, tagScroller } from "../lib/scroll-preserve";
 import { MarkKind } from "../lib/inline-format";
@@ -169,9 +170,14 @@ export class InkswellView extends ItemView {
     this.codex.onOpenInWrite = (path, hl) => this.openSceneInWrite(path, hl);
     this.write = new WritePanel(this.app, plugin, store, plugin.sprints);
     this.stats = new StatsPanel(this.app, plugin, tracker, store, stats);
-    this.todos = new RevisionWorkPanel(this.app, plugin, store, (path, hl) =>
-      this.openSceneInWrite(path, hl)
-    );
+    this.todos = new RevisionWorkPanel(this.app, plugin, store, (path, hl) => this.openSceneInWrite(path, hl), {
+      // "Move to log" rewrites a scene: save the editor's text first, and let
+      // an editor showing that scene reload (or raise its conflict banner).
+      flush: () => this.write.flushPendingSave(),
+      changed: (path) => {
+        if (this.write.currentScenePath() === path) this.write.handleExternalChange(path);
+      },
+    });
     this.audit = new AuditPanel(
       this.app,
       store,
@@ -882,7 +888,10 @@ export class InkswellView extends ItemView {
       // Home shows the host's active-file Inspector as a second column — wide
       // screens only. On phones the inspector is a drill-down screen (renderContent).
       if (this.mode === "home" && !isPhone()) {
+        // Drag the divider to widen the details (#84); remembered per device.
+        const handle = main.createDiv({ cls: "inkswell-resizer" });
         this.inspectorEl = main.createDiv({ cls: "inkswell-inspector-col" });
+        attachColumnResize(handle, this.inspectorEl, main, "home-side", this.app.vault.getName());
         tagScroller(this.inspectorEl, `home-inspector:${this.activeFile?.path ?? ""}`);
         this.updateInspector();
       }

@@ -101,13 +101,15 @@ import { resolveActive } from "../projects/active-project";
 import { updateNextUp } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project } from "../projects/types";
-import { SceneMeta, SceneStatus, readSceneMeta, statusLabel } from "../scenes/scene-meta";
+import { SceneMeta, SceneStatus, inspectorFields, readSceneMeta, statusLabel } from "../scenes/scene-meta";
+import { wireColumnResize } from "../lib/column-resize";
 import {
   ChapterStop,
   StreamField,
   StreamFilter,
   StreamRow,
   applyFilter,
+  chapterHeadings,
   chapterStep,
   chapterStops,
   filterOptions,
@@ -314,7 +316,13 @@ export class WritePanel implements HoverParent {
       store,
       plugin.activeProject,
       (path, from, to) => this.jumpToRevision(path, from, to),
-      () => this.markers()
+      () => this.markers(),
+      {
+        flush: () => this.flushPendingSave(),
+        changed: (path) => {
+          if (this.currentScenePath() === path) this.handleExternalChange(path);
+        },
+      }
     );
     // Keep in step with SIDE_PANELS (right-panel.ts), which names these for commands.
     this.rightPanels = [
@@ -1082,7 +1090,7 @@ export class WritePanel implements HoverParent {
     if (streaming) this.renderStream(main);
     else this.renderEditor(main);
     // The divider between the editor and the side column (drag to resize).
-    this.wireResizer(main.createDiv({ cls: "inkswell-write__resizer" }), main);
+    this.wireResizer(main.createDiv({ cls: "inkswell-resizer inkswell-write__resizer" }), main);
     this.inspectorHost = main.createDiv({ cls: "inkswell-write__inspector" });
     this.applyLayout();
     this.renderRightColumn();
@@ -1207,54 +1215,23 @@ export class WritePanel implements HoverParent {
   }
 
   /**
-   * Make `handle` resize the side column: drag, double-click to reset, or
-   * focus it and use the arrow keys. The width is a CSS variable on the panel,
-   * so a drag re-lays-out without rebuilding anything (the editor re-measures
-   * itself). Saved when the drag ends.
+   * Make `handle` resize the side column (drag, double-click to reset, arrow
+   * keys; `wireColumnResize`). The width is a CSS variable on the panel, so a
+   * drag re-lays-out without rebuilding anything (the editor re-measures
+   * itself). Saved when the gesture ends.
    */
   private wireResizer(handle: HTMLElement, main: HTMLElement): void {
-    handle.setAttribute("role", "separator");
-    handle.setAttribute("aria-orientation", "vertical");
-    handle.setAttribute("aria-label", t("write.side.resize"));
-    handle.tabIndex = 0;
-
-    const current = () => this.inspectorHost?.offsetWidth || SIDE_WIDTH_DEFAULT;
     // What the editor and the side column share: the row minus the scene list.
     const available = () => main.clientWidth - (this.navEl?.offsetWidth ?? 0);
-    const setWidth = (width: number | null, save: boolean) => {
-      this.layout.sideWidth = width === null ? null : clampSideWidth(width, available());
-      this.applyLayout();
-      if (save) this.saveLayout();
-    };
-
-    let drag: { x: number; width: number } | null = null;
-    handle.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      // Keep the caret in the editor, and don't start a text selection.
-      e.preventDefault();
-      handle.setPointerCapture(e.pointerId);
-      drag = { x: e.clientX, width: current() };
-      handle.addClass("is-dragging");
-    });
-    handle.addEventListener("pointermove", (e) => {
-      // The column is on the right: dragging left makes it wider.
-      if (drag) setWidth(drag.width + (drag.x - e.clientX), false);
-    });
-    const end = () => {
-      if (!drag) return;
-      drag = null;
-      handle.removeClass("is-dragging");
-      this.saveLayout();
-    };
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
-    handle.addEventListener("dblclick", () => setWidth(null, true));
-    handle.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft") setWidth(current() + SIDE_WIDTH_STEP, true);
-      else if (e.key === "ArrowRight") setWidth(current() - SIDE_WIDTH_STEP, true);
-      else if (e.key === "Home") setWidth(null, true);
-      else return;
-      e.preventDefault();
+    wireColumnResize(handle, {
+      label: t("write.side.resize"),
+      current: () => this.inspectorHost?.offsetWidth || SIDE_WIDTH_DEFAULT,
+      set: (width, done) => {
+        this.layout.sideWidth = width === null ? null : clampSideWidth(width, available());
+        this.applyLayout();
+        if (done) this.saveLayout();
+      },
+      step: SIDE_WIDTH_STEP,
     });
   }
 
@@ -1649,6 +1626,7 @@ export class WritePanel implements HoverParent {
   ): void {
     const row = nav.createDiv({ cls: "inkswell-write__scene" });
     if (scene.path === this.selectedScene) row.addClass("is-active");
+    if (scene.inactive) row.addClass("is-inactive");
     if (scene.path) row.dataset.scenePath = scene.path;
     if (this.stream && scene.path === this.streamInView) row.addClass("is-inview");
     if (chapterLabel) {
@@ -2211,8 +2189,11 @@ export class WritePanel implements HoverParent {
       project.scenes.map((s, i) => ({ title: s.title, chapter: metas[i]?.chapter })),
       project.inkswell?.chapters
     );
-    const runAt = new Map<number, { id: string; title: string }>();
-    for (const r of runs) for (const i of r.indices) runAt.set(i, { id: r.id, title: r.title });
+    const runAt = new Map<number, { id: string; title: string; size: number }>();
+    for (const r of runs) {
+      const run = { id: r.id, title: r.title, size: r.indices.length };
+      for (const i of r.indices) runAt.set(i, run);
+    }
     const rows: StreamRow[] = [];
     project.scenes.forEach((s, i) => {
       const m = metas[i];
@@ -2225,6 +2206,7 @@ export class WritePanel implements HoverParent {
         plotlines: m.plotlines,
         characters: m.characters,
         status: m.status,
+        ...(s.inactive ? { archived: true } : {}),
       });
     });
     return rows;
@@ -2232,13 +2214,18 @@ export class WritePanel implements HoverParent {
 
   private streamSpecs(shown: StreamRow[]): StreamSceneSpec[] {
     const o = this.plugin.settings.listOverrides["scene.status"];
+    // An archived scene stays on the page, dimmed, under the field's own
+    // (possibly renamed) label: the page reads like the scene list (#83).
+    const archivedLabel =
+      inspectorFields(this.plugin.settings.listOverrides["scene.fields"]).find((f) => f.id === "inactive")
+        ?.label ?? t("scene.field.inactive");
+    const heads = chapterHeadings(shown);
     return shown.map((r, i) => ({
       path: r.path,
       title: r.title,
-      // A chapter heading where a chapter starts on the page (also mid-chapter
-      // when a filter left out its first scenes).
-      chapterHead: r.run && shown[i - 1]?.run?.id !== r.run.id ? r.run.title : null,
+      chapterHead: heads[i],
       status: r.status ? { id: r.status, label: statusLabel(r.status as SceneStatus, o) } : null,
+      archived: r.archived ? archivedLabel : null,
     }));
   }
 
@@ -2339,11 +2326,13 @@ export class WritePanel implements HoverParent {
       value.onchange = () => this.setStreamFilter({ field: filter.field, value: value.value });
     }
 
+    // Counts leave archived scenes out, though the page still shows them (#83).
+    const counted = (list: readonly StreamRow[]) => list.filter((r) => !r.archived).length;
     bar.createSpan({
       cls: "inkswell-stream__count",
       text: filter
-        ? t("stream.count.filtered", { shown: formatNumber(shown.length), total: formatNumber(rows.length) })
-        : tp("common.scenes", rows.length),
+        ? t("stream.count.filtered", { shown: formatNumber(counted(shown)), total: formatNumber(counted(rows)) })
+        : tp("common.scenes", counted(rows)),
     });
   }
 

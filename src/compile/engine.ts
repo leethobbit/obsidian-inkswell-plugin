@@ -18,7 +18,7 @@ import {
 import { t } from "../i18n";
 import type { MarkerSet } from "../lib/placeholders";
 import { Project, isMultiScene } from "../projects/types";
-import { chapterRuns } from "../outliner/outline";
+import { chapterRuns, countedRuns } from "../outliner/outline";
 import { readSceneMeta } from "../scenes/scene-meta";
 import { sanitizeSegment } from "../settings/folders";
 import { countWords } from "../lib/wordcount";
@@ -229,10 +229,16 @@ async function loadScenes(app: App, project: Project): Promise<CompileScene[]> {
     project.scenes.map((s, i) => ({ title: s.title, chapter: chapters[i] })),
     project.inkswell?.chapters
   );
-  const starts = new Set(runs.map((r) => r.indices[0]));
+  // Archived scenes never reach the manuscript. The runs are worked out on
+  // every scene first, so archiving a chapter's first scene moves its heading
+  // to the next one, and archiving the scene that anchors a chapter doesn't
+  // merge it into a same-named neighbour.
+  const archived = (i: number) => project.scenes[i].inactive === true;
+  const starts = new Set(countedRuns(runs, archived).map((r) => r.indices[0]));
 
   const out: CompileScene[] = [];
   for (const [i, scene] of project.scenes.entries()) {
+    if (archived(i)) continue;
     const file = files[i];
     if (!file) continue; // missing scene file — skip
     const contents = await app.vault.cachedRead(file);
