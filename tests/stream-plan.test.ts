@@ -7,6 +7,7 @@ import {
   StreamRow,
   applyFilter,
   calibrate,
+  chapterHeadings,
   chapterStep,
   chapterStops,
   estimateHeight,
@@ -15,7 +16,7 @@ import {
   rowMatches,
 } from "../src/lib/stream-plan";
 
-const ch = (id: string, title = id) => ({ id, title });
+const ch = (id: string, title = id, size = 3) => ({ id, title, size });
 const row = (path: string, over: Partial<StreamRow> = {}): StreamRow => ({
   path,
   title: path,
@@ -134,5 +135,27 @@ describe("height estimates", () => {
     expect(calibrate([])).toBeNull();
     expect(calibrate([{ chars: 0, px: 300 }])).toBeNull();
     expect(calibrate([{ chars: 1000, px: 400 }, { chars: 3000, px: 1200 }, { chars: 0, px: 50 }])).toBeCloseTo(0.4);
+  });
+});
+
+describe("chapterHeadings (#83: one-scene chapters)", () => {
+  it("heads each chapter where it starts on the page, on its own line", () => {
+    const heads = chapterHeadings(BOOK);
+    expect(heads.map((h) => h?.title ?? null)).toEqual(["Arrival", null, null, null, "Flood", null, "Arrival"]);
+    expect(heads[0]?.inline).toBe(false);
+  });
+
+  it("folds a one-scene chapter's name into the scene's title row", () => {
+    const rows = [row("p", { run: ch("c9", "Prologue", 1) }), row("x", { run: ch("c1", "One", 2) })];
+    expect(chapterHeadings(rows)).toEqual([
+      { title: "Prologue", inline: true },
+      { title: "One", inline: false },
+    ]);
+  });
+
+  it("goes by the chapter's size, not by how many of its scenes a filter shows", () => {
+    const shown = applyFilter(BOOK, { field: "pov", value: "corin" });
+    expect(shown.map((r) => r.path)).toEqual(["b2"]);
+    expect(chapterHeadings(shown)).toEqual([{ title: "Flood", inline: false }]);
   });
 });

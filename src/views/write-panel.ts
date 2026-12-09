@@ -109,6 +109,7 @@ import {
   StreamFilter,
   StreamRow,
   applyFilter,
+  chapterHeadings,
   chapterStep,
   chapterStops,
   filterOptions,
@@ -2182,8 +2183,11 @@ export class WritePanel implements HoverParent {
       project.scenes.map((s, i) => ({ title: s.title, chapter: metas[i]?.chapter })),
       project.inkswell?.chapters
     );
-    const runAt = new Map<number, { id: string; title: string }>();
-    for (const r of runs) for (const i of r.indices) runAt.set(i, { id: r.id, title: r.title });
+    const runAt = new Map<number, { id: string; title: string; size: number }>();
+    for (const r of runs) {
+      const run = { id: r.id, title: r.title, size: r.indices.length };
+      for (const i of r.indices) runAt.set(i, run);
+    }
     const rows: StreamRow[] = [];
     project.scenes.forEach((s, i) => {
       const m = metas[i];
@@ -2209,12 +2213,11 @@ export class WritePanel implements HoverParent {
     const archivedLabel =
       inspectorFields(this.plugin.settings.listOverrides["scene.fields"]).find((f) => f.id === "inactive")
         ?.label ?? t("scene.field.inactive");
+    const heads = chapterHeadings(shown);
     return shown.map((r, i) => ({
       path: r.path,
       title: r.title,
-      // A chapter heading where a chapter starts on the page (also mid-chapter
-      // when a filter left out its first scenes).
-      chapterHead: r.run && shown[i - 1]?.run?.id !== r.run.id ? r.run.title : null,
+      chapterHead: heads[i],
       status: r.status ? { id: r.status, label: statusLabel(r.status as SceneStatus, o) } : null,
       archived: r.archived ? archivedLabel : null,
     }));

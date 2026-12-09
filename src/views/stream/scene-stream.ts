@@ -25,7 +25,7 @@ import { App, EventRef, TAbstractFile, TFile } from "obsidian";
 import { splitFrontmatter } from "../../lib/frontmatter";
 import { t, tp } from "../../i18n";
 import { MarkerSet } from "../../lib/placeholders";
-import { DEFAULT_PX_PER_CHAR, calibrate, estimateHeight } from "../../lib/stream-plan";
+import { ChapterHeading, DEFAULT_PX_PER_CHAR, calibrate, estimateHeight } from "../../lib/stream-plan";
 import { countWords } from "../../lib/wordcount";
 import { StaticScene, renderStaticScene } from "./static-scene";
 
@@ -33,8 +33,8 @@ import { StaticScene, renderStaticScene } from "./static-scene";
 export interface StreamSceneSpec {
   path: string;
   title: string;
-  /** Chapter title to show above this scene, when it opens a chapter here. */
-  chapterHead: string | null;
+  /** The chapter heading, when this scene opens a chapter here. */
+  chapterHead: ChapterHeading | null;
   /** Status chip, if the scene has one. */
   status: { id: string; label: string } | null;
   /** The archived field's label when the scene is archived (it's drawn dimmed
@@ -302,11 +302,17 @@ export class SceneStream {
   /** The chapter heading (when this scene opens one) and the scene's title row. */
   private renderTop(s: Section): void {
     s.top.empty();
-    if (s.spec.chapterHead) {
-      s.top.createDiv({ cls: "inkswell-stream__chapter", text: s.spec.chapterHead });
+    const chapter = s.spec.chapterHead;
+    if (chapter && !chapter.inline) {
+      s.top.createDiv({ cls: "inkswell-stream__chapter", text: chapter.title });
     }
     s.el.toggleClass("is-archived", s.spec.archived !== null);
     const head = s.top.createDiv({ cls: "inkswell-stream__head" });
+    // A one-scene chapter: its name leads the title row, as in the scene list.
+    if (chapter?.inline) {
+      head.addClass("is-chapter");
+      head.createSpan({ cls: "inkswell-stream__headchapter", text: chapter.title });
+    }
     head.createSpan({ cls: "inkswell-stream__title", text: s.spec.title });
     if (s.spec.status) {
       head.createSpan({
@@ -584,7 +590,8 @@ export class SceneStream {
 function sameSpec(a: StreamSceneSpec, b: StreamSceneSpec): boolean {
   return (
     a.title === b.title &&
-    a.chapterHead === b.chapterHead &&
+    a.chapterHead?.title === b.chapterHead?.title &&
+    a.chapterHead?.inline === b.chapterHead?.inline &&
     a.status?.id === b.status?.id &&
     a.status?.label === b.status?.label &&
     a.archived === b.archived

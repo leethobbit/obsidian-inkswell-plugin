@@ -2177,6 +2177,22 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 .inkswell-stream__title {
   font-weight: var(--font-semibold);
 }
+/* A one-scene chapter: its name leads the scene's title row (#83), which keeps
+   the chapter break, the space above and the rule below. */
+.inkswell-stream__head.is-chapter {
+  margin-top: var(--size-4-8);
+  padding-bottom: var(--size-4-1);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.inkswell-stream__headchapter {
+  color: var(--text-normal);
+  font-size: var(--font-ui-medium);
+  font-weight: var(--font-semibold);
+}
+.inkswell-stream__headchapter::after {
+  content: " ·";
+  color: var(--text-muted);
+}
 .inkswell-stream__head:hover .inkswell-stream__title {
   color: var(--text-normal);
 }
