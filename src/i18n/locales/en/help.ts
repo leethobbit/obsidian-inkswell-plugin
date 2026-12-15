@@ -63,6 +63,7 @@ export const help = {
   // --- Topic: codex ---
   "help.codex.title": "How the codex works",
   "help.codex.intro": "Your story bible: characters, locations, factions, items, events, and concepts, each with a structured profile that auto-saves to the note's frontmatter.",
+  "help.codex.existing": "Already keep notes on your characters or places? Leave them where they are: right-click a note (long-press on mobile) and choose “Add to Codex as…”, or run “Add current note to Codex”. Inkswell only adds the codex property. Creating an entry with a name you already have a note for asks whether to use that note instead of making a second one.",
   "help.codex.scopeIntro": "Every entry has a scope that controls where it shows up:",
   "help.codex.scope.global": "Global (default) — available in every project.",
   "help.codex.scope.project": "Project — set codex-project on the note; only that book sees it. Under Scope, click Change…, choose Books and tick the books to share an entry between some books of a series without making it series-wide.",

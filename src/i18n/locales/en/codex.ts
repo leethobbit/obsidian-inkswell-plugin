@@ -88,11 +88,11 @@ export const codex = {
   "codex.new.failed": "Couldn't create the {type}.",
   "codex.empty.typeInScope": "No {types} in scope. Create one, or switch to “All projects”.",
   "codex.empty.typeArchived": "No {types} outside archived books. Pick “Include archived” to see theirs.",
-  "codex.empty.typeNone": "No {types} yet. Create one above.",
+  "codex.empty.typeNone": "No {types} yet. Create one above, or use a note you already have: choose “Add to Codex as…” in its file menu.",
   "codex.empty.noMatch": "No matching codex entries.",
   "codex.empty.inScope": "No codex entries in scope. Create one, or switch to “All projects”.",
   "codex.empty.archived": "Every codex entry belongs to an archived book. Pick “Include archived” to see them.",
-  "codex.empty.none": "No codex entries yet. Create one above.",
+  "codex.empty.none": "No codex entries yet. Create one above, or use a note you already have: choose “Add to Codex as…” in its file menu.",
   "codex.group.heading": "{types} ({count})",
   "codex.group.uncategorized": "Uncategorized ({count})",
   "codex.place.show": "Show places inside {name}",
@@ -214,6 +214,18 @@ export const codex = {
   "codex.quick.matches": "Matches the existing entry “{name}” ({type}) — the link will point there.",
   "codex.quick.link": "Link",
   "codex.quick.chooseType": "Choose a Codex type.",
+
+  // --- Using a note the writer already has (adopt-io.ts) ---
+  "codex.adopt.title": "You already have a note called “{name}”",
+  "codex.adopt.body": "Use it as the {type} entry? Inkswell adds the codex property to it and leaves the rest of the note as it is.",
+  "codex.adopt.newWarning": "A new note would be a second “{name}”, and links to that name could open either one.",
+  "codex.adopt.use": "Use this note",
+  "codex.adopt.createNew": "Create a new note",
+  "codex.adopt.menu": "Add to Codex as…",
+  "codex.adopt.command": "Add current note to Codex",
+  "codex.adopt.pickType": "Add “{name}” to the Codex as…",
+  "codex.adopt.already": "“{name}” is already in the Codex.",
+  "codex.adopt.done": "Added “{name}” to the Codex ({type}).",
 
   // --- Scope dialog (scope-modal.ts) ---
   "codex.scope.modal.title": "Scope: {name}",

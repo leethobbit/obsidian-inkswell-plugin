@@ -378,6 +378,30 @@ export function resolveEntityImage(
 }
 
 /**
+ * Make a note the writer already has into a codex entry: frontmatter only —
+ * `codex` and the scope keys are added, the body and every other property are
+ * left exactly as they were. Returns false (and writes nothing) when the note
+ * is already an entry, whatever its type: an existing `codex` value is the
+ * writer's, never overwritten. Callers check `isAdoptable` first (adopt.ts).
+ */
+export async function adoptEntity(
+  app: App,
+  file: TFile,
+  category: CodexCategory,
+  scope: EntityScope = {}
+): Promise<boolean> {
+  let adopted = false;
+  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+    const cur = fm["codex"];
+    if (typeof cur === "string" && cur.trim()) return;
+    fm["codex"] = category;
+    applyScopeToFrontmatter(fm, scope);
+    adopted = true;
+  });
+  return adopted;
+}
+
+/**
  * The ONE "new entry for the active project" pipeline, shared by the Codex
  * panel's New button and Quick Codex in the Write editor: the entry inherits
  * the active project's scope (its series, else the book itself; global with no

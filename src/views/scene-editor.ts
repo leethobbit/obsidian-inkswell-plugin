@@ -18,7 +18,8 @@ import {
   CompletionResult,
   autocompletion,
 } from "@codemirror/autocomplete";
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, historyKeymap } from "@codemirror/commands";
+import { historyExtension } from "./undo-history";
 import {
   Compartment,
   EditorSelection,
@@ -563,6 +564,14 @@ export interface SceneEditorOptions {
    * doesn't recenter.
    */
   restore?: (docLength: number) => EditorRestore | null;
+  /**
+   * The undo history to start with (`undoHistoryOf` on an earlier
+   * editor for this scene), asked for with the new document's text. Return it
+   * only if it was recorded on exactly that text — undo steps are changes to
+   * one document (#86). Asked even when `restore` isn't (a jump to a search
+   * hit still keeps the scene's undo).
+   */
+  undoHistory?: (text: string) => unknown;
 }
 
 /** A selection and scroll position to create the editor with. */
@@ -617,6 +626,7 @@ export function createSceneEditor(opts: SceneEditorOptions): EditorView {
   // the editor's own (a CRLF in the file is one character here, gotcha 10).
   const doc = Text.of(opts.doc.split(/\r\n?|\n/));
   const restore = opts.restore?.(doc.length) ?? null;
+  const kept = opts.undoHistory?.(doc.toString()) ?? null;
   return new EditorView({
     parent: opts.parent,
     scrollTo: restore?.scrollTo,
@@ -624,7 +634,7 @@ export function createSceneEditor(opts: SceneEditorOptions): EditorView {
       doc,
       selection: restore ? EditorSelection.single(restore.anchor, restore.head) : undefined,
       extensions: [
-        history(),
+        historyExtension(kept),
         // Editor-local shortcuts (see EDITOR_SHORTCUTS — the Write panel binds
         // the same table as an Obsidian Scope). Listed first so they win.
         keymap.of(

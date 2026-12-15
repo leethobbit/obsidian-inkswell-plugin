@@ -25,7 +25,6 @@ import { canvasesLinkingTo, nearMatch, noteLinks } from "./linked-files-io";
 import {
   BookAppearances,
   appearancesForEntity,
-  createEntityForProject,
   createPlaceInside,
   getCodexEntities,
   resolveEntityImage,
@@ -33,6 +32,7 @@ import {
   updateEntityProjects,
   writeEntityScope,
 } from "./codex-store";
+import { createOrAdoptEntity } from "./adopt-io";
 import { codexSearchMatch, isPinnedIn, pinnedFirst, withPin, withoutPin } from "./codex-list";
 import { awaitCacheUpdate } from "./codex-template-io";
 import { PLACE_CATEGORY, buildPlaceTree, placeDescendants, placePath, placesInside } from "./places";
@@ -246,9 +246,10 @@ export class CodexPanel {
       });
       if (!name) return;
       // The same pipeline Quick Codex (Write editor) uses — scope, folder
-      // (the story's, never a draft copy's), and template resolution live there.
+      // (the story's, never a draft copy's), template resolution, and the
+      // "you already have a note called that" question live there.
       const file = await tryFileOp(
-        () => createEntityForProject(this.app, this.plugin.settings, projects, active, def, name),
+        () => createOrAdoptEntity(this.app, this.plugin.settings, projects, active, def, name),
         t("codex.new.failed", { type: categoryDisplayLabel(def) })
       );
       if (file) {

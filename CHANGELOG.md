@@ -10,6 +10,17 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-14
+
+The Codex now works with the notes you already have. If you create an entry with the name of a note in your vault, Inkswell asks whether to use that note instead of making a nearly empty copy, and any note can join the Codex from its file menu without moving. Also fixed: undo now still works after you switch scenes.
+
+### Added
+- **Add a note you already have to the Codex.** Right-click any note (long-press on mobile) and choose **Add to Codex as…**, or run **Add current note to Codex**, then pick its type. Inkswell adds the `codex` property and the open book's scope to the note and changes nothing else: the note stays in your own folder. The empty Codex and Help now say so.
+
+### Fixed
+- **Undo works after you switch scenes** ([#86](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/86)). Write forgot a scene's undo history as soon as you opened another scene or left Write, so a cut or a deletion couldn't be taken back once you had looked elsewhere, with Ctrl/Cmd-Z or Edit → Undo. Each scene now keeps its history while Inkswell is open. If the scene was changed somewhere else in the meantime (in a normal tab, or by sync), its history starts fresh, because the old steps no longer fit the text.
+- **New Codex entries no longer duplicate your own notes.** Creating an entry (Codex → New or Quick Codex) with the name of a note you already have, such as `People/Anna.md`, made a second, nearly empty `Anna` in the Codex folder, and links to "Anna" could then open either one. Now Inkswell asks: **Use this note** turns your note into the entry where it is, or **Create a new note** makes the second one anyway. Notes Inkswell already uses for something else (scenes, index and plan notes, templates) are never offered.
+
 ## [1.27.0] - 2026-12-09
 
 Archived scenes now really stay out of your book: out of the compiled manuscript and out of every word and scene count. Also new: drag Home's scene details and the Codex entry pane wider, move a to-do marker you've dealt with out of the prose and into the revision log, and one-scene chapters read on a single line in the stream. If you've archived scenes, your totals may drop after this update; the new numbers are the right ones.
@@ -567,7 +578,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.0...HEAD
+[1.28.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...1.28.0
 [1.27.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.3...1.27.0
 [1.26.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.2...1.26.3
 [1.26.2]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.1...1.26.2

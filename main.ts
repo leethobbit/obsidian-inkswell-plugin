@@ -51,7 +51,9 @@ import { sortProjectByChapter } from "./src/outliner/sort-actions";
 import { RevisionModal } from "./src/revisions/revision-modal";
 import { FeatureId, featureEnabled } from "./src/features";
 import { getCodexEntities } from "./src/codex/codex-store";
+import { addNoteToCodex, canAdoptNote } from "./src/codex/adopt-io";
 import {
+  allCategories,
   builtinCategories,
   normalizeCategoryOverrides,
   normalizeCustomCategories,
@@ -264,6 +266,20 @@ export default class InkswellPlugin extends Plugin {
     this.registerEvent(
       this.app.workspace.on("quit", (tasks) => {
         tasks.add(() => this.flushAllPending());
+      })
+    );
+
+    // "Add to Codex as…" on a note the writer already has: membership is the
+    // `codex` property, so the note stays where it is (Reddit, 2026-12).
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file) => {
+        if (!(file instanceof TFile) || !this.canAddToCodex(file)) return;
+        menu.addItem((item) =>
+          item
+            .setTitle(t("codex.adopt.menu"))
+            .setIcon("book-marked")
+            .onClick(() => void this.addToCodex(file))
+        );
       })
     );
 
@@ -774,6 +790,30 @@ export default class InkswellPlugin extends Plugin {
       name: t("app.command.quickCapture"),
       callback: () => void this.quickCaptureIdea(),
     });
+    this.addCommand({
+      id: "add-note-to-codex",
+      name: t("codex.adopt.command"),
+      checkCallback: (checking) => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file || !this.canAddToCodex(file)) return false;
+        if (!checking) void this.addToCodex(file);
+        return true;
+      },
+    });
+  }
+
+  /** Whether "Add to Codex as…" applies to `file` (src/codex/adopt.ts decides). */
+  private canAddToCodex(file: TFile): boolean {
+    return canAdoptNote(this.app, this.settings, this.store.getProjects(), file);
+  }
+
+  /** Turn a note the writer already has into a codex entry, in place. */
+  private addToCodex(file: TFile): Promise<void> {
+    const s = this.settings;
+    const path = this.activeProject.get();
+    const active = path ? this.store.getProject(path) ?? null : null;
+    const categories = allCategories(s.customCategories, s.categoryOverrides);
+    return addNoteToCodex(this.app, s, this.store.getProjects(), active, categories, file);
   }
 
   /** The project whose index or a scene matches a vault path. */
