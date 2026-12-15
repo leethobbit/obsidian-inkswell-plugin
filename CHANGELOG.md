@@ -10,6 +10,10 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-14
+
+The Codex now works with the notes you already have. If you create an entry with the name of a note in your vault, Inkswell asks whether to use that note instead of making a nearly empty copy, and any note can join the Codex from its file menu without moving. Also fixed: undo now still works after you switch scenes.
+
 ### Added
 - **Add a note you already have to the Codex.** Right-click any note (long-press on mobile) and choose **Add to Codex as…**, or run **Add current note to Codex**, then pick its type. Inkswell adds the `codex` property and the open book's scope to the note and changes nothing else: the note stays in your own folder. The empty Codex and Help now say so.
 
@@ -574,7 +578,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.0...HEAD
+[1.28.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...1.28.0
 [1.27.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.3...1.27.0
 [1.26.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.2...1.26.3
 [1.26.2]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.1...1.26.2
