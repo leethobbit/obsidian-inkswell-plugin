@@ -87,6 +87,7 @@ import {
   refreshMilestones,
   setTypewriter,
 } from "./scene-editor";
+import { undoHistoryOf } from "./undo-history";
 import { MarkKind } from "../lib/inline-format";
 import {
   MarkerDef,
@@ -445,9 +446,13 @@ export class WritePanel implements HoverParent {
   private rememberPlace(resume: "leaving" | "rebuild" | "handoff"): void {
     const view = this.editor;
     const path = this.session?.file.path ?? this.currentFile?.path;
+    if (!view || !path) return;
+    // The undo history (#86) lives in the state, which a detached editor still
+    // reports truly: keep it whatever the DOM is doing.
+    this.places.rememberUndo(path, view.state.doc.toString(), undoHistoryOf(view.state));
     // An editor already off the page reports no scroll and no focus: keep what
     // notePlace() recorded while it was still there.
-    if (!view || !path || !view.dom.isConnected) return;
+    if (!view.dom.isConnected) return;
     const sel = view.state.selection.main;
     this.places.remember(path, {
       anchor: sel.anchor,
@@ -1809,6 +1814,9 @@ export class WritePanel implements HoverParent {
         parent: host,
         doc: session.loadedBody,
         restore,
+        // The scene's undo history from its last editor, if the text on disk
+        // is still exactly what that editor held (#86).
+        undoHistory: (text) => this.places.recallUndo(file.path, text),
         onChange: () => this.onEditorChange(),
         onFocus: () => this.pushHotkeys(),
         onBlur: () => {

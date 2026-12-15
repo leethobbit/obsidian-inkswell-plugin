@@ -14,6 +14,7 @@ time the version bump renames that section to the new version and date.
 - **Add a note you already have to the Codex.** Right-click any note (long-press on mobile) and choose **Add to Codex as…**, or run **Add current note to Codex**, then pick its type. Inkswell adds the `codex` property and the open book's scope to the note and changes nothing else: the note stays in your own folder. The empty Codex and Help now say so.
 
 ### Fixed
+- **Undo works after you switch scenes** ([#86](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/86)). Write forgot a scene's undo history as soon as you opened another scene or left Write, so a cut or a deletion couldn't be taken back once you had looked elsewhere, with Ctrl/Cmd-Z or Edit → Undo. Each scene now keeps its history while Inkswell is open. If the scene was changed somewhere else in the meantime (in a normal tab, or by sync), its history starts fresh, because the old steps no longer fit the text.
 - **New Codex entries no longer duplicate your own notes.** Creating an entry (Codex → New or Quick Codex) with the name of a note you already have, such as `People/Anna.md`, made a second, nearly empty `Anna` in the Codex folder, and links to "Anna" could then open either one. Now Inkswell asks: **Use this note** turns your note into the entry where it is, or **Create a new note** makes the second one anyway. Notes Inkswell already uses for something else (scenes, index and plan notes, templates) are never offered.
 
 ## [1.27.0] - 2026-12-09
