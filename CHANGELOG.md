@@ -10,6 +10,12 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Added
+- **Add a note you already have to the Codex.** Right-click any note (long-press on mobile) and choose **Add to Codex as…**, or run **Add current note to Codex**, then pick its type. Inkswell adds the `codex` property and the open book's scope to the note and changes nothing else: the note stays in your own folder. The empty Codex and Help now say so.
+
+### Fixed
+- **New Codex entries no longer duplicate your own notes.** Creating an entry (Codex → New or Quick Codex) with the name of a note you already have, such as `People/Anna.md`, made a second, nearly empty `Anna` in the Codex folder, and links to "Anna" could then open either one. Now Inkswell asks: **Use this note** turns your note into the entry where it is, or **Create a new note** makes the second one anyway. Notes Inkswell already uses for something else (scenes, index and plan notes, templates) are never offered.
+
 ## [1.27.0] - 2026-12-09
 
 Archived scenes now really stay out of your book: out of the compiled manuscript and out of every word and scene count. Also new: drag Home's scene details and the Codex entry pane wider, move a to-do marker you've dealt with out of the prose and into the revision log, and one-scene chapters read on a single line in the stream. If you've archived scenes, your totals may drop after this update; the new numbers are the right ones.

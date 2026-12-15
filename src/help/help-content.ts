@@ -140,6 +140,7 @@ export const HINTS: Record<string, HintEntry> = {
     titleKey: "help.codex.title",
     body: (el) => {
       p(el, "help.codex.intro");
+      p(el, "help.codex.existing");
       p(el, "help.codex.scopeIntro");
       steps(el, ["help.codex.scope.global", "help.codex.scope.project", "help.codex.scope.series"]);
       p(el, "help.codex.pins");

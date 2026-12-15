@@ -74,6 +74,7 @@ Obsidian plugin conventions (toolchain, Vault API rules, deferred views, mobile,
 | Add a sidebar companion | A `COMPANIONS` row + a `CompanionView` subclass (`companionId()` method) + `registerView` in main.ts; never an editor, never work per keystroke |
 | Add an action on the Write editor's text | An item in `WritePanel.openEditorMenu` (right-click, and the toolbar's ⋯ button on touch) + a `checkCallback` command via `InkswellView`. The toolbar's Insert control is to-do markers ONLY; navigation never goes on it |
 | Show something beside the Write editor | A `RightPanel` in `WritePanel.rightPanels` + a `SIDE_PANELS` row (same `id`). If a companion shows it too, write the body once against `ReferenceHost` and host it in both — never a second renderer |
+| Create a codex entry from the UI | `createOrAdoptEntity` (`src/codex/adopt-io.ts`): it asks before duplicating a note the writer already has. Never call `createEntityForProject` from a UI path. Rules for which notes may be adopted: `isAdoptable` (`src/codex/adopt.ts`) |
 | Show a Codex entry briefly | `plugin.peek.show(entity, rect, {entities, sticky})`; entities from `entitiesForScene` (scoped); chips use `attachChipPeek` |
 | Add or change UI text | Key in `src/i18n/locales/en/<area>.ts` + `t("key")` / `tp("base", n)`; never for text that lands in the vault. Find misses: `node scripts/find-ui-literals.mjs <path>` |
 

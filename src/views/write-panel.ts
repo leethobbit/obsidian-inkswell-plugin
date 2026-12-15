@@ -29,7 +29,8 @@ import {
   TFile,
   setIcon,
 } from "obsidian";
-import { createEntityForProject, getCodexEntities } from "../codex/codex-store";
+import { createOrAdoptEntity } from "../codex/adopt-io";
+import { getCodexEntities } from "../codex/codex-store";
 import { isPinnedIn } from "../codex/codex-list";
 import {
   defaultScopeForProject,
@@ -702,8 +703,9 @@ export class WritePanel implements HoverParent {
   /**
    * Quick Codex: turn the selection (or the word at the cursor) into a codex
    * entry and replace it with a wikilink. The creation pipeline is the Codex
-   * panel's (`createEntityForProject`), so scope/folder/template rules are
-   * identical. Positions are captured up front and re-located on submit — the
+   * panel's (`createOrAdoptEntity`), so scope/folder/template rules and the
+   * offer to use a note the writer already has are identical. Positions are
+   * captured up front and re-located on submit — the
    * document can move while the dialog is open (autosave reload, sync reseed)
    * — and a rebuilt editor means the link is NOT inserted (we say so) rather
    * than landing in the wrong place.
@@ -821,7 +823,7 @@ export class WritePanel implements HoverParent {
           target = f instanceof TFile ? f : null;
         } else {
           target = await tryFileOp(
-            () => createEntityForProject(this.app, s, projects, active, def, name),
+            () => createOrAdoptEntity(this.app, s, projects, active, def, name),
             t("write.codex.createFailed", { category: categoryDisplayLabel(def) })
           );
         }

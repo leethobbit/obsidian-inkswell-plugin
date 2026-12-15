@@ -152,7 +152,9 @@ If you end up with one file per chapter, put them in a folder in your vault and 
 
 ### Bringing in your worldbuilding notes
 
-Any note becomes a Codex entry when you add a `codex` property set to its type: `character`, `location`, `world`, `faction`, `item`, `event`, or `concept`. An entry without a scope shows up in every book. To tie it to a book or a series, open it in the Codex panel and use **Scope → Change…**.
+Keep your notes where they are. Right-click a note (long-press on mobile) and choose **Add to Codex as…**, or run **Add current note to Codex**, then pick its type. Inkswell adds a `codex` property to the note and tags it for the open book (or its series), and changes nothing else. You can also add the property yourself: `codex` set to `character`, `location`, `world`, `faction`, `item`, `event`, or `concept`. An entry without a scope shows up in every book. To change where an entry shows up, open it in the Codex panel and use **Scope → Change…**.
+
+If you create an entry with the name of a note you already have, Inkswell asks whether to use that note instead of making a second one.
 
 ## Try it: the sample vault
 
