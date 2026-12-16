@@ -9,7 +9,7 @@ Obsidian plugin conventions (toolchain, Vault API rules, deferred views, mobile,
 ## Commands
 | Task | Command |
 |------|---------|
-| Seed test vault | `npm run dev-vault:reset` (copy the pristine sample vault into the git-ignored `examples/dev-vault/`); `npm run dev-vault:big-books` adds two ~200k-word books for scale testing (`-- --remove` drops them; then run Obsidian's *Reload app without saving*, its watcher misses bulk adds) |
+| Seed test vault | `npm run dev-vault:reset` (copy the pristine sample vault into the git-ignored `examples/dev-vault/`); `npm run dev-vault:big-books` adds two ~200k-word books for scale testing, `npm run dev-vault:big-serial` two serials (600 chapters / ~1M words, 1,500 CJK chapters / ~3.2M) (`-- --remove` drops a set; then run Obsidian's *Reload app without saving*, its watcher misses bulk adds) |
 | Dev (watch build) | `npm run dev` (auto-deploys to the dev scratch vault on each rebuild) |
 | Production build | `npm run build` (`tsc -noEmit` then esbuild; auto-deploys to the dev scratch vault) |
 | Refresh demo binaries | `npm run build:sample` (deploys into the committed `examples/sample-vault/` for packaging) |
