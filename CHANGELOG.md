@@ -10,6 +10,10 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.28.1] - 2026-12-16
+
+Write no longer stops saving when another device sends back an older copy of the scene you're writing. It puts your newer text back and keeps saving.
+
 ### Fixed
 - **Writing on two devices no longer stops Write from saving** ([#88](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/88)). When another device sent back an older copy of the scene you were writing (for example a plugin there that updates a date in every note sync delivers), Write treated it as someone else's edit. If you had unsaved words, it showed its conflict banner and saved nothing until you chose a version, so everything typed after that reached the disk only when you left the scene, and then as a file in "Inkswell conflicts". With nothing unsaved, it quietly loaded the older copy over your newest words. Now Write recognizes an older copy of text it already saved, puts your newer text back, keeps saving, and tells you once. Real edits from another device are handled as before.
 - **The conflict banner says Inkswell has stopped saving the scene**, and the notice saying your words were moved to "Inkswell conflicts" now stays until you close it.
@@ -582,7 +586,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.1...HEAD
+[1.28.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.0...1.28.1
 [1.28.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...1.28.0
 [1.27.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.3...1.27.0
 [1.26.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.2...1.26.3
