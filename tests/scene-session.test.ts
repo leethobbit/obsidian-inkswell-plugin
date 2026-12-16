@@ -9,7 +9,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { SceneSession, SessionState } from "../src/views/scene-session";
 import { CONFLICT_FOLDER } from "../src/lib/conflict-backup";
 import { toLf } from "../src/lib/line-endings";
-import { capturedNotices } from "./fakes/obsidian";
+import { capturedNotices, stickyNotices } from "./fakes/obsidian";
 import { FakeApp, flushAsync } from "./fakes/fake-app";
 
 const SCENE_PATH = "Books/My Novel/Scenes/Alpha.md";
@@ -67,6 +67,7 @@ describe("SceneSession", () => {
   beforeEach(() => {
     app = new FakeApp({ [SCENE_PATH]: SCENE });
     capturedNotices.length = 0;
+    stickyNotices.length = 0;
   });
 
   it("saves the edited body and preserves frontmatter byte-for-byte", async () => {
@@ -266,6 +267,8 @@ describe("SceneSession", () => {
     expect(backups).toHaveLength(1);
     expect(app.vault.raw(backups[0])).toContain("Words typed into a doomed scene.");
     expect(capturedNotices.some((n) => n.includes("backed up to"))).toBe(true);
+    // Words moved out of the scene: the notice stays until closed (#88).
+    expect(stickyNotices.some((n) => n.includes("backed up to"))).toBe(true);
   });
 
   /** A conflict whose editor text the panel is about to destroy. */
@@ -289,6 +292,7 @@ describe("SceneSession", () => {
     expect(backups).toHaveLength(1);
     expect(app.vault.raw(backups[0])).toContain("My unsaved words.");
     expect(capturedNotices.some((n) => n.includes("kept the disk version") && n.includes(backups[0]))).toBe(true);
+    expect(stickyNotices.some((n) => n.includes("kept the disk version"))).toBe(true);
   });
 
   it("a conflict found by the teardown write itself is backed up too", async () => {
@@ -407,5 +411,162 @@ describe("SceneSession — Windows line endings", () => {
     h.setDoc("First line.\nMy edit.\n");
     expect(await h.session.save()).toBe("conflict");
     expect(bodyOf(app, CRLF_PATH)).toBe("Someone else's words.\r\n");
+  });
+
+  it("an older copy of our own text with OTHER endings is still recognized (#88)", async () => {
+    const h = await makeCmSession();
+    h.setDoc("First line.\nSecond line, edited.\n");
+    expect(await h.session.save()).toBe("saved");
+    // Another device re-saved the pre-edit text with "\n" endings.
+    await app.vault.modify(app.file(CRLF_PATH) as never, "---\nstatus: draft\n---\nFirst line.\nSecond line.\n");
+    await h.session.handleExternalModify();
+    expect(h.session.state).toBe("clean");
+    expect(h.reloads).toEqual([]);
+    expect(bodyOf(app, CRLF_PATH)).toBe("First line.\r\nSecond line, edited.\r\n"); // ours, in our endings
+  });
+});
+
+/**
+ * Contract 6 (#88): an older copy of the session's OWN text is not someone
+ * else's edit. The reported case: a plugin on the desktop re-stamped a date in
+ * every note Sync delivered, so the iPad kept getting copies of its scene a
+ * few saves old (Obsidian Sync's "Create conflict file" option puts the remote
+ * copy in the original file). Each one stopped all saving behind a conflict
+ * banner, or, with nothing unsaved, silently reloaded over the newest words.
+ */
+describe("SceneSession — an older copy of its own text comes back (#88)", () => {
+  let app: FakeApp;
+  /** What the other device sends: an older body under a freshly stamped date. */
+  const stamped = (body: string): string => `---\nstatus: draft\npov: Mara\nupdated: 2026-12-15T15:01\n---\n${body}`;
+
+  beforeEach(() => {
+    app = new FakeApp({ [SCENE_PATH]: SCENE });
+    capturedNotices.length = 0;
+    stickyNotices.length = 0;
+  });
+
+  const olderCopyNotices = (): string[] => capturedNotices.filter((n) => n.includes("older copy"));
+
+  /** A session that has saved two versions of the scene. */
+  async function writing(): Promise<Harness> {
+    const h = await makeSession(app);
+    h.setDoc("First version.\n");
+    expect(await h.session.save()).toBe("saved");
+    h.setDoc("First version.\nSecond version.\n");
+    expect(await h.session.save()).toBe("saved");
+    return h;
+  }
+
+  it("mid-typing: puts the newer text back instead of raising a conflict", async () => {
+    const h = await writing();
+    h.setDoc("First version.\nSecond version.\nStill typing"); // unsaved
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\n"));
+    await h.session.handleExternalModify();
+
+    expect(h.session.state).toBe("clean");
+    expect(h.reloads).toEqual([]); // the editor never moved
+    expect(bodyOf(app)).toBe("First version.\nSecond version.\nStill typing");
+    expect(app.vault.raw(SCENE_PATH)).toContain("updated: 2026-12-15T15:01"); // their frontmatter kept
+    expect(backupPaths(app)).toEqual([]); // nothing displaced, nothing to back up
+    expect(olderCopyNotices()).toHaveLength(1);
+  });
+
+  it("saving keeps working afterwards (no stall)", async () => {
+    const h = await writing();
+    h.setDoc("First version.\nSecond version.\nThird"); // typing when the copy lands
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\n"));
+    await h.session.handleExternalModify();
+    h.setDoc("First version.\nSecond version.\nThird version.\n");
+    h.session.noteChange(); // keystrokes still arm the autosave…
+    expect(h.session.state).toBe("dirty");
+    expect(await h.session.save()).toBe("saved"); // …and saves still land
+    expect(bodyOf(app)).toBe("First version.\nSecond version.\nThird version.\n");
+  });
+
+  it("nothing unsaved: does NOT reload the older copy over the newest words", async () => {
+    const h = await writing();
+    // Even the text the session opened with counts, once it was written past.
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("The lamplighter came at dusk.\n"));
+    await h.session.handleExternalModify();
+
+    expect(h.reloads).toEqual([]);
+    expect(h.session.state).toBe("clean");
+    expect(bodyOf(app)).toBe("First version.\nSecond version.\n");
+  });
+
+  it("a save that runs before the modify event is handled writes over the older copy", async () => {
+    const h = await writing();
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\n"));
+    h.setDoc("First version.\nSecond version.\nThird version.\n");
+    expect(await h.session.save()).toBe("saved"); // no handleExternalModify first
+    expect(bodyOf(app)).toBe("First version.\nSecond version.\nThird version.\n");
+    expect(app.vault.raw(SCENE_PATH)).toContain("updated: 2026-12-15T15:01");
+  });
+
+  it("leaving the scene writes over the older copy too: no conflict backup", async () => {
+    const h = await writing();
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\n"));
+    h.setDoc("First version.\nSecond version.\nLast words before leaving.\n");
+    const flushed = h.session.flush();
+    h.setDoc(null);
+    expect(await flushed).toBe("saved");
+    expect(bodyOf(app)).toBe("First version.\nSecond version.\nLast words before leaving.\n");
+    expect(backupPaths(app)).toEqual([]);
+  });
+
+  it("says so once per session, not on every sync round", async () => {
+    const h = await writing();
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\n"));
+    await h.session.handleExternalModify();
+    h.setDoc("First version.\nSecond version.\nThird version.\n");
+    await h.session.save();
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\nSecond version.\n"));
+    await h.session.handleExternalModify();
+    expect(bodyOf(app)).toBe("First version.\nSecond version.\nThird version.\n");
+    expect(olderCopyNotices()).toHaveLength(1);
+  });
+
+  it("another device undoing ITS OWN change still reloads (nothing of ours was written past)", async () => {
+    const h = await makeSession(app);
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("The lamplighter came at dusk.\nTheir new line.\n"));
+    await h.session.handleExternalModify();
+    expect(h.reloads).toHaveLength(1);
+    // They undo it: the file goes back to the text this session opened with.
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("The lamplighter came at dusk.\n"));
+    await h.session.handleExternalModify();
+    expect(h.reloads).toEqual(["The lamplighter came at dusk.\nTheir new line.\n", "The lamplighter came at dusk.\n"]);
+    expect(bodyOf(app)).toBe("The lamplighter came at dusk.\n");
+    expect(olderCopyNotices()).toEqual([]);
+  });
+
+  it("…including an undo back to a version we wrote, when their edit came after it", async () => {
+    const h = await writing();
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\nSecond version.\nTheir line.\n"));
+    await h.session.handleExternalModify(); // clean editor: reloads theirs
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\nSecond version.\n"));
+    await h.session.handleExternalModify(); // their undo
+    expect(h.reloads[h.reloads.length - 1]).toBe("First version.\nSecond version.\n");
+    expect(bodyOf(app)).toBe("First version.\nSecond version.\n");
+  });
+
+  it("a real edit from another device is still a conflict while typing", async () => {
+    const h = await writing();
+    h.setDoc("First version.\nSecond version.\nMy next line");
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\nA line I never saw.\n"));
+    await h.session.handleExternalModify();
+    expect(h.session.state).toBe("conflict");
+    expect(bodyOf(app)).toBe("First version.\nA line I never saw.\n");
+  });
+
+  it("a conflict already waiting stays with its banner", async () => {
+    const h = await writing();
+    h.setDoc("First version.\nSecond version.\nMy next line");
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("Words I never saw.\n"));
+    await h.session.handleExternalModify();
+    expect(h.session.state).toBe("conflict");
+    await app.vault.modify(app.file(SCENE_PATH) as never, stamped("First version.\n"));
+    await h.session.handleExternalModify();
+    expect(h.session.state).toBe("conflict"); // the writer is choosing; don't decide for them
+    expect(bodyOf(app)).toBe("First version.\n");
   });
 });

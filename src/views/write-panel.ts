@@ -1886,6 +1886,12 @@ export class WritePanel implements HoverParent {
       cls: "inkswell-write__conflicttext",
       text: t("write.conflict.text"),
     });
+    // Typing on while the banner waits saves nothing; say so (#88: half an
+    // hour of words went only into the editor).
+    banner.createSpan({
+      cls: "inkswell-write__conflicttext",
+      text: t("write.conflict.notSaving"),
+    });
     const actions = banner.createDiv({ cls: "inkswell-write__conflictactions" });
     const loadDisk = actions.createEl("button", { text: t("write.conflict.loadDisk") });
     loadDisk.onclick = () =>

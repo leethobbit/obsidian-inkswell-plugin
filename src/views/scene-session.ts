@@ -24,7 +24,14 @@
  *     a sync hazard (#64).
  *  5. Words never leave with the editor. A teardown flush that can't write —
  *     the scene is in conflict, or the write fails — backs the editor text up
- *     to "Inkswell conflicts" and says so. The file keeps the disk version.
+ *     to "Inkswell conflicts" and says so (a notice that stays until closed).
+ *     The file keeps the disk version.
+ *  6. An older copy of the session's OWN text is not someone else's edit
+ *     (#88). When the disk body is a version this session has since written
+ *     past (`BaselineHistory`), it holds no unseen words: the editor's newer
+ *     text is written back over it, with no reload and no conflict. A sync loop
+ *     that re-stamps notes on another device did this every few seconds; the
+ *     old handling stopped all saving for half an hour of typing.
  *
  * EditorView-free by design (`getDoc` is a thunk): fully unit-testable against
  * the FakeApp harness.
@@ -35,6 +42,7 @@ import { t } from "../i18n";
 import { splitFrontmatter } from "../lib/frontmatter";
 import { writeConflictBackup } from "../lib/conflict-backup";
 import { Eol, detectEol, sameText, withEol } from "../lib/line-endings";
+import { BaselineHistory } from "./scene-history";
 
 export type SessionState = "clean" | "dirty" | "conflict";
 export type SaveResult = "saved" | "noop" | "conflict" | "error";
@@ -82,6 +90,10 @@ export class SceneSession {
   private disposed = false;
   /** Editor text already backed up by a conflicted teardown (quit, then close). */
   private rescued: string | null = null;
+  /** Every baseline this session has held, to spot an older copy of its own text (contract 6). */
+  private history = new BaselineHistory();
+  /** The "older copy replaced" notice is shown once per session, not per sync round. */
+  private olderCopyNoticed = false;
 
   private constructor(opts: SceneSessionOptions, frontmatter: string, body: string) {
     this.app = opts.app;
@@ -91,6 +103,7 @@ export class SceneSession {
     this.onReloaded = opts.onReloaded;
     this.loadedFrontmatter = frontmatter;
     this.loadedBody = body;
+    this.history.record(body, false);
     this.eol = detectEol(body);
     this.autosave = debounce(
       () => void this.save("editor-alive"),
@@ -142,10 +155,11 @@ export class SceneSession {
   /**
    * A vault `modify` landed for this file. Classified by CONTENT, not by time
    * window: disk body === baseline ⇒ our own write (or an identical one) —
-   * refresh the frontmatter baseline and move on. A different disk body with a
-   * clean editor reloads in place (baselines + `onReloaded`); with unsaved
-   * edits it flips to "conflict" — the user's words stay in the buffer and the
-   * banner arbitrates.
+   * refresh the frontmatter baseline and move on. An older copy of text this
+   * session already wrote past gets the editor's newer text written back over
+   * it (contract 6). Any other disk body reloads in place when the editor is
+   * clean (baselines + `onReloaded`); with unsaved edits it flips to
+   * "conflict" — the user's words stay in the buffer and the banner arbitrates.
    */
   handleExternalModify(): Promise<void> {
     return this.enqueue(async () => {
@@ -167,6 +181,11 @@ export class SceneSession {
         return;
       }
       const doc = this.getDoc();
+      // A pending conflict stays with its banner: the writer is choosing.
+      if (doc !== null && this.state !== "conflict" && this.history.isSuperseded(body)) {
+        await this.restoreNewer(doc);
+        return;
+      }
       if (doc === null || sameText(doc, this.loadedBody)) {
         this.adoptBaseline(frontmatter, body);
         this.setState("clean");
@@ -227,6 +246,7 @@ export class SceneSession {
         return frontmatter + out;
       });
       this.loadedBody = out;
+      this.history.record(out, true);
       this.setState("clean");
       return backupPath;
     });
@@ -265,6 +285,49 @@ export class SceneSession {
     this.loadedBody = body;
     this.loadedFrontmatter = frontmatter;
     this.eol = detectEol(body);
+    this.history.record(body, false);
+  }
+
+  /**
+   * Write `out` (already in the file's endings) after the CURRENT frontmatter,
+   * atomically: the disk body must be the baseline, or an older copy of text
+   * this session wrote past (contract 6). Anything else is words this session
+   * never saw, and the write aborts with `ConflictError`.
+   */
+  private async writeChecked(out: string): Promise<void> {
+    await this.app.vault.process(this.file, (cur) => {
+      const { frontmatter, body: diskBody } = splitFrontmatter(cur);
+      if (!sameText(diskBody, this.loadedBody) && !this.history.isSuperseded(diskBody)) {
+        throw new ConflictError();
+      }
+      this.loadedFrontmatter = frontmatter;
+      return frontmatter + out;
+    });
+    this.loadedBody = out;
+    this.history.record(out, true);
+  }
+
+  /**
+   * The disk holds an older copy of this session's own text (contract 6): put
+   * the editor's newer text back. The editor isn't touched, so nothing the
+   * writer sees moves. If the disk changes again before the write lands, the
+   * write aborts and that change's own `modify` classifies it.
+   */
+  private async restoreNewer(doc: string): Promise<void> {
+    const out = withEol(doc, this.eol);
+    try {
+      await this.writeChecked(out);
+    } catch (e) {
+      if (e instanceof ConflictError) return;
+      console.error("[Inkswell] Failed to restore the newer scene text", e);
+      new Notice(t("write.save.failedInEditor", { name: this.file.basename }));
+      return;
+    }
+    this.reconcileState(out);
+    if (!this.olderCopyNoticed) {
+      this.olderCopyNoticed = true;
+      new Notice(t("write.save.olderCopyReplaced", { name: this.file.basename }));
+    }
   }
 
   private async writeBody(body: string, ctx: SaveContext): Promise<SaveResult> {
@@ -282,15 +345,10 @@ export class SceneSession {
     const out = withEol(body, this.eol);
     try {
       // Atomic read-check-write: the CURRENT frontmatter is reattached and the
-      // CURRENT body must equal the baseline (endings aside) — otherwise the
-      // disk holds words this session never saw, and writing would destroy them.
-      await this.app.vault.process(this.file, (cur) => {
-        const { frontmatter, body: diskBody } = splitFrontmatter(cur);
-        if (!sameText(diskBody, this.loadedBody)) throw new ConflictError();
-        this.loadedFrontmatter = frontmatter;
-        return frontmatter + out;
-      });
-      this.loadedBody = out;
+      // CURRENT body must equal the baseline (endings aside), or be an older
+      // copy of our own text — otherwise the disk holds words this session
+      // never saw, and writing would destroy them.
+      await this.writeChecked(out);
       this.reconcileState(out);
       return "saved";
     } catch (e) {
@@ -312,12 +370,14 @@ export class SceneSession {
       return;
     }
     // The editor is going away — the old "still in the editor" claim would be a
-    // lie here. Best-effort backup, then say exactly where the words are.
+    // lie here. Best-effort backup, then say exactly where the words are, in a
+    // notice that stays until closed (the writer must not miss it).
     const path = await this.backUpUnsaved(body);
     new Notice(
       path
         ? t("write.save.failedBackedUp", { name: this.file.basename, path })
-        : t("write.save.failedNoBackup", { name: this.file.basename })
+        : t("write.save.failedNoBackup", { name: this.file.basename }),
+      0
     );
   }
 
@@ -338,10 +398,13 @@ export class SceneSession {
     }
     const path = await this.backUpUnsaved(body);
     if (path) this.rescued = body;
+    // Stays until closed: the scene now shows OLDER text than the writer typed,
+    // and a five-second notice was missed (#88).
     new Notice(
       path
         ? t("write.save.conflictBackedUp", { name: this.file.basename, path })
-        : t("write.save.conflictNoBackup", { name: this.file.basename })
+        : t("write.save.conflictNoBackup", { name: this.file.basename }),
+      0
     );
   }
 

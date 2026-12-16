@@ -84,10 +84,13 @@ export class Component {
 // --- Notices (collected so tests can assert user-facing errors) -----------------
 
 export const capturedNotices: string[] = [];
+/** Messages of notices opened with timeout 0 (they stay until the user closes them). */
+export const stickyNotices: string[] = [];
 
 export class Notice {
-  constructor(message: string, _timeout?: number) {
+  constructor(message: string, timeout?: number) {
     capturedNotices.push(message);
+    if (timeout === 0) stickyNotices.push(message);
   }
   hide(): void {}
 }
