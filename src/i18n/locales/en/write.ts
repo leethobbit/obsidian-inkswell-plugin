@@ -179,6 +179,7 @@ export const write = {
   "write.save.failedNoBackup": "Inkswell couldn't save \"{name}\" or back it up — the unsaved text was printed to the developer console (Ctrl/Cmd-Shift-I).",
   "write.save.conflictBackedUp": "\"{name}\" changed on disk while you were editing, so Inkswell kept the disk version. Your version was saved to \"{path}\".",
   "write.save.conflictNoBackup": "\"{name}\" changed on disk while you were editing, and Inkswell couldn't back up your version — it was printed to the developer console (Ctrl/Cmd-Shift-I).",
+  "write.save.olderCopyReplaced": "An older copy of \"{name}\" replaced it on disk, probably through sync. Inkswell put your newer text back.",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "Edit “{title}”",
@@ -239,6 +240,7 @@ export const write = {
   "write.editor.selectScene": "Select a scene to write.",
   "write.editor.readFailed": "Couldn't read this scene file.",
   "write.conflict.text": "This scene changed on disk while you were editing.",
+  "write.conflict.notSaving": "Inkswell isn't saving this scene until you choose a version.",
   "write.conflict.loadDisk": "Load disk version",
   "write.conflict.unsavedBackedUp": "Your unsaved text was backed up to \"{path}\".",
   "write.conflict.keepMine": "Keep my version",

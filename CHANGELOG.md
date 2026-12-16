@@ -10,6 +10,10 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- **Writing on two devices no longer stops Write from saving** ([#88](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/88)). When another device sent back an older copy of the scene you were writing (for example a plugin there that updates a date in every note sync delivers), Write treated it as someone else's edit. If you had unsaved words, it showed its conflict banner and saved nothing until you chose a version, so everything typed after that reached the disk only when you left the scene, and then as a file in "Inkswell conflicts". With nothing unsaved, it quietly loaded the older copy over your newest words. Now Write recognizes an older copy of text it already saved, puts your newer text back, keeps saving, and tells you once. Real edits from another device are handled as before.
+- **The conflict banner says Inkswell has stopped saving the scene**, and the notice saying your words were moved to "Inkswell conflicts" now stays until you close it.
+
 ## [1.28.0] - 2026-12-14
 
 The Codex now works with the notes you already have. If you create an entry with the name of a note in your vault, Inkswell asks whether to use that note instead of making a nearly empty copy, and any note can join the Codex from its file menu without moving. Also fixed: undo now still works after you switch scenes.
