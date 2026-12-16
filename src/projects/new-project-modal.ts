@@ -8,7 +8,7 @@
  */
 
 import { App, Notice, Setting, TFile, normalizePath } from "obsidian";
-import { persistDraft, writeSeries } from "./index-writer";
+import { persistDraft, writeForm, writeSeries } from "./index-writer";
 import { markCreatedHere } from "./rename-heal";
 import { MultipleSceneDraft, SeriesInfo } from "./types";
 import { FolderSettings, joinPath, projectFolder, sanitizeSegment } from "../settings/folders";
@@ -17,6 +17,7 @@ import { t } from "../i18n";
 import { tryFileOp } from "../lib/notify";
 import { Series } from "../series/series";
 import { SeriesFieldsHandle, renderSeriesFields } from "../series/series-modal";
+import type { StoryForm } from "../serial/form";
 
 export interface NewProjectOptions {
   title: string;
@@ -28,6 +29,8 @@ export interface NewProjectOptions {
   folders: FolderSettings;
   /** Series membership to write on the new index note (null/undefined = standalone). */
   series?: SeriesInfo | null;
+  /** The story's form; a novel (the default) writes nothing. */
+  form?: StoryForm;
 }
 
 /** Prefill for the dialog (e.g. "New book in this series"). */
@@ -98,6 +101,7 @@ export async function createProject(
     };
     await persistDraft(app, file, draft);
     if (opts.series) await writeSeries(app, file, opts.series);
+    if (opts.form === "serial") await writeForm(app, file, "serial");
 
     // Scene subfolder (relative to the project folder) when it's not the folder itself.
     if (sceneFolder !== "/") {
@@ -118,6 +122,7 @@ export class NewProjectModal extends FormModal {
   private baseFolder: string;
   private sceneFolder = "Draft 1"; // i18n-ignore: vault text (default folder name)
   private seriesFields!: SeriesFieldsHandle;
+  private form: StoryForm = "novel";
 
   constructor(
     app: App,
@@ -152,6 +157,17 @@ export class NewProjectModal extends FormModal {
       .setDesc(t("project.new.sceneFolderDesc"))
       .addText((text) => text.setValue(this.sceneFolder).onChange((v) => (this.sceneFolder = v)));
 
+    new Setting(contentEl)
+      .setName(t("serial.form.label"))
+      .setDesc(t("serial.form.desc"))
+      .addDropdown((dd) =>
+        dd
+          .addOption("novel", t("serial.form.novel"))
+          .addOption("serial", t("serial.form.serial"))
+          .setValue(this.form)
+          .onChange((v) => (this.form = v === "serial" ? "serial" : "novel"))
+      );
+
     this.seriesFields = renderSeriesFields(contentEl, {
       series: this.opts.series,
       preset: this.opts.preset?.series ?? null,
@@ -167,6 +183,7 @@ export class NewProjectModal extends FormModal {
       sceneFolder: this.sceneFolder,
       folders: this.opts.folders,
       series,
+      form: this.form,
     });
     if (!file) return false; // createProject already surfaced the reason
     this.onCreated(file);

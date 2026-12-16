@@ -27,6 +27,7 @@ import {
   storyArchived,
   storyOf,
 } from "../projects/stories";
+import { storyForm } from "../serial/form";
 import { groupIntoSeries, orderSeries, orderShelves } from "../series/series";
 import { promptText } from "../scenes/scene-actions";
 import { Project } from "../projects/types";
@@ -435,7 +436,15 @@ export class InkswellView extends ItemView {
         .setIcon("file-output")
         .onClick(() => this.plugin.openStoryBible(active))
     );
-    const archived = storyArchived(this.plugin.store.getProjects(), active);
+    const projects = this.plugin.store.getProjects();
+    const serial = storyForm(projects, active) === "serial";
+    menu.addItem((i) =>
+      i
+        .setTitle(serial ? t("serial.form.toNovel") : t("serial.form.toSerial"))
+        .setIcon(serial ? "book" : "newspaper")
+        .onClick(() => void this.plugin.setProjectForm(active, serial ? "novel" : "serial"))
+    );
+    const archived = storyArchived(projects, active);
     menu.addItem((i) =>
       i
         .setTitle(archived ? t("view.actions.unarchive") : t("view.actions.archive"))

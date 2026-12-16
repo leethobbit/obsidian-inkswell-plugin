@@ -23,6 +23,7 @@ import { ideation } from "./ideation";
 import { plan } from "./plan";
 import { publish } from "./publish";
 import { revise } from "./revise";
+import { serial } from "./serial";
 import { settings } from "./settings";
 import { track } from "./track";
 import { write } from "./write";
@@ -42,6 +43,7 @@ export const EN_MODULES: Record<string, Record<string, string>> = {
   publish,
   help,
   ideation,
+  serial,
 };
 
 export const en = {
@@ -58,6 +60,7 @@ export const en = {
   ...publish,
   ...help,
   ...ideation,
+  ...serial,
 } as const;
 
 export type MessageKey = keyof typeof en;

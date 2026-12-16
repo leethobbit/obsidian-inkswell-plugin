@@ -106,6 +106,7 @@ export class ExplorerPanel {
         plugin.settings.seriesOrder = next;
         void plugin.saveSettings();
       },
+      setForm: (p, form) => void plugin.setProjectForm(p, form),
       archiveProject: (p, archived) => void plugin.archiveProject(p, archived),
       archiveSeries: (s, archived) => void plugin.archiveSeries(s, archived),
     });

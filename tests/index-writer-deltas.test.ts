@@ -14,6 +14,7 @@ import {
   updateBeats,
   updateDecisions,
   updateNextUp,
+  updateSerial,
   updateStyleEntries,
   writeArchived,
 } from "../src/projects/index-writer";
@@ -240,6 +241,41 @@ describe("inkswell delta writers (stale-snapshot regression)", () => {
     expect(inkswellOf(app)["goals"]).toEqual({ deadline: "2026-12-31" });
     await persistGoalsPatch(app.asApp(), file, { deadline: undefined });
     expect("goals" in inkswellOf(app)).toBe(false);
+  });
+
+  it("serial: two patches from the same pre-state both survive (the first edit survives)", async () => {
+    const file = app.file(INDEX_PATH);
+    // Two inline fields saved one after the other from one rendered header.
+    await Promise.all([
+      updateSerial(app.asApp(), file, { status: "hiatus" }),
+      updateSerial(app.asApp(), file, { plannedChapters: 30 }),
+    ]);
+    await updateSerial(app.asApp(), file, { schedule: { days: ["mon", "fri"] } });
+    expect(inkswellOf(app)["serial"]).toEqual({
+      status: "hiatus",
+      plannedChapters: 30,
+      schedule: { days: ["mon", "fri"] },
+    });
+  });
+
+  it("serial: undefined clears a field, an emptied block deletes the key, unknown fields are kept", async () => {
+    const file = app.file(INDEX_PATH);
+    await updateSerial(app.asApp(), file, { status: "ongoing", bufferFrom: "final" });
+    // A field a later version writes must survive this version's edits.
+    await app.asApp().fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+      (fm["inkswell"] as Record<string, Record<string, unknown>>)["serial"]["earlyAccess"] = 3;
+    });
+    await updateSerial(app.asApp(), file, { bufferFrom: undefined });
+    expect(inkswellOf(app)["serial"]).toEqual({ status: "ongoing", earlyAccess: 3 });
+
+    await updateSerial(app.asApp(), file, { status: undefined });
+    expect(inkswellOf(app)["serial"]).toEqual({ earlyAccess: 3 });
+    await app.asApp().fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+      delete (fm["inkswell"] as Record<string, Record<string, unknown>>)["serial"]["earlyAccess"];
+    });
+    await updateSerial(app.asApp(), file, { plannedChapters: undefined });
+    expect("serial" in inkswellOf(app)).toBe(false);
+    expect(app.vault.raw(INDEX_PATH)).toContain("Hand-written index body — must survive every write byte-for-byte.");
   });
 
   it("style sheet: add + add + remove-by-id compose; emptied list deletes the key", async () => {

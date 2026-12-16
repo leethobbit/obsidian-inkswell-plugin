@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Added
+- **Serials: a story can now be a serial**, posted chapter by chapter while you write it (a web novel, or a fanfic in progress). Choose **Novel** or **Serial** in **New project**, or switch a story's form from its project menu (**Change form to serial / novel**). The form changes what Inkswell shows, never your files, so switching back loses nothing. Release tracking for serials builds on this.
+
 ## [1.28.1] - 2026-12-16
 
 Write no longer stops saving when another device sends back an older copy of the scene you're writing. It puts your newer text back and keeps saving.

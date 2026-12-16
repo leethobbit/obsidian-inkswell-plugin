@@ -15,6 +15,8 @@ import { initLocale } from "./src/i18n/detect";
 import { t, tp } from "./src/i18n";
 import { Series, normalizeSeriesOrder } from "./src/series/series";
 import { setSeriesArchived, setStoryArchived } from "./src/projects/archive-actions";
+import type { StoryForm } from "./src/serial/form";
+import { setStoryForm } from "./src/serial/story-actions";
 import { resolveCompileConfig } from "./src/compile/config";
 import { TargetModal } from "./src/goals/target-modal";
 import { Idea, newIdeaId } from "./src/ideation/types";
@@ -1486,6 +1488,21 @@ export default class InkswellPlugin extends Plugin {
       archived
         ? t("app.archive.archived", { title: project.draft.title })
         : t("app.archive.restored", { title: project.draft.title })
+    );
+  }
+
+  /**
+   * Switch the story `project` belongs to between novel and serial (every
+   * draft). A form only gates rendering, so nothing is lost either way.
+   */
+  async setProjectForm(project: Project, form: StoryForm): Promise<void> {
+    const projects = this.store.getProjects();
+    const ok = await setStoryForm(this.app, projects, project, form, (p) => this.selfWrites.mark(p));
+    if (!ok) return;
+    new Notice(
+      form === "serial"
+        ? t("serial.form.nowSerial", { title: project.draft.title })
+        : t("serial.form.nowNovel", { title: project.draft.title })
     );
   }
 

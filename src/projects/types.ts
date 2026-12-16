@@ -15,6 +15,7 @@ import type { PublishingData } from "../publishing/publishing-data";
 import type { RevisionChecklistData } from "../revisions/checklist";
 import type { StyleSheetData } from "../revisions/stylesheet";
 import type { RevisionDecision } from "../revisions/types";
+import type { SerialSettings } from "../serial/settings";
 
 /** A scene with its nesting depth (0 = top level). */
 export interface IndentedScene {
@@ -148,6 +149,16 @@ export interface InkswellProjectData {
    * written to every draft, read off the base draft (`storyArchived`).
    */
   archived?: boolean;
+  /**
+   * The story's form: `"serial"`, or absent for a novel. Only gates rendering
+   * (`src/serial/form.ts`; read it with `storyForm`, never raw: anything but
+   * `"serial"` is a novel). Story-level like `archived`: written to every
+   * draft, read off the base draft.
+   */
+  form?: string;
+  /** A serial's settings (status, schedule, buffer status, planned total).
+   *  Story-level like `form`. Read with `parseSerial`; write with `updateSerial`. */
+  serial?: SerialSettings;
 }
 
 export function isMultiScene(draft: Draft): draft is MultipleSceneDraft {
