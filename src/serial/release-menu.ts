@@ -1,7 +1,7 @@
 /**
  * Posting actions in the scene menus of a serial (serial-works plan D8):
- * Mark as posted / not posted / updated, and "Mark everything up to here as
- * posted…" with a date. Shared by `addSceneMenuItems` (Write, Board, Beats,
+ * Copy for posting…, Mark as posted / not posted / updated, and "Mark
+ * everything up to here as posted…" with a date. Shared by `addSceneMenuItems` (Write, Board, Beats,
  * Plan, the Scenes companion) and Home's scene rows, so phones get them too.
  *
  * Posting is per release unit: in a multi-scene chapter, marking one scene
@@ -19,6 +19,7 @@ import { readSceneMeta } from "../scenes/scene-meta";
 import type { Project } from "../projects/types";
 import { dateKey } from "../tracking/types";
 import { storyForm } from "./form";
+import { openCopyForPosting } from "./copy-modal";
 import { readPosted, releaseMenuState } from "./posted";
 import { PostedAction, PostedWriteResult, writePosted } from "./posted-io";
 import { ReleaseUnit, releaseUnits } from "./units";
@@ -77,6 +78,19 @@ export function addReleaseMenuItems(
   const title = state.unit.title;
 
   menu.addSeparator();
+  menu.addItem((i) =>
+    i
+      .setTitle(t("serial.copy.menu"))
+      .setIcon("clipboard-copy")
+      .onClick(() => {
+        const posted = state.unitPosted;
+        void openCopyForPosting(plugin, { title, files: unitFiles, posted }, (hashes) =>
+          void (posted
+            ? runPosting(plugin, unitFiles, "update", t("serial.posted.updated", { title }), undefined, hashes)
+            : runPosting(plugin, unitFiles, "post", t("serial.posted.marked", { title }), dateKey(new Date()), hashes))
+        );
+      })
+  );
   if (!state.unitPosted) {
     menu.addItem((i) =>
       i
@@ -121,14 +135,16 @@ export function addReleaseMenuItems(
 
 /**
  * Run one posting action with the store held, editors saved first, a progress
- * notice on long runs, and one notice at the end.
+ * notice on long runs, and one notice at the end. `hashes` (from Copy for
+ * posting) are stored instead of the files' current fingerprints.
  */
 async function runPosting(
   plugin: InkswellPlugin,
   files: TFile[],
   action: PostedAction,
   doneMessage: string,
-  date?: string
+  date?: string,
+  hashes?: ReadonlyMap<string, string>
 ): Promise<void> {
   if (running) {
     new Notice(t("serial.posted.busy"));
@@ -153,6 +169,7 @@ async function runPosting(
       action,
       {
         date,
+        hashes,
         onProgress: (done) => {
           if (!progress || (done < total && Date.now() - drawn < PROGRESS_EVERY_MS)) return;
           drawn = Date.now();

@@ -54,13 +54,26 @@ const FOOTNOTE_DEF_RE = /^\[\^[^\]]+\]:\s*(.*)$/;
 const IMAGE_LINE_RE = /^\s*!\[([^\]]*)\]\(\s*(<[^>]*>|[^\s)]+)(?:\s+"[^"]*")?\s*\)\s*$/;
 const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g;
 
+export interface ParseOptions {
+  /**
+   * What a single newline inside a paragraph means. `"soft"` (default, the
+   * manuscript writers): markdown's soft wrap, the lines join with a space.
+   * `"hard"` (Copy for posting): a line break, as Obsidian shows it with its
+   * default "strict line breaks" off, so verse, letters and one-line-per-
+   * paragraph prose post the way the writer sees them.
+   */
+  lineBreaks?: "soft" | "hard";
+}
+
 /** Parse a compiled manuscript into blocks. */
-export function parseManuscript(markdown: string): ParsedManuscript {
+export function parseManuscript(markdown: string, opts: ParseOptions = {}): ParsedManuscript {
   const lines = markdown.replace(/\r\n?/g, "\n").replace(HTML_COMMENT_RE, "").split("\n");
   const blocks: Block[] = [];
   let unsupported = 0;
   let para: string[] = [];
   let paraMeta: { align?: Align; quote?: boolean } = {};
+  const hard = opts.lineBreaks === "hard";
+  const joinLines = (ls: string[]) => joinParaLines(ls, hard);
 
   const flush = () => {
     if (para.length) {
@@ -187,13 +200,15 @@ export function parseManuscript(markdown: string): ParsedManuscript {
   return { blocks, unsupported };
 }
 
-/** Join soft-wrapped lines; a trailing `\` or two spaces is a hard break. */
-function joinLines(lines: string[]): string {
+/** Join soft-wrapped lines; a trailing `\` or two spaces is a hard break, and with `hard` every newline is. */
+function joinParaLines(lines: string[], hard: boolean): string {
   let out = "";
   lines.forEach((raw, idx) => {
     const last = idx === lines.length - 1;
-    if (!last && /(?: {2,}|\\)$/.test(raw)) {
-      out += raw.replace(/(?: {2,}|\\)$/, "") + "<br>";
+    if (!last && (hard || /(?: {2,}|\\)$/.test(raw))) {
+      const line = raw.replace(/(?: {2,}|\\)$/, "");
+      // Hard mode trims like the joined branch below (indents collapse when shown).
+      out += (hard ? line.trim() : line) + "<br>";
     } else {
       out += raw.trim() + (last ? "" : " ");
     }

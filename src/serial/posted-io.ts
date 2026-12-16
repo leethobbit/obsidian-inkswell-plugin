@@ -34,6 +34,12 @@ export interface PostedWriteOptions {
   date?: string;
   /** Called after each file, changed or skipped: `done` of `total` files. */
   onProgress?: (done: number, total: number) => void;
+  /**
+   * Fingerprints to store instead of each file's current one, by path. Copy for
+   * posting passes the bodies it copied, so text edited after the copy still
+   * shows as "Edited since posting".
+   */
+  hashes?: ReadonlyMap<string, string>;
 }
 
 export interface PostedWriteResult {
@@ -57,11 +63,12 @@ async function opFor(
   app: App,
   file: TFile,
   action: PostedAction,
-  date: string | undefined
+  date: string | undefined,
+  given: string | undefined
 ): Promise<PostedOp | null> {
   if (action === "post" && !date) throw new Error("posted date missing");
   const { data: fm, body } = parseNote(await app.vault.cachedRead(file));
-  const hash = action === "unpost" ? "" : postedFingerprint(body);
+  const hash = action === "unpost" ? "" : given ?? postedFingerprint(body);
   const op: PostedOp =
     action === "post"
       ? { kind: "post", date: date ?? "", hash }
@@ -93,7 +100,7 @@ export async function writePosted(
   const release = deps.holdRefresh();
   try {
     for (const file of files) {
-      const op = await opFor(deps.app, file, action, opts.date);
+      const op = await opFor(deps.app, file, action, opts.date, opts.hashes?.get(file.path));
       if (op) {
         deps.mark(file.path);
         await deps.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {

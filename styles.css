@@ -5419,3 +5419,24 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
 .inkswell-notice-action {
   margin-top: var(--size-4-2);
 }
+
+/* Copy for posting (src/serial/copy-modal.ts): to-do markers the copy leaves out. */
+.inkswell-copy-post__warning {
+  margin: var(--size-4-2) 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--text-warning, #b45309);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+  font-size: var(--font-ui-small);
+}
+.inkswell-copy-post__warning p {
+  margin: 0 0 var(--size-4-1);
+}
+.inkswell-copy-post__warning ul {
+  margin: 0;
+  padding-left: var(--size-4-5);
+}
+.inkswell-copy-post__warning code {
+  overflow-wrap: anywhere;
+}

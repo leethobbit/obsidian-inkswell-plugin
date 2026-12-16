@@ -130,6 +130,20 @@ describe("writePosted", () => {
     expect(bodyOf(app, CH3)).toBe("Chapter three.\n");
   });
 
+  it("stores the hashes it's given (Copy for posting's copied bodies) instead of the files' current ones", async () => {
+    const s = spy(app);
+    const copied = new Map([
+      [CH1, "copied:1"],
+      [CH3, "copied:3"],
+    ]);
+    await writePosted(s.deps, [app.file(CH1), app.file(CH2)] as never, "post", { date: "2026-12-16", hashes: copied });
+    expect(fmOf(app, CH1)["postedHash"]).toBe("copied:1");
+    // No hash given for CH2: its own body's.
+    expect(fmOf(app, CH2)["postedHash"]).toBe(postedFingerprint("Chapter two, no frontmatter.\nSecond line.\n"));
+    await writePosted(s.deps, [app.file(CH3)] as never, "update", { hashes: copied });
+    expect(fmOf(app, CH3)).toMatchObject({ posted: "2026-11-02", postedHash: "copied:3" });
+  });
+
   it("update stores the current body's hash and keeps the date", async () => {
     const s = spy(app);
     const res = await writePosted(s.deps, [app.file(CH3), app.file(CH1)] as never, "update");
