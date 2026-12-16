@@ -5,7 +5,8 @@
  * its own change still reloads.
  */
 import { describe, expect, it } from "vitest";
-import { BaselineHistory, fingerprint } from "../src/views/scene-history";
+import { fingerprint } from "../src/lib/fingerprint";
+import { BaselineHistory } from "../src/views/scene-history";
 
 describe("fingerprint", () => {
   it("ignores line endings, like sameText", () => {

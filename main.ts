@@ -1194,6 +1194,23 @@ export default class InkswellPlugin extends Plugin {
     await this.logSync.flush(); // …and the device log note mirrors that final state
   }
 
+  /**
+   * Save pending editor text before something reads these notes from disk (the
+   * posted fingerprint): Write's open scene in every Inkswell view, and plain
+   * Markdown tabs showing one of `paths`. Editors stay up.
+   */
+  async flushEditorsFor(paths: ReadonlySet<string>): Promise<void> {
+    const saves: Promise<unknown>[] = [];
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_INKSWELL)) {
+      if (leaf.view instanceof InkswellView) saves.push(leaf.view.flushEditor());
+    }
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      const view = leaf.view;
+      if (view instanceof MarkdownView && view.file && paths.has(view.file.path)) saves.push(view.save());
+    }
+    await Promise.all(saves);
+  }
+
   refreshExplorer(): void {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_INKSWELL)) {
       if (leaf.view instanceof InkswellView) leaf.view.refresh();

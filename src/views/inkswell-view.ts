@@ -768,6 +768,11 @@ export class InkswellView extends ItemView {
     return this.write.flushBeforeQuit();
   }
 
+  /** Save the Write editor's pending text now; the editor stays up (a conflict stays with its banner). */
+  flushEditor(): Promise<void> {
+    return this.write.flushPendingSave();
+  }
+
   /** Force a re-render (e.g. after a settings change). */
   refresh(): void {
     this.renderActive();
