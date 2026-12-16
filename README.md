@@ -2,7 +2,7 @@
 
 **A local-first writer's suite for longform fiction in [Obsidian](https://obsidian.md).** Plan, draft, track, revise, and prepare to publish with Inkswell. My goal is to build the best end-to-end plugin toolkit for writers, especially those working on large series longform projects.
 
-![Inkswell — Plan · Write · Track · Revise · Publish, all inside Obsidian](assets/hero.gif)
+![A tour of Inkswell in Obsidian: Home, Plan (beat sheet and plot grid), Write, Revise, Publish, Codex, and Track](assets/hero.gif)
 
 ## Why Inkswell
 
@@ -29,13 +29,13 @@ Five pipeline phases — **Home · Plan · Write · Revise · Publish** — plus
 
 All projects is a set of **shelves** — one per series, in book order, plus your standalone books — of cover cards showing the book number, scenes and words, progress toward the target, and when you last wrote. Start a book straight into a series from **New project**, or pick a series (or start one) from any book's menu; a shelf's menu renames the series, reorders its books, or adds another. Click a card to focus on that book: a **hero card** with cover art, logline, theme, and a progress bar, a strip of the series' other covers, and the nestable scene tree. An ideas inbox with quick capture sits below the shelves — click an idea to edit it, or promote it to a note in your `Ideas/` folder from its menu. A story can hold **multiple drafts** (a first draft, an editor pass…), switchable from the header, each a full independent copy of the manuscript and its planning.
 
-![Home: project list, nestable scene tree, and project switcher](assets/home.png)
+![Home: a book's cover card with logline, theme, and target progress, its series strip, and the scene tree with one scene's details open](assets/home.png)
 
 ### Plan — structure before you draft
 
 A three-step flow: *Overview* (novel-level fields and long-form prose), *Beats* (7 outline templates incl. Save the Cat!, with scene scaffolding), and *Structure* — the same scenes seen three ways behind a **Tree | Board | Grid** switcher: the authoritative Act › Chapter › Scene outline tree, a Kanban board (by status / act / chapter / POV), and a plotline × chapter plot grid.
 
-![Plan: Kanban board with colored scene cards grouped by status](assets/plan.png)
+![Plan: the Act › Chapter › Scene outline tree, with a word target and progress bar for each chapter](assets/plan.png)
 
 ### Write — draft fast, fix later
 
@@ -45,7 +45,7 @@ Switch Write to **Stream** to read and edit the whole book as one continuous pag
 
 Keep your story beside you while you draft. Hold Ctrl/Cmd and point at a character's or place's name to **peek** at its Codex card, or open a **sidebar companion** from the rail (right-click → *Open in sidebar*): **Codex** (who and what is in this scene), **Plan** (this chapter's scenes, synopses and beats, plus your planning note), **Scenes** (the whole outline), **Track**, and **Revision log**. Companions follow the scene you're writing, in Write or in a regular tab.
 
-![Write: Live-Preview editor with highlighted draft markers and a running sprint timer](assets/write.png)
+![Write: dialogue, note, and research markers highlighted in the prose, with the Codex side panel listing who and what is in the scene](assets/write.png)
 
 ### Revise — from draft to book
 
@@ -53,25 +53,25 @@ Keep your story beside you while you draft. Hold Ctrl/Cmd and point at a charact
 - **Revision log** — everything left to fix in one scene-grouped worklist: every draft marker left in the prose (to-dos, research questions, …), plus your **invisible-revision decisions** — capture *"from now on, assume X"* rulings (e.g. "the inn is now called the Gilded Wren") as typed, prioritized entries and **keep drafting forward** instead of breaking flow to backfill earlier chapters.
 - **Analysis** — readability, overused words, echoes, and composition mix.
 
-![Revise: the Audit toolkit — character-arc grid and revision checklists](assets/revise.png)
+![Revise: the Audit's story-level checklist, with a working note on the items in progress](assets/revise.png)
 
 ### Publish — manuscript to market
 
 A configurable **compile/export** pipeline (Markdown, HTML and Word built in — Word as a standard manuscript with title page and running header; `.pdf` / `.epub` via pandoc when installed) with a step editor, chapter grouping, and a pre-export check. Plus a self-publishing **Checklist** (master checklist + book-metadata worksheet) and a **Launch** planner — pre-order timeline, budget, cover, marketing, and ARC trackers.
 
-![Publish: compile step editor and the self-publishing launch planner](assets/publish.png)
+![Publish: the compile step editor, with format, scene and manuscript steps, scene separator, and output file name](assets/publish.png)
 
 ### Codex — your story bible
 
 Characters, locations, worlds, factions, items, events, and concepts, each with its own profile and an optional portrait image. Places nest, so a city can sit inside a region inside a world. Every entry automatically lists the scenes that mention it — by name or alias, for any category — so your canon stays consistent as the manuscript grows. Can be scoped for single writing projects, or shared across a series. Pin your main cast in each book so they list first (and come first when you type `[[` in Write), and search by name, alias, or a character's Role ("antagonist").
 
-![Codex: a character profile in the story bible with linked scenes](assets/codex.png)
+![Codex: the story bible grouped by category, with a location nested inside its world showing its aliases, series scope, and profile fields](assets/codex.png)
 
 ### Track — view stats, keep pace, achieve goals
 
 Daily / weekly / monthly word goals, habit streaks, a GitHub-style heatmap, lifetime records, a writing-history chart, sprint stats, a **deadline pace calculator** (required daily words, ahead / on-track / behind), draft-milestone zones, and an optional daily mood. Goals only count writing in your projects — by default just manuscript scenes, with settings toggles to also count planning notes, codex notes, or other project notes. Notes elsewhere in the vault never count.
 
-![Track: heatmap, streak, progress rings, and writing-history chart](assets/track.png)
+![Track: word and scene totals, a draft comparison, the writing-history chart and heatmap, deadline pace, goal rings, and sprint stats](assets/track.png)
 
 ## Privacy & dependencies
 
