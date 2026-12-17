@@ -27,6 +27,8 @@ import {
   storyArchived,
   storyOf,
 } from "../projects/stories";
+import { StoryForm, storyForm } from "../serial/form";
+import { resolveActive } from "../projects/active-project";
 import { groupIntoSeries, orderSeries, orderShelves } from "../series/series";
 import { promptText } from "../scenes/scene-actions";
 import { Project } from "../projects/types";
@@ -40,6 +42,7 @@ import { ProjectStats } from "../projects/project-stats";
 import { ProjectStore } from "../projects/project-store";
 import { ChecklistPanel } from "./publish/checklist-panel";
 import { LaunchPanel } from "./publish/launch-panel";
+import { ReleasePanel } from "./publish/release-panel";
 import { AuditPanel } from "../revisions/audit-panel";
 import { RevisionWorkPanel } from "../revisions/work-panel";
 import { StatsPanel } from "../stats/stats-view";
@@ -98,6 +101,7 @@ export class InkswellView extends ItemView {
   private compile: CompilePanel;
   private checklist: ChecklistPanel;
   private launch: LaunchPanel;
+  private release: ReleasePanel;
   private search: SearchPanel;
   private help: HelpPanel;
   private customize: CustomizePanel;
@@ -131,6 +135,8 @@ export class InkswellView extends ItemView {
   private pendingFlush = 0;
   /** Destination the body was last FULLY built for (gates the Write fast path). */
   private renderedMode: InkswellMode | null = null;
+  /** The sub-tab bar the body was last FULLY built with (`tabsSignature`). */
+  private renderedTabs = "";
   /** True between pointerdown and pointerup — a deferred rebuild must not fire
    *  mid-gesture or it tears down the element a click is landing on. */
   private pointerDown = false;
@@ -190,6 +196,7 @@ export class InkswellView extends ItemView {
     this.compile = new CompilePanel(this.app, plugin, store);
     this.checklist = new ChecklistPanel(this.app, plugin, store);
     this.launch = new LaunchPanel(this.app, plugin, store);
+    this.release = new ReleasePanel(this.app, plugin, store, stats, (path) => this.openSceneInWrite(path));
     this.search = new SearchPanel(this.app, store, plugin.activeProject, {
       onOpenInWrite: (path, hl) => this.openSceneInWrite(path, hl),
       // Flush the open scene's unsaved text before replace re-reads from disk.
@@ -435,7 +442,15 @@ export class InkswellView extends ItemView {
         .setIcon("file-output")
         .onClick(() => this.plugin.openStoryBible(active))
     );
-    const archived = storyArchived(this.plugin.store.getProjects(), active);
+    const projects = this.plugin.store.getProjects();
+    const serial = storyForm(projects, active) === "serial";
+    menu.addItem((i) =>
+      i
+        .setTitle(serial ? t("serial.form.toNovel") : t("serial.form.toSerial"))
+        .setIcon(serial ? "book" : "newspaper")
+        .onClick(() => void this.plugin.setProjectForm(active, serial ? "novel" : "serial"))
+    );
+    const archived = storyArchived(projects, active);
     menu.addItem((i) =>
       i
         .setTitle(archived ? t("view.actions.unarchive") : t("view.actions.archive"))
@@ -518,7 +533,21 @@ export class InkswellView extends ItemView {
   private effectiveSubtab(mode: InkswellMode): string | undefined {
     const dest = DESTINATIONS.find((d) => d.id === mode);
     if (!dest) return undefined;
-    return resolveSubtab(dest, this.subtab[mode], this.plugin.settings.disabledFeatures);
+    return resolveSubtab(dest, this.subtab[mode], this.plugin.settings.disabledFeatures, this.activeForm());
+  }
+
+  /** The destination, its shown sub-tab and its enabled sub-tabs, as one comparable string. */
+  private tabsSignature(): string {
+    const dest = DESTINATIONS.find((d) => d.id === this.mode);
+    const ids = dest ? enabledSubtabs(dest, this.plugin.settings.disabledFeatures, this.activeForm()).map((s) => s.id) : [];
+    return `${this.mode}:${this.effectiveSubtab(this.mode) ?? ""}:${ids.join(",")}`;
+  }
+
+  /** The form of the story the project-scoped tabs show (a serial gets Publish → Release). */
+  private activeForm(): StoryForm {
+    const projects = this.plugin.store.getProjects();
+    const active = resolveActive(projects, this.plugin.activeProject.get());
+    return active ? storyForm(projects, active) : "novel";
   }
 
   /** Deep-link into Customize: select a section (and optional sub-target), then show it. */
@@ -759,6 +788,11 @@ export class InkswellView extends ItemView {
     return this.write.flushBeforeQuit();
   }
 
+  /** Save the Write editor's pending text now; the editor stays up (a conflict stays with its banner). */
+  flushEditor(): Promise<void> {
+    return this.write.flushPendingSave();
+  }
+
   /** Force a re-render (e.g. after a settings change). */
   refresh(): void {
     this.renderActive();
@@ -784,7 +818,10 @@ export class InkswellView extends ItemView {
     // reads as text entering backwards). Refresh only what the panel needs.
     // The soft refresh rebuilds panes inside the page scroller; wrap it so a
     // field near the bottom doesn't snap the page to the top (#48).
-    if (changed && this.plugin.selfWrites.coveredBy(changed)) {
+    // Only while the sub-tabs are the ones on the page: our own write can change
+    // them (Change form to serial adds Publish → Release), and then the body
+    // shows a sub-tab the soft path would no longer refresh.
+    if (changed && this.plugin.selfWrites.coveredBy(changed) && this.tabsSignature() === this.renderedTabs) {
       let handled = false;
       preserveScroll(this.body, () => (handled = this.softRefreshActive()));
       if (handled) return;
@@ -860,13 +897,14 @@ export class InkswellView extends ItemView {
 
     preserveUi(this.body, () => {
       this.renderedMode = this.mode;
+      this.renderedTabs = this.tabsSignature();
       this.body.empty();
       this.inspectorEl = null;
       const dest = DESTINATIONS.find((d) => d.id === this.mode);
 
       // Optional sub-tab bar — suppressed entirely on phones (the bottom bar / More
       // sheet drive navigation; sub-tabs would offer tabs that just redirect).
-      const subtabs = dest ? enabledSubtabs(dest, this.plugin.settings.disabledFeatures) : [];
+      const subtabs = dest ? enabledSubtabs(dest, this.plugin.settings.disabledFeatures, this.activeForm()) : [];
       if (subtabs.length > 0 && !isPhone()) {
         const active = this.effectiveSubtab(this.mode);
         const bar = this.body.createDiv({ cls: "inkswell-subtabs" });
@@ -1205,6 +1243,10 @@ export class InkswellView extends ItemView {
           this.launch.softRefresh();
           return true;
         }
+        if (sub === "release") {
+          this.release.softRefresh();
+          return true;
+        }
         if (sub === "compile") {
           this.compile.softRefresh();
           return true;
@@ -1268,7 +1310,7 @@ export class InkswellView extends ItemView {
       const entryName = this.fileAt(codexDetail)?.basename ?? t("nav.codex");
       this.renderPhoneBack(content, entryName, () => this.popDetail("codex"));
     } else {
-      renderHint(content, this.plugin, hintKey(this.mode, this.subtab[this.mode]));
+      renderHint(content, this.plugin, hintKey(this.mode, this.effectiveSubtab(this.mode)));
     }
 
     const panel = content.createDiv({ cls: "inkswell-panelhost" });
@@ -1311,6 +1353,7 @@ export class InkswellView extends ItemView {
         const sub = this.effectiveSubtab("publish") ?? "compile";
         if (sub === "checklist") this.checklist.render(panel);
         else if (sub === "launch") this.launch.render(panel);
+        else if (sub === "release") this.release.render(panel);
         else this.compile.render(panel);
         break;
       }

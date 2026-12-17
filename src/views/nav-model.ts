@@ -7,6 +7,7 @@
 
 import { FeatureId, featureEnabled } from "../features";
 import { MessageKey, t } from "../i18n";
+import type { StoryForm } from "../serial/form";
 
 /** Top-level phase destinations. */
 export type InkswellMode =
@@ -35,6 +36,8 @@ export interface SubTab extends Labelled {
   id: string;
   /** Optional-feature id gating this tab; absent = always shown (core). */
   feature?: FeatureId;
+  /** Shown only while the active story has this form (Release: serials); absent = every form. */
+  form?: StoryForm;
 }
 
 /** Where (and how) a destination surfaces on phones. */
@@ -144,6 +147,8 @@ export const DESTINATIONS: Destination[] = [
     icon: "upload",
     group: "pipeline",
     subtabs: [
+      // First, so a serial's Publish opens on it; other forms never see it.
+      { id: "release", labelKey: "nav.tab.release", feature: "release", form: "serial" },
       { id: "compile", labelKey: "nav.tab.compile" },
       { id: "checklist", labelKey: "nav.tab.checklist", feature: "checklist" },
       { id: "launch", labelKey: "nav.tab.launch", feature: "launch" },
@@ -235,9 +240,18 @@ export function destinationEnabled(dest: Destination, disabled: readonly string[
   return !dest.feature || featureEnabled(disabled, dest.feature);
 }
 
-/** A destination's sub-tabs with feature-gated ones dropped when disabled. */
-export function enabledSubtabs(dest: Destination, disabled: readonly string[]): SubTab[] {
-  return (dest.subtabs ?? []).filter((s) => !s.feature || featureEnabled(disabled, s.feature));
+/**
+ * A destination's sub-tabs with feature-gated ones dropped when disabled, and
+ * form-gated ones dropped unless the active story has that form.
+ */
+export function enabledSubtabs(
+  dest: Destination,
+  disabled: readonly string[],
+  form: StoryForm = "novel"
+): SubTab[] {
+  return (dest.subtabs ?? []).filter(
+    (s) => (!s.feature || featureEnabled(disabled, s.feature)) && (!s.form || s.form === form)
+  );
 }
 
 /**
@@ -249,9 +263,10 @@ export function enabledSubtabs(dest: Destination, disabled: readonly string[]): 
 export function resolveSubtab(
   dest: Destination,
   remembered: string | undefined,
-  disabled: readonly string[]
+  disabled: readonly string[],
+  form: StoryForm = "novel"
 ): string | undefined {
-  const enabled = enabledSubtabs(dest, disabled);
+  const enabled = enabledSubtabs(dest, disabled, form);
   if (remembered && enabled.some((s) => s.id === remembered)) return remembered;
   return enabled[0]?.id;
 }

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-inkswell-plugin",
-  "version": "1.28.1",
+  "version": "1.29.0",
   "description": "Inkswell â€” a full writer's suite for Obsidian: projects, compile, goals, sprints, and an invisible-revision decision log.",
   "main": "main.js",
   "type": "module",
@@ -10,6 +10,7 @@
     "build:sample": "npm run build && node scripts/build-sample.mjs",
     "dev-vault:reset": "node scripts/reset-dev-vault.mjs",
     "dev-vault:big-books": "node scripts/gen-big-books.mjs",
+    "dev-vault:big-serial": "node scripts/gen-big-books.mjs --serial",
     "gen:sample-data": "node scripts/gen-sample-data.mjs",
     "typecheck": "tsc -noEmit -skipLibCheck",
     "lint": "eslint src main.ts && npm run lint:css",

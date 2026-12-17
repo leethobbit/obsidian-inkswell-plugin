@@ -1,9 +1,9 @@
 {
   "id": "inkswell",
   "name": "Inkswell",
-  "version": "1.28.1",
+  "version": "1.29.0",
   "minAppVersion": "1.7.4",
-  "description": "A writing workbench for novelists. Plan with beat sheets and a story bible, draft with sprints and goals, revise with an audit toolkit, and prepare to publish.",
+  "description": "Write novels, series, web serials, and fanfiction. Outline plots, keep a story bible, track writing goals, and compile chapters to post or publish. No AI.",
   "author": "Dan King",
   "authorUrl": "https://github.com/leethobbit",
   "fundingUrl": "https://github.com/sponsors/leethobbit",

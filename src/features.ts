@@ -25,6 +25,7 @@ export type FeatureId =
   | "analysis"
   | "checklist"
   | "launch"
+  | "release"
   | "prompts"
   | "tracking"
   | "stream";
@@ -65,6 +66,7 @@ export const OPTIONAL_FEATURES: FeatureDef[] = [
   { id: "analysis", labelKey: "feature.analysis.label", group: "Revision", descKey: "feature.analysis.desc" },
   { id: "checklist", labelKey: "feature.checklist.label", group: "Publishing", descKey: "feature.checklist.desc" },
   { id: "launch", labelKey: "feature.launch.label", group: "Publishing", descKey: "feature.launch.desc" },
+  { id: "release", labelKey: "feature.release.label", group: "Publishing", descKey: "feature.release.desc" },
   { id: "prompts", labelKey: "feature.prompts.label", group: "Writing", descKey: "feature.prompts.desc" },
   { id: "stream", labelKey: "feature.stream.label", group: "Writing", descKey: "feature.stream.desc" },
   { id: "tracking", labelKey: "feature.tracking.label", group: "Writing", descKey: "feature.tracking.desc" },

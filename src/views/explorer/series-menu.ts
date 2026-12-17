@@ -19,6 +19,7 @@ import {
   promptRenameSeries,
 } from "../../series/series-actions";
 import { SeriesModal } from "../../series/series-modal";
+import { type StoryForm, storyForm } from "../../serial/form";
 import { nextBookOrder } from "../../series/series-ops";
 
 export interface SeriesMenuCallbacks {
@@ -37,6 +38,8 @@ export interface SeriesMenuCallbacks {
   canReorderShelves(): boolean;
   /** A series was renamed (keeps its shelf's place in the saved order). */
   seriesRenamed(from: string, to: string): void;
+  /** Switch a story (all drafts) between novel and serial. */
+  setForm(project: Project, form: StoryForm): void;
   /** Archive / unarchive a story (all drafts) — out of sight only. */
   archiveProject(project: Project, archived: boolean): void;
   /** Archive / unarchive every book of a series. */
@@ -97,7 +100,14 @@ export class SeriesMenu {
           })
       );
     }
-    // Archive is story-level (every draft; read off the base draft).
+    // Form and archive are story-level (every draft; read off the base draft).
+    const serial = storyForm(projects, row) === "serial";
+    menu.addItem((i) =>
+      i
+        .setTitle(serial ? t("serial.form.toNovel") : t("serial.form.toSerial"))
+        .setIcon(serial ? "book" : "newspaper")
+        .onClick(() => this.cb.setForm(row, serial ? "novel" : "serial"))
+    );
     const archived = storyArchived(projects, row);
     menu.addItem((i) =>
       i

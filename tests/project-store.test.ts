@@ -114,6 +114,29 @@ describe("ProjectStore", () => {
     ]);
   });
 
+  it("trusts the index's own text when the metadata cache lags behind it", async () => {
+    // A sync burst: the index lands without its `inkswell` block (another
+    // device emptied it, e.g. Change form to novel), and a refresh started by
+    // another note's `changed` reads it before Obsidian re-indexes it. The
+    // cache's stale block must not win, nor stay pinned once the cache catches up.
+    const path = "Books/Alpha/Alpha.md";
+    const index = app.file(path);
+    const mc = app.metadataCache;
+    const live = mc.getFileCache.bind(mc);
+    const stale = live(index as never);
+    mc.getFileCache = (f) => (f.path === path ? stale : live(f));
+    await app.vault.modify(index as never, ALPHA_INDEX.replace("inkswell:\n  overview:\n    theme: Grief\n", ""));
+    await flushAsync();
+    expect(store.getProject(path)?.draft.title).toBe("Alpha Book");
+    expect(store.getProject(path)?.inkswell ?? null).toBeNull();
+
+    mc.getFileCache = live;
+    mc.trigger("changed", index);
+    await flushAsync();
+    expect(store.getProject(path)?.draft.title).toBe("Alpha Book");
+    expect(store.getProject(path)?.inkswell ?? null).toBeNull();
+  });
+
   it("reports which paths changed in each notify (self-write soft-refresh contract)", async () => {
     const batches: Array<ReadonlySet<string> | undefined> = [];
     const unsub = store.subscribe((_, changed) => batches.push(changed));
@@ -188,6 +211,81 @@ describe("ProjectStore", () => {
     await flushAsync();
     expect(calls).toBe(4);
     unsub();
+  });
+
+  describe("holdRefresh (bulk writes)", () => {
+    const SCENES = ["First", "Nested A", "Nested B"].map((s) => `Books/Alpha/Scenes/${s}.md`);
+    const stamp = (path: string) =>
+      app.fileManager.processFrontMatter(app.file(path) as never, (fm) => {
+        fm["posted"] = "2026-12-16";
+      });
+
+    it("N writes under a hold make exactly one notify, naming every path", async () => {
+      const batches: Array<ReadonlySet<string> | undefined> = [];
+      const unsub = store.subscribe((_, changed) => batches.push(changed));
+      const release = store.holdRefresh();
+      for (const p of SCENES) {
+        await stamp(p);
+        await flushAsync();
+      }
+      expect(batches.length).toBe(1); // only the subscribe-time call so far
+      release();
+      await flushAsync();
+      expect(batches.length).toBe(2);
+      expect([...(batches[1] ?? [])].sort()).toEqual([...SCENES].sort());
+      unsub();
+    });
+
+    it("a hold with no events in it releases without a refresh", async () => {
+      let calls = 0;
+      const unsub = store.subscribe(() => calls++);
+      store.holdRefresh()();
+      await flushAsync();
+      expect(calls).toBe(1);
+      unsub();
+    });
+
+    it("nested holds: only the last release refreshes, and a release counts once", async () => {
+      let calls = 0;
+      const unsub = store.subscribe(() => calls++);
+      const outer = store.holdRefresh();
+      const inner = store.holdRefresh();
+      await stamp(SCENES[0]);
+      await flushAsync();
+      inner();
+      inner(); // a second call must not release the outer hold
+      await flushAsync();
+      expect(calls).toBe(1);
+      await stamp(SCENES[1]);
+      await flushAsync();
+      expect(calls).toBe(1);
+      outer();
+      await flushAsync();
+      expect(calls).toBe(2);
+      unsub();
+    });
+
+    it("a throw inside the hold still releases it when released in finally", async () => {
+      let calls = 0;
+      const unsub = store.subscribe(() => calls++);
+      const run = async () => {
+        const release = store.holdRefresh();
+        try {
+          await stamp(SCENES[0]);
+          throw new Error("disk full");
+        } finally {
+          release();
+        }
+      };
+      await expect(run()).rejects.toThrow("disk full");
+      await flushAsync();
+      expect(calls).toBe(2);
+      // …and the store is live again afterwards.
+      await stamp(SCENES[1]);
+      await flushAsync();
+      expect(calls).toBe(3);
+      unsub();
+    });
   });
 
   describe("rename self-heal (Tier 1)", () => {

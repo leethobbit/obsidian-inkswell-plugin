@@ -10,6 +10,19 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-17
+
+Inkswell now supports serials: web novels and fanfiction you post chapter by chapter while you write. Mark chapters as posted, copy a chapter ready to paste into AO3 or Royal Road, and see your buffer and next release date at a glance.
+
+### Added
+- **Serials: a story can now be a serial**, posted chapter by chapter while you write it (a web novel, or a fanfic in progress). Choose **Novel** or **Serial** in **New project**, or switch a story's form from its project menu (**Change form to serial / novel**). The form changes what Inkswell shows, never your files, so switching back loses nothing. Release tracking for serials builds on this.
+- **Serials: mark chapters as posted.** In a serial, every scene menu (Home, Write, Board, Beats, Plan, the Scenes sidebar) has **Mark as posted**, **Mark as not posted** and **Mark as updated**. A chapter made of several scenes is marked as one. To start tracking a serial you've already been posting, use **Mark everything up to here as posted…** on the latest posted chapter and pick the date; chapters already marked keep their dates. The date is saved as a `posted` property on each scene note, so the Properties panel and Bases can show it.
+- **Serials: Copy for posting.** **Copy for posting…** in a serial's scene menus puts the chapter on the clipboard, ready to paste into AO3, Royal Road or another site: as **rich text** for the site's editor, as **HTML** for AO3's HTML editor, or as **plain text**. To-do markers, `%% comments %%`, images and the heading at the top (the site has its own title field) are left out, and links become plain text. Before copying it lists any to-do markers in the chapter, since the text around them may be unfinished. Your last format is remembered on each device. After copying, **Mark as posted today** is one tap away.
+- **Serials: the release list.** A serial gets a **Release** tab under **Publish**: when the next chapter goes up, your buffer (chapters written ahead, and how many weeks they last on your schedule), and the chapter count as AO3 shows it (12/30, or 12/? while you don't know the total). Set your release days, chapters per day, status (ongoing, complete, on hiatus) and the scene status a chapter needs to count toward the buffer right there. Every chapter not posted yet shows the day it goes up, every chapter has a **Copy for posting** button (the next-release card has one for the chapter that goes up next), and chapters you changed after posting are listed under **Edited since posting** until you mark them as updated. **Track** gets a buffer card, and the project card on **Home** shows the next release and the buffer, so you see both on a phone too. Turn it all off under **Customize → Features → Release tracking**. Help has a new Serials section, and the Release tab a tip on how it works.
+
+### Fixed
+- **Changes made on another device now always show up.** When sync brought in a book's index note together with other notes, and that change removed the book's last Inkswell setting (for example switching a serial back to a novel), Inkswell could keep showing the old setting until the note changed again.
+
 ## [1.28.1] - 2026-12-16
 
 Write no longer stops saving when another device sends back an older copy of the scene you're writing. It puts your newer text back and keeps saving.
@@ -586,7 +599,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.1...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.29.0...HEAD
+[1.29.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.1...1.29.0
 [1.28.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.0...1.28.1
 [1.28.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...1.28.0
 [1.27.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.3...1.27.0

@@ -28,6 +28,10 @@ export const SCENE_FIELDS_KEY = "scene-fields";
  */
 export const SCENE_RESERVED_KEYS: ReadonlySet<string> = new Set([
   ...FIELD_KEYS,
+  // Serial posting state (src/serial/posted.ts); postedEarly is kept for early access.
+  "posted",
+  "postedHash",
+  "postedEarly",
   "revScene",
   "revSceneNote",
   "revPurpose",

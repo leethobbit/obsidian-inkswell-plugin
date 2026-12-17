@@ -25,6 +25,7 @@ import {
 } from "../../scenes/scene-actions";
 import { EditSceneModal } from "../../scenes/edit-scene-modal";
 import { readSceneMeta, statusLabel } from "../../scenes/scene-meta";
+import { addReleaseMenuItems } from "../../serial/release-menu";
 import type InkswellPlugin from "../../../main";
 
 export class SceneRows {
@@ -169,6 +170,8 @@ export class SceneRows {
             )
           )
       );
+      // Serial stories only: the posting actions (same as every other scene menu).
+      addReleaseMenuItems(menu, this.plugin, project, scene.title);
     }
 
     menu.addSeparator();

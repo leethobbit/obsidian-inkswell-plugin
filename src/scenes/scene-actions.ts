@@ -25,6 +25,7 @@ import { expectInAppRename } from "../projects/rename-heal";
 import { Project } from "../projects/types";
 import { tryFileOp } from "../lib/notify";
 import { sanitizeSegment } from "../settings/folders";
+import { addReleaseMenuItems } from "../serial/release-menu";
 import { EditSceneModal } from "./edit-scene-modal";
 import { readSceneMeta, writeSceneMeta } from "./scene-meta";
 import type InkswellPlugin from "../../main";
@@ -304,6 +305,8 @@ export function addSceneMenuItems(
       if (newPath) opts.onRenamed?.(newPath);
     })
   );
+  // Serial stories only: Mark as posted / not posted / updated, and the bulk mark.
+  if (opts.plugin) addReleaseMenuItems(menu, opts.plugin, project, title);
   menu.addSeparator();
   menu.addItem((i) =>
     i.setTitle(t("scene.menu.delete")).setIcon("trash").onClick(() => void deleteScene(app, project, title, file))

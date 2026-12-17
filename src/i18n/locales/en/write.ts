@@ -77,6 +77,7 @@ export const write = {
   "nav.tab.compile": "Compile",
   "nav.tab.checklist": "Checklist",
   "nav.tab.launch": "Launch",
+  "nav.tab.release": "Release",
   "nav.codex": "Codex",
   "nav.track": "Track",
   "nav.search": "Search",

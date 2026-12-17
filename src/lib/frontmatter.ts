@@ -43,17 +43,28 @@ export interface SplitNote {
  * after rewriting the body.
  */
 export function splitFrontmatter(text: string): SplitNote {
+  const { frontmatter, body } = parseNote(text);
+  return { frontmatter, body };
+}
+
+/**
+ * {@link splitFrontmatter} plus the parsed frontmatter mapping (`{}` when the
+ * note has none). For a decision that must see the file as it is NOW: the
+ * metadata cache is empty for a moment while a just-saved note re-indexes.
+ */
+export function parseNote(text: string): SplitNote & { data: Record<string, unknown> } {
   const m = text.match(FRONTMATTER_CAPTURE);
-  if (!m) return { frontmatter: "", body: text };
+  if (!m) return { frontmatter: "", body: text, data: {} };
+  let parsed: unknown;
   try {
-    const parsed: unknown = parseYaml(m[2]);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return { frontmatter: "", body: text };
-    }
+    parsed = parseYaml(m[2]);
   } catch {
-    return { frontmatter: "", body: text };
+    return { frontmatter: "", body: text, data: {} };
   }
-  return { frontmatter: m[1], body: m[3] };
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { frontmatter: "", body: text, data: {} };
+  }
+  return { frontmatter: m[1], body: m[3], data: parsed as Record<string, unknown> };
 }
 
 /** The body of a note with any leading frontmatter block removed. */

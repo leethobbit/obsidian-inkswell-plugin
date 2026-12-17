@@ -14,6 +14,9 @@ import { coverMenu } from "../../projects/cover-actions";
 import { persistGoalsPatch, persistOverview } from "../../projects/index-writer";
 import { TargetModal } from "../../goals/target-modal";
 import { featureEnabled } from "../../features";
+import { isPhone } from "../../lib/platform";
+import { readReleaseState } from "../../serial/release-data";
+import { homeLine } from "../../serial/release-summary";
 import { ProjectStats } from "../../projects/project-stats";
 import { ProjectStore } from "../../projects/project-store";
 import { Project } from "../../projects/types";
@@ -99,6 +102,8 @@ export class HeroCard {
       undo.onclick = () => void this.plugin.archiveProject(focused, false);
     }
 
+    this.renderRelease(meta, focused);
+
     // `id` keys the focus tag (stable across languages); `label` is display only.
     const field = (
       id: string,
@@ -179,6 +184,24 @@ export class HeroCard {
         stat.setText(tp("common.words", w));
       }
     });
+  }
+
+  /**
+   * A serial's next release and buffer in one line ("Next release Fri, Dec 18
+   * · Buffer 9 chapters, 3 weeks"): how phones see the buffer, since Publish
+   * redirects there. From the metadata cache only; no scene note is read.
+   */
+  private renderRelease(meta: HTMLElement, focused: Project): void {
+    if (!featureEnabled(this.plugin.settings.disabledFeatures, "release")) return;
+    const state = readReleaseState(this.app, this.store.getProjects(), focused);
+    if (!state) return;
+    const line = homeLine(state.overview);
+    const el = meta.createDiv({ cls: "inkswell-hero__release", text: line.text });
+    el.toggleClass("is-warning", line.warn);
+    if (isPhone()) return;
+    el.addClass("is-link");
+    el.setAttribute("aria-label", t("serial.release.open"));
+    el.onclick = () => void this.plugin.openInkswell("publish", undefined, "release");
   }
 
   private indexFile(project: Project): TFile | null {

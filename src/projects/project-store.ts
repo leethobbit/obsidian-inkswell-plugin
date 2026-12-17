@@ -69,6 +69,10 @@ export class ProjectStore extends Component {
   private refreshQueued = false;
   private refreshing = false;
   private rerun = false;
+  /** Open `holdRefresh` holds; while above 0, event-driven refreshes wait. */
+  private holds = 0;
+  /** An event asked for a refresh during a hold: run one when the last hold ends. */
+  private owed = false;
   /** Index-note frontmatter parses, keyed by path (invalidated by mtime). */
   private parseCache = new Map<string, ParsedIndex>();
   /** Book index notes Inkswell can't read (#69), path order. */
@@ -137,8 +141,34 @@ export class ProjectStore extends Component {
     return () => this.subscribers.delete(fn);
   }
 
+  /**
+   * Hold event-driven refreshes for a bulk write (serial "Mark everything up
+   * to here as posted": 1,275 frontmatter writes took 160 ms each with the
+   * store refreshing and the host re-rendering after every one, 8 ms each
+   * held). Returns the release; call it in `finally`. Holds nest by count, and
+   * the LAST release runs one refresh if any event arrived meanwhile, so
+   * external changes during the hold are delayed, never lost. Each release
+   * counts once, however often it's called. A direct `refresh()` still runs.
+   */
+  holdRefresh(): () => void {
+    this.holds++;
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      this.holds--;
+      if (this.holds > 0 || !this.owed) return;
+      this.owed = false;
+      this.queueRefresh();
+    };
+  }
+
   /** Coalesce bursts of events into a single refresh on the next microtask. */
   private queueRefresh(): void {
+    if (this.holds > 0) {
+      this.owed = true;
+      return;
+    }
     if (this.refreshQueued) return;
     this.refreshQueued = true;
     queueMicrotask(() => {
@@ -232,15 +262,18 @@ export class ProjectStore extends Component {
         if (cached && cached.mtime === file.stat.mtime) {
           entry = cached;
         } else {
-          const parsed = await this.readFrontmatter(file);
-          const longform = parsed?.["longform"] ?? fm["longform"];
+          // The note's own text wins whenever it parses. The cache can lag a
+          // sync burst, and per-key fallback would let its stale `inkswell`
+          // block outlive a write that removed the key, pinned by this mtime.
+          const src = (await this.readFrontmatter(file)) ?? fm;
+          const longform = src["longform"];
           entry = {
             mtime: file.stat.mtime,
             // NOTE: the parsed draft is cached and shared across refreshes —
             // treat Draft objects as immutable (updateScenes and friends already
             // build new ones; never mutate draft.scenes in place).
             draft: longform ? parseDraft(longform, file.basename) : null,
-            inkswellRaw: parsed?.["inkswell"] ?? fm["inkswell"],
+            inkswellRaw: src["inkswell"],
             bookBlock: looksLikeBookBlock(longform),
           };
         }
