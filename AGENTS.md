@@ -45,8 +45,8 @@ Obsidian plugin conventions (toolchain, Vault API rules, deferred views, mobile,
 | [src/views/right-panel.ts](src/views/right-panel.ts) | Write's side panel (right column) slot: `RightPanel` interface + `SIDE_PANELS` (command names). Panels: Scene inspector, `side-panels.ts` (Codex, Plan), Revision sidebar. Per-device width/hidden/panel in `write-layout.ts` (pure); per-scene cursor + scroll in `editor-place.ts` (pure) |
 | [src/i18n/](src/i18n/) | `t`/`tp`/`formatNumber`/`formatDate` (pure; `setLocale("qps")` = pseudo-locale for spotting missed strings), `locales/en/*.ts` (source catalog by area), `locales/index.ts` (registry + `LOCALE_INFO`: unreviewed drafts are opt-in only), `detect.ts` (app language / override), `dom.ts` (`fillTemplate`). Other languages: `locales/<code>/` mirrors `en/`; translator guide `TRANSLATING.md`; `node scripts/i18n-coverage.mjs [code]` |
 | [src/tracking/](src/tracking/) | WritingTracker: net word-delta → daily log; data.json telemetry |
-| [src/goals/](src/goals/) | Pure streak/projection math + project-target modal |
-| [src/sprints/](src/sprints/) | Sprint timer/controller + start dialog |
+| [src/goals/](src/goals/), [src/sprints/](src/sprints/) | Pure streak/projection math + project-target modal; sprint timer/controller + start dialog |
+| [src/serial/](src/serial/) | Serial form + release tracking. Pure: `form`, `settings`, `units` (release unit = chapter run or unassigned scene), `buffer`, `overview`, `posted`, `post-copy`, `edited-scan`. I/O: `posted-io` (`writePosted`, holds store refreshes), `release-data`, `release-menu` (scene-menu actions), `copy-modal`, `story-actions`. `release-summary` = wording + Track card. Panel: `src/views/publish/release-panel.ts` |
 | [src/stats/](src/stats/) | Stats dashboard view (CSS bar chart, streaks, projections) |
 | [src/revisions/](src/revisions/) | Invisible-revision decision log: pure ops (decisions.ts), I/O, capture modal, panel |
 | [src/outliner/](src/outliner/) | Beat sheets (built-in templates + settings-defined customs merged via `allTemplateMeta`, beats.ts, BeatPanel) + Kanban (board.ts, BoardPanel) + scaffold |

@@ -21,7 +21,7 @@ Five pipeline phases — **Home · Plan · Write · Revise · Publish** — plus
 | **Plan** | Overview fields, beat sheets (7 templates incl. Save the Cat!), and **Structure** — the outline tree, a Kanban board, and a plotline × chapter grid, behind one Tree / Board / Grid switcher. |
 | **Write** | A distraction-light Live-Preview editor, writing prompts, fast-drafting inline markers, and timed sprints. |
 | **Revise** | An Audit toolkit, a unified Revision log (draft markers left in prose + logged revision decisions), and manuscript Analysis. |
-| **Publish** | A configurable compile/export pipeline plus a self-publishing checklist and launch planner. |
+| **Publish** | A configurable compile/export pipeline plus a self-publishing checklist and launch planner. For serials, a release list: what's posted, your buffer, and the next release day. |
 | **Codex** | A story bible — characters, locations, worlds, factions, items, events, and concepts — with scene linking and mention auto-detect. |
 | **Track** | Word goals, streaks, a GitHub-style heatmap, lifetime records, a deadline pace calculator, and milestone zones. |
 
@@ -60,6 +60,12 @@ Keep your story beside you while you draft. Hold Ctrl/Cmd and point at a charact
 A configurable **compile/export** pipeline (Markdown, HTML and Word built in — Word as a standard manuscript with title page and running header; `.pdf` / `.epub` via pandoc when installed) with a step editor, chapter grouping, and a pre-export check. Plus a self-publishing **Checklist** (master checklist + book-metadata worksheet) and a **Launch** planner — pre-order timeline, budget, cover, marketing, and ARC trackers.
 
 ![Publish: the compile step editor, with format, scene and manuscript steps, scene separator, and output file name](assets/publish.png)
+
+### Serials — write ahead, post on schedule
+
+For web novels and fanfic you post while you write. Make a story a **serial** (in **New project**, or **Change form to serial** from its menu) and Publish opens on a **Release** list: the next release day, your **buffer** (the chapters written ahead, and how many weeks they last on your release days), and the chapter count as AO3 shows it (12/30, or 12/? while you don't know yet). One note per chapter works as it is; so do chapters made of several scenes.
+
+**Copy for posting** puts a chapter on the clipboard as rich text for a site's editor, HTML for AO3's HTML editor, or plain text, with to-do markers, comments and the opening heading left out, and it lists any markers still in the chapter before you copy. Mark chapters as posted from any scene menu; a chapter you change after posting is flagged until you mark it updated. On a phone, Home and Track show the next release and your buffer. Inkswell never posts for you: it doesn't connect to any site.
 
 ### Codex — your story bible
 
@@ -149,6 +155,12 @@ If you end up with one file per chapter, put them in a folder in your vault and 
 2. Paste your whole manuscript into it.
 3. Put the cursor at the start of chapter two and choose **Split scene here…** from the **Insert** menu (or run *Split scene at cursor*). Name the new scene. Everything from the cursor on moves into it, and it opens.
 4. Repeat at the start of each chapter until you reach the end.
+
+### A serial you're already posting
+
+1. Bring the chapters in as above, then choose **Change form to serial** from the book's ⋯ menu on Home.
+2. On the latest chapter you've posted, open its ⋯ menu and choose **Mark everything up to here as posted…**, then pick the date. Every chapter up to it is marked in one step; you can correct a chapter's `posted` date later in its properties. This writes a `posted` property to each of those notes, so sync and git see each one as changed.
+3. In **Publish → Release**, set your release days and the story's status.
 
 ### Bringing in your worldbuilding notes
 

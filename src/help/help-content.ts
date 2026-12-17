@@ -189,6 +189,15 @@ export const HINTS: Record<string, HintEntry> = {
       p(el, "help.compile.steps");
     },
   },
+  "publish/release": {
+    titleKey: "help.release.title",
+    body: (el) => {
+      p(el, "help.release.list");
+      p(el, "help.release.mark");
+      p(el, "help.release.buffer");
+      p(el, "help.release.edited");
+    },
+  },
   customize: {
     titleKey: "help.customize.title",
     body: (el) => {
@@ -292,6 +301,18 @@ export const HELP_SECTIONS: HelpSection[] = [
       hintSection(el, "publish/compile");
       h4(el, "help.publish.checklistHeading");
       p(el, "help.publish.checklist");
+    },
+  },
+  {
+    phaseKey: "help.section.serial.phase",
+    icon: "calendar-clock",
+    summaryKey: "help.section.serial.summary",
+    body: (el) => {
+      p(el, "help.serial.form");
+      hintSection(el, "publish/release");
+      h4(el, "help.serial.copyHeading");
+      p(el, "help.serial.copy");
+      p(el, "help.serial.phones");
     },
   },
   {

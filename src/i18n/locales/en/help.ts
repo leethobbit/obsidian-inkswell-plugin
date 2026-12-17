@@ -102,6 +102,13 @@ export const help = {
   "help.compile.docx": "Word (.docx) is built in and works on every device. It writes a standard manuscript: double-spaced, indented, chapters on a new page, a title page with your name and the word count, and a running header. Add your name and contact details under Settings → Inkswell → Manuscript; set a pen name and the header surname per book under the format.",
   "help.compile.steps": "The pipeline runs in steps you can toggle: per-scene steps (strip to-do markers, your own included, filter metadata) and manuscript-level steps (headings, page breaks, tidy blank lines). Your choices are remembered per project.",
 
+  // --- Topic: publish/release ---
+  "help.release.title": "How the release list works",
+  "help.release.list": "The release list follows a serial chapter by chapter, in manuscript order. A chapter is one note, or the scenes that share a chapter. The cards at the top show the next release day, your buffer, and the chapter count as AO3 shows it: 12/30, or 12/? until you set Planned chapters.",
+  "help.release.mark": "Mark chapters from their ⋯ menu, in the release list or wherever a scene has one (Home, Write, Plan): “Mark as posted” dates the chapter today and “Mark as not posted” removes the date. Already posting this serial? Choose “Mark everything up to here as posted…” on the latest chapter you've posted and pick the date: every chapter up to it is marked in one step.",
+  "help.release.buffer": "Your buffer is the chapters you've written ahead: the ones in a row after the last posted chapter whose scenes have all reached the status in “Buffer counts chapters from” (Written, unless you change it). Set your release days under Schedule and status to see the day each one goes up and how many weeks the buffer lasts.",
+  "help.release.edited": "Changed a chapter after posting it? It moves to “Edited since posting”. Paste the new text on the site, then choose “Mark as updated” from its menu: the flag goes and the posted date stays. Only the text counts, so changing a chapter's properties doesn't flag it.",
+
   // --- Topic: customize ---
   "help.customize.title": "How Customize works",
   "help.customize.intro": "Customize changes the SHAPE of Inkswell — which codex types exist and what fields each shows, what a new entry or scene starts with, beat structures, scene statuses, writing prompts, the revision and publishing checklists, and which optional features are shown. Preferences (goals, editor behaviour, folders) stay in Settings.",
@@ -160,6 +167,14 @@ export const help = {
   "help.section.publish.summary": "Compile, the self-publishing checklist, and launch planning.",
   "help.publish.checklistHeading": "Checklist & launch",
   "help.publish.checklist": "Checklist tracks ~50 self-publishing tasks plus a per-format metadata worksheet (ISBN, blurb, keywords). Launch plans a pre-order timeline with auto-computed milestone dates and trackers for budget, cover, marketing, and ARC readers.",
+
+  // --- Help index section: serials ---
+  "help.section.serial.phase": "Serials",
+  "help.section.serial.summary": "Post a story chapter by chapter: the release list, your buffer, and copying chapters for posting.",
+  "help.serial.form": "A serial is a story you post chapter by chapter while you write it: a web novel, or a fanfic in progress. Choose Serial under Form in New project, or “Change form to serial” in the project's ⋯ menu (on Home, or at the top of Inkswell). Publish then opens on Release. The form only changes what Inkswell shows: switch back to novel and nothing is lost.",
+  "help.serial.copyHeading": "Copying a chapter to post",
+  "help.serial.copy": "“Copy for posting…” in a chapter's menu puts it on the clipboard, ready to paste: as rich text for a site's editor, as HTML for AO3's HTML editor, or as plain text. To-do markers, %% comments %%, images and the heading at the top are left out (Copy title copies the title on its own), links become plain text, and a line break inside a paragraph stays a line break. If the chapter still has to-do markers, the dialog lists them first. Your format is remembered on each device, and after copying the notice offers “Mark as posted today”. Inkswell never connects to any site: you paste the chapter yourself.",
+  "help.serial.phones": "On a phone, Publish needs a larger screen, but every chapter menu has the posting actions, and the project card on Home and the Release card on Track show the next release and your buffer. To hide the release list, the Track card and the Home line, turn off Customize → Features → Release tracking.",
 
   // --- Help index section: customize ---
   "help.section.customize.phase": "Customize",

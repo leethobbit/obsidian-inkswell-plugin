@@ -53,8 +53,10 @@ const SENTENCE_CASE_OPTIONS = {
   brands: [
     "Inkswell", "Obsidian", "Codex", "Vault", "Scene Inspector", "Inspector",
     "Word", "Times New Roman", "Courier New", "LaTeX", "MiKTeX", "TeX Live",
+    // Serial posting sites named in Copy for posting and Help.
+    "Royal Road", "Scribble Hub", "Wattpad",
   ],
-  acronyms: ["HTML", "PDF", "EPUB", "DOCX", "POV", "TODO", "DKB", "YAML", "PATH", "END"],
+  acronyms: ["HTML", "PDF", "EPUB", "DOCX", "POV", "TODO", "DKB", "YAML", "PATH", "END", "AO3"],
   // "pandoc" is the tool's own lower-case spelling, used mid-sentence throughout the UI.
   ignoreWords: ["e.g.", "i.e.", "E.g.", "I.e.", "pandoc"],
   ignoreRegex: [
