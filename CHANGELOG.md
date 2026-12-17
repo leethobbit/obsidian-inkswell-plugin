@@ -10,6 +10,8 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-17
+
 Inkswell now supports serials: web novels and fanfiction you post chapter by chapter while you write. Mark chapters as posted, copy a chapter ready to paste into AO3 or Royal Road, and see your buffer and next release date at a glance.
 
 ### Added
@@ -597,7 +599,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.1...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.29.0...HEAD
+[1.29.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.1...1.29.0
 [1.28.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.0...1.28.1
 [1.28.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...1.28.0
 [1.27.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.26.3...1.27.0
