@@ -41,7 +41,7 @@ export interface PostingScene {
 }
 
 export interface PreparedPost {
-  /** The allowlisted HTML (`p`, `br`, `em`, `strong`, `u`, `s`, `code`, `hr`, `blockquote`, `h1`–`h6`). */
+  /** The allowlisted HTML (`p`, `br`, `em`, `strong`, `u`, `s`, `code`, `hr`, `blockquote`, `ul`, `ol`, `li`, `h1`–`h6`). */
   html: string;
   plain: string;
   words: number;
@@ -147,15 +147,77 @@ function runsHtml(runs: readonly Run[]): string {
   return out;
 }
 
+type ListTag = "ul" | "ol";
+type ListItem = { tag: ListTag; depth: number; start: number; html: string };
+
+/**
+ * Consecutive list items as real `<ul>` / `<ol>` lists, an indented item nested
+ * inside the item above it. An item's text never ends a line (a nested list or
+ * a closing tag follows it on the same line), so AO3's HTML editor, which turns
+ * a newline after text into a `<br />`, adds nothing.
+ */
+class ListWriter {
+  /** Open lists, outermost first; each has its last `<li>` still open. */
+  private open: { tag: ListTag; depth: number }[] = [];
+
+  constructor(private lines: string[]) {}
+
+  item(it: ListItem): void {
+    while (this.top && this.top.depth > it.depth) this.closeOne();
+    if (this.top && this.top.depth === it.depth && this.top.tag !== it.tag) this.closeOne();
+    if (this.top && this.top.depth === it.depth) {
+      this.append("</li>");
+    } else {
+      const start = it.tag === "ol" && it.start !== 1 ? ` start="${it.start}"` : "";
+      if (this.top) this.append(`<${it.tag}${start}>`);
+      else this.lines.push(`<${it.tag}${start}>`);
+      this.open.push({ tag: it.tag, depth: it.depth });
+    }
+    this.lines.push(`<li>${it.html}`);
+  }
+
+  closeAll(): void {
+    while (this.top) this.closeOne();
+  }
+
+  private get top(): { tag: ListTag; depth: number } | undefined {
+    return this.open[this.open.length - 1];
+  }
+
+  private closeOne(): void {
+    const list = this.open.pop();
+    if (!list) return;
+    this.append("</li>");
+    this.lines.push(`</${list.tag}>`);
+  }
+
+  private append(html: string): void {
+    this.lines[this.lines.length - 1] += html;
+  }
+}
+
 /** One block per line, the way AO3's own HTML editor lays a chapter out. */
 function blocksHtml(blocks: readonly Block[]): string {
   const lines: string[] = [];
+  const lists = new ListWriter(lines);
   let inQuote = false;
   for (const b of blocks) {
+    const list = b.kind === "para" ? b.list : undefined;
+    if (!list) lists.closeAll();
     const quote = b.kind === "para" && b.quote === true;
     if (quote !== inQuote) {
       lines.push(quote ? "<blockquote>" : "</blockquote>");
       inQuote = quote;
+    }
+    if (b.kind === "para" && list) {
+      const ordered = /^\d+/.exec(list.marker);
+      lists.item({
+        tag: ordered ? "ol" : "ul",
+        depth: list.depth,
+        start: ordered ? Number(ordered[0]) : 1,
+        html: runsHtml(b.runs),
+      });
+      continue;
     }
     if (b.kind === "heading") {
       const level = Math.min(6, Math.max(1, b.level));
@@ -164,11 +226,11 @@ function blocksHtml(blocks: readonly Block[]): string {
       lines.push("<hr />");
     } else if (b.kind === "para") {
       const align = b.align && b.align !== "left" ? ` align="${b.align}"` : "";
-      const marker = b.list ? escapeHtml(`${b.list.marker} `) : "";
-      lines.push(`<p${align}>${marker}${runsHtml(b.runs)}</p>`);
+      lines.push(`<p${align}>${runsHtml(b.runs)}</p>`);
     }
     // Images were taken out before parsing.
   }
+  lists.closeAll();
   if (inQuote) lines.push("</blockquote>");
   return lines.join("\n");
 }
@@ -179,13 +241,26 @@ function runsPlain(runs: readonly Run[]): string {
   return runs.map((r) => ("br" in r ? "\n" : r.text)).join("");
 }
 
-/** Paragraphs apart by a blank line, line breaks kept: what plain-text fields and AO3's HTML tab both read as paragraphs. */
+/**
+ * Paragraphs apart by a blank line, line breaks kept: what plain-text fields and
+ * AO3's HTML tab both read as paragraphs. A list's items sit on consecutive
+ * lines, two spaces of indent per level.
+ */
 function blocksPlain(blocks: readonly Block[]): string {
   const out: string[] = [];
+  let afterItem = false;
   for (const b of blocks) {
+    if (b.kind === "para" && b.list) {
+      const item = `${"  ".repeat(b.list.depth)}${b.list.marker} ${runsPlain(b.runs)}`;
+      if (afterItem) out[out.length - 1] += `\n${item}`;
+      else out.push(item);
+      afterItem = true;
+      continue;
+    }
+    afterItem = false;
     if (b.kind === "heading") out.push(runsPlain(b.runs));
     else if (b.kind === "sceneBreak") out.push(SCENE_BREAK);
-    else if (b.kind === "para") out.push((b.list ? `${b.list.marker} ` : "") + runsPlain(b.runs));
+    else if (b.kind === "para") out.push(runsPlain(b.runs));
   }
   return out.join("\n\n");
 }

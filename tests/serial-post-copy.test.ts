@@ -12,7 +12,9 @@ import { DEFAULT_MARKERS, markerSet } from "../src/lib/placeholders";
 const one = (body: string, path = "S/Ch 1.md"): PostingScene[] => [{ path, body }];
 const post = (body: string) => preparePost(one(body), DEFAULT_MARKERS);
 
-const ALLOWED_TAGS = new Set(["p", "br", "em", "strong", "u", "s", "code", "hr", "blockquote", "h1", "h2", "h3", "h4", "h5", "h6"]);
+const ALLOWED_TAGS = new Set([
+  "p", "br", "em", "strong", "u", "s", "code", "hr", "blockquote", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6",
+]);
 
 describe("preparePost: what never reaches readers", () => {
   it("never leaks a marker: shipped, the writer's own, and hidden ones are all left out", () => {
@@ -112,14 +114,50 @@ describe("preparePost: HTML", () => {
     );
   });
 
-  it("uses only allowlisted tags, with no attribute but align", () => {
+  it("makes a list a real list: one <ul>, items without gaps, emphasis kept", () => {
+    const out = post("Pack:\n\n- the **coat**\n- the *sunglasses*\n\nThen go.");
+    expect(out.html).toBe(
+      "<p>Pack:</p>\n<ul>\n<li>the <strong>coat</strong></li>\n<li>the <em>sunglasses</em></li>\n</ul>\n<p>Then go.</p>"
+    );
+    expect(out.plain).toBe("Pack:\n\n• the coat\n• the sunglasses\n\nThen go.");
+  });
+
+  it("nests an indented item inside its parent item", () => {
+    const out = post("- One\n- Two\n  - Nested\n    - Deeper\n- Three");
+    expect(out.html).toBe(
+      "<ul>\n<li>One</li>\n<li>Two<ul>\n<li>Nested<ul>\n<li>Deeper</li>\n</ul></li>\n</ul></li>\n<li>Three</li>\n</ul>"
+    );
+    expect(out.plain).toBe("• One\n• Two\n  • Nested\n    • Deeper\n• Three");
+  });
+
+  it("numbers with <ol>, keeps a list's first number, and splits bullets from numbers", () => {
+    const out = post("- Bullet\n1. First\n2. Second\n\nBreak.\n\n3) Third\n4) Fourth");
+    expect(out.html).toBe(
+      "<ul>\n<li>Bullet</li>\n</ul>\n<ol>\n<li>First</li>\n<li>Second</li>\n</ol>\n<p>Break.</p>\n" +
+        '<ol start="3">\n<li>Third</li>\n<li>Fourth</li>\n</ol>'
+    );
+    expect(out.plain).toBe("• Bullet\n1. First\n2. Second\n\nBreak.\n\n3) Third\n4) Fourth");
+  });
+
+  it("keeps a loose list (blank lines between items) as one list, and closes it before a quote", () => {
+    const out = post("- One\n\n- Two\n\n> Quoted.");
+    expect(out.html).toBe("<ul>\n<li>One</li>\n<li>Two</li>\n</ul>\n<blockquote>\n<p>Quoted.</p>\n</blockquote>");
+  });
+
+  it("uses only allowlisted tags, with no attribute but align and a list's start", () => {
     const out = post(
       "# Title\n\nText with `code`, <u>under</u>, <span class=\"x\">span</span>, <font color=red>font</font>.\n\n" +
-        "## Part\n\n- a list item\n\n| a | b |\n|---|---|\n| c | d |\n\n> quote\n\n<center>Mid</center>\n\n---"
+        "## Part\n\n- a list item\n  - nested\n\n5. numbered\n\n| a | b |\n|---|---|\n| c | d |\n\n> quote\n\n<center>Mid</center>\n\n---"
     );
     for (const m of out.html.matchAll(/<\/?([a-z0-9]+)([^>]*)>/gi)) {
       expect(ALLOWED_TAGS.has(m[1].toLowerCase()), m[0]).toBe(true);
-      expect(m[2].replace(/\s*\/$/, "").replace(/^\s*align="(center|right|justify)"$/, ""), m[0]).toBe("");
+      expect(
+        m[2]
+          .replace(/\s*\/$/, "")
+          .replace(/^\s*align="(center|right|justify)"$/, "")
+          .replace(/^\s*start="\d+"$/, ""),
+        m[0]
+      ).toBe("");
     }
     expect(out.plain).not.toMatch(/[<>]/);
   });
