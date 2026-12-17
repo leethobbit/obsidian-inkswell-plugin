@@ -2719,6 +2719,120 @@ body.inkswell-phone .inkswell-write__count {
   padding: var(--size-4-3);
 }
 
+/* Publish → Release (serials): summary cards, notes, schedule editor, the chapter lists. */
+.inkswell-release {
+  padding: var(--size-4-3);
+}
+.inkswell-release__cardsub {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  text-align: center;
+}
+.inkswell-release__cardsub.is-warning,
+.inkswell-release-card__detail.is-warning,
+.inkswell-hero__release.is-warning {
+  color: var(--text-warning, #b45309);
+}
+.inkswell-release__notes {
+  margin-bottom: var(--size-4-3);
+  padding: var(--size-4-2) var(--size-4-3);
+  border-left: 3px solid var(--text-warning, #b45309);
+  background: var(--background-secondary);
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-small);
+}
+.inkswell-release__note + .inkswell-release__note {
+  margin-top: var(--size-4-1);
+}
+.inkswell-release__days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+.inkswell-release__day {
+  min-width: 3.5em;
+}
+.inkswell-release__day.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+.inkswell-release__num-input {
+  width: 8ch;
+}
+.inkswell-release__list > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.inkswell-release__count {
+  color: var(--text-muted);
+  font-weight: var(--font-normal);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+.inkswell-release__listdesc {
+  margin-bottom: var(--size-4-2);
+}
+.inkswell-release__row {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: var(--size-4-3);
+  padding: var(--size-4-1) 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.inkswell-release__row:first-of-type {
+  border-top: none;
+}
+.inkswell-release__num,
+.inkswell-release__words {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.inkswell-release__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inkswell-release__state {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.inkswell-release__state.is-scheduled,
+.inkswell-release__state.is-ready {
+  color: var(--text-success, var(--text-accent));
+}
+.inkswell-release__state.is-edited,
+.inkswell-release__state.is-skipped,
+.inkswell-release__state.is-partly {
+  color: var(--text-warning, #b45309);
+}
+
+/* Track: the serial's release card. */
+.inkswell-release-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+}
+.inkswell-release-card__value {
+  font-weight: var(--font-semibold);
+}
+.inkswell-release-card__detail {
+  margin-bottom: var(--size-4-2);
+}
+.inkswell-release-card__icon {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: var(--size-4-1);
+}
+.inkswell-release-card__icon .svg-icon {
+  width: 14px;
+  height: 14px;
+}
+
 .inkswell-explorer {
   padding: 0 var(--size-4-2);
   user-select: none;
@@ -2803,6 +2917,18 @@ body.inkswell-phone .inkswell-write__count {
   gap: var(--size-4-1);
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
+}
+/* A serial's next release + buffer under the hero title (click: Publish → Release). */
+.inkswell-hero__release {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  width: fit-content;
+}
+.inkswell-hero__release.is-link {
+  cursor: pointer;
+}
+.inkswell-hero__release.is-link:hover {
+  color: var(--text-accent);
 }
 /* Book-number input in the series dialog / New project. */
 .inkswell-series__ordernum {

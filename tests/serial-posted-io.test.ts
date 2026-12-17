@@ -4,7 +4,7 @@
  * first, one store hold per run released even on failure, and the scene open
  * in Write keeps the writer's text (no conflict) when it's marked mid-typing.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PostedWriteDeps, writePosted } from "../src/serial/posted-io";
 import { postedFingerprint } from "../src/serial/posted";
 import { writeSceneMeta } from "../src/scenes/scene-meta";
@@ -195,6 +195,38 @@ describe("writePosted", () => {
       writePosted(s.deps, [app.file(CH1)] as never, "post", { date: "2026-12-16" }),
     ]);
     expect(fmOf(app, CH1)).toMatchObject({ status: "revised", posted: "2026-12-16" });
+  });
+
+  it("releases the hold only once the cache has indexed every note it wrote (the refresh must see them)", async () => {
+    // The real cache re-indexes a moment after a write. The store's one refresh
+    // at release decides by mtime, so a note indexed after it never triggers a
+    // re-render: live, the last of 537 chapters showed as unposted.
+    vi.stubGlobal("window", globalThis);
+    const mc = app.metadataCache as unknown as { trigger: (name: string, ...args: unknown[]) => void };
+    const trigger = mc.trigger.bind(mc);
+    const late: string[] = [];
+    mc.trigger = (name, ...args) => {
+      if (name !== "changed") return trigger(name, ...args);
+      setTimeout(() => {
+        late.push((args[0] as { path: string }).path);
+        trigger(name, ...args);
+      }, 20);
+    };
+    const s = spy(app);
+    const deps = { ...s.deps, holdRefresh: () => {
+      const release = s.deps.holdRefresh();
+      return () => {
+        s.log.push(`indexed ${late.length}`);
+        release();
+      };
+    } };
+    try {
+      const result = await writePosted(deps, [app.file(CH1), app.file(CH2)] as never, "post", { date: "2026-12-16" });
+      expect(result.changed).toBe(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(s.log.slice(-2)).toEqual(["indexed 2", "release"]);
   });
 });
 

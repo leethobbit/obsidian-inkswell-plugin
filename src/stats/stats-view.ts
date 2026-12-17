@@ -36,6 +36,10 @@ import { Project, countedScenes, isMultiScene } from "../projects/types";
 import { SCENE_STATUSES, readSceneMeta, statusLabel, visibleStatuses } from "../scenes/scene-meta";
 import { sprintSeconds, sprintStats, sprintWpm } from "../sprints/sprint-stats";
 import { WritingTracker } from "../tracking/writing-tracker";
+import { featureEnabled } from "../features";
+import { isPhone } from "../lib/platform";
+import { bufferIndices, readReleaseState } from "../serial/release-data";
+import { renderReleaseCard } from "../serial/release-summary";
 import { dateKey, projectedDaily } from "../tracking/types";
 import { MessageKey, formatDate, formatNumber, t, tp } from "../i18n";
 import { fillTemplate } from "../i18n/dom";
@@ -143,6 +147,7 @@ export class StatsPanel {
         this.renderChallenge(body, challenge, progress)
       );
     }
+    this.renderRelease(grid);
     this.section(grid, "targets", t("stats.section.targets"), (body) => this.renderTargets(body, daily));
 
     this.section(grid, "goals", t("stats.section.goals"), (body) => {
@@ -353,6 +358,37 @@ export class StatsPanel {
       words.setText("0");
       read.setText(formatReadTime(0));
     }
+  }
+
+  /**
+   * A serial's release card (buffer, next release, chapters posted): the
+   * active story only, when it's a serial and release tracking is on. Read
+   * from the metadata cache; only the buffer's words read scene notes
+   * (ProjectStats, cached by mtime).
+   */
+  private renderRelease(grid: HTMLElement): void {
+    if (!featureEnabled(this.plugin.settings.disabledFeatures, "release")) return;
+    const projects = this.store.getProjects();
+    const active = resolveActive(
+      projects.filter((p) => p.draft.format === "scenes"),
+      this.plugin.activeProject.get()
+    );
+    const state = active ? readReleaseState(this.app, projects, active) : null;
+    if (!state) return;
+    const paths = bufferIndices(state).map((i) => state.files[i]?.path ?? null);
+    const words =
+      this.plugin.settings.showWordCounts && paths.length > 0
+        ? (async () => {
+            let sum = 0;
+            for (const p of paths) sum += await this.stats.sceneWords(p);
+            return sum;
+          })()
+        : null;
+    // Publish redirects on phones: no link there.
+    const open = isPhone() ? null : () => void this.plugin.openInkswell("publish", undefined, "release");
+    this.section(grid, "release", t("serial.release.trackTitle"), (body) =>
+      renderReleaseCard(body, state, words, open)
+    );
   }
 
   /** Render one overview card; returns the value element for async updates. */

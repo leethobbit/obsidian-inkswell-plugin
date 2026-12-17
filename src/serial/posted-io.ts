@@ -78,10 +78,18 @@ async function opFor(
   return postedOpChanges(fm, op) ? op : null;
 }
 
+/** How long the hold waits at most for the cache to index the last writes. */
+const INDEX_WAIT_MS = 3000;
+
 /**
  * Apply `action` to `files`, in order. Never throws: a failure stops the run
  * and comes back as `error`, with the files before it written (each write is
  * whole, and running again skips what's done).
+ *
+ * The hold is released only once the metadata cache has re-indexed every note
+ * written (or after `INDEX_WAIT_MS`). The store's one refresh at release
+ * decides by mtime, so a note the cache indexes after it never re-renders
+ * anything: measured live, the last of 537 chapters showed as unposted.
  */
 export async function writePosted(
   deps: PostedWriteDeps,
@@ -98,14 +106,26 @@ export async function writePosted(
     return { changed, done, total, error };
   }
   const release = deps.holdRefresh();
+  const cache = deps.app.metadataCache;
+  /** Written, not yet re-indexed. */
+  const unindexed = new Set<string>();
+  let allIndexed: (() => void) | null = null;
+  let writing: string | null = null;
+  const ref = cache.on("changed", (f) => {
+    if (!unindexed.delete(f.path) || unindexed.size > 0) return;
+    allIndexed?.();
+  });
   try {
     for (const file of files) {
       const op = await opFor(deps.app, file, action, opts.date, opts.hashes?.get(file.path));
       if (op) {
         deps.mark(file.path);
+        writing = file.path;
+        unindexed.add(file.path);
         await deps.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
           applyPostedOp(fm, op);
         });
+        writing = null;
         changed++;
       }
       done++;
@@ -113,8 +133,20 @@ export async function writePosted(
     }
     return { changed, done, total };
   } catch (error) {
+    // The note whose write failed won't be re-indexed: don't wait for it.
+    if (writing) unindexed.delete(writing);
     return { changed, done, total, error };
   } finally {
+    if (unindexed.size > 0) {
+      await new Promise<void>((resolve) => {
+        const timer = window.setTimeout(resolve, INDEX_WAIT_MS);
+        allIndexed = () => {
+          window.clearTimeout(timer);
+          resolve();
+        };
+      });
+    }
+    cache.offref(ref);
     release();
   }
 }

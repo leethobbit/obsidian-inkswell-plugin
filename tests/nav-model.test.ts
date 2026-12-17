@@ -86,6 +86,7 @@ describe("nav model", () => {
     expect(featureOf("revise", "analysis")).toBe("analysis");
     expect(featureOf("publish", "checklist")).toBe("checklist");
     expect(featureOf("publish", "launch")).toBe("launch");
+    expect(featureOf("publish", "release")).toBe("release");
     // ...core tabs stay untagged (always shown).
     expect(featureOf("plan", "overview")).toBeUndefined();
     expect(featureOf("plan", "structure")).toBeUndefined();

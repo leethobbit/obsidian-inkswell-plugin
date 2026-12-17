@@ -13,7 +13,7 @@ import { updateSerial, writeForm } from "../projects/index-writer";
 import { storyDrafts } from "../projects/stories";
 import type { Project } from "../projects/types";
 import type { StoryForm } from "./form";
-import type { SerialPatch } from "./settings";
+import type { SerialPatch, SerialSettings } from "./settings";
 
 async function writeEveryDraft(
   app: App,
@@ -53,12 +53,15 @@ export function setStoryForm(
   );
 }
 
-/** Patch the serial settings of the story containing `project` (every draft). */
+/**
+ * Patch the serial settings of the story containing `project` (every draft).
+ * A function patch runs against each draft's CURRENT settings.
+ */
 export function updateStorySerial(
   app: App,
   projects: Project[],
   project: Project,
-  patch: SerialPatch,
+  patch: SerialPatch | ((current: SerialSettings) => SerialPatch),
   mark: (path: string) => void = () => {}
 ): Promise<boolean> {
   return writeEveryDraft(

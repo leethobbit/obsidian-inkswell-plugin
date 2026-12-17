@@ -32,6 +32,18 @@ describe("enabledSubtabs", () => {
     expect(enabledSubtabs(revise, ["audit", "analysis"]).map((s) => s.id)).toEqual(["todos"]);
     expect(enabledSubtabs(publish, ["checklist", "launch"]).map((s) => s.id)).toEqual(["compile"]);
   });
+
+  it("shows Release only while the active story is a serial, and lets the feature hide it", () => {
+    expect(enabledSubtabs(publish, []).map((s) => s.id)).toEqual(["compile", "checklist", "launch"]);
+    expect(enabledSubtabs(publish, [], "novel").map((s) => s.id)).not.toContain("release");
+    expect(enabledSubtabs(publish, [], "serial").map((s) => s.id)).toEqual([
+      "release",
+      "compile",
+      "checklist",
+      "launch",
+    ]);
+    expect(enabledSubtabs(publish, ["release"], "serial").map((s) => s.id)).not.toContain("release");
+  });
 });
 
 describe("resolveSubtab", () => {
@@ -51,5 +63,12 @@ describe("resolveSubtab", () => {
   it("uses the first enabled tab when nothing is remembered", () => {
     expect(resolveSubtab(plan, undefined, [])).toBe("overview");
     expect(resolveSubtab(revise, undefined, ["audit"])).toBe("todos");
+  });
+
+  it("a serial's Publish opens on Release; switching to a novel falls back to Compile", () => {
+    expect(resolveSubtab(publish, undefined, [], "serial")).toBe("release");
+    expect(resolveSubtab(publish, "release", [], "serial")).toBe("release");
+    expect(resolveSubtab(publish, "release", [], "novel")).toBe("compile");
+    expect(resolveSubtab(publish, undefined, ["release"], "serial")).toBe("compile");
   });
 });

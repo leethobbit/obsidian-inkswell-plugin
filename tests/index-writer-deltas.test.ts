@@ -24,6 +24,7 @@ import { upsertDecision, removeDecision, setDecisionStatus } from "../src/revisi
 import type { RevisionDecision } from "../src/revisions/types";
 import type { BeatSheet } from "../src/outliner/beat-templates";
 import type { StyleEntry } from "../src/revisions/stylesheet";
+import type { SerialSettings } from "../src/serial/settings";
 import { FakeApp } from "./fakes/fake-app";
 
 const INDEX_PATH = "Books/My Novel/My Novel.md";
@@ -256,6 +257,17 @@ describe("inkswell delta writers (stale-snapshot regression)", () => {
       plannedChapters: 30,
       schedule: { days: ["mon", "fri"] },
     });
+  });
+
+  it("serial: a transform reads the CURRENT block, so two day toggles from one render both survive", async () => {
+    const file = app.file(INDEX_PATH);
+    await updateSerial(app.asApp(), file, { schedule: { days: ["mon"] }, status: "ongoing" });
+    // The panel's day buttons, clicked twice before the first write re-renders.
+    const toggle = (day: "wed" | "fri") => (cur: SerialSettings) => ({
+      schedule: { days: [...(cur.schedule?.days ?? []), day] },
+    });
+    await Promise.all([updateSerial(app.asApp(), file, toggle("wed")), updateSerial(app.asApp(), file, toggle("fri"))]);
+    expect(inkswellOf(app)["serial"]).toEqual({ status: "ongoing", schedule: { days: ["mon", "wed", "fri"] } });
   });
 
   it("serial: undefined clears a field, an emptied block deletes the key, unknown fields are kept", async () => {

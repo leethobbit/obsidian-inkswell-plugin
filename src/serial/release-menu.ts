@@ -14,15 +14,13 @@ import { App, Menu, Notice, Setting, TFile } from "obsidian";
 import { formatNumber, t, tp } from "../i18n";
 import { FormModal } from "../lib/form-modal";
 import { isDateKey } from "../lib/date-key";
-import { asRecord } from "../lib/frontmatter";
-import { readSceneMeta } from "../scenes/scene-meta";
 import type { Project } from "../projects/types";
 import { dateKey } from "../tracking/types";
 import { storyForm } from "./form";
 import { openCopyForPosting } from "./copy-modal";
-import { readPosted, releaseMenuState } from "./posted";
+import { releaseMenuState } from "./posted";
 import { PostedAction, PostedWriteResult, writePosted } from "./posted-io";
-import { ReleaseUnit, releaseUnits } from "./units";
+import { releaseScenes } from "./release-data";
 import type InkswellPlugin from "../../main";
 
 /** Runs this long or longer get a progress notice. */
@@ -32,31 +30,6 @@ const PROGRESS_EVERY_MS = 250;
 
 /** One posting run at a time: two bulk runs racing over the same notes helps nobody. */
 let running = false;
-
-interface ReleaseContext {
-  units: ReleaseUnit[];
-  postedAt: (index: number) => string | null;
-  fileAt: (index: number) => TFile | null;
-}
-
-function releaseContext(app: App, project: Project): ReleaseContext {
-  const files = project.scenes.map((s) => {
-    const f = s.path ? app.vault.getAbstractFileByPath(s.path) : null;
-    return f instanceof TFile ? f : null;
-  });
-  const units = releaseUnits(
-    project.scenes.map((s, i) => {
-      const f = files[i];
-      return { title: s.title, chapter: f ? readSceneMeta(app, f).chapter : undefined, inactive: s.inactive };
-    }),
-    project.inkswell?.chapters
-  );
-  const postedAt = (i: number): string | null => {
-    const f = files[i];
-    return f ? readPosted(asRecord(app.metadataCache.getFileCache(f)?.frontmatter)).posted : null;
-  };
-  return { units, postedAt, fileAt: (i) => files[i] ?? null };
-}
 
 /** Add the posting items for scene `sceneTitle`, when its story is a serial. */
 export function addReleaseMenuItems(
@@ -68,12 +41,12 @@ export function addReleaseMenuItems(
   const projects = plugin.store.getProjects();
   const project = plugin.store.getProject(snapshot.vaultPath) ?? snapshot;
   if (storyForm(projects, project) !== "serial") return;
-  const ctx = releaseContext(plugin.app, project);
+  const ctx = releaseScenes(plugin.app, project);
   const index = project.scenes.findIndex((s) => s.title === sceneTitle);
-  const state = releaseMenuState(ctx.units, ctx.postedAt, index);
+  const state = releaseMenuState(ctx.units, (i) => ctx.posted[i].posted, index);
   if (!state) return;
   const filesOf = (indices: readonly number[]) =>
-    indices.map(ctx.fileAt).filter((f): f is TFile => f !== null);
+    indices.map((i) => ctx.files[i]).filter((f): f is TFile => f !== null);
   const unitFiles = filesOf(state.unit.indices);
   const title = state.unit.title;
 

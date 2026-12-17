@@ -32,7 +32,7 @@ import type { ChecklistItem, ChecklistTier, RevisionChecklistData } from "../rev
 import { setChapterChecklistItem, setChecklistItem } from "../revisions/checklist";
 import type { StyleEntry } from "../revisions/stylesheet";
 import { type StoryForm, storedForm } from "../serial/form";
-import type { SerialPatch } from "../serial/settings";
+import { SerialPatch, SerialSettings, parseSerial } from "../serial/settings";
 
 /**
  * Write a full draft object to the index note's `longform` frontmatter.
@@ -326,13 +326,20 @@ export async function writeForm(app: App, indexFile: TFile, form: StoryForm): Pr
 /**
  * Patch a serial's settings field by field against the CURRENT stored block: a
  * field set to `undefined` is removed, fields this version doesn't know are
- * kept, and an emptied block deletes the key. Story-level: callers write every
- * draft (`updateStorySerial`).
+ * kept, and an emptied block deletes the key. A patch that depends on the
+ * current value (toggling one release day) is passed as a function of the
+ * CURRENT settings, never built from a render-time snapshot (gotcha 10).
+ * Story-level: callers write every draft (`updateStorySerial`).
  */
-export async function updateSerial(app: App, indexFile: TFile, patch: SerialPatch): Promise<void> {
+export async function updateSerial(
+  app: App,
+  indexFile: TFile,
+  patch: SerialPatch | ((current: SerialSettings) => SerialPatch)
+): Promise<void> {
   await updateInkswellKey(app, indexFile, "serial", (raw) => {
     const serial = { ...asRecord(raw) };
-    for (const [key, value] of Object.entries(patch)) {
+    const fields = typeof patch === "function" ? patch(parseSerial(raw)) : patch;
+    for (const [key, value] of Object.entries(fields)) {
       if (value === undefined || value === null) delete serial[key];
       else serial[key] = value;
     }

@@ -149,6 +149,8 @@ export const settings = {
   "feature.checklist.desc": "The self-publishing task checklist (Publish → Checklist).",
   "feature.launch.label": "Launch planner",
   "feature.launch.desc": "The pre-order timeline and launch trackers (Publish → Launch).",
+  "feature.release.label": "Release tracking",
+  "feature.release.desc": "For serials: the release list and schedule (Publish → Release), the buffer card on Track, and the next release on Home.",
   "feature.prompts.label": "Writing prompts",
   "feature.prompts.desc": "The writing-prompt / ideation button on the Write toolbar.",
   "feature.stream.label": "Scene stream",
