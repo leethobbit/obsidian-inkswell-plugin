@@ -204,7 +204,7 @@ export const help = {
 
   // --- Welcome ---
   "welcome.title": "Welcome to Inkswell",
-  "welcome.intro": "A complete workbench for novelists — one tab, organised by the phase you're in. Switch phases from the icon rail on the left:",
+  "welcome.intro": "A complete workbench for novels, serials and fanfiction — one tab, organised by the phase you're in. Switch phases from the icon rail on the left:",
   "welcome.phase.plan.name": "Plan",
   "welcome.phase.plan.blurb": "Overview, beat sheet, and story structure.",
   "welcome.phase.write.name": "Write",

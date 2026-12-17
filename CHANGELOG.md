@@ -10,6 +10,8 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+Inkswell now supports serials: web novels and fanfiction you post chapter by chapter while you write. Mark chapters as posted, copy a chapter ready to paste into AO3 or Royal Road, and see your buffer and next release date at a glance.
+
 ### Added
 - **Serials: a story can now be a serial**, posted chapter by chapter while you write it (a web novel, or a fanfic in progress). Choose **Novel** or **Serial** in **New project**, or switch a story's form from its project menu (**Change form to serial / novel**). The form changes what Inkswell shows, never your files, so switching back loses nothing. Release tracking for serials builds on this.
 - **Serials: mark chapters as posted.** In a serial, every scene menu (Home, Write, Board, Beats, Plan, the Scenes sidebar) has **Mark as posted**, **Mark as not posted** and **Mark as updated**. A chapter made of several scenes is marked as one. To start tracking a serial you've already been posting, use **Mark everything up to here as posted…** on the latest posted chapter and pick the date; chapters already marked keep their dates. The date is saved as a `posted` property on each scene note, so the Properties panel and Bases can show it.
