@@ -114,6 +114,29 @@ describe("ProjectStore", () => {
     ]);
   });
 
+  it("trusts the index's own text when the metadata cache lags behind it", async () => {
+    // A sync burst: the index lands without its `inkswell` block (another
+    // device emptied it, e.g. Change form to novel), and a refresh started by
+    // another note's `changed` reads it before Obsidian re-indexes it. The
+    // cache's stale block must not win, nor stay pinned once the cache catches up.
+    const path = "Books/Alpha/Alpha.md";
+    const index = app.file(path);
+    const mc = app.metadataCache;
+    const live = mc.getFileCache.bind(mc);
+    const stale = live(index as never);
+    mc.getFileCache = (f) => (f.path === path ? stale : live(f));
+    await app.vault.modify(index as never, ALPHA_INDEX.replace("inkswell:\n  overview:\n    theme: Grief\n", ""));
+    await flushAsync();
+    expect(store.getProject(path)?.draft.title).toBe("Alpha Book");
+    expect(store.getProject(path)?.inkswell ?? null).toBeNull();
+
+    mc.getFileCache = live;
+    mc.trigger("changed", index);
+    await flushAsync();
+    expect(store.getProject(path)?.draft.title).toBe("Alpha Book");
+    expect(store.getProject(path)?.inkswell ?? null).toBeNull();
+  });
+
   it("reports which paths changed in each notify (self-write soft-refresh contract)", async () => {
     const batches: Array<ReadonlySet<string> | undefined> = [];
     const unsub = store.subscribe((_, changed) => batches.push(changed));

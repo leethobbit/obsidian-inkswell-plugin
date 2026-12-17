@@ -262,15 +262,18 @@ export class ProjectStore extends Component {
         if (cached && cached.mtime === file.stat.mtime) {
           entry = cached;
         } else {
-          const parsed = await this.readFrontmatter(file);
-          const longform = parsed?.["longform"] ?? fm["longform"];
+          // The note's own text wins whenever it parses. The cache can lag a
+          // sync burst, and per-key fallback would let its stale `inkswell`
+          // block outlive a write that removed the key, pinned by this mtime.
+          const src = (await this.readFrontmatter(file)) ?? fm;
+          const longform = src["longform"];
           entry = {
             mtime: file.stat.mtime,
             // NOTE: the parsed draft is cached and shared across refreshes —
             // treat Draft objects as immutable (updateScenes and friends already
             // build new ones; never mutate draft.scenes in place).
             draft: longform ? parseDraft(longform, file.basename) : null,
-            inkswellRaw: parsed?.["inkswell"] ?? fm["inkswell"],
+            inkswellRaw: src["inkswell"],
             bookBlock: looksLikeBookBlock(longform),
           };
         }
