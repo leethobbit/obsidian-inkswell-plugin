@@ -199,10 +199,16 @@ class CopyForPostingModal extends FormModal {
   /** The heading the copy left out, else the unit's title, for the site's title field. */
   private copyTitle(): void {
     const title = this.post.heading ?? this.target.title;
-    navigator.clipboard.writeText(title).then(
-      () => new Notice(t("serial.copy.titleCopied", { title })),
-      () => new Notice(t("serial.copy.failed"))
-    );
+    const failed = () => new Notice(t("serial.copy.failed"));
+    try {
+      navigator.clipboard.writeText(title).then(
+        () => new Notice(t("serial.copy.titleCopied", { title })),
+        failed
+      );
+    } catch {
+      // No clipboard API in this webview: say so instead of failing silently.
+      failed();
+    }
   }
 
   protected async submit(): Promise<boolean> {
