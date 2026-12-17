@@ -22,7 +22,7 @@ import { ProjectStore } from "../../projects/project-store";
 import { sceneStatuses } from "../../scenes/scene-meta";
 import { PostedBodyCache, PostedScene, scanEdited } from "../../serial/edited-scan";
 import { ReleaseState, readReleaseState, withWords } from "../../serial/release-data";
-import { addReleaseMenuItems } from "../../serial/release-menu";
+import { addReleaseMenuItems, copyUnitForPosting } from "../../serial/release-menu";
 import { bufferLasts, nextDetail, nextHeadline, releaseDate } from "../../serial/release-summary";
 import {
   DEFAULT_BUFFER_FROM,
@@ -126,6 +126,14 @@ export class ReleasePanel {
       next
         .createDiv({ cls: "inkswell-release__cardsub", text: detail.text })
         .toggleClass("is-warning", detail.warn);
+    }
+    // Release day's one job: copy the chapter that goes up next.
+    const nextUnit = o.status !== "complete" && o.nextReady && o.summary.next !== null ? state.units[o.summary.next - 1] : null;
+    const nextScene = nextUnit ? state.project.scenes[nextUnit.indices[0]] : undefined;
+    if (nextScene) {
+      const copy = next.createEl("button", { cls: "inkswell-release__cardbtn", text: t("serial.copy.menu") });
+      copy.type = "button";
+      copy.onclick = () => copyUnitForPosting(this.plugin, state.project, nextScene.title);
     }
 
     const buffer = card("layers", tp("serial.release.chapters", o.summary.buffer), t("serial.release.buffer"));
@@ -359,6 +367,18 @@ export class ReleasePanel {
     const st = this.rowState(state, r);
     const badge = row.createSpan({ cls: `inkswell-release__state is-${st.kind}`, text: st.text });
     if (st.tip) badge.setAttribute("aria-label", st.tip);
+
+    // Copy for posting is the list's main action: a button on every row, not
+    // only in the menu (the empty cell keeps a unit with no note aligned).
+    if (r.unit.indices.some((i) => state.files[i])) {
+      const copyBtn = row.createEl("button", { cls: "clickable-icon inkswell-release__copy" });
+      copyBtn.type = "button";
+      setIcon(copyBtn, "clipboard-copy");
+      copyBtn.setAttribute("aria-label", t("serial.copy.menu"));
+      copyBtn.onclick = () => copyUnitForPosting(this.plugin, state.project, sceneTitle);
+    } else {
+      row.createSpan();
+    }
 
     const menuBtn = row.createEl("button", { cls: "clickable-icon inkswell-release__menu" });
     menuBtn.type = "button";

@@ -2773,9 +2773,13 @@ body.inkswell-phone .inkswell-write__count {
 .inkswell-release__listdesc {
   margin-bottom: var(--size-4-2);
 }
+.inkswell-release__cardbtn {
+  margin-top: var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+}
 .inkswell-release__row {
   display: grid;
-  grid-template-columns: 4ch minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 4ch minmax(0, 1fr) auto auto auto auto;
   align-items: center;
   gap: var(--size-4-3);
   padding: var(--size-4-1) 0;

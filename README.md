@@ -65,7 +65,7 @@ A configurable **compile/export** pipeline (Markdown, HTML and Word built in —
 
 For web novels and fanfic you post while you write. Make a story a **serial** (in **New project**, or **Change form to serial** from its menu) and Publish opens on a **Release** list: the next release day, your **buffer** (the chapters written ahead, and how many weeks they last on your release days), and the chapter count as AO3 shows it (12/30, or 12/? while you don't know yet). One note per chapter works as it is; so do chapters made of several scenes.
 
-**Copy for posting** puts a chapter on the clipboard as rich text for a site's editor, HTML for AO3's HTML editor, or plain text, with to-do markers, comments and the opening heading left out, and it lists any markers still in the chapter before you copy. Mark chapters as posted from any scene menu; a chapter you change after posting is flagged until you mark it updated. On a phone, Home and Track show the next release and your buffer. Inkswell never posts for you: it doesn't connect to any site.
+**Copy for posting** (a button beside every chapter in the release list) puts a chapter on the clipboard as rich text for a site's editor, HTML for AO3's HTML editor, or plain text, with to-do markers, comments and the opening heading left out, and it lists any markers still in the chapter before you copy. Mark chapters as posted from any scene menu; a chapter you change after posting is flagged until you mark it updated. On a phone, Home and Track show the next release and your buffer. Inkswell never posts for you: it doesn't connect to any site.
 
 ### Codex — your story bible
 

@@ -18,7 +18,7 @@ import type { Project } from "../projects/types";
 import { dateKey } from "../tracking/types";
 import { storyForm } from "./form";
 import { openCopyForPosting } from "./copy-modal";
-import { releaseMenuState } from "./posted";
+import { ReleaseMenuState, releaseMenuState } from "./posted";
 import { PostedAction, PostedWriteResult, writePosted } from "./posted-io";
 import { releaseScenes } from "./release-data";
 import type InkswellPlugin from "../../main";
@@ -31,6 +31,45 @@ const PROGRESS_EVERY_MS = 250;
 /** One posting run at a time: two bulk runs racing over the same notes helps nobody. */
 let running = false;
 
+interface UnitContext {
+  state: ReleaseMenuState;
+  filesOf: (indices: readonly number[]) => TFile[];
+  unitFiles: TFile[];
+  title: string;
+}
+
+/** The release unit holding scene `sceneTitle`, read fresh; null when its story isn't a serial. */
+function unitContext(plugin: InkswellPlugin, snapshot: Project, sceneTitle: string): UnitContext | null {
+  const projects = plugin.store.getProjects();
+  const project = plugin.store.getProject(snapshot.vaultPath) ?? snapshot;
+  if (storyForm(projects, project) !== "serial") return null;
+  const ctx = releaseScenes(plugin.app, project);
+  const index = project.scenes.findIndex((s) => s.title === sceneTitle);
+  const state = releaseMenuState(ctx.units, (i) => ctx.posted[i].posted, index);
+  if (!state) return null;
+  const filesOf = (indices: readonly number[]) =>
+    indices.map((i) => ctx.files[i]).filter((f): f is TFile => f !== null);
+  return { state, filesOf, unitFiles: filesOf(state.unit.indices), title: state.unit.title };
+}
+
+/**
+ * Copy for posting… on the unit holding scene `sceneTitle`: the menu item and
+ * the Release list's buttons. The copied notice offers Mark as posted today,
+ * or Mark as updated when the unit is posted already.
+ */
+export function copyUnitForPosting(plugin: InkswellPlugin, snapshot: Project, sceneTitle: string): void {
+  const unit = unitContext(plugin, snapshot, sceneTitle);
+  if (unit) startCopy(plugin, unit.unitFiles, unit.title, unit.state.unitPosted);
+}
+
+function startCopy(plugin: InkswellPlugin, files: TFile[], title: string, posted: boolean): void {
+  void openCopyForPosting(plugin, { title, files, posted }, (hashes) =>
+    void (posted
+      ? runPosting(plugin, files, "update", t("serial.posted.updated", { title }), undefined, hashes)
+      : runPosting(plugin, files, "post", t("serial.posted.marked", { title }), dateKey(new Date()), hashes))
+  );
+}
+
 /** Add the posting items for scene `sceneTitle`, when its story is a serial. */
 export function addReleaseMenuItems(
   menu: Menu,
@@ -38,31 +77,16 @@ export function addReleaseMenuItems(
   snapshot: Project,
   sceneTitle: string
 ): void {
-  const projects = plugin.store.getProjects();
-  const project = plugin.store.getProject(snapshot.vaultPath) ?? snapshot;
-  if (storyForm(projects, project) !== "serial") return;
-  const ctx = releaseScenes(plugin.app, project);
-  const index = project.scenes.findIndex((s) => s.title === sceneTitle);
-  const state = releaseMenuState(ctx.units, (i) => ctx.posted[i].posted, index);
-  if (!state) return;
-  const filesOf = (indices: readonly number[]) =>
-    indices.map((i) => ctx.files[i]).filter((f): f is TFile => f !== null);
-  const unitFiles = filesOf(state.unit.indices);
-  const title = state.unit.title;
+  const unit = unitContext(plugin, snapshot, sceneTitle);
+  if (!unit) return;
+  const { state, filesOf, unitFiles, title } = unit;
 
   menu.addSeparator();
   menu.addItem((i) =>
     i
       .setTitle(t("serial.copy.menu"))
       .setIcon("clipboard-copy")
-      .onClick(() => {
-        const posted = state.unitPosted;
-        void openCopyForPosting(plugin, { title, files: unitFiles, posted }, (hashes) =>
-          void (posted
-            ? runPosting(plugin, unitFiles, "update", t("serial.posted.updated", { title }), undefined, hashes)
-            : runPosting(plugin, unitFiles, "post", t("serial.posted.marked", { title }), dateKey(new Date()), hashes))
-        );
-      })
+      .onClick(() => startCopy(plugin, unitFiles, title, state.unitPosted))
   );
   if (!state.unitPosted) {
     menu.addItem((i) =>
