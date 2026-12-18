@@ -176,9 +176,9 @@ If you create an entry with the name of a note you already have, Inkswell asks w
 
 ## Support Inkswell
 
-Inkswell is free, with nothing locked behind a payment, and it will stay that way. If it helps your writing and you'd like to give something back, you can leave a tip on [Ko-fi](https://ko-fi.com/leethobbit) (no account needed) or sponsor it on [GitHub Sponsors](https://github.com/sponsors/leethobbit).
+Inkswell is free, and it will stay that way. If it helps your writing and you'd like to give something back, you can leave a tip on [Ko-fi](https://ko-fi.com/leethobbit) (no account needed) or sponsor it on [GitHub Sponsors](https://github.com/sponsors/leethobbit).
 
-**What tips pay for first: a used Mac and iPad to test on.** I develop on Windows, so bugs that only happen on macOS or iOS depend on your reports, and the ones that hurt most, sync between an iPad and a desktop, are the hardest to chase without the devices in hand.
+**What tips pay for first: a used Mac and iPad to test on.** I develop on Windows, so bugs that only happen on macOS or iOS depend on your reports. Sync issues are especially hard to test ahead of time, so getting my hands on some used Apple devices would help me stay ahead of possible problems.
 
 ## Development
 
