@@ -174,6 +174,12 @@ If you create an entry with the name of a note you already have, Inkswell asks w
 
 [`examples/sample-vault/`](examples/) is a complete, openable vault containing a mid-draft novel — *The Lamplighter's Archive* — wired up to exercise every Inkswell surface: beats, scenes, Codex, a populated Track dashboard, the revision audit, a compile recipe, and the self-publishing planner. Run `npm run build:sample`, then *Open folder as vault* on `examples/sample-vault`. See [examples/README.md](examples/README.md) for details.
 
+## Support Inkswell
+
+Inkswell is free, with nothing locked behind a payment, and it will stay that way. If it helps your writing and you'd like to give something back, you can leave a tip on [Ko-fi](https://ko-fi.com/leethobbit) (no account needed) or sponsor it on [GitHub Sponsors](https://github.com/sponsors/leethobbit).
+
+**What tips pay for first: a used Mac and iPad to test on.** I develop on Windows, so bugs that only happen on macOS or iOS depend on your reports, and the ones that hurt most, sync between an iPad and a desktop, are the hardest to chase without the devices in hand.
+
 ## Development
 
 ```bash

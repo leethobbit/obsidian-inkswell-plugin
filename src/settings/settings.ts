@@ -20,6 +20,7 @@ import { deviceFlaggedAsPhone } from "../lib/platform";
 import type { ListOverrides } from "./overridable-lists";
 import { resetHelpState } from "../help/hint";
 import { WelcomeModal } from "../help/welcome-modal";
+import { supportFragment } from "../help/support";
 import { MessageKey, PSEUDO_LOCALE, t } from "../i18n";
 import { LOCALE_INFO, LOCALES } from "../i18n/locales";
 
@@ -535,6 +536,14 @@ export class InkswellSettingTab extends PluginSettingTab {
             desc: t("settings.resetTips.desc"),
             action: () => void this.resetTips(),
           },
+          {
+            // A render row, not `desc: supportFragment()`: these definitions are
+            // captured once, and a fragment is emptied by its first insertion.
+            name: t("settings.support.name"),
+            render: (setting) => {
+              setting.setName(t("settings.support.name")).setDesc(supportFragment());
+            },
+          },
         ],
       }
     );
@@ -1009,6 +1018,8 @@ export class InkswellSettingTab extends PluginSettingTab {
       .setName(t("settings.resetTips.name"))
       .setDesc(t("settings.resetTips.desc"))
       .addButton((b) => b.setButtonText(t("common.reset")).onClick(() => void this.resetTips()));
+
+    new Setting(containerEl).setName(t("settings.support.name")).setDesc(supportFragment());
   }
 }
 

@@ -6,6 +6,9 @@
   "description": "Write novels, series, web serials, and fanfiction. Outline plots, keep a story bible, track writing goals, and compile chapters to post or publish. No AI.",
   "author": "Dan King",
   "authorUrl": "https://github.com/leethobbit",
-  "fundingUrl": "https://github.com/sponsors/leethobbit",
+  "fundingUrl": {
+    "Ko-fi": "https://ko-fi.com/leethobbit",
+    "GitHub Sponsors": "https://github.com/sponsors/leethobbit"
+  },
   "isDesktopOnly": false
 }

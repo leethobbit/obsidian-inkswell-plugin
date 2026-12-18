@@ -10,6 +10,7 @@ import { t } from "../i18n";
 import { fillTemplate } from "../i18n/dom";
 import { HELP_SECTIONS } from "./help-content";
 import { resetHelpState } from "./hint";
+import { fillSupportLine } from "./support";
 import { WelcomeModal } from "./welcome-modal";
 
 export class HelpPanel {
@@ -53,5 +54,6 @@ export class HelpPanel {
       new Notice(t("help.panel.reset.done"));
       new WelcomeModal(this.app, this.plugin).open();
     };
+    fillSupportLine(footer.createEl("p", { cls: "inkswell-stats__muted" }));
   }
 }

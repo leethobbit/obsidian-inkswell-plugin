@@ -199,6 +199,11 @@ export const help = {
   "help.panel.shape.link": "Customize",
   "help.panel.reset": "Reset tips & replay welcome",
   "help.panel.reset.done": "Tips reset.",
+  // The support line (src/help/support.ts), also used by Settings → Help.
+  // {koFi} and {sponsors} become links; the site names stay as they are.
+  "help.support.line": "Inkswell is free. If it helps your writing, you can support it on {koFi} or {sponsors}.",
+  "help.support.koFi": "Ko-fi",
+  "help.support.sponsors": "GitHub Sponsors",
 
   // --- Contextual tip ---
   "help.hint.dismiss": "Dismiss this tip",
