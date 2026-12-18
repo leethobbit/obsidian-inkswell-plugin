@@ -2017,9 +2017,20 @@ export class WritePanel implements HoverParent {
   }
 
   private updateCount(): void {
-    if (!this.countEl) return;
-    const parts: string[] = [];
-    if (this.editor) parts.push(tp("common.words", countWords(this.editor.state.doc.toString())));
+    const el = this.countEl;
+    if (!el) return;
+    el.empty();
+    if (this.editor) {
+      // The scene's words, against its word target when it has one.
+      const words = countWords(this.editor.state.doc.toString());
+      const target = this.sceneTarget();
+      const scene = el.createSpan({
+        text: target > 0
+          ? tp("write.count.ofTarget", target, { words: formatNumber(words) })
+          : tp("common.words", words),
+      });
+      scene.toggleClass("is-met", target > 0 && words >= target);
+    }
     // Mobile layouts have no status bar, so today's progress toward the daily
     // goal would otherwise only be visible in Track (#47).
     const goal = this.plugin.todayTarget();
@@ -2028,9 +2039,22 @@ export class WritePanel implements HoverParent {
       goal > 0 &&
       featureEnabled(this.plugin.settings.disabledFeatures, "tracking")
     ) {
-      parts.push(t("write.count.today", { today: this.plugin.tracker.todayWords(), goal }));
+      if (el.childElementCount > 0) el.appendText(" · ");
+      el.createSpan({ text: t("write.count.today", { today: this.plugin.tracker.todayWords(), goal }) });
     }
-    this.countEl.setText(parts.join(" · "));
+  }
+
+  /**
+   * The live scene's word target (`targetWords`), or 0. Read from the metadata
+   * cache (a lookup, no disk read), off the SESSION's file so it always belongs
+   * to the text being counted. An Inspector edit reaches it through the store
+   * notify → `update()` → topbar rebuild.
+   */
+  private sceneTarget(): number {
+    const file = this.session?.file;
+    if (!file) return 0;
+    const n = readSceneMeta(this.app, file).targetWords;
+    return n !== undefined && Number.isFinite(n) && n > 0 ? n : 0;
   }
 
   /** A live document edit: refresh the visible count, feed the live word count

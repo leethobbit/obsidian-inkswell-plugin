@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Added
+- **Scene word targets now show your progress.** A scene's **Target words** (in the Inspector, or **Scene details** in Write) used to be saved but shown nowhere. Write's word count now reads "1,240 / 3,000 words" for a scene with a target, and turns green once you reach it. In a serial's release list, each chapter shows its words against its target the same way (a chapter made of several scenes adds up its scenes' targets). To give every new chapter a goal, add `targetWords: 3000` to your scene template; Help's Serials section says how.
+
 ## [1.29.0] - 2026-12-17
 
 Inkswell now supports serials: web novels and fanfiction you post chapter by chapter while you write. Mark chapters as posted, copy a chapter ready to paste into AO3 or Royal Road, and see your buffer and next release date at a glance.

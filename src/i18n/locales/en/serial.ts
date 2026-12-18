@@ -136,6 +136,8 @@ export const serial = {
   "serial.row.skippedDesc": "Not marked as posted, but later chapters are.",
   "serial.row.partly": "Partly posted",
   "serial.row.edited": "Edited since posting",
+  /** A release row's words against the chapter's word target, e.g. "2,140 / 3,000". */
+  "serial.row.wordsOfTarget": "{words} / {target}",
   "serial.row.actions": "Posting actions",
   "serial.row.open": "Open \"{title}\" in Write",
 } as const;
