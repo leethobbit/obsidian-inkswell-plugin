@@ -16,6 +16,7 @@ time the version bump renames that section to the new version and date.
 ### Fixed
 - **Revise → Analysis no longer freezes Obsidian on a long book.** It used to lock the window while it worked (about a second for a million-word serial, four seconds for a very long one). Now it works scene by scene, shows how far it got, and the window stays responsive while it does; it also finishes sooner. Coming back to the tab is instant while no scene has changed.
 - **"Open compile (Publish)" opens Compile again for a serial.** In a serial it opened the Release tab instead.
+- **Switching scenes in Write no longer slows down as a book grows.** Write used to redraw the whole scene list on every switch and every save, so on a 1,500-chapter serial each switch froze the window for about a third of a second. Now only the editor and the panels beside it change and the list just moves its highlight, so a switch is as quick in a long book as in a short one.
 
 ## [1.29.0] - 2026-12-17
 
