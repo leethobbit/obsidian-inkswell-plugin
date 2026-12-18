@@ -18,7 +18,7 @@ Five pipeline phases — **Home · Plan · Write · Revise · Publish** — plus
 | Surface | What it's for |
 |---------|---------------|
 | **Home** | Your books as cover cards on shelves (one per series), a cover-art hero card (logline / theme / word-target progress), a nestable scene tree, multiple drafts per story, ideas inbox + quick capture, and a series dialog for multi-book worlds. |
-| **Plan** | Overview fields, beat sheets (7 templates incl. Save the Cat!), and **Structure** — the outline tree, a Kanban board, and a plotline × chapter grid, behind one Tree / Board / Grid switcher. |
+| **Plan** | Overview fields, beat sheets (8 templates incl. Save the Cat!), and **Structure** — the outline tree, a Kanban board, and a plotline × chapter grid, behind one Tree / Board / Grid switcher. |
 | **Write** | A distraction-light Live-Preview editor, writing prompts, fast-drafting inline markers, and timed sprints. |
 | **Revise** | An Audit toolkit, a unified Revision log (draft markers left in prose + logged revision decisions), and manuscript Analysis. |
 | **Publish** | A configurable compile/export pipeline plus a self-publishing checklist and launch planner. For serials, a release list: what's posted, your buffer, and the next release day. |
@@ -33,7 +33,7 @@ All projects is a set of **shelves** — one per series, in book order, plus you
 
 ### Plan — structure before you draft
 
-A three-step flow: *Overview* (novel-level fields and long-form prose), *Beats* (7 outline templates incl. Save the Cat!, with scene scaffolding), and *Structure* — the same scenes seen three ways behind a **Tree | Board | Grid** switcher: the authoritative Act › Chapter › Scene outline tree, a Kanban board (by status / act / chapter / POV), and a plotline × chapter plot grid.
+A three-step flow: *Overview* (novel-level fields and long-form prose), *Beats* (8 outline templates incl. Save the Cat!, with scene scaffolding), and *Structure* — the same scenes seen three ways behind a **Tree | Board | Grid** switcher: the authoritative Act › Chapter › Scene outline tree, a Kanban board (by status / act / chapter / POV), and a plotline × chapter plot grid.
 
 ![Plan: the Act › Chapter › Scene outline tree, with a word target and progress bar for each chapter](assets/plan.png)
 
@@ -66,6 +66,8 @@ A configurable **compile/export** pipeline (Markdown, HTML and Word built in —
 For web novels and fanfic you post while you write. Make a story a **serial** (in **New project**, or **Change form to serial** from its menu) and Publish opens on a **Release** list: the next release day, your **buffer** (the chapters written ahead, and how many weeks they last on your release days), and the chapter count as AO3 shows it (12/30, or 12/? while you don't know yet). One note per chapter works as it is; so do chapters made of several scenes.
 
 **Copy for posting** (a button beside every chapter in the release list) puts a chapter on the clipboard as rich text for a site's editor, HTML for AO3's HTML editor, or plain text, with to-do markers, comments and the opening heading left out, and it lists any markers still in the chapter before you copy. Mark chapters as posted from any scene menu; a chapter you change after posting is flagged until you mark it updated. On a phone, Home and Track show the next release and your buffer. Inkswell never posts for you: it doesn't connect to any site.
+
+![Release: the next release day with its Copy for posting button, a two-chapter buffer, 2 of 6 chapters posted, a chapter edited since posting, and the chapters still to post](assets/release.png)
 
 ### Codex — your story bible
 
