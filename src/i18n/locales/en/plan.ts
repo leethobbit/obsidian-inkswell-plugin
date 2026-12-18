@@ -448,6 +448,7 @@ export const plan = {
   // --- Analysis panel (src/insight) ---------------------------------------
   "insight.analysis.noProjects": "No multi-scene projects.",
   "insight.analysis.analyzing": "Analyzing manuscript…",
+  "insight.analysis.progress": "Analyzing manuscript… {done} of {total} scenes",
   "insight.analysis.noText": "No scene text to analyze.",
   "insight.analysis.readability": "Readability",
   "insight.analysis.grade": "Grade {grade} · Reading ease {ease}",

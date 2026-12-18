@@ -14,6 +14,7 @@ time the version bump renames that section to the new version and date.
 - **Scene word targets now show your progress.** A scene's **Target words** (in the Inspector, or **Scene details** in Write) used to be saved but shown nowhere. Write's word count now reads "1,240 / 3,000 words" for a scene with a target, and turns green once you reach it. In a serial's release list, each chapter shows its words against its target the same way (a chapter made of several scenes adds up its scenes' targets). To give every new chapter a goal, add `targetWords: 3000` to your scene template; Help's Serials section says how.
 
 ### Fixed
+- **Revise → Analysis no longer freezes Obsidian on a long book.** It used to lock the window while it worked (about a second for a million-word serial, four seconds for a very long one). Now it works scene by scene, shows how far it got, and the window stays responsive while it does; it also finishes sooner. Coming back to the tab is instant while no scene has changed.
 - **"Open compile (Publish)" opens Compile again for a serial.** In a serial it opened the Release tab instead.
 
 ## [1.29.0] - 2026-12-17
