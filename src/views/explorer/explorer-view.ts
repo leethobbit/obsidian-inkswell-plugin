@@ -45,6 +45,7 @@ import {
 import { ReorderSeriesModal } from "../../series/series-actions";
 import { promptNewScene } from "../../outliner/create-scene";
 import { sortProjectByChapter } from "../../outliner/sort-actions";
+import { openSceneTargets } from "../../scenes/word-target-bulk";
 import { BookCardContext, renderBookCard, renderCoverThumb } from "./book-card";
 import { HeroCard } from "./hero-card";
 import { renderIdeas } from "./ideas-inbox";
@@ -95,6 +96,7 @@ export class ExplorerPanel {
     this.seriesMenu = new SeriesMenu(app, store, {
       renameProject: (p) => plugin.renameProject(p),
       sortByChapter: (p) => void sortProjectByChapter(app, plugin, p),
+      setSceneTargets: (p) => openSceneTargets(plugin, p),
       newProject: (preset) => plugin.newProject(preset),
       activePath: () => plugin.activeProject.get(),
       markSelfWrite: (p) => plugin.selfWrites.mark(p),

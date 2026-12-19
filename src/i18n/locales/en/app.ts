@@ -51,6 +51,7 @@ export const app = {
   "app.command.endSprint": "End the current sprint now",
   "app.command.cancelSprint": "Cancel the current sprint",
   "app.command.setWordTarget": "Set word target for the active project",
+  "app.command.setSceneTargets": "Set word targets for every scene in the active project",
   "app.command.logRevision": "Log a revision decision",
   "app.notInProject": "The active file isn't part of an Inkswell project.",
   "app.command.openRevisions": "Open revision log",
