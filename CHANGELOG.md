@@ -10,6 +10,19 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-19
+
+Scenes with a word target now show your progress toward it, in Write and in a serial's release list. Long books got faster: Analysis no longer freezes the window, and switching scenes in Write stays quick however many chapters you have.
+
+### Added
+- **Scene word targets now show your progress.** A scene's **Target words** (in the Inspector, or **Scene details** in Write) used to be saved but shown nowhere. Write's word count now reads "1,240 / 3,000 words" for a scene with a target, and turns green once you reach it. In a serial's release list, each chapter shows its words against its target the same way (a chapter made of several scenes adds up its scenes' targets). To give every new chapter a goal, add `targetWords: 3000` to your scene template; Help's Serials section says how.
+- **Ways to support Inkswell.** Inkswell is still free, with nothing locked. **Settings → Inkswell** (under Help) and the foot of the **Help** tab now link to [Ko-fi](https://ko-fi.com/leethobbit) and [GitHub Sponsors](https://github.com/sponsors/leethobbit), and Obsidian's list of installed plugins shows both. Nothing pops up to ask.
+
+### Fixed
+- **Revise → Analysis no longer freezes Obsidian on a long book.** It used to lock the window while it worked (about a second for a million-word serial, four seconds for a very long one). Now it works scene by scene, shows how far it got, and the window stays responsive while it does; it also finishes sooner. Coming back to the tab is instant while no scene has changed.
+- **"Open compile (Publish)" opens Compile again for a serial.** In a serial it opened the Release tab instead.
+- **Switching scenes in Write no longer slows down as a book grows.** Write used to redraw the whole scene list on every switch and every save, so on a 1,500-chapter serial each switch froze the window for about a third of a second. Now only the editor and the panels beside it change and the list just moves its highlight, so a switch is as quick in a long book as in a short one.
+
 ## [1.29.0] - 2026-12-17
 
 Inkswell now supports serials: web novels and fanfiction you post chapter by chapter while you write. Mark chapters as posted, copy a chapter ready to paste into AO3 or Royal Road, and see your buffer and next release date at a glance.
@@ -599,7 +612,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.29.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.30.0...HEAD
+[1.30.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.29.0...1.30.0
 [1.29.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.1...1.29.0
 [1.28.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.0...1.28.1
 [1.28.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...1.28.0

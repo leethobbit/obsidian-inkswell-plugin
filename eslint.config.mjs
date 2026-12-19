@@ -55,6 +55,8 @@ const SENTENCE_CASE_OPTIONS = {
     "Word", "Times New Roman", "Courier New", "LaTeX", "MiKTeX", "TeX Live",
     // Serial posting sites named in Copy for posting and Help.
     "Royal Road", "Scribble Hub", "Wattpad",
+    // Where to support Inkswell (Settings → Help, Help tab).
+    "Ko-fi", "GitHub Sponsors",
   ],
   acronyms: ["HTML", "PDF", "EPUB", "DOCX", "POV", "TODO", "DKB", "YAML", "PATH", "END", "AO3"],
   // "pandoc" is the tool's own lower-case spelling, used mid-sentence throughout the UI.

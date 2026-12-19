@@ -1957,6 +1957,10 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
+/* The scene has reached its word target. */
+.inkswell-write__count > .is-met {
+  color: var(--text-success, var(--text-accent));
+}
 /* Collapsed Insert control: hidden while the inline row is shown (wide bar). */
 .inkswell-write__insertmenu {
   display: none;
@@ -2794,6 +2798,12 @@ body.inkswell-phone .inkswell-write__count {
   font-size: var(--font-ui-smaller);
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+.inkswell-release__words {
+  white-space: nowrap;
+}
+.inkswell-release__words.is-met {
+  color: var(--text-success, var(--text-accent));
 }
 .inkswell-release__title {
   overflow: hidden;

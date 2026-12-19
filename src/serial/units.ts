@@ -66,6 +66,8 @@ export interface SceneRelease {
   posted: string | null;
   status?: SceneStatus;
   words: number;
+  /** The scene's `targetWords`; absent, zero or not a positive number = no target. */
+  target?: number;
 }
 
 export interface UnitRelease {
@@ -77,6 +79,14 @@ export interface UnitRelease {
   /** Every counted scene has reached the buffer status. */
   ready: boolean;
   words: number;
+  /** Sum of the counted scenes' word targets (scenes without one add nothing); 0 = no target. */
+  target: number;
+}
+
+/** A scene's word target as a usable number (0 when absent or not a positive finite number). */
+function targetOf(f: SceneRelease): number {
+  const n = f.target;
+  return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : 0;
 }
 
 /** Combine the units with their scenes' facts (`sceneAt` takes a manuscript index). */
@@ -95,6 +105,7 @@ export function unitReleases(
       partlyPosted: !all && dates.length > 0,
       ready: facts.every((f) => statusReached(f.status, bufferFrom)),
       words: facts.reduce((sum, f) => sum + f.words, 0),
+      target: facts.reduce((sum, f) => sum + targetOf(f), 0),
     };
   });
 }

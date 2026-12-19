@@ -71,7 +71,12 @@ function build(
 ): ReleaseState {
   const releases = unitReleases(
     scenes.units,
-    (i) => ({ posted: scenes.posted[i].posted, status: scenes.metas[i]?.status, words: words?.[i] ?? 0 }),
+    (i) => ({
+      posted: scenes.posted[i].posted,
+      status: scenes.metas[i]?.status,
+      words: words?.[i] ?? 0,
+      target: scenes.metas[i]?.targetWords,
+    }),
     bufferFromOf(settings)
   );
   return { ...scenes, project, settings, releases, overview: serialOverview(releases, settings, today), today };

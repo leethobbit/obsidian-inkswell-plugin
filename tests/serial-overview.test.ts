@@ -12,10 +12,10 @@ const MWF = { days: ["mon", "wed", "fri"] as ("mon" | "wed" | "fri")[] };
 function releases(posted: string[], ready: number, notReady = 0, words = 1000): UnitRelease[] {
   const out: UnitRelease[] = [];
   const unit = (n: number) => ({ id: `s:${n}`, kind: "scene" as const, title: `Ch ${n}`, number: n, indices: [n - 1] });
-  posted.forEach((date) => out.push({ unit: unit(out.length + 1), posted: date, partlyPosted: false, ready: true, words }));
-  for (let i = 0; i < ready; i++) out.push({ unit: unit(out.length + 1), posted: null, partlyPosted: false, ready: true, words });
+  posted.forEach((date) => out.push({ unit: unit(out.length + 1), posted: date, partlyPosted: false, ready: true, words, target: 0 }));
+  for (let i = 0; i < ready; i++) out.push({ unit: unit(out.length + 1), posted: null, partlyPosted: false, ready: true, words, target: 0 });
   for (let i = 0; i < notReady; i++)
-    out.push({ unit: unit(out.length + 1), posted: null, partlyPosted: false, ready: false, words });
+    out.push({ unit: unit(out.length + 1), posted: null, partlyPosted: false, ready: false, words, target: 0 });
   return out;
 }
 

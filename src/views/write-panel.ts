@@ -121,6 +121,7 @@ import { SceneStream, StreamSceneSpec } from "./stream/scene-stream";
 import { WriteMode, loadWriteMode, saveWriteMode } from "./stream/write-mode";
 import { SceneInspector } from "../scenes/scene-inspector";
 import { EditorPlaces } from "./editor-place";
+import { NavItem, NavScene, navItems, navSignature } from "./write-nav";
 import { RightPanel } from "./right-panel";
 import { CodexSidePanel, PlanSidePanel } from "./side-panels";
 import {
@@ -245,6 +246,16 @@ export class WritePanel implements HoverParent {
   /** Stable hosts inside the panel, re-rendered in place by {@link update}. */
   private navEl: HTMLElement | null = null;
   private inspectorHost: HTMLElement | null = null;
+  /** The single-scene editor column; a scene switch refills only this (null in Stream). */
+  private editorWrapEl: HTMLElement | null = null;
+  /** The book the page was last drawn for. Not `lastProject`: selectScene sets
+   *  that ahead of the render that will show the new book. */
+  private drawnProject: string | null = null;
+  /** What the navigator last drew ({@link navSignature}); an equal one skips the rebuild. */
+  private navSig: string | null = null;
+  /** The drawn navigator's scene rows by path, and its chapter headers with their scenes. */
+  private navRowByPath = new Map<string, HTMLElement>();
+  private navHeads: { el: HTMLElement; paths: string[]; collapsed: boolean }[] = [];
 
   private editor: EditorView | null = null;
   /**
@@ -258,6 +269,8 @@ export class WritePanel implements HoverParent {
   private hotkeysPushed = false;
   /** Bumped each render; a stale async scene-load checks it and bails. */
   private editorToken = 0;
+  /** The token of a scene load still on its way to an editor (null when none is). */
+  private loadingToken: number | null = null;
   private currentFile: TFile | null = null;
   /** Owner of the loaded scene's baselines, autosave, and conflict state. */
   private session: SceneSession | null = null;
@@ -911,7 +924,7 @@ export class WritePanel implements HoverParent {
     if (this.store.findSceneByPath(target.path)) {
       if (target.path !== this.currentScenePath()) {
         this.selectScene(target.path);
-        this.rerender();
+        this.showSelected();
       }
       return;
     }
@@ -1039,6 +1052,8 @@ export class WritePanel implements HoverParent {
     this.container = container;
     container.empty();
     container.addClass("inkswell-write");
+    this.editorWrapEl = null;
+    this.drawnProject = null;
 
     if (!this.unsub) {
       this.unsub = this.sprints.onUpdate(() => this.renderTopbar());
@@ -1066,6 +1081,7 @@ export class WritePanel implements HoverParent {
       this.streamFilter = null;
       this.streamAnchor = null;
     }
+    this.drawnProject = project.vaultPath;
 
     // Stream: settle which scene is live before the navigator highlights it —
     // the selected one when the filter keeps it, else the first one shown. A
@@ -1093,9 +1109,17 @@ export class WritePanel implements HoverParent {
     // the drawer is open on a phone).
     const backdrop = main.createDiv({ cls: "inkswell-write__backdrop" });
     backdrop.onclick = () => container.removeClass("nav-open");
-    this.renderNavigator(main, project);
-    if (streaming) this.renderStream(main);
-    else this.renderEditor(main);
+    this.renderNavigator(main);
+    if (streaming) {
+      this.editorWrapEl = null;
+      this.renderStream(main);
+    } else {
+      this.editorWrapEl = main.createDiv({ cls: "inkswell-write__editor" });
+      this.renderEditor(this.editorWrapEl);
+    }
+    // Filled once the stream exists: there, a chapter header jumps to its first
+    // scene on the page (drawn before it, the headers had nowhere to jump).
+    this.refreshNav(project);
     // The divider between the editor and the side column (drag to resize).
     this.wireResizer(main.createDiv({ cls: "inkswell-resizer inkswell-write__resizer" }), main);
     this.inspectorHost = main.createDiv({ cls: "inkswell-write__inspector" });
@@ -1245,22 +1269,21 @@ export class WritePanel implements HoverParent {
   /**
    * Absorb a store/tracker refresh WITHOUT tearing down the live editor —
    * re-renders the topbar, scene navigator, and inspector in place so the CM6
-   * editor keeps its undo history, scroll position, and cursor. Returns false
-   * when the refresh can't be absorbed (project switched, the selected scene
-   * changed or no longer resolves, or the panel isn't mounted) — the host then
-   * falls back to a full render.
+   * editor keeps its undo history, scroll position, and cursor. A scene picked
+   * elsewhere in the same book (Search, Todos) is switched to in place. Returns
+   * false when the refresh can't be absorbed (project switched, the open scene
+   * no longer resolves, or the panel isn't mounted) — the host then falls back
+   * to a full render.
    */
   update(): boolean {
     if (!this.container || !this.container.isConnected) return false;
     if (this.stream) return this.updateStream();
-    if (!this.editor || !this.currentFile) return false;
-    // A pending scene switch (selectScene / nav click) needs the full path so
-    // the new scene loads into the editor.
-    if (this.currentFile.path !== this.selectedScene) return false;
-
-    const projects = this.store.getProjects().filter((p) => p.draft.format === "scenes");
-    const project = resolveActive(projects, this.plugin.activeProject.get());
-    if (!project || project.vaultPath !== this.lastProject) return false;
+    const project = this.activeScenesProject();
+    if (!project || project.vaultPath !== this.lastProject || project.vaultPath !== this.drawnProject) return false;
+    if ((this.currentFile?.path ?? null) !== this.selectedScene) return this.switchScene(project);
+    // Nothing to keep: no editor, and none on its way (a scene that failed to
+    // load gets another try from the full render).
+    if (!this.currentFile || (!this.editor && this.loadingToken !== this.editorToken)) return false;
     // The scene must still be part of the project at the same path (a rename or
     // removal invalidates the editor binding — rebuild).
     if (!project.scenes.some((s) => s.path === this.selectedScene)) return false;
@@ -1273,17 +1296,50 @@ export class WritePanel implements HoverParent {
     // right-column scrollers keep their position too (#48).
     preserveUi(this.container, () => {
       this.renderTopbar();
-      if (this.navEl) {
-        this.navEl.empty();
-        this.renderNavRows(this.navEl, project);
-      }
+      this.refreshNav(project);
       if (this.inspectorHost) this.renderRightColumn();
     });
     // A highlight requested for the already-open scene (Todos → same scene).
-    if (this.pendingHighlight) {
+    if (this.pendingHighlight && this.editor) {
       this.applyPendingHighlight(this.editor.state.doc.toString());
     }
     return true;
+  }
+
+  /**
+   * Single-scene Write: move the editor to the selected scene in place. Only the
+   * editor column, the toolbar and the side column are rebuilt; the navigator
+   * keeps its rows and moves its highlight. (A full render rebuilt every row,
+   * and laying out 1,500 new rows made each switch on a long serial ~300 ms.)
+   * Returns false when Write can't switch in place (not mounted, Stream,
+   * another book): render it in full instead.
+   */
+  private switchScene(project: Project | null = this.activeScenesProject()): boolean {
+    const container = this.container;
+    const wrap = this.editorWrapEl;
+    if (!container?.isConnected || !wrap?.isConnected || this.stream || this.streamActive()) return false;
+    if (!project || project.vaultPath !== this.lastProject || project.vaultPath !== this.drawnProject) return false;
+    // As a full render does: retire the open scene first (its text is captured
+    // now; the next load awaits the save).
+    this.teardown = this.detachSession("rebuild");
+    preserveUi(container, () => {
+      this.renderEditor(wrap);
+      this.renderTopbar();
+      this.refreshNav(project);
+      if (this.inspectorHost) this.renderRightColumn();
+    });
+    return true;
+  }
+
+  /** Show the selected scene: in place when Write can, else by a full render. */
+  private showSelected(): void {
+    if (!this.switchScene()) this.rerender();
+  }
+
+  /** The active book among the scene-format projects (what Write shows). */
+  private activeScenesProject(): Project | null {
+    const projects = this.store.getProjects().filter((p) => p.draft.format === "scenes");
+    return resolveActive(projects, this.plugin.activeProject.get());
   }
 
   /**
@@ -1335,7 +1391,7 @@ export class WritePanel implements HoverParent {
       return;
     }
     this.selectScene(path, highlight);
-    this.rerender();
+    this.showSelected();
   }
 
   private renderTopbar(): void {
@@ -1495,70 +1551,96 @@ export class WritePanel implements HoverParent {
     this.container.prepend(bar);
   }
 
-  private renderNavigator(parent: HTMLElement, project: Project): void {
+  /** The navigator's (empty) column; {@link refreshNav} fills it. */
+  private renderNavigator(parent: HTMLElement): void {
     this.navEl = parent.createDiv({ cls: "inkswell-write__nav" });
     tagScroller(this.navEl, "write-nav");
-    this.renderNavRows(this.navEl, project);
+    this.navSig = null;
   }
 
   /**
-   * Scene list, grouped by each scene's `chapter` string in manuscript order —
-   * contiguous runs become collapsible groups (the Tree keeps chapters
-   * contiguous), so long drafts can be narrowed to the chapter in hand.
-   * Chapterless scenes render ungrouped, and a project with no chapters at all
-   * keeps the plain flat list. Collapse state is in-memory (`navCollapsed`), so
-   * it survives the per-save re-renders; deliberately NOT auto-expanded for the
-   * selected scene — every notify re-renders, so auto-expanding would make it
-   * impossible to collapse the chapter you're writing in.
+   * Scene list, grouped by the outline's chapter runs in manuscript order
+   * ({@link navItems}), so long drafts can be narrowed to the chapter in hand.
+   * Collapse state is in-memory (`navCollapsed`), so it survives refreshes;
+   * deliberately NOT auto-expanded for the selected scene — every save
+   * refreshes, so auto-expanding would make it impossible to collapse the
+   * chapter you're writing in.
+   *
+   * The rows are rebuilt only when something they show changed (title, status,
+   * chapter, archived, order, a folded chapter, the stream's page); otherwise
+   * only the highlight moves. Every save refreshes the store, and rebuilding
+   * 1,500 rows each time cost a long serial ~150 ms of layout.
    */
-  private renderNavRows(nav: HTMLElement, project: Project): void {
-    // The outline's chapter runs (not raw chapter strings), so two same-named
-    // chapters side by side stay two groups (#58). Chapterless scenes render
-    // ungrouped, one row each.
-    type Row = { scene: Project["scenes"][number]; file: TFile | null };
-    const rows: Row[] = project.scenes.map((scene) => {
-      const f = scene.path && this.app.vault.getAbstractFileByPath(scene.path);
-      return { scene, file: f instanceof TFile ? f : null };
+  private refreshNav(project: Project): void {
+    const nav = this.navEl;
+    if (!nav) return;
+    const files = project.scenes.map((s) => {
+      const f = s.path ? this.app.vault.getAbstractFileByPath(s.path) : null;
+      return f instanceof TFile ? f : null;
     });
-    const { runs } = chapterRuns(
-      rows.map(({ scene, file }) => ({
-        title: scene.title,
-        chapter: file ? readSceneMeta(this.app, file).chapter : undefined,
-      })),
-      project.inkswell?.chapters
-    );
-    const runAt = new Map(runs.map((r) => [r.indices[0], r] as const));
-    for (let i = 0; i < rows.length; i++) {
-      const run = runAt.get(i);
-      if (!run) {
-        this.navSceneRow(nav, project, rows[i].scene, rows[i].file);
-        continue;
+    const scenes: NavScene[] = project.scenes.map((s, i) => {
+      const file = files[i];
+      const meta = file ? readSceneMeta(this.app, file) : null;
+      return {
+        path: s.path,
+        title: s.title,
+        inactive: !!s.inactive,
+        hasFile: !!file,
+        status: meta?.status,
+        chapter: meta?.chapter,
+      };
+    });
+    const items = navItems(scenes, project.inkswell?.chapters, this.navCollapsed);
+    // Stream: a chapter header jumps to its first scene on the page, so the
+    // page's scenes are part of what the list shows.
+    const page = this.stream ? this.streamShown.map((r) => r.path).join("\n") : "";
+    const sig = navSignature(scenes, items, `${project.vaultPath}\n${page}`);
+    if (sig === this.navSig) {
+      this.syncNavMarks();
+      return;
+    }
+    this.navSig = sig;
+    nav.empty();
+    this.navRowByPath.clear();
+    this.navHeads = [];
+    for (const item of items) {
+      if (item.kind === "head") {
+        const paths = item.members.map((i) => project.scenes[i].path).filter((p): p is string => !!p);
+        this.navGroupHead(nav, item, paths);
+      } else {
+        const scene = project.scenes[item.scene];
+        this.navSceneRow(nav, project, scene, files[item.scene], scenes[item.scene].status, item.chapterLabel);
       }
-      const members = run.indices.map((k) => rows[k]);
-      i = run.indices[run.indices.length - 1];
-      // A one-scene chapter collapses to a single row carrying the chapter name:
-      // a header plus one child says nothing the row can't say itself (#40).
-      if (members.length === 1) {
-        this.navSceneRow(nav, project, members[0].scene, members[0].file, run.title);
-        continue;
-      }
-      // Collapse state is per chapter run: keyed by its first scene, so
-      // collapsing one "Alice" doesn't fold every chapter named Alice.
-      const key = members[0].scene.title;
-      const holdsSelection = members.some((m) => m.scene.path === this.selectedScene);
-      // Stream: the chapter name jumps to the chapter's first scene on the page.
-      const firstShown = (): string | null =>
-        members.map((m) => m.scene.path).find((p): p is string => !!p && !!this.stream?.has(p)) ?? null;
-      this.navGroupHead(nav, project, run.title, key, holdsSelection, firstShown);
-      if (this.navCollapsed.has(key)) continue;
-      for (const { scene, file } of members) this.navSceneRow(nav, project, scene, file);
     }
 
     // Start the next scene without leaving Write (#47): appended at the end of
     // the manuscript; a row's menu offers "New scene after this" for elsewhere.
     const add = nav.createEl("button", { cls: "inkswell-write__addscene", text: t("write.nav.newScene") });
     add.setAttribute("aria-label", t("write.nav.newSceneHint"));
-    add.onclick = () => this.newSceneFromWrite(project);
+    add.onclick = () => this.newSceneFromWrite(this.navBook() ?? project);
+  }
+
+  /** Move the navigator's highlight to the selected scene without redrawing it. */
+  private syncNavMarks(): void {
+    const nav = this.navEl;
+    if (!nav) return;
+    const sel = this.selectedScene;
+    nav.querySelectorAll<HTMLElement>(".inkswell-write__scene.is-active").forEach((el) => {
+      if (el.dataset.scenePath !== sel) el.removeClass("is-active");
+    });
+    if (sel) this.navRowByPath.get(sel)?.addClass("is-active");
+    for (const h of this.navHeads) {
+      h.el.toggleClass("has-active", h.collapsed && !!sel && h.paths.includes(sel));
+    }
+  }
+
+  /**
+   * The navigator's book as the store has it NOW. Rows outlive store refreshes
+   * (see {@link refreshNav}), so their actions look the book up when they run
+   * instead of keeping the one they were drawn from (gotcha 10).
+   */
+  private navBook(): Project | null {
+    return this.drawnProject ? this.store.getProject(this.drawnProject) ?? null : null;
   }
 
   /** Create a scene (optionally after `after`, inheriting its act/chapter) and open it here. */
@@ -1583,33 +1665,26 @@ export class WritePanel implements HoverParent {
     });
   }
 
-  /** Collapsible chapter header in the navigator; `key` identifies the run. */
-  private navGroupHead(
-    nav: HTMLElement,
-    project: Project,
-    chapter: string,
-    key: string,
-    holdsSelection: boolean,
-    /** Stream: the chapter's first scene on the page (null when filtered out). */
-    firstShown?: () => string | null
-  ): void {
-    const collapsed = this.navCollapsed.has(key);
+  /** Collapsible chapter header in the navigator; `paths` are its scenes' notes. */
+  private navGroupHead(nav: HTMLElement, item: Extract<NavItem, { kind: "head" }>, paths: string[]): void {
+    const { key, collapsed, title: chapter } = item;
     const head = nav.createDiv({ cls: "inkswell-write__navhead" });
     const chev = head.createSpan({ cls: "inkswell-write__navchev" });
     setIcon(chev, collapsed ? "chevron-right" : "chevron-down");
     head.createSpan({ cls: "inkswell-write__navheadname", text: chapter });
     // Hint that the open scene is hidden inside this collapsed group.
-    if (collapsed && holdsSelection) head.addClass("has-active");
+    const sel = this.selectedScene;
+    if (collapsed && !!sel && paths.includes(sel)) head.addClass("has-active");
+    this.navHeads.push({ el: head, paths, collapsed });
     const toggle = (): void => {
       if (collapsed) this.navCollapsed.delete(key);
       else this.navCollapsed.add(key);
       // Rebuild just the list — no reason to touch the live editor.
-      if (this.navEl) {
-        this.navEl.empty();
-        this.renderNavRows(this.navEl, project);
-      }
+      const book = this.navBook();
+      if (book) this.refreshNav(book);
     };
-    const target = this.stream ? firstShown?.() ?? null : null;
+    // Stream: the chapter name jumps to the chapter's first scene on the page.
+    const target = this.stream ? paths.find((p) => !!this.stream?.has(p)) ?? null : null;
     if (target) {
       // Stream: the name jumps there, the chevron still folds the list.
       head.setAttribute("aria-label", t("write.nav.jumpTo", { chapter }));
@@ -1625,16 +1700,21 @@ export class WritePanel implements HoverParent {
 
   private navSceneRow(
     nav: HTMLElement,
-    project: Project,
+    /** The book as drawn; actions use {@link navBook}, its state when they run. */
+    drawn: Project,
     scene: Project["scenes"][number],
     file: TFile | null,
+    status: string | undefined,
     /** Set when this row stands in for a whole one-scene chapter. */
     chapterLabel?: string
   ): void {
     const row = nav.createDiv({ cls: "inkswell-write__scene" });
     if (scene.path === this.selectedScene) row.addClass("is-active");
     if (scene.inactive) row.addClass("is-inactive");
-    if (scene.path) row.dataset.scenePath = scene.path;
+    if (scene.path) {
+      row.dataset.scenePath = scene.path;
+      this.navRowByPath.set(scene.path, row);
+    }
     if (this.stream && scene.path === this.streamInView) row.addClass("is-inview");
     if (chapterLabel) {
       row.addClass("is-chapter-row");
@@ -1642,13 +1722,13 @@ export class WritePanel implements HoverParent {
     }
     row.createSpan({ cls: "inkswell-scene__title", text: scene.title });
     if (file) {
-      const meta = readSceneMeta(this.app, file);
-      if (meta.status) {
-        row.createSpan({ cls: `inkswell-status inkswell-status--${meta.status}`, text: meta.status[0].toUpperCase() });
+      if (status) {
+        row.createSpan({ cls: `inkswell-status inkswell-status--${status}`, text: status[0].toUpperCase() });
       }
       // Same scene context menu as Board/Beats/Home — right-click on desktop,
       // "⋯" on touch. Appended last so the menu button sits after the status.
       attachRowMenu(row, row, () => {
+        const project = this.navBook() ?? drawn;
         const menu = new Menu();
         menu.addItem((i) =>
           i
@@ -1689,12 +1769,13 @@ export class WritePanel implements HoverParent {
       this.selectedScene = scene.path;
       // Close the phone drawer on selection (no-op when it's a static column).
       this.container?.removeClass("nav-open");
-      this.rerender();
+      this.showSelected();
     };
   }
 
-  private renderEditor(parent: HTMLElement): void {
-    const wrap = parent.createDiv({ cls: "inkswell-write__editor" });
+  /** Fill the editor column (`wrap`, emptied first) for the selected scene. */
+  private renderEditor(wrap: HTMLElement): void {
+    wrap.empty();
     const file =
       this.selectedScene && this.app.vault.getAbstractFileByPath(this.selectedScene);
     // Invalidate any in-flight scene-load from a prior render before we branch.
@@ -1756,6 +1837,7 @@ export class WritePanel implements HoverParent {
     } = {}
   ): void {
     const handoff = this.teardown;
+    this.loadingToken = token;
     void (async () => {
       await handoff.catch(() => {});
       let session: SceneSession;
@@ -1782,6 +1864,7 @@ export class WritePanel implements HoverParent {
         });
       } catch (e) {
         console.error("[Inkswell] Failed to load scene", e);
+        if (this.loadingToken === token) this.loadingToken = null;
         if (token === this.editorToken) opts.onFailed?.();
         return;
       }
@@ -1789,6 +1872,7 @@ export class WritePanel implements HoverParent {
         session.dispose();
         return;
       }
+      this.loadingToken = null;
       this.session = session;
       // Every way a scene goes live (Scene, Stream, a fast-path swap) lands here.
       this.plugin.currentScene.set(session.file.path);
@@ -2017,9 +2101,20 @@ export class WritePanel implements HoverParent {
   }
 
   private updateCount(): void {
-    if (!this.countEl) return;
-    const parts: string[] = [];
-    if (this.editor) parts.push(tp("common.words", countWords(this.editor.state.doc.toString())));
+    const el = this.countEl;
+    if (!el) return;
+    el.empty();
+    if (this.editor) {
+      // The scene's words, against its word target when it has one.
+      const words = countWords(this.editor.state.doc.toString());
+      const target = this.sceneTarget();
+      const scene = el.createSpan({
+        text: target > 0
+          ? tp("write.count.ofTarget", target, { words: formatNumber(words) })
+          : tp("common.words", words),
+      });
+      scene.toggleClass("is-met", target > 0 && words >= target);
+    }
     // Mobile layouts have no status bar, so today's progress toward the daily
     // goal would otherwise only be visible in Track (#47).
     const goal = this.plugin.todayTarget();
@@ -2028,9 +2123,22 @@ export class WritePanel implements HoverParent {
       goal > 0 &&
       featureEnabled(this.plugin.settings.disabledFeatures, "tracking")
     ) {
-      parts.push(t("write.count.today", { today: this.plugin.tracker.todayWords(), goal }));
+      if (el.childElementCount > 0) el.appendText(" · ");
+      el.createSpan({ text: t("write.count.today", { today: this.plugin.tracker.todayWords(), goal }) });
     }
-    this.countEl.setText(parts.join(" · "));
+  }
+
+  /**
+   * The live scene's word target (`targetWords`), or 0. Read from the metadata
+   * cache (a lookup, no disk read), off the SESSION's file so it always belongs
+   * to the text being counted. An Inspector edit reaches it through the store
+   * notify → `update()` → topbar rebuild.
+   */
+  private sceneTarget(): number {
+    const file = this.session?.file;
+    if (!file) return 0;
+    const n = readSceneMeta(this.app, file).targetWords;
+    return n !== undefined && Number.isFinite(n) && n > 0 ? n : 0;
   }
 
   /** A live document edit: refresh the visible count, feed the live word count
@@ -2409,10 +2517,7 @@ export class WritePanel implements HoverParent {
     if (this.container) {
       preserveUi(this.container, () => {
         this.renderTopbar();
-        if (this.navEl && project) {
-          this.navEl.empty();
-          this.renderNavRows(this.navEl, project);
-        }
+        if (project) this.refreshNav(project);
         this.renderRightColumn();
       });
     }
@@ -2495,10 +2600,7 @@ export class WritePanel implements HoverParent {
     stream.setScenes(this.streamSpecs(shown));
     preserveUi(this.container, () => {
       this.renderTopbar();
-      if (this.navEl) {
-        this.navEl.empty();
-        this.renderNavRows(this.navEl, project);
-      }
+      this.refreshNav(project);
       if (this.inspectorHost) this.renderRightColumn();
       if (this.streamBarEl) this.renderStreamBar(this.streamBarEl);
     });

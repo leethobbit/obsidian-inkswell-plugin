@@ -55,7 +55,12 @@ function quartiles<T>(items: T[]): T[][] {
 }
 
 export function compositionProfile(text: string): CompositionProfile {
-  const paras = stripMarkdown(text)
+  return compositionProfileOfProse(stripMarkdown(text));
+}
+
+/** {@link compositionProfile} for prose whose markdown is already stripped (saves a second strip). */
+export function compositionProfileOfProse(prose: string): CompositionProfile {
+  const paras = prose
     .split(/\n{2,}/)
     .map((s) => s.trim())
     .filter(Boolean);

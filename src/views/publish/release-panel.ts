@@ -362,7 +362,14 @@ export class ReleasePanel {
     };
 
     const words = row.createSpan({ cls: "inkswell-release__words" });
-    if (this.words && this.plugin.settings.showWordCounts) words.setText(formatNumber(r.words));
+    if (this.words && this.plugin.settings.showWordCounts) {
+      words.setText(
+        r.target > 0
+          ? t("serial.row.wordsOfTarget", { words: formatNumber(r.words), target: formatNumber(r.target) })
+          : formatNumber(r.words)
+      );
+      words.toggleClass("is-met", r.target > 0 && r.words >= r.target);
+    }
 
     const st = this.rowState(state, r);
     const badge = row.createSpan({ cls: `inkswell-release__state is-${st.kind}`, text: st.text });

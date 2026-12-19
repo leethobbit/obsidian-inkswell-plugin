@@ -14,6 +14,22 @@ Archive"), never the committed vault itself (opening it rewrites
 | `publish.png` | Same as hero frame 6: Compile. Launch shows all-OVERDUE dates from the sample's release date. |
 | `codex.png` | The Lattice: category list + a nested location (Inside: Aszmar, aliases, scope). "Appears in" sits ~1,300 px down every profile and the whole panel scrolls together, so linked scenes can't share a frame with the list. |
 | `track.png` | Same as hero frame 8: totals, drafts, history chart + heatmap, pace, goal rings, sprints. |
+| `release.png` | Publish → Release with the Lamplighter's Archive made a serial (see below): next-release card with Copy for posting, buffer, 2/6, one chapter edited since posting, four not posted. "Schedule and status" and "Posted" stay collapsed: opening Posted overflows 950 px and cuts the last row. Captured 2026-12-18 on 1.29.0. |
+
+## Serial state for `release.png` (2026-12-18)
+
+The scratch vault's book becomes a serial; the novel state is backed up in
+`X:\claude\sandbox\inkswell-readme-vault-pre-serial-2026-12-18`.
+`node X:\claude\sandbox\inkswell-readme-tools\make-serial.mjs <vault>` writes it
+with Obsidian closed on that vault:
+
+- Both drafts' index notes: `inkswell.form: serial`, `serial: {status: ongoing, schedule: {days: [fri]}, plannedChapters: 6}`.
+- Scenes 01–03 `final` and posted (01–02 on 2026-12-04, 03 on 2026-12-11), each with a real `postedHash`; scene 02's hash is of its body minus the last paragraph, so chapter One shows as edited since posting.
+- 04–06 `written` (the 2-chapter buffer), 07 `draft`, 08 `outlined`.
+
+Dates are relative to a Friday capture (Dec 18): a retake on another day needs the posted dates moved so the next release is today or later.
+`setup-window.js` in the same folder sets zoom 1.25 and 1500×950. Open Publish
+and pick the **Release** tab (no command opens it directly).
 
 ## Capture recipe (hero.gif, 2026-12-16)
 

@@ -125,6 +125,7 @@ export const settings = {
   "settings.resetTips.name": "Reset tips & replay welcome",
   "settings.resetTips.desc": "Re-enable every dismissed tip and show the welcome screen again.",
   "settings.resetTips.done": "Tips reset.",
+  "settings.support.name": "Support Inkswell",
 
   // --- Restore settings modal ------------------------------------------------
   "settings.restore.placeholder": "Restore settings from the backup of…",

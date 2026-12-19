@@ -1373,7 +1373,8 @@ export default class InkswellPlugin extends Plugin {
   }
 
   openCompile(): Promise<void> {
-    return this.openInkswell("publish");
+    // Name the sub-tab: Publish's first tab is Release for a serial.
+    return this.openInkswell("publish", undefined, "compile");
   }
 
   /**

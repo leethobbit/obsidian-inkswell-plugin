@@ -250,6 +250,9 @@ export const write = {
   "write.conflict.note": "Either way, the other version is backed up to the “Inkswell conflicts” folder.",
   "write.link.sceneDetail": "Scene",
   "write.count.today": "today {today}/{goal}",
+  /** The open scene's words against its word target (`count` = the target), e.g. "1,240 / 3,000 words". */
+  "write.count.ofTarget.one": "{words} / {count} word",
+  "write.count.ofTarget.other": "{words} / {count} words",
   "write.nextUp.label": "Next up:",
   "write.nextUp.placeholder": "Leave yourself a note for next session…",
   "write.nextUp.saveFailed": "Couldn't save the next-up note.",

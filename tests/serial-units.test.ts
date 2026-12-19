@@ -126,6 +126,65 @@ describe("unitReleases", () => {
     const strict = unitReleases(units, facts([{ posted: null, status: "written", words: 1 }, { posted: null, status: "final", words: 1 }, { posted: null, words: 1 }, { posted: null, words: 1 }]), "final");
     expect(strict.map((r) => r.ready)).toEqual([false, true, false, false]);
   });
+
+  it("one file per chapter: the unit's target is its scene's targetWords", () => {
+    const units = releaseUnits([s("Ch 1"), s("Ch 2")], undefined);
+    const rel = unitReleases(
+      units,
+      facts([
+        { posted: null, words: 2140, target: 3000 },
+        { posted: null, words: 900 },
+      ]),
+      "written"
+    );
+    expect(rel.map((r) => [r.words, r.target])).toEqual([
+      [2140, 3000],
+      [900, 0],
+    ]);
+  });
+
+  it("a multi-scene chapter sums its scenes' targets; scenes without one add nothing", () => {
+    const units = releaseUnits([s("a", "One"), s("b", "One"), s("c", "One")], undefined);
+    const rel = unitReleases(
+      units,
+      facts([
+        { posted: null, words: 1000, target: 1500 },
+        { posted: null, words: 800 },
+        { posted: null, words: 600, target: 1000 },
+      ]),
+      "written"
+    );
+    expect(rel.map((r) => [r.words, r.target])).toEqual([[2400, 2500]]);
+  });
+
+  it("an archived scene's target doesn't count toward its chapter", () => {
+    const units = releaseUnits([s("a", "One"), s("b", "One", true), s("c", "One")], undefined);
+    const rel = unitReleases(
+      units,
+      facts([
+        { posted: null, words: 1000, target: 1500 },
+        { posted: null, words: 5000, target: 9000 },
+        { posted: null, words: 600, target: 1000 },
+      ]),
+      "written"
+    );
+    expect(rel.map((r) => [r.words, r.target])).toEqual([[1600, 2500]]);
+  });
+
+  it("a zero, negative or non-finite target is no target", () => {
+    const units = releaseUnits([s("Ch 1"), s("Ch 2"), s("Ch 3"), s("Ch 4")], undefined);
+    const rel = unitReleases(
+      units,
+      facts([
+        { posted: null, words: 1, target: 0 },
+        { posted: null, words: 1, target: -500 },
+        { posted: null, words: 1, target: Number.NaN },
+        { posted: null, words: 1, target: Number.POSITIVE_INFINITY },
+      ]),
+      "written"
+    );
+    expect(rel.map((r) => r.target)).toEqual([0, 0, 0, 0]);
+  });
 });
 
 describe("summarizeReleases", () => {
