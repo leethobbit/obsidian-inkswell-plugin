@@ -105,6 +105,30 @@ Neutral Spanish for Spain and Latin America. Machine-drafted; reviewers, keep th
 | cover reveal | presentación de la cubierta | |
 | paperback / hardcover / eBook | tapa blanda / tapa dura / libro electrónico | |
 
+## Serials (web novels, fanfic in progress)
+
+| English | Spanish | Notes |
+|------|------|------|
+| serial (a serial, the story) | obra por entregas | The established Spanish term (*novela por entregas*); "For serials" = *Para obras por entregas*. Help section: *Obras por entregas* |
+| form: Novel / Serial | Forma: Novela / Por entregas | "Change form to serial / novel" = *Pasar a obra por entregas* / *Pasar a novela* |
+| release (a chapter going up; the Publish sub-tab) | entrega | Tab and Track card: *Entregas*. Kept apart from *Lanzamiento* (Launch, the book-launch planner) |
+| release list | lista de entregas | |
+| next release | próxima entrega | |
+| release day / release days | día de publicación / días de publicación | "Chapters per release day" = *Capítulos por día de publicación* |
+| release tracking (feature) | seguimiento de entregas | |
+| post / posted | publicar / publicado | Masculine, agreeing with *capítulo*. List heading: *Publicados*; not yet posted = *Sin publicar* |
+| Mark as posted / not posted / updated | Marcar como publicado / no publicado / actualizado | |
+| Mark everything up to here as posted… | Marcar todo hasta aquí como publicado… | |
+| edited since posting | editado tras publicar | List heading plural: *Editados tras publicar* |
+| Copy for posting… | Copiar para publicar… | |
+| buffer (chapters written ahead) | colchón | The usual word among Spanish-speaking serial writers (*tener colchón de capítulos*) |
+| Buffer counts chapters from (setting) | Estado mínimo para el colchón | Rephrased: a literal rendering reads badly |
+| schedule | calendario | "Schedule and status" = *Calendario y estado* |
+| ongoing / complete / on hiatus | En curso / Completa / En pausa | Feminine, agreeing with *obra*. *Hiatus* is also used in fandom; *en pausa* is clearer for everyone |
+| planned chapters | capítulos previstos | |
+| ready / not ready / skipped / partly posted | Listo / Sin terminar / Saltado / Publicado en parte | Row badges |
+| site (AO3, Royal Road…) | sitio | Site names stay as they are |
+
 ## Data and app terms
 
 | English | Spanish | Notes |

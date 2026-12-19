@@ -450,6 +450,7 @@ export const plan: Catalog = {
   // --- Analysis panel (src/insight) ---------------------------------------
   "insight.analysis.noProjects": "没有多场景项目。",
   "insight.analysis.analyzing": "正在分析书稿…",
+  "insight.analysis.progress": "正在分析书稿… {done} / {total} 个场景",
   "insight.analysis.noText": "没有可分析的场景文本。",
   "insight.analysis.readability": "可读性",
   "insight.analysis.grade": "年级水平 {grade} · 易读度 {ease}",

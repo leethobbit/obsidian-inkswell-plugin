@@ -127,6 +127,7 @@ export const settings: Catalog = {
   "settings.resetTips.name": "ヒントをリセットしてウェルカム画面を再表示",
   "settings.resetTips.desc": "閉じたヒントをすべて再表示し、ウェルカム画面ももう一度表示します。",
   "settings.resetTips.done": "ヒントをリセットしました。",
+  "settings.support.name": "Inkswell を支援する",
 
   // --- Restore settings modal ------------------------------------------------
   "settings.restore.placeholder": "設定を復元するバックアップの日付…",
@@ -151,6 +152,8 @@ export const settings: Catalog = {
   "feature.checklist.desc": "自費出版の作業チェックリストです（出版 → チェックリスト）。",
   "feature.launch.label": "発売プランナー",
   "feature.launch.desc": "予約販売のタイムラインと発売準備の管理です（出版 → 発売）。",
+  "feature.release.label": "公開管理",
+  "feature.release.desc": "連載向けの機能です：公開リストとスケジュール（出版 → 公開）、記録の書き溜めカード、ホームの次回公開の表示。",
   "feature.prompts.label": "執筆プロンプト",
   "feature.prompts.desc": "執筆ツールバーにある、執筆プロンプト／アイデア出し用のボタンです。",
   "feature.stream.label": "シーンストリーム",

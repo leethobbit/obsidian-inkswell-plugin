@@ -79,6 +79,7 @@ export const write: Catalog = {
   "nav.tab.compile": "Compilar",
   "nav.tab.checklist": "Checklist",
   "nav.tab.launch": "Lançamento",
+  "nav.tab.release": "Postagens",
   "nav.codex": "Codex",
   "nav.track": "Acompanhar",
   "nav.search": "Buscar",
@@ -181,6 +182,7 @@ export const write: Catalog = {
   "write.save.failedNoBackup": "O Inkswell não conseguiu salvar “{name}” nem fazer uma cópia — o texto não salvo foi impresso no console do desenvolvedor (Ctrl/Cmd-Shift-I).",
   "write.save.conflictBackedUp": "“{name}” mudou no disco enquanto você editava, então o Inkswell manteve a versão do disco. A sua versão foi salva em “{path}”.",
   "write.save.conflictNoBackup": "“{name}” mudou no disco enquanto você editava, e o Inkswell não conseguiu fazer uma cópia da sua versão — ela foi impressa no console do desenvolvedor (Ctrl/Cmd-Shift-I).",
+  "write.save.olderCopyReplaced": "Uma cópia mais antiga de “{name}” substituiu o arquivo no disco, provavelmente pela sincronização. O Inkswell colocou de volta o seu texto mais recente.",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "Editar “{title}”",
@@ -241,6 +243,7 @@ export const write: Catalog = {
   "write.editor.selectScene": "Selecione uma cena para escrever.",
   "write.editor.readFailed": "Não foi possível ler este arquivo de cena.",
   "write.conflict.text": "Esta cena mudou no disco enquanto você editava.",
+  "write.conflict.notSaving": "O Inkswell não vai salvar esta cena até você escolher uma versão.",
   "write.conflict.loadDisk": "Carregar a versão do disco",
   "write.conflict.unsavedBackedUp": "Seu texto não salvo foi copiado para “{path}”.",
   "write.conflict.keepMine": "Manter a minha versão",
@@ -249,6 +252,8 @@ export const write: Catalog = {
   "write.conflict.note": "De qualquer forma, a outra versão fica guardada na pasta “Inkswell conflicts”.",
   "write.link.sceneDetail": "Cena",
   "write.count.today": "hoje {today}/{goal}",
+  "write.count.ofTarget.one": "{words} / {count} palavra",
+  "write.count.ofTarget.other": "{words} / {count} palavras",
   "write.nextUp.label": "Próxima sessão:",
   "write.nextUp.placeholder": "Deixe um recado para a próxima sessão…",
   "write.nextUp.saveFailed": "Não foi possível salvar a nota de próxima sessão.",

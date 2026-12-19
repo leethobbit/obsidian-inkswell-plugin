@@ -90,11 +90,11 @@ export const codex: Catalog = {
   "codex.new.failed": "Não foi possível criar o verbete ({type}).",
   "codex.empty.typeInScope": "Nada em {types} no escopo. Crie um verbete ou mude para “Todos os projetos”.",
   "codex.empty.typeArchived": "Nada em {types} fora dos livros arquivados. Marque “Incluir arquivados” para ver os deles.",
-  "codex.empty.typeNone": "Nada em {types} ainda. Crie um verbete acima.",
+  "codex.empty.typeNone": "Nada em {types} ainda. Crie um verbete acima ou use uma nota que você já tem: escolha “Adicionar ao Codex como…” no menu do arquivo.",
   "codex.empty.noMatch": "Nenhum verbete do Codex corresponde.",
   "codex.empty.inScope": "Nenhum verbete do Codex no escopo. Crie um ou mude para “Todos os projetos”.",
   "codex.empty.archived": "Todos os verbetes do Codex pertencem a livros arquivados. Marque “Incluir arquivados” para vê-los.",
-  "codex.empty.none": "Nenhum verbete do Codex ainda. Crie um acima.",
+  "codex.empty.none": "Nenhum verbete do Codex ainda. Crie um acima ou use uma nota que você já tem: escolha “Adicionar ao Codex como…” no menu do arquivo.",
   "codex.group.heading": "{types} ({count})",
   "codex.group.uncategorized": "Sem categoria ({count})",
   "codex.place.show": "Mostrar lugares dentro de {name}",
@@ -112,6 +112,7 @@ export const codex: Catalog = {
 
   // --- Codex panel: detail pane (codex-panel.ts) ---
   "codex.detail.empty": "Selecione um verbete do Codex para editar o perfil dele.",
+  "codex.detail.resize": "Redimensionar o painel do verbete (clique duplo para redefinir)",
   "codex.detail.fieldsFrom": "Campos de {template} · {openNote}",
   "codex.detail.openNoteLink": "abrir nota",
   "codex.detail.customizeFields": "Personalizar campos…",
@@ -215,6 +216,18 @@ export const codex: Catalog = {
   "codex.quick.matches": "Corresponde ao verbete existente “{name}” ({type}) — o link vai apontar para ele.",
   "codex.quick.link": "Vincular",
   "codex.quick.chooseType": "Escolha um tipo do Codex.",
+
+  // --- Using a note the writer already has (adopt-io.ts) ---
+  "codex.adopt.title": "Você já tem uma nota chamada “{name}”",
+  "codex.adopt.body": "Usá-la como o verbete de {type}? O Inkswell adiciona a propriedade codex a ela e deixa o resto da nota como está.",
+  "codex.adopt.newWarning": "Uma nota nova seria uma segunda “{name}”, e os links para esse nome poderiam abrir qualquer uma das duas.",
+  "codex.adopt.use": "Usar esta nota",
+  "codex.adopt.createNew": "Criar uma nota nova",
+  "codex.adopt.menu": "Adicionar ao Codex como…",
+  "codex.adopt.command": "Adicionar a nota atual ao Codex",
+  "codex.adopt.pickType": "Adicionar “{name}” ao Codex como…",
+  "codex.adopt.already": "“{name}” já está no Codex.",
+  "codex.adopt.done": "Nota “{name}” adicionada ao Codex ({type}).",
 
   // --- Scope dialog (scope-modal.ts) ---
   "codex.scope.modal.title": "Escopo: {name}",

@@ -79,6 +79,7 @@ export const write: Catalog = {
   "nav.tab.compile": "编译",
   "nav.tab.checklist": "清单",
   "nav.tab.launch": "上市",
+  "nav.tab.release": "更新",
   "nav.codex": "设定集",
   "nav.track": "追踪",
   "nav.search": "搜索",
@@ -181,6 +182,7 @@ export const write: Catalog = {
   "write.save.failedNoBackup": "Inkswell 无法保存或备份“{name}”，未保存的文字已输出到开发者控制台（Ctrl/Cmd-Shift-I）。",
   "write.save.conflictBackedUp": "你编辑期间“{name}”在磁盘上被修改，Inkswell 保留了磁盘上的版本。你的版本已保存到“{path}”。",
   "write.save.conflictNoBackup": "你编辑期间“{name}”在磁盘上被修改，且 Inkswell 无法备份你的版本，它已输出到开发者控制台（Ctrl/Cmd-Shift-I）。",
+  "write.save.olderCopyReplaced": "磁盘上的“{name}”被一份较旧的副本替换了，可能是同步造成的。Inkswell 已恢复你较新的文本。",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "编辑“{title}”",
@@ -241,6 +243,7 @@ export const write: Catalog = {
   "write.editor.selectScene": "选择一个场景开始写作。",
   "write.editor.readFailed": "无法读取此场景文件。",
   "write.conflict.text": "你编辑期间，此场景在磁盘上被修改了。",
+  "write.conflict.notSaving": "在你选择一个版本之前，Inkswell 不会保存此场景。",
   "write.conflict.loadDisk": "载入磁盘版本",
   "write.conflict.unsavedBackedUp": "你未保存的文字已备份到“{path}”。",
   "write.conflict.keepMine": "保留我的版本",
@@ -249,6 +252,8 @@ export const write: Catalog = {
   "write.conflict.note": "无论选哪个，另一个版本都会备份到“Inkswell conflicts”文件夹。",
   "write.link.sceneDetail": "场景",
   "write.count.today": "今日 {today}/{goal}",
+  "write.count.ofTarget.one": "{words} / {count} 字",
+  "write.count.ofTarget.other": "{words} / {count} 字",
   "write.nextUp.label": "下次写：",
   "write.nextUp.placeholder": "给下次写作的自己留个便条…",
   "write.nextUp.saveFailed": "无法保存下次写作便条。",

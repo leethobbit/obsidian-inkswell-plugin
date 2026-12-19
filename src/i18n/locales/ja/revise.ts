@@ -169,6 +169,7 @@ export const revise: Catalog = {
   "revision.type.character": "人物",
   "revision.type.research": "調べもの",
   "revision.type.newScene": "新規シーン",
+  "revision.type.marker": "マーカー",
 
   // --- Revision log: grouping + filter chips (src/revisions/revision-work.ts)
   "revision.wholeProject": "プロジェクト全体",
@@ -193,6 +194,11 @@ export const revise: Catalog = {
 
   // --- Revision rows (src/revisions/revision-rows.ts) -----------------------
   "todo.row.line": "{line}行目",
+  "todo.moveToLog": "ログへ移動",
+  "todo.moveToLog.hint": "このマーカーをシーンから取り除き、完了として推敲ログに残します",
+  "todo.moveToLog.done": "マーカーを推敲ログに移動しました。",
+  "todo.moveToLog.moved": "そのマーカーはシーン内の元の位置にもうないため、何も変更しませんでした。シーンを開いて対応してください。",
+  "todo.moveToLog.failed": "シーンを更新できませんでした。マーカーは残っています。",
   "revision.row.reopen": "未反映に戻す",
   "revision.row.markApplied": "反映済みにする",
   "revision.row.edit": "決定を編集",
@@ -214,8 +220,7 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "プロジェクトが見つかりません。",
-  "revise.work.intro":
-    "推敲が残っているものすべて — 本文中のマーカー（{todo}、{research} など）と記録した決定を、シーンごとにまとめています。マーカーをクリックすると執筆画面のその位置へ移動します。決定は反映したらチェックを入れてください。",
+  "revise.work.intro": "推敲が残っているものすべて — 本文中のマーカー（{todo}、{research} など）と記録した決定を、シーンごとにまとめています。マーカーをクリックすると執筆画面のその位置へ移動し、マーカーの ✓ をクリックするとシーンから取り除いて完了としてここに残します。決定は反映したらチェックを入れてください。",
   "revise.work.chip": "{label}（{count}）",
   "revise.work.empty": "推敲することはまだありません。下書き中に {todo} マーカーを置くか、あとで対応する決定を記録しましょう。",
   "revise.work.noMatch": "このフィルターに一致するものはありません。",

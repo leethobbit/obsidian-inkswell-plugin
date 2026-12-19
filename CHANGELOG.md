@@ -13,6 +13,9 @@ time the version bump renames that section to the new version and date.
 ### Added
 - **Give every scene a word target at once.** **Set scene word targets…** in a book's menu on Home (and the project menu at the top of Inkswell, or the command palette) gives each scene of the book the same **Target words**. Scenes that already have a target keep it unless you say otherwise, and archived scenes are left alone. Until now only new scenes could get a target from the scene template, so a serial you'd already started needed one Inspector edit per chapter.
 
+### Changed
+- **The six draft languages are up to date again.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 now cover everything added since they first shipped, serials included: the release list, Copy for posting and the Serials help no longer fall back to English. They're still machine-drafted, so corrections from fluent speakers are very welcome ([Translating Inkswell](https://github.com/leethobbit/obsidian-inkswell-plugin/blob/main/src/i18n/TRANSLATING.md)).
+
 ## [1.30.0] - 2026-12-19
 
 Scenes with a word target now show your progress toward it, in Write and in a serial's release list. Long books got faster: Analysis no longer freezes the window, and switching scenes in Write stays quick however many chapters you have.

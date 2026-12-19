@@ -169,6 +169,7 @@ export const revise: Catalog = {
   "revision.type.character": "Figur",
   "revision.type.research": "Recherche",
   "revision.type.newScene": "Neue Szene",
+  "revision.type.marker": "Markierung",
 
   // --- Revision log: grouping + filter chips (src/revisions/revision-work.ts)
   "revision.wholeProject": "Ganzes Projekt",
@@ -193,6 +194,11 @@ export const revise: Catalog = {
 
   // --- Revision rows (src/revisions/revision-rows.ts) -----------------------
   "todo.row.line": "Z. {line}",
+  "todo.moveToLog": "Ins Protokoll verschieben",
+  "todo.moveToLog.hint": "Diese Markierung aus der Szene nehmen und im Überarbeitungsprotokoll als erledigt behalten",
+  "todo.moveToLog.done": "Markierung ins Überarbeitungsprotokoll verschoben.",
+  "todo.moveToLog.moved": "Diese Markierung steht nicht mehr an derselben Stelle in der Szene, daher wurde nichts geändert. Öffne die Szene, um sie dort zu erledigen.",
+  "todo.moveToLog.failed": "Die Szene konnte nicht aktualisiert werden. Die Markierung ist noch da.",
   "revision.row.reopen": "Wieder öffnen",
   "revision.row.markApplied": "Als umgesetzt markieren",
   "revision.row.edit": "Entscheidung bearbeiten",
@@ -215,7 +221,7 @@ export const revise: Catalog = {
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "Keine Projekte gefunden.",
   "revise.work.intro":
-    "Alles, was noch zu überarbeiten ist – Markierungen im Text ({todo}, {research}, …) und festgehaltene Entscheidungen, nach Szenen gruppiert. Klicke auf eine Markierung, um in Schreiben dorthin zu springen; hake eine Entscheidung ab, sobald du sie umgesetzt hast.",
+    "Alles, was noch zu überarbeiten ist – Markierungen im Text ({todo}, {research}, …) und festgehaltene Entscheidungen, nach Szenen gruppiert. Klicke auf eine Markierung, um in Schreiben dorthin zu springen, oder auf ihr ✓, um sie aus der Szene zu nehmen und hier als erledigt zu behalten; hake eine Entscheidung ab, sobald du sie umgesetzt hast.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Noch nichts zu überarbeiten. Setze beim Schreiben eine {todo}-Markierung oder halte eine Entscheidung fest, die du später umsetzt.",
   "revise.work.noMatch": "Nichts entspricht diesem Filter.",

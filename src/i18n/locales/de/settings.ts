@@ -127,6 +127,7 @@ export const settings: Catalog = {
   "settings.resetTips.name": "Tipps zurücksetzen & Willkommen erneut zeigen",
   "settings.resetTips.desc": "Alle geschlossenen Tipps wieder aktivieren und den Willkommensbildschirm erneut anzeigen.",
   "settings.resetTips.done": "Tipps zurückgesetzt.",
+  "settings.support.name": "Inkswell unterstützen",
 
   // --- Restore settings modal ------------------------------------------------
   "settings.restore.placeholder": "Einstellungen wiederherstellen aus der Sicherung vom …",
@@ -151,6 +152,8 @@ export const settings: Catalog = {
   "feature.checklist.desc": "Die Aufgaben-Checkliste fürs Selfpublishing (Publizieren → Checkliste).",
   "feature.launch.label": "Launch-Planer",
   "feature.launch.desc": "Der Vorbestellungs-Zeitplan und die Launch-Tracker (Publizieren → Launch).",
+  "feature.release.label": "Upload-Tracking",
+  "feature.release.desc": "Für Fortsetzungsgeschichten: die Upload-Liste und der Zeitplan (Publizieren → Upload), die Puffer-Karte in Fortschritt und der nächste Upload auf Start.",
   "feature.prompts.label": "Schreibimpulse",
   "feature.prompts.desc": "Die Schaltfläche für Schreibimpulse und Ideenfindung in der Werkzeugleiste von Schreiben.",
   "feature.stream.label": "Szenenfluss",

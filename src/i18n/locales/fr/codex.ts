@@ -90,11 +90,11 @@ export const codex: Catalog = {
   "codex.new.failed": "Impossible de créer la fiche ({type}).",
   "codex.empty.typeInScope": "{types} : aucune fiche dans la portée. Créez-en une, ou passez à « Tous les projets ».",
   "codex.empty.typeArchived": "{types} : aucune fiche hors des livres archivés. Choisissez « Inclure les archivés » pour voir les leurs.",
-  "codex.empty.typeNone": "{types} : aucune fiche pour l’instant. Créez-en une ci-dessus.",
+  "codex.empty.typeNone": "{types} : aucune fiche pour l’instant. Créez-en une ci-dessus, ou reprenez une note existante avec « Ajouter au Codex comme… » dans son menu de fichier.",
   "codex.empty.noMatch": "Aucune fiche du codex ne correspond.",
   "codex.empty.inScope": "Aucune fiche du codex dans la portée. Créez-en une, ou passez à « Tous les projets ».",
   "codex.empty.archived": "Toutes les fiches du codex appartiennent à un livre archivé. Choisissez « Inclure les archivés » pour les voir.",
-  "codex.empty.none": "Aucune fiche du codex pour l’instant. Créez-en une ci-dessus.",
+  "codex.empty.none": "Aucune fiche du codex pour l’instant. Créez-en une ci-dessus, ou reprenez une note existante avec « Ajouter au Codex comme… » dans son menu de fichier.",
   "codex.group.heading": "{types} ({count})",
   "codex.group.uncategorized": "Sans catégorie ({count})",
   "codex.place.show": "Afficher les lieux situés dans {name}",
@@ -112,6 +112,7 @@ export const codex: Catalog = {
 
   // --- Codex panel: detail pane (codex-panel.ts) ---
   "codex.detail.empty": "Sélectionnez une fiche du codex pour modifier son profil.",
+  "codex.detail.resize": "Redimensionner le panneau de la fiche (double-clic pour réinitialiser)",
   "codex.detail.fieldsFrom": "Champs issus de {template} · {openNote}",
   "codex.detail.openNoteLink": "ouvrir la note",
   "codex.detail.customizeFields": "Personnaliser les champs…",
@@ -215,6 +216,18 @@ export const codex: Catalog = {
   "codex.quick.matches": "Correspond à la fiche existante « {name} » ({type}) — le lien pointera vers elle.",
   "codex.quick.link": "Lier",
   "codex.quick.chooseType": "Choisissez un type de codex.",
+
+  // --- Using a note the writer already has (adopt-io.ts) ---
+  "codex.adopt.title": "Vous avez déjà une note nommée « {name} »",
+  "codex.adopt.body": "L’utiliser comme fiche de type {type} ? Inkswell y ajoute la propriété codex et laisse le reste de la note tel quel.",
+  "codex.adopt.newWarning": "Une nouvelle note ferait doublon avec « {name} », et les liens vers ce nom pourraient ouvrir l’une ou l’autre.",
+  "codex.adopt.use": "Utiliser cette note",
+  "codex.adopt.createNew": "Créer une nouvelle note",
+  "codex.adopt.menu": "Ajouter au Codex comme…",
+  "codex.adopt.command": "Ajouter la note actuelle au Codex",
+  "codex.adopt.pickType": "Ajouter « {name} » au Codex comme…",
+  "codex.adopt.already": "« {name} » est déjà dans le Codex.",
+  "codex.adopt.done": "« {name} » ajouté au Codex ({type}).",
 
   // --- Scope dialog (scope-modal.ts) ---
   "codex.scope.modal.title": "Portée : {name}",

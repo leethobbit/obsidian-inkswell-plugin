@@ -127,6 +127,7 @@ export const settings: Catalog = {
   "settings.resetTips.name": "Restablecer consejos y volver a ver la bienvenida",
   "settings.resetTips.desc": "Vuelve a activar todos los consejos descartados y muestra otra vez la pantalla de bienvenida.",
   "settings.resetTips.done": "Consejos restablecidos.",
+  "settings.support.name": "Apoyar Inkswell",
 
   // --- Restore settings modal ------------------------------------------------
   "settings.restore.placeholder": "Restaurar la configuración desde la copia de seguridad del…",
@@ -151,6 +152,8 @@ export const settings: Catalog = {
   "feature.checklist.desc": "La lista de tareas de autopublicación (Publicar → Lista).",
   "feature.launch.label": "Planificador de lanzamiento",
   "feature.launch.desc": "El calendario de preventa y los seguimientos de lanzamiento (Publicar → Lanzamiento).",
+  "feature.release.label": "Seguimiento de entregas",
+  "feature.release.desc": "Para obras por entregas: la lista de entregas y el calendario (Publicar → Entregas), la tarjeta del colchón en Progreso y la próxima entrega en Inicio.",
   "feature.prompts.label": "Propuestas de escritura",
   "feature.prompts.desc": "El botón de propuestas de escritura e ideas de la barra de herramientas de Escribir.",
   "feature.stream.label": "Flujo de escenas",

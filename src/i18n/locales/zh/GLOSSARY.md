@@ -97,6 +97,33 @@ Sub-tabs: Overview 概览 · Beats 节拍 · Structure 结构 (Tree 树状 / Boa
 | self-publishing checklist | 自出版清单 | |
 | front / back matter | 前置内容 / 后置内容 | verify — publishing trade usage may prefer 书前辅文 / 书后辅文 |
 
+## Serial publishing
+
+Follows Chinese web-novel (网文) usage: a serial is 连载, posting a chapter is 发布, one scheduled posting is an 更新. **Release = 更新 everywhere**, never 发布: 发布 is already the Publish destination, so "Publish → Release" = 发布 → 更新.
+
+| English | 中文 | Note |
+|---------|------|------|
+| form (story form) | 作品形式 | Novel = 小说 · Serial = 连载; "Change form to serial / novel" = 改为连载 / 改为小说 |
+| serial | 连载 | "a serial" in sentences = 这部连载 / 连载 |
+| Release (tab, Track card) | 更新 | |
+| release list | 更新列表 | |
+| Release tracking (feature) | 更新追踪 | |
+| next release | 下次更新 | |
+| release days | 更新日 | Chapters per release day = 每个更新日的章节数 |
+| schedule | 更新计划 | "Schedule and status" = 更新计划与状态 |
+| post / posted | 发布 / 已发布 | Mark as posted = 标记为已发布 · Mark as not posted = 标记为未发布 · Mark as posted today = 标记为今天已发布 |
+| Mark everything up to here as posted… | 截至此章全部标记为已发布… | |
+| edited since posting | 发布后已修改 | |
+| Mark as updated | 标记为已同步修改 | avoids 更新 (= release); means the site copy now has the new text |
+| buffer | 存稿 | "Buffer counts chapters from" = 存稿章节的最低状态 |
+| status Ongoing / Complete / On hiatus | 连载中 / 已完结 / 暂停更新 | not 断更 (reads as abandoned) |
+| planned chapters | 计划章节数 | |
+| ready / not ready | 已就绪 / 未就绪 | |
+| Copy for posting… | 复制以发布… | |
+| rich text / plain text | 富文本 / 纯文本 | |
+| fanfiction / web novel | 同人文 / 网络小说 | |
+| AO3, Royal Road, Scribble Hub, Wattpad | kept as-is | site names |
+
 ## Beat structures
 
 | English | 中文 |
@@ -135,4 +162,4 @@ Save the Cat beats use the 《救猫咪》 names: 开场画面, 主题呈现, �
 
 ## Inkswell UI strings quoted elsewhere
 
-Help text quotes these labels; keep them identical if you change one: 在侧边栏中打开 · 在侧边栏中打开侧栏面板… · 插入待办标记… · 在设定集中查找 · 在本书中置顶 · 在其中新建地点… · 按章节排序 · 按章节编号排序场景 · 记录决定 · 包括已归档 · 区分大小写 · 全词匹配 · 开始写作冲刺 · 设置写作挑战 · 从备份恢复设置 · 在系列中隐藏已归档的书 · 跨设备同步写作记录 · 哪些内容计入目标 · 使用说明 · 未归入幕的章节 · 未分配的场景.
+Help text quotes these labels; keep them identical if you change one: 在侧边栏中打开 · 在侧边栏中打开侧栏面板… · 插入待办标记… · 在设定集中查找 · 在本书中置顶 · 在其中新建地点… · 按章节排序 · 按章节编号排序场景 · 记录决定 · 包括已归档 · 区分大小写 · 全词匹配 · 开始写作冲刺 · 设置写作挑战 · 从备份恢复设置 · 在系列中隐藏已归档的书 · 跨设备同步写作记录 · 哪些内容计入目标 · 使用说明 · 未归入幕的章节 · 未分配的场景 · 添加到设定集作为… · 将当前笔记添加到设定集 · 设置场景字数目标… · 移入日志 · 打开模板笔记 · 场景详情 · 目标字数 · 复制标题 · 作品形式 · 改为连载 · 更新追踪 · 存稿章节的最低状态 · 计划章节数 · 发布后已修改 · 下次更新.

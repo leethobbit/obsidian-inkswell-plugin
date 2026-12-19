@@ -169,6 +169,7 @@ export const revise: Catalog = {
   "revision.type.character": "Personagem",
   "revision.type.research": "Pesquisa",
   "revision.type.newScene": "Nova cena",
+  "revision.type.marker": "Marcador",
 
   // --- Revision log: grouping + filter chips (src/revisions/revision-work.ts)
   "revision.wholeProject": "Projeto inteiro",
@@ -193,6 +194,11 @@ export const revise: Catalog = {
 
   // --- Revision rows (src/revisions/revision-rows.ts) -----------------------
   "todo.row.line": "L{line}",
+  "todo.moveToLog": "Mover para o registro",
+  "todo.moveToLog.hint": "Tirar este marcador da cena e mantê-lo no registro de revisões como concluído",
+  "todo.moveToLog.done": "Marcador movido para o registro de revisões.",
+  "todo.moveToLog.moved": "Esse marcador não está mais onde estava na cena, então nada foi alterado. Abra a cena para resolvê-lo.",
+  "todo.moveToLog.failed": "Não foi possível atualizar a cena. O marcador continua lá.",
   "revision.row.reopen": "Reabrir",
   "revision.row.markApplied": "Marcar como aplicada",
   "revision.row.edit": "Editar decisão",
@@ -214,8 +220,7 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "Nenhum projeto encontrado.",
-  "revise.work.intro":
-    "Tudo o que falta revisar — marcadores no texto ({todo}, {research}, …) e decisões registradas, agrupados por cena. Clique em um marcador para ir até ele em Escrever; marque uma decisão depois de aplicá-la.",
+  "revise.work.intro": "Tudo o que falta revisar — marcadores no texto ({todo}, {research}, …) e decisões registradas, agrupados por cena. Clique em um marcador para ir até ele em Escrever, ou no ✓ dele para tirá-lo da cena e mantê-lo aqui como concluído; marque uma decisão depois de aplicá-la.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Nada para revisar ainda. Deixe um marcador {todo} enquanto escreve, ou registre uma decisão para resolver depois.",
   "revise.work.noMatch": "Nada corresponde a este filtro.",
