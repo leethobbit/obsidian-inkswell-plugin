@@ -10,6 +10,10 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-19
+
+Scenes with a word target now show your progress toward it, in Write and in a serial's release list. Long books got faster: Analysis no longer freezes the window, and switching scenes in Write stays quick however many chapters you have.
+
 ### Added
 - **Scene word targets now show your progress.** A scene's **Target words** (in the Inspector, or **Scene details** in Write) used to be saved but shown nowhere. Write's word count now reads "1,240 / 3,000 words" for a scene with a target, and turns green once you reach it. In a serial's release list, each chapter shows its words against its target the same way (a chapter made of several scenes adds up its scenes' targets). To give every new chapter a goal, add `targetWords: 3000` to your scene template; Help's Serials section says how.
 - **Ways to support Inkswell.** Inkswell is still free, with nothing locked. **Settings → Inkswell** (under Help) and the foot of the **Help** tab now link to [Ko-fi](https://ko-fi.com/leethobbit) and [GitHub Sponsors](https://github.com/sponsors/leethobbit), and Obsidian's list of installed plugins shows both. Nothing pops up to ask.
@@ -608,7 +612,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.29.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.30.0...HEAD
+[1.30.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.29.0...1.30.0
 [1.29.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.1...1.29.0
 [1.28.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.0...1.28.1
 [1.28.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.27.0...1.28.0
