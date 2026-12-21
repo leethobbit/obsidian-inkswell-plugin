@@ -79,6 +79,7 @@ export const write: Catalog = {
   "nav.tab.compile": "Kompilieren",
   "nav.tab.checklist": "Checkliste",
   "nav.tab.launch": "Launch",
+  "nav.tab.release": "Upload",
   "nav.codex": "Codex",
   "nav.track": "Fortschritt",
   "nav.search": "Suche",
@@ -181,6 +182,7 @@ export const write: Catalog = {
   "write.save.failedNoBackup": "Inkswell konnte „{name}“ weder speichern noch sichern – der ungespeicherte Text wurde in der Entwicklerkonsole ausgegeben (Strg/Cmd-Umschalt-I).",
   "write.save.conflictBackedUp": "„{name}“ wurde auf der Festplatte geändert, während du geschrieben hast, deshalb hat Inkswell die Version auf der Festplatte behalten. Deine Version wurde in „{path}“ gespeichert.",
   "write.save.conflictNoBackup": "„{name}“ wurde auf der Festplatte geändert, während du geschrieben hast, und Inkswell konnte deine Version nicht sichern – sie wurde in der Entwicklerkonsole ausgegeben (Strg/Cmd-Umschalt-I).",
+  "write.save.olderCopyReplaced": "Eine ältere Kopie von „{name}“ hat die Datei auf der Festplatte ersetzt, vermutlich durch die Synchronisierung. Inkswell hat deinen neueren Text wiederhergestellt.",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "„{title}“ bearbeiten",
@@ -241,6 +243,7 @@ export const write: Catalog = {
   "write.editor.selectScene": "Wähle eine Szene zum Schreiben.",
   "write.editor.readFailed": "Diese Szenendatei konnte nicht gelesen werden.",
   "write.conflict.text": "Diese Szene wurde auf der Festplatte geändert, während du geschrieben hast.",
+  "write.conflict.notSaving": "Inkswell speichert diese Szene nicht, bis du eine Version wählst.",
   "write.conflict.loadDisk": "Version von der Festplatte laden",
   "write.conflict.unsavedBackedUp": "Dein ungespeicherter Text wurde in „{path}“ gesichert.",
   "write.conflict.keepMine": "Meine Version behalten",
@@ -249,6 +252,8 @@ export const write: Catalog = {
   "write.conflict.note": "In jedem Fall wird die andere Version im Ordner „Inkswell conflicts“ gesichert.",
   "write.link.sceneDetail": "Szene",
   "write.count.today": "heute {today}/{goal}",
+  "write.count.ofTarget.one": "{words} / {count} Wort",
+  "write.count.ofTarget.other": "{words} / {count} Wörter",
   "write.nextUp.label": "Als Nächstes:",
   "write.nextUp.placeholder": "Hinterlass dir eine Notiz für die nächste Sitzung …",
   "write.nextUp.saveFailed": "Die Notiz „Als Nächstes“ konnte nicht gespeichert werden.",

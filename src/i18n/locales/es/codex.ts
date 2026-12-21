@@ -90,11 +90,11 @@ export const codex: Catalog = {
   "codex.new.failed": "No se pudo crear la entrada ({type}).",
   "codex.empty.typeInScope": "No hay {types} en el alcance. Crea una entrada o cambia a «Todos los proyectos».",
   "codex.empty.typeArchived": "No hay {types} fuera de los libros archivados. Elige «Incluir archivados» para ver los suyos.",
-  "codex.empty.typeNone": "Aún no hay {types}. Crea una entrada arriba.",
+  "codex.empty.typeNone": "Aún no hay {types}. Crea una entrada arriba o usa una nota que ya tengas: elige «Añadir al códice como…» en su menú de archivo.",
   "codex.empty.noMatch": "Ninguna entrada del códice coincide.",
   "codex.empty.inScope": "No hay entradas del códice en el alcance. Crea una o cambia a «Todos los proyectos».",
   "codex.empty.archived": "Todas las entradas del códice pertenecen a un libro archivado. Elige «Incluir archivados» para verlas.",
-  "codex.empty.none": "Aún no hay entradas en el códice. Crea una arriba.",
+  "codex.empty.none": "Aún no hay entradas en el códice. Crea una arriba o usa una nota que ya tengas: elige «Añadir al códice como…» en su menú de archivo.",
   "codex.group.heading": "{types} ({count})",
   "codex.group.uncategorized": "Sin categoría ({count})",
   "codex.place.show": "Mostrar los lugares dentro de {name}",
@@ -112,6 +112,7 @@ export const codex: Catalog = {
 
   // --- Codex panel: detail pane (codex-panel.ts) ---
   "codex.detail.empty": "Selecciona una entrada del códice para editar su ficha.",
+  "codex.detail.resize": "Cambiar el tamaño del panel de la entrada (doble clic para restablecer)",
   "codex.detail.fieldsFrom": "Campos de {template} · {openNote}",
   "codex.detail.openNoteLink": "abrir nota",
   "codex.detail.customizeFields": "Personalizar campos…",
@@ -215,6 +216,18 @@ export const codex: Catalog = {
   "codex.quick.matches": "Coincide con la entrada existente «{name}» ({type}); el enlace apuntará allí.",
   "codex.quick.link": "Enlazar",
   "codex.quick.chooseType": "Elige un tipo del códice.",
+
+  // --- Using a note the writer already has (adopt-io.ts) ---
+  "codex.adopt.title": "Ya tienes una nota llamada «{name}»",
+  "codex.adopt.body": "¿Usarla como entrada ({type})? Inkswell le añade la propiedad codex y deja el resto de la nota como está.",
+  "codex.adopt.newWarning": "Una nota nueva sería una segunda «{name}», y los enlaces a ese nombre podrían abrir cualquiera de las dos.",
+  "codex.adopt.use": "Usar esta nota",
+  "codex.adopt.createNew": "Crear una nota nueva",
+  "codex.adopt.menu": "Añadir al códice como…",
+  "codex.adopt.command": "Añadir la nota actual al códice",
+  "codex.adopt.pickType": "Añadir «{name}» al códice como…",
+  "codex.adopt.already": "«{name}» ya está en el códice.",
+  "codex.adopt.done": "Se añadió «{name}» al códice ({type}).",
 
   // --- Scope dialog (scope-modal.ts) ---
   "codex.scope.modal.title": "Alcance: {name}",

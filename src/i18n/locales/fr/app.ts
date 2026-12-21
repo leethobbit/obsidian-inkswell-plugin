@@ -5,6 +5,10 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Éditeur Écrire d’Inkswell",
   "app.ribbon": "Projets Inkswell",
+  "app.recovery.waiting": "Le fichier de données d’Inkswell n’est pas encore arrivé sur cet appareil (votre service de synchronisation est-il encore en train de le télécharger ?) : vous voyez donc vos paramètres et votre historique d’écriture tirés de la sauvegarde du {date}. Inkswell n’enregistrera rien tant que le fichier ne sera pas arrivé, pour que cet appareil ne puisse pas écraser un historique plus récent venu d’un autre. S’il n’arrive jamais, utilisez plutôt la sauvegarde.",
+  "app.recovery.useBackup": "Utiliser la sauvegarde",
+  "app.recovery.usingBackup": "Inkswell utilise la sauvegarde du {date} et enregistre de nouveau.",
+  "app.recovery.arrived": "Le fichier de données d’Inkswell est arrivé. Vos paramètres et votre historique d’écriture sont à jour.",
   "app.recoveredKept":
     "Inkswell n’a pas pu lire son fichier de données : vos paramètres et votre historique d’écriture ont été chargés depuis la sauvegarde du {date}. Les modifications faites après cette date peuvent manquer. Le fichier illisible a été conservé sous le nom {file}.",
   "app.categoryNotice":
@@ -48,6 +52,7 @@ export const app: Catalog = {
   "app.command.endSprint": "Terminer le sprint en cours maintenant",
   "app.command.cancelSprint": "Annuler le sprint en cours",
   "app.command.setWordTarget": "Définir l’objectif de mots du projet actif",
+  "app.command.setSceneTargets": "Définir l’objectif de mots de chaque scène du projet actif",
   "app.command.logRevision": "Consigner une décision de révision",
   "app.notInProject": "Le fichier actif ne fait partie d’aucun projet Inkswell.",
   "app.command.openRevisions": "Ouvrir le journal de révision",

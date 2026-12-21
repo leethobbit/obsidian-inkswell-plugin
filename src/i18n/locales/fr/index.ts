@@ -13,6 +13,7 @@ import { ideation } from "./ideation";
 import { plan } from "./plan";
 import { publish } from "./publish";
 import { revise } from "./revise";
+import { serial } from "./serial";
 import { settings } from "./settings";
 import { track } from "./track";
 import { write } from "./write";
@@ -31,4 +32,5 @@ export const fr: Catalog = {
   ...publish,
   ...help,
   ...ideation,
+  ...serial,
 };

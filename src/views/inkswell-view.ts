@@ -31,7 +31,8 @@ import { StoryForm, storyForm } from "../serial/form";
 import { resolveActive } from "../projects/active-project";
 import { groupIntoSeries, orderSeries, orderShelves } from "../series/series";
 import { promptText } from "../scenes/scene-actions";
-import { Project } from "../projects/types";
+import { openSceneTargets } from "../scenes/word-target-bulk";
+import { Project, isMultiScene } from "../projects/types";
 import { NewDraftModal } from "./drafts-modal";
 import { CodexPanel } from "../codex/codex-panel";
 import { AnalysisPanel } from "../insight/analysis-panel";
@@ -442,6 +443,14 @@ export class InkswellView extends ItemView {
         .setIcon("file-output")
         .onClick(() => this.plugin.openStoryBible(active))
     );
+    if (isMultiScene(active.draft)) {
+      menu.addItem((i) =>
+        i
+          .setTitle(t("scene.targets.menu"))
+          .setIcon("target")
+          .onClick(() => openSceneTargets(this.plugin, active))
+      );
+    }
     const projects = this.plugin.store.getProjects();
     const serial = storyForm(projects, active) === "serial";
     menu.addItem((i) =>

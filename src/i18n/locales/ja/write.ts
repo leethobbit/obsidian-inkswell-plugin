@@ -79,6 +79,7 @@ export const write: Catalog = {
   "nav.tab.compile": "コンパイル",
   "nav.tab.checklist": "チェックリスト",
   "nav.tab.launch": "発売",
+  "nav.tab.release": "公開",
   "nav.codex": "設定集",
   "nav.track": "記録",
   "nav.search": "検索",
@@ -181,6 +182,7 @@ export const write: Catalog = {
   "write.save.failedNoBackup": "Inkswell は「{name}」を保存できず、バックアップもできませんでした。未保存の本文は開発者コンソール（Ctrl/Cmd-Shift-I）に出力しました。",
   "write.save.conflictBackedUp": "編集中に「{name}」がディスク上で変更されたため、Inkswell はディスク上の版を残しました。あなたの版は「{path}」に保存しました。",
   "write.save.conflictNoBackup": "編集中に「{name}」がディスク上で変更されましたが、Inkswell はあなたの版をバックアップできませんでした。開発者コンソール（Ctrl/Cmd-Shift-I）に出力しました。",
+  "write.save.olderCopyReplaced": "「{name}」の古いコピーがディスク上のファイルを置き換えました（おそらく同期によるものです）。Inkswell はあなたの新しい文章を元に戻しました。",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "「{title}」を編集",
@@ -241,6 +243,7 @@ export const write: Catalog = {
   "write.editor.selectScene": "書くシーンを選択してください。",
   "write.editor.readFailed": "このシーンファイルを読み込めませんでした。",
   "write.conflict.text": "編集中に、このシーンがディスク上で変更されました。",
+  "write.conflict.notSaving": "どちらの版にするかを選ぶまで、Inkswell はこのシーンを保存しません。",
   "write.conflict.loadDisk": "ディスク上の版を読み込む",
   "write.conflict.unsavedBackedUp": "未保存の本文は「{path}」にバックアップしました。",
   "write.conflict.keepMine": "自分の版を残す",
@@ -249,6 +252,8 @@ export const write: Catalog = {
   "write.conflict.note": "どちらを選んでも、もう一方の版は「Inkswell conflicts」フォルダーにバックアップされます。",
   "write.link.sceneDetail": "シーン",
   "write.count.today": "今日 {today}/{goal}",
+  "write.count.ofTarget.one": "{words} / {count}語",
+  "write.count.ofTarget.other": "{words} / {count}語",
   "write.nextUp.label": "次にやること：",
   "write.nextUp.placeholder": "次回の自分へのメモを残す…",
   "write.nextUp.saveFailed": "「次にやること」メモを保存できませんでした。",

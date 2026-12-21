@@ -5,6 +5,10 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Inkswell 執筆エディター",
   "app.ribbon": "Inkswell プロジェクト",
+  "app.recovery.waiting": "Inkswell のデータファイルがまだこのデバイスに届いていません（同期サービスがダウンロード中かもしれません）。そのため、{date}のバックアップの設定と執筆履歴を表示しています。ファイルが届くまで Inkswell は何も保存しないので、このデバイスが別のデバイスの新しい履歴を上書きすることはありません。いつまでも届かない場合は、バックアップを使ってください。",
+  "app.recovery.useBackup": "バックアップを使う",
+  "app.recovery.usingBackup": "Inkswell は{date}のバックアップを使い、保存を再開しました。",
+  "app.recovery.arrived": "Inkswell のデータファイルが届きました。設定と執筆履歴は最新の状態です。",
   "app.recoveredKept":
     "Inkswell はデータファイルを読み込めなかったため、{date}のバックアップから設定と執筆履歴を読み込みました。その日以降の変更は失われている可能性があります。読み込めなかったファイルは {file} として残してあります。",
   "app.categoryNotice":
@@ -48,6 +52,7 @@ export const app: Catalog = {
   "app.command.endSprint": "現在のスプリントを今すぐ終了",
   "app.command.cancelSprint": "現在のスプリントをキャンセル",
   "app.command.setWordTarget": "アクティブなプロジェクトの目標語数を設定",
+  "app.command.setSceneTargets": "アクティブなプロジェクトの全シーンに目標語数を設定",
   "app.command.logRevision": "推敲の決定を記録",
   "app.notInProject": "アクティブなファイルは Inkswell のプロジェクトに含まれていません。",
   "app.command.openRevisions": "推敲ログを開く",

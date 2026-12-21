@@ -5,6 +5,10 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Inkswell 写作编辑器",
   "app.ribbon": "Inkswell 项目",
+  "app.recovery.waiting": "Inkswell 的数据文件还没有到达这台设备（同步服务是否仍在下载？），所以你现在看到的是 {date} 备份中的设置和写作记录。在文件到达之前，Inkswell 不会保存任何内容，以免这台设备覆盖另一台设备上更新的记录。如果文件一直没有到达，请改用备份。",
+  "app.recovery.useBackup": "使用备份",
+  "app.recovery.usingBackup": "Inkswell 正在使用 {date} 的备份，并已恢复保存。",
+  "app.recovery.arrived": "Inkswell 的数据文件已到达。你的设置和写作记录已是最新。",
   "app.recoveredKept":
     "Inkswell 无法读取数据文件，已从 {date} 的备份中载入你的设置和写作记录。该日期之后的更改可能已丢失。无法读取的文件已保留为 {file}。",
   "app.categoryNotice":
@@ -48,6 +52,7 @@ export const app: Catalog = {
   "app.command.endSprint": "立即结束当前冲刺",
   "app.command.cancelSprint": "取消当前冲刺",
   "app.command.setWordTarget": "设置当前项目的字数目标",
+  "app.command.setSceneTargets": "为当前项目的每个场景设置字数目标",
   "app.command.logRevision": "记录修订决定",
   "app.notInProject": "当前文件不属于任何 Inkswell 项目。",
   "app.command.openRevisions": "打开修订日志",

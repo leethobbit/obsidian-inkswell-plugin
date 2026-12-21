@@ -156,6 +156,34 @@ Termos recorrentes da tradução do Inkswell. Se mudar um termo, mude em todos o
 | beta readers | leitores beta | |
 | newsletter swaps | trocas de divulgação entre newsletters | |
 
+## Folhetins (obras seriadas)
+
+Termos de quem posta capítulo a capítulo (web novels, fanfics em andamento). Nomes de sites ficam como estão (AO3, Royal Road, Scribble Hub, Wattpad).
+
+| Inglês | pt-BR | Nota |
+|---|---|---|
+| form (novel / serial) | tipo de obra (romance / folhetim) | Campo “Tipo de obra” no Novo projeto. Não usamos “formato”, que já é o formato de cópia. *verify* |
+| serial | folhetim | Masculino ("o folhetim"). Seção da Ajuda: “Folhetins” |
+| Change form to serial / novel | Mudar para folhetim / Mudar para romance | |
+| release (substantivo) | postagem | “Next release” = “Próxima postagem”. Não é “lançamento”, que já é Launch |
+| Release (aba de Publicar, cartão de Acompanhar) | Postagens | Publicar → Postagens |
+| release list | lista de postagens | |
+| release days | dias de postagem | |
+| release tracking (recurso) | controle de postagens | Personalizar → Recursos → Controle de postagens |
+| goes up (on a date) | vai ao ar | “Pronto, vai ao ar em {date}” |
+| buffer | reserva | Capítulos escritos adiantado. “Reserva: 3 capítulos” |
+| post / posted | postar / postado | |
+| Mark as posted / not posted | Marcar como postado / não postado | |
+| Mark as updated | Marcar como atualizado | |
+| Mark everything up to here as posted | Marcar tudo até aqui como postado | |
+| edited since posting | editado após a postagem | Seção da lista: “Editados após a postagem” |
+| schedule | cronograma | “Schedule and status” = “Cronograma e status” |
+| ongoing / complete / on hiatus | em andamento / concluído / em hiato | Status do folhetim (masculino) |
+| planned chapters | capítulos planejados | |
+| chapter run | sequência de capítulos | Capítulos seguidos depois do último postado |
+| Copy for posting | Copiar para postar | |
+| rich text / plain text | texto formatado / texto simples | Formatos de cópia |
+
 ## Estruturas de beats
 
 | Inglês | pt-BR | Nota |

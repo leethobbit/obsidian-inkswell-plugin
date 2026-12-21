@@ -169,6 +169,7 @@ export const revise: Catalog = {
   "revision.type.character": "Personnage",
   "revision.type.research": "Recherche",
   "revision.type.newScene": "Nouvelle scène",
+  "revision.type.marker": "Marqueur",
 
   // --- Revision log: grouping + filter chips (src/revisions/revision-work.ts)
   "revision.wholeProject": "Tout le projet",
@@ -193,6 +194,11 @@ export const revise: Catalog = {
 
   // --- Revision rows (src/revisions/revision-rows.ts) -----------------------
   "todo.row.line": "L{line}",
+  "todo.moveToLog": "Déplacer vers le journal",
+  "todo.moveToLog.hint": "Retirer ce marqueur de la scène et le garder dans le journal de révision, coché comme traité",
+  "todo.moveToLog.done": "Marqueur déplacé vers le journal de révision.",
+  "todo.moveToLog.moved": "Ce marqueur n’est plus à sa place dans la scène, donc rien n’a été modifié. Ouvrez la scène pour le traiter.",
+  "todo.moveToLog.failed": "Impossible de mettre à jour la scène. Le marqueur y est toujours.",
   "revision.row.reopen": "Rouvrir",
   "revision.row.markApplied": "Marquer comme appliquée",
   "revision.row.edit": "Modifier la décision",
@@ -214,8 +220,7 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "Aucun projet trouvé.",
-  "revise.work.intro":
-    "Tout ce qui reste à réviser — marqueurs dans le texte ({todo}, {research}…) et décisions consignées, regroupés par scène. Cliquez sur un marqueur pour y aller dans Écrire ; cochez une décision une fois appliquée.",
+  "revise.work.intro": "Tout ce qui reste à réviser — marqueurs dans le texte ({todo}, {research}…) et décisions consignées, regroupés par scène. Cliquez sur un marqueur pour y aller dans Écrire, ou sur son ✓ pour le retirer de la scène et le garder ici comme traité ; cochez une décision une fois appliquée.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Rien à réviser pour l’instant. Glissez un marqueur {todo} pendant la rédaction, ou consignez une décision à appliquer plus tard.",
   "revise.work.noMatch": "Rien ne correspond à ce filtre.",

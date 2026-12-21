@@ -90,11 +90,11 @@ export const codex: Catalog = {
   "codex.new.failed": "{type}を作成できませんでした。",
   "codex.empty.typeInScope": "範囲内に{types}はありません。作成するか、「すべてのプロジェクト」に切り替えてください。",
   "codex.empty.typeArchived": "アーカイブ済みの本以外に{types}はありません。「アーカイブ済みを含める」を選ぶと表示されます。",
-  "codex.empty.typeNone": "{types}はまだありません。上から作成してください。",
+  "codex.empty.typeNone": "{types}はまだありません。上から作成するか、既存のノートを使ってください：そのノートのファイルメニューで「設定集に追加…」を選びます。",
   "codex.empty.noMatch": "一致する設定集の項目はありません。",
   "codex.empty.inScope": "範囲内に設定集の項目はありません。作成するか、「すべてのプロジェクト」に切り替えてください。",
   "codex.empty.archived": "設定集の項目はすべてアーカイブ済みの本に属しています。「アーカイブ済みを含める」を選ぶと表示されます。",
-  "codex.empty.none": "設定集の項目はまだありません。上から作成してください。",
+  "codex.empty.none": "設定集の項目はまだありません。上から作成するか、既存のノートを使ってください：そのノートのファイルメニューで「設定集に追加…」を選びます。",
   "codex.group.heading": "{types}（{count}）",
   "codex.group.uncategorized": "未分類（{count}）",
   "codex.place.show": "{name}の中の場所を表示",
@@ -112,6 +112,7 @@ export const codex: Catalog = {
 
   // --- Codex panel: detail pane (codex-panel.ts) ---
   "codex.detail.empty": "設定集の項目を選択すると、プロフィールを編集できます。",
+  "codex.detail.resize": "項目パネルの幅を変更（ダブルクリックで元に戻す）",
   "codex.detail.fieldsFrom": "フィールドの出典：{template} · {openNote}",
   "codex.detail.openNoteLink": "ノートを開く",
   "codex.detail.customizeFields": "フィールドをカスタマイズ…",
@@ -215,6 +216,18 @@ export const codex: Catalog = {
   "codex.quick.matches": "既存の項目「{name}」（{type}）と一致します。リンクはその項目を指します。",
   "codex.quick.link": "リンク",
   "codex.quick.chooseType": "設定集の種類を選んでください。",
+
+  // --- Using a note the writer already has (adopt-io.ts) ---
+  "codex.adopt.title": "「{name}」というノートがすでにあります",
+  "codex.adopt.body": "このノートを{type}の項目として使いますか？ Inkswell は codex プロパティを追加するだけで、ノートのほかの部分はそのままにします。",
+  "codex.adopt.newWarning": "新しいノートを作ると「{name}」が 2 つになり、その名前へのリンクがどちらを開くかわからなくなります。",
+  "codex.adopt.use": "このノートを使う",
+  "codex.adopt.createNew": "新しいノートを作成",
+  "codex.adopt.menu": "設定集に追加…",
+  "codex.adopt.command": "現在のノートを設定集に追加",
+  "codex.adopt.pickType": "「{name}」をどの種類で設定集に追加しますか？",
+  "codex.adopt.already": "「{name}」はすでに設定集にあります。",
+  "codex.adopt.done": "「{name}」を設定集に追加しました（{type}）。",
 
   // --- Scope dialog (scope-modal.ts) ---
   "codex.scope.modal.title": "範囲：{name}",

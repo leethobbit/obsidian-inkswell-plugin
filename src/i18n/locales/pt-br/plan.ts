@@ -450,6 +450,7 @@ export const plan: Catalog = {
   // --- Analysis panel (src/insight) ---------------------------------------
   "insight.analysis.noProjects": "Nenhum projeto com várias cenas.",
   "insight.analysis.analyzing": "Analisando o manuscrito…",
+  "insight.analysis.progress": "Analisando o manuscrito… {done} de {total} cenas",
   "insight.analysis.noText": "Nenhum texto de cena para analisar.",
   "insight.analysis.readability": "Legibilidade",
   "insight.analysis.grade": "Nível escolar {grade} · Facilidade de leitura {ease}",

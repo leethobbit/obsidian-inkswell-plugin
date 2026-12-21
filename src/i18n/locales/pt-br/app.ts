@@ -5,6 +5,10 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Editor Escrever do Inkswell",
   "app.ribbon": "Projetos do Inkswell",
+  "app.recovery.waiting": "O arquivo de dados do Inkswell ainda não chegou a este dispositivo (seu serviço de sincronização ainda está baixando?), então você está vendo suas configurações e seu histórico de escrita do backup de {date}. O Inkswell não vai salvar nada até o arquivo chegar, para que este dispositivo não sobrescreva um histórico mais recente vindo de outro. Se ele nunca chegar, use o backup.",
+  "app.recovery.useBackup": "Usar o backup",
+  "app.recovery.usingBackup": "O Inkswell está usando o backup de {date} e voltou a salvar.",
+  "app.recovery.arrived": "O arquivo de dados do Inkswell chegou. Suas configurações e seu histórico de escrita estão atualizados.",
   "app.recoveredKept":
     "O Inkswell não conseguiu ler o arquivo de dados, então carregou suas configurações e seu histórico de escrita do backup de {date}. Alterações feitas depois desse dia podem estar faltando. O arquivo ilegível foi mantido como {file}.",
   "app.categoryNotice":
@@ -48,6 +52,7 @@ export const app: Catalog = {
   "app.command.endSprint": "Encerrar o sprint atual agora",
   "app.command.cancelSprint": "Cancelar o sprint atual",
   "app.command.setWordTarget": "Definir a meta de palavras do projeto ativo",
+  "app.command.setSceneTargets": "Definir metas de palavras para todas as cenas do projeto ativo",
   "app.command.logRevision": "Registrar uma decisão de revisão",
   "app.notInProject": "O arquivo ativo não faz parte de um projeto do Inkswell.",
   "app.command.openRevisions": "Abrir registro de revisões",

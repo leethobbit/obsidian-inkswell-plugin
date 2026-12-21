@@ -90,11 +90,11 @@ export const codex: Catalog = {
   "codex.new.failed": "Der Eintrag ({type}) konnte nicht erstellt werden.",
   "codex.empty.typeInScope": "Keine {types} im Geltungsbereich. Lege einen Eintrag an oder wechsle zu „Alle Projekte“.",
   "codex.empty.typeArchived": "Keine {types} außerhalb archivierter Bücher. Wähle „Archivierte einbeziehen“, um deren Einträge zu sehen.",
-  "codex.empty.typeNone": "Noch keine {types}. Lege oben einen Eintrag an.",
+  "codex.empty.typeNone": "Noch keine {types}. Lege oben einen Eintrag an oder verwende eine Notiz, die du schon hast: Wähle in ihrem Dateimenü „Zum Codex hinzufügen als …“.",
   "codex.empty.noMatch": "Keine passenden Codex-Einträge.",
   "codex.empty.inScope": "Keine Codex-Einträge im Geltungsbereich. Lege einen an oder wechsle zu „Alle Projekte“.",
   "codex.empty.archived": "Alle Codex-Einträge gehören zu archivierten Büchern. Wähle „Archivierte einbeziehen“, um sie zu sehen.",
-  "codex.empty.none": "Noch keine Codex-Einträge. Lege oben einen an.",
+  "codex.empty.none": "Noch keine Codex-Einträge. Lege oben einen an oder verwende eine Notiz, die du schon hast: Wähle in ihrem Dateimenü „Zum Codex hinzufügen als …“.",
   "codex.group.heading": "{types} ({count})",
   "codex.group.uncategorized": "Ohne Typ ({count})",
   "codex.place.show": "Orte in {name} zeigen",
@@ -112,6 +112,7 @@ export const codex: Catalog = {
 
   // --- Codex panel: detail pane (codex-panel.ts) ---
   "codex.detail.empty": "Wähle einen Codex-Eintrag, um sein Profil zu bearbeiten.",
+  "codex.detail.resize": "Größe des Eintragsbereichs ändern (Doppelklick zum Zurücksetzen)",
   "codex.detail.fieldsFrom": "Felder aus {template} · {openNote}",
   "codex.detail.openNoteLink": "Notiz öffnen",
   "codex.detail.customizeFields": "Felder anpassen …",
@@ -215,6 +216,18 @@ export const codex: Catalog = {
   "codex.quick.matches": "Entspricht dem bestehenden Eintrag „{name}“ ({type}) – der Link verweist dorthin.",
   "codex.quick.link": "Verlinken",
   "codex.quick.chooseType": "Wähle einen Codex-Typ.",
+
+  // --- Using a note the writer already has (adopt-io.ts) ---
+  "codex.adopt.title": "Du hast schon eine Notiz namens „{name}“",
+  "codex.adopt.body": "Als Eintrag vom Typ „{type}“ verwenden? Inkswell fügt ihr die Eigenschaft codex hinzu und lässt den Rest der Notiz unverändert.",
+  "codex.adopt.newWarning": "Eine neue Notiz wäre eine zweite „{name}“, und Links auf diesen Namen könnten jede der beiden öffnen.",
+  "codex.adopt.use": "Diese Notiz verwenden",
+  "codex.adopt.createNew": "Neue Notiz anlegen",
+  "codex.adopt.menu": "Zum Codex hinzufügen als …",
+  "codex.adopt.command": "Aktuelle Notiz zum Codex hinzufügen",
+  "codex.adopt.pickType": "„{name}“ zum Codex hinzufügen als …",
+  "codex.adopt.already": "„{name}“ ist bereits im Codex.",
+  "codex.adopt.done": "„{name}“ zum Codex hinzugefügt ({type}).",
 
   // --- Scope dialog (scope-modal.ts) ---
   "codex.scope.modal.title": "Geltungsbereich: {name}",

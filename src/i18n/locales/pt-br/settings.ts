@@ -127,6 +127,7 @@ export const settings: Catalog = {
   "settings.resetTips.name": "Redefinir dicas e rever as boas-vindas",
   "settings.resetTips.desc": "Reativa todas as dicas dispensadas e mostra a tela de boas-vindas de novo.",
   "settings.resetTips.done": "Dicas redefinidas.",
+  "settings.support.name": "Apoie o Inkswell",
 
   // --- Restore settings modal ------------------------------------------------
   "settings.restore.placeholder": "Restaurar configurações do backup de…",
@@ -151,6 +152,8 @@ export const settings: Catalog = {
   "feature.checklist.desc": "O checklist de tarefas de autopublicação (Publicar → Checklist).",
   "feature.launch.label": "Planejador de lançamento",
   "feature.launch.desc": "O cronograma de pré-venda e os acompanhamentos de lançamento (Publicar → Lançamento).",
+  "feature.release.label": "Controle de postagens",
+  "feature.release.desc": "Para folhetins: a lista e o cronograma de postagens (Publicar → Postagens), o cartão da reserva em Acompanhar e a próxima postagem no Início.",
   "feature.prompts.label": "Prompts de escrita",
   "feature.prompts.desc": "O botão de prompts de escrita / ideias na barra de ferramentas de Escrever.",
   "feature.stream.label": "Fluxo de cenas",

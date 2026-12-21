@@ -11,7 +11,25 @@ import { App, Notice, TFile } from "obsidian";
 import { preserveFocus, tagField } from "../lib/focus-preserve";
 import { tryFileOp } from "../lib/notify";
 import { writeConflictBackup, writeConflictBackupBinary } from "../lib/conflict-backup";
-import { CompileResult, OutputExistsError, runCompile, vaultHasFilesystem } from "../compile/engine";
+import {
+  CompileResult,
+  OutputExistsError,
+  compiledChapterTitles,
+  runCompile,
+  vaultHasFilesystem,
+} from "../compile/engine";
+import {
+  DEFAULT_NUMBER_FORMAT,
+  DEFAULT_UNNUMBERED,
+  NUMBER_STYLES,
+  NumberStyle,
+  chapterHeadings,
+  isUnnumbered,
+  parseUnnumbered,
+  readNumbering,
+  titleHasNumber,
+  unnumberedText,
+} from "../compile/chapter-numbers";
 import {
   PandocSupport,
   generateReferenceDoc,
@@ -473,10 +491,123 @@ export class CompilePanel {
           })
         );
       };
+      if (step.id === "group-by-chapter" && included.has(step.id)) this.renderNumbering(group, config, project);
     }
     if (EXCLUSIVE_HEADING_STEPS.every((id) => steps.some((s) => s.id === id))) {
       group.createDiv({ cls: "inkswell-stats__muted", text: t("compile.steps.headingExclusive") });
     }
+  }
+
+  /**
+   * Chapter numbering (#93), under "Group scenes into chapters": the style, the
+   * heading pattern, the chapters left unnumbered, and a preview of the first
+   * headings from the book's own chapters, so a title that already carries a
+   * number ("Chapter 3: Chapter 3") shows up before compiling.
+   */
+  private renderNumbering(parent: HTMLElement, config: CompileConfig, project: Project): void {
+    const options = config.sceneSteps.find((s) => s.id === "group-by-chapter")?.options ?? {};
+    const numbering = readNumbering(options);
+    const box = parent.createDiv({ cls: "inkswell-publish__numbering" });
+
+    const toggle = box.createDiv({ cls: "inkswell-publish__step" });
+    const on = toggle.createEl("input", { type: "checkbox" });
+    tagField(on, "compile:number:on");
+    on.checked = !!numbering;
+    toggle.createSpan({ text: t("compile.number.toggle") });
+    on.onchange = () => {
+      const enabled = on.checked;
+      // Off keeps the pattern and the skip list, so turning it back on restores them.
+      this.updateChapterStep(project, (o) => {
+        if (enabled) o.number = "digits";
+        else delete o.number;
+      });
+    };
+    if (!numbering) return;
+
+    box.createDiv({ cls: "inkswell-stats__muted", text: t("compile.number.intro") });
+
+    const styleRow = box.createDiv({ cls: "inkswell-publish__docx-row" });
+    styleRow.createSpan({ text: t("compile.number.style") });
+    const style = styleRow.createEl("select", { cls: "dropdown" });
+    tagField(style, "compile:number:style");
+    const styleKeys: Record<NumberStyle, MessageKey> = {
+      digits: "compile.number.style.digits",
+      words: "compile.number.style.words",
+      roman: "compile.number.style.roman",
+    };
+    for (const id of NUMBER_STYLES) {
+      const o = style.createEl("option", { text: t(styleKeys[id]), value: id });
+      if (id === numbering.style) o.selected = true;
+    }
+    style.onchange = () => {
+      const value = style.value;
+      this.updateChapterStep(project, (o) => {
+        o.number = value;
+      });
+    };
+
+    const formatRow = box.createDiv({ cls: "inkswell-publish__docx-row" });
+    formatRow.createSpan({ text: t("compile.number.format") });
+    const format = formatRow.createEl("input", { type: "text", placeholder: DEFAULT_NUMBER_FORMAT });
+    tagField(format, "compile:number:format");
+    format.value = typeof options.numberFormat === "string" ? options.numberFormat : "";
+    box.createDiv({
+      cls: "inkswell-stats__muted",
+      text: t("compile.number.formatHint", { n: "{n}", title: "{title}" }), // i18n-ignore: the tokens the writer types
+    });
+    format.onchange = () => {
+      const value = format.value.trim();
+      this.updateChapterStep(project, (o) => {
+        if (value && value !== DEFAULT_NUMBER_FORMAT) o.numberFormat = value;
+        else delete o.numberFormat;
+      });
+    };
+
+    const skipRow = box.createDiv({ cls: "inkswell-publish__docx-row" });
+    skipRow.createSpan({ text: t("compile.number.skip") });
+    const skip = skipRow.createEl("input", { type: "text" });
+    tagField(skip, "compile:number:skip");
+    skip.value = unnumberedText(options);
+    box.createDiv({ cls: "inkswell-stats__muted", text: t("compile.number.skipHint") });
+    skip.onchange = () => {
+      const names = parseUnnumbered(skip.value);
+      this.updateChapterStep(project, (o) => {
+        // Absent = the shipped defaults; an emptied field is stored as [] so it stays empty.
+        const same =
+          names.length === DEFAULT_UNNUMBERED.length && names.every((n, i) => n === DEFAULT_UNNUMBERED[i]);
+        if (same) delete o.unnumbered;
+        else o.unnumbered = names;
+      });
+    };
+
+    const titles = compiledChapterTitles(this.app, project);
+    if (titles.length === 0) {
+      box.createDiv({ cls: "inkswell-stats__muted", text: t("compile.number.none") });
+      return;
+    }
+    const headings = chapterHeadings(titles.slice(0, 4), numbering);
+    box.createDiv({
+      cls: "inkswell-publish__numbering-preview",
+      text: t("compile.number.preview", { headings: headings.join(" · ") + (titles.length > 4 ? " · …" : "") }),
+    });
+    const doubled = titles.filter((title) => !isUnnumbered(title, numbering.unnumbered) && titleHasNumber(title));
+    if (doubled.length > 0) {
+      box.createDiv({
+        cls: "inkswell-publish__finding",
+        text: tp("compile.number.doubled", doubled.length, { example: doubled[0] }),
+      });
+    }
+  }
+
+  /** Delta-write the group-by-chapter step's options, same current-state rule as {@link update}. */
+  private updateChapterStep(project: Project, mutate: (options: Record<string, unknown>) => void): void {
+    this.update(project, (cfg) => {
+      const step = cfg.sceneSteps.find((s) => s.id === "group-by-chapter");
+      if (!step) return;
+      const next = { ...(step.options ?? {}) };
+      mutate(next);
+      step.options = next;
+    });
   }
 
   /** The project's saved compile config, or a sensible default (shared resolver). */

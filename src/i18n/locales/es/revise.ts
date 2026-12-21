@@ -169,6 +169,7 @@ export const revise: Catalog = {
   "revision.type.character": "Personaje",
   "revision.type.research": "Documentación",
   "revision.type.newScene": "Escena nueva",
+  "revision.type.marker": "Marcador",
 
   // --- Revision log: grouping + filter chips (src/revisions/revision-work.ts)
   "revision.wholeProject": "Todo el proyecto",
@@ -193,6 +194,11 @@ export const revise: Catalog = {
 
   // --- Revision rows (src/revisions/revision-rows.ts) -----------------------
   "todo.row.line": "L{line}",
+  "todo.moveToLog": "Pasar al registro",
+  "todo.moveToLog.hint": "Quitar este marcador de la escena y guardarlo en el registro de revisiones como hecho",
+  "todo.moveToLog.done": "Se pasó el marcador al registro de revisiones.",
+  "todo.moveToLog.moved": "Ese marcador ya no está donde estaba en la escena, así que no se cambió nada. Abre la escena para resolverlo.",
+  "todo.moveToLog.failed": "No se pudo actualizar la escena. El marcador sigue ahí.",
   "revision.row.reopen": "Reabrir",
   "revision.row.markApplied": "Marcar como aplicada",
   "revision.row.edit": "Editar decisión",
@@ -214,8 +220,7 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "No se encontraron proyectos.",
-  "revise.work.intro":
-    "Todo lo que queda por revisar: marcadores en línea ({todo}, {research}…) y decisiones registradas, agrupados por escena. Haz clic en un marcador para ir a él en Escribir; marca una decisión cuando la hayas aplicado.",
+  "revise.work.intro": "Todo lo que queda por revisar: marcadores en línea ({todo}, {research}…) y decisiones registradas, agrupados por escena. Haz clic en un marcador para ir a él en Escribir, o en su ✓ para quitarlo de la escena y guardarlo aquí como hecho; marca una decisión cuando la hayas aplicado.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Aún no hay nada que revisar. Deja un marcador {todo} mientras redactas, o registra una decisión para aplicarla más tarde.",
   "revise.work.noMatch": "Nada coincide con este filtro.",

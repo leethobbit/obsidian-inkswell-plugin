@@ -109,6 +109,33 @@ Brouillon traduit par machine, à relire. Les termes ci-dessous sont utilisés p
 | comp covers | couvertures de référence |
 | pre-order | précommande |
 
+## Feuilletons (publication chapitre par chapitre)
+
+Noms de sites laissés tels quels : AO3, Royal Road, Scribble Hub, Wattpad.
+
+| Anglais | Français | Note |
+|---------|----------|------|
+| serial | feuilleton (m.) | les accords suivent « feuilleton » : « Terminé », « En cours » |
+| form: novel / serial | forme : Roman / Feuilleton | « Passer en feuilleton » / « Passer en roman » |
+| fanfic / web novel | fanfiction / roman en ligne | |
+| release (un chapitre qui paraît) | parution | « Prochaine parution », « jours de parution » |
+| Release (onglet de Publier, carte de Suivi) | Parutions | Publier → Parutions |
+| release list | liste des parutions | |
+| release days / chapters per release day | jours de parution / chapitres par jour de parution | |
+| Release tracking (fonctionnalité) | Suivi des parutions | |
+| post / posted | publier / publié | le chapitre (m.) : « Publié le {date} », « Publiés » (titre de section) |
+| Mark as posted / not posted / updated | Marquer comme publié / non publié / mis à jour | |
+| Mark everything up to here as posted | Tout marquer comme publié jusqu'ici | |
+| Edited since posting | Modifié(s) depuis la publication | pluriel pour la section, singulier pour l'étiquette de ligne |
+| Copy for posting | Copier pour publier | |
+| buffer | réserve | « chapitres en réserve » ; « Statut comptant pour la réserve » |
+| chapter run (chapitres qui se suivent) | suite de chapitres | |
+| schedule / Schedule and status | calendrier / Calendrier et statut | |
+| ongoing / complete / hiatus | En cours / Terminé / En pause | |
+| Planned chapters | Chapitres prévus | 12/30, 12/? |
+| skipped / partly posted | Sauté / Publié en partie | |
+| rich text / plain text | texte enrichi / texte brut | |
+
 ## Interface (Inkswell et Obsidian)
 
 | Anglais | Français | Statut |

@@ -26,6 +26,8 @@ export interface SeriesMenuCallbacks {
   renameProject(project: Project): void;
   /** One-shot manuscript reorder by each scene's chapter number (#44). */
   sortByChapter(project: Project): void;
+  /** Set scene word targets… for this draft's scenes. */
+  setSceneTargets(project: Project): void;
   /** Open the New project dialog, optionally preset to a series. */
   newProject(preset?: { series?: SeriesInfo | null }): void;
   /** The current Home selection (drives which draft represents each story). */
@@ -68,6 +70,12 @@ export class SeriesMenu {
           .setTitle(t("home.menu.sortByChapter"))
           .setIcon("arrow-down-0-1")
           .onClick(() => this.cb.sortByChapter(row))
+      );
+      menu.addItem((i) =>
+        i
+          .setTitle(t("scene.targets.menu"))
+          .setIcon("target")
+          .onClick(() => this.cb.setSceneTargets(row))
       );
     }
     menu.addSeparator();

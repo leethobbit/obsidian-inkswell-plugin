@@ -79,6 +79,7 @@ export const write: Catalog = {
   "nav.tab.compile": "Compiler",
   "nav.tab.checklist": "Liste de contrôle",
   "nav.tab.launch": "Lancement",
+  "nav.tab.release": "Parutions",
   "nav.codex": "Codex",
   "nav.track": "Suivi",
   "nav.search": "Rechercher",
@@ -181,6 +182,7 @@ export const write: Catalog = {
   "write.save.failedNoBackup": "Inkswell n’a pas pu enregistrer « {name} » ni le sauvegarder — le texte non enregistré a été affiché dans la console de développement (Ctrl/Cmd-Shift-I).",
   "write.save.conflictBackedUp": "« {name} » a changé sur le disque pendant que vous l’éditiez : Inkswell a donc gardé la version du disque. Votre version a été enregistrée dans « {path} ».",
   "write.save.conflictNoBackup": "« {name} » a changé sur le disque pendant que vous l’éditiez, et Inkswell n’a pas pu sauvegarder votre version — elle a été affichée dans la console de développement (Ctrl/Cmd-Shift-I).",
+  "write.save.olderCopyReplaced": "Une copie plus ancienne de « {name} » a remplacé le fichier sur le disque, sans doute via la synchronisation. Inkswell a rétabli votre texte plus récent.",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "Modifier « {title} »",
@@ -241,6 +243,7 @@ export const write: Catalog = {
   "write.editor.selectScene": "Sélectionnez une scène à écrire.",
   "write.editor.readFailed": "Impossible de lire ce fichier de scène.",
   "write.conflict.text": "Cette scène a changé sur le disque pendant que vous l’éditiez.",
+  "write.conflict.notSaving": "Inkswell n’enregistre plus cette scène tant que vous n’avez pas choisi une version.",
   "write.conflict.loadDisk": "Charger la version du disque",
   "write.conflict.unsavedBackedUp": "Votre texte non enregistré a été sauvegardé dans « {path} ».",
   "write.conflict.keepMine": "Garder ma version",
@@ -249,6 +252,9 @@ export const write: Catalog = {
   "write.conflict.note": "Dans les deux cas, l’autre version est sauvegardée dans le dossier « Inkswell conflicts ».",
   "write.link.sceneDetail": "Scène",
   "write.count.today": "aujourd’hui {today}/{goal}",
+  /** The open scene's words against its word target (`count` = the target), e.g. "1,240 / 3,000 words". */
+  "write.count.ofTarget.one": "{words} / {count} mot",
+  "write.count.ofTarget.other": "{words} / {count} mots",
   "write.nextUp.label": "À suivre :",
   "write.nextUp.placeholder": "Laissez-vous une note pour la prochaine séance…",
   "write.nextUp.saveFailed": "Impossible d’enregistrer la note « À suivre ».",

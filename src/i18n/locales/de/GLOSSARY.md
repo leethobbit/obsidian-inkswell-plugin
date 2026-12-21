@@ -87,6 +87,33 @@ Machine-drafted catalog. Keep these terms consistent across all files in this fo
 | blurb / front matter / back matter | Klappentext / Titelei / Anhang |
 | byline (pen name) | Autorenname (Pseudonym) |
 
+## Serial works (posting a story chapter by chapter)
+
+German fanfic/web-serial writers say „hochladen“ and „Upload(plan)“ for putting a chapter online; the whole family uses that root. „Veröffentlichen“ stays reserved for book publishing (Publizieren, Veröffentlichungs-Checkliste), and „Serie“ is taken (streak), so a serial is a „Fortsetzungsgeschichte“.
+
+| English | German | Notes |
+|---------|--------|-------|
+| form: novel / serial | Form: Roman / Fortsetzungsgeschichte | "Change form to serial" → „Form zu Fortsetzungsgeschichte ändern“ |
+| serials (help section) | Fortsetzungsgeschichten | |
+| release (Publish tab, Track card) | Upload | der Upload; Publish → Release → „Publizieren → Upload“ |
+| release list | Upload-Liste | |
+| next release | Nächster Upload | "Next release {date}" → „Nächster Upload am {date}“ |
+| release days / per release day | Upload-Tage / pro Upload-Tag | |
+| release tracking (feature) | Upload-Tracking | |
+| post / posted / mark as posted | hochladen / hochgeladen / Als hochgeladen markieren | "Posted {date}" → „Hochgeladen am {date}“; posted date → Upload-Datum |
+| mark as updated | Als aktualisiert markieren | |
+| edited since posting | Seit dem Hochladen geändert | the "flag" → Kennzeichnung (not Markierung, which is a to-do marker) |
+| Copy for posting | Zum Hochladen kopieren … | |
+| rich text / plain text | Formatierter Text / Reiner Text | the site's editor: Rich-Text-Editor |
+| buffer | Puffer | "Buffer counts chapters from" → „Puffer zählt Kapitel ab“ |
+| chapter run (chapters in a row) | Kapitel am Stück | |
+| schedule / Schedule and status | Zeitplan / Zeitplan und Status | |
+| status ongoing / complete / on hiatus | Laufend / Abgeschlossen / Pausiert | hiatus → Pause |
+| chapter count (12/30) / planned chapters | Kapitelzahl / Geplante Kapitel | |
+| ready / not ready / goes up {date} | Bereit / Nicht bereit / geht am {date} online | not „Fertig“: that's the Final scene status |
+| skipped / partly posted | Übersprungen / Teilweise hochgeladen | |
+| site names (AO3, Royal Road, Scribble Hub, Wattpad), Ko-fi, GitHub Sponsors | kept | |
+
 ## Beat structures
 
 | English | German |

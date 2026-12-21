@@ -7,7 +7,7 @@ export const help: Catalog = {
   "help.write.columns": "Escrever é um editor sem distrações: escolha uma cena à esquerda, escreva no centro e mantenha o que você precisa na coluna da direita. Essa coluna tem quatro abas — Cena (detalhes da cena em que você está), Codex (quem e o que aparece nela), Planejar (as cenas e os beats deste capítulo e a sua nota de planejamento) e Registro de revisões (os marcadores de pendência e as decisões de revisão em aberto deste projeto, começando pela cena atual — clique em um marcador para ir até ele). As edições são salvas quando o campo perde o foco e quando você troca de cena — nunca no meio da digitação.",
   "help.write.room": "Abra espaço para a página: os botões nas pontas da barra de ferramentas ocultam a lista de cenas e a coluna da direita, e você pode arrastar a linha ao lado da coluna para redimensioná-la. Foco (o botão das setas) oculta tudo menos o editor e a barra de ferramentas; clique de novo para trazer tudo de volta. Recolha a nota “Próxima sessão” com a seta no fim dela. Clique com o botão direito no texto para formatação, consulta ao Codex, divisão de cena e registro de uma decisão de revisão.",
   "help.write.stream": "Mude de Cena para Fluxo (no topo de Escrever; não disponível no celular) para ver o livro inteiro como uma página só, em ordem. Clique em qualquer lugar para editar aquela cena ali mesmo; as setas do teclado continuam para a cena seguinte. Pule entre capítulos pelo menu no topo ou pelos nomes dos capítulos à esquerda, e restrinja a página a um capítulo, POV, linha de enredo, personagem ou status. Cada cena continua sendo salva na própria nota.",
-  "help.write.markers": "Não pare para pesquisar ou aperfeiçoar um trecho difícil. Deixe um marcador entre colchetes e siga em frente — eles ficam destacados no editor e são recolhidos depois em Revisar → Registro de revisões. A palavra-chave não diferencia maiúsculas de minúsculas e o “: texto” é opcional.",
+  "help.write.markers": "Não pare para pesquisar ou aperfeiçoar um trecho difícil. Deixe um marcador entre colchetes e siga em frente — eles ficam destacados no editor e são recolhidos depois em Revisar → Registro de revisões. A palavra-chave não diferencia maiúsculas de minúsculas e o “: texto” é opcional. Depois de resolver um, o ✓ dele no registro de revisões (Mover para o registro) o tira da cena e o mantém no registro, marcado como concluído, para você ter um histórico do que resolveu.",
   "help.write.markerPicker": "Use “Inserir um marcador de pendência…” para abrir um seletor que insere um marcador no cursor.",
   "help.write.peek": "Confira um detalhe sem sair da página: segure Ctrl (Cmd no Mac) e aponte para o nome de um personagem ou lugar no texto para ver a ficha dele no Codex. Passe o mouse ou toque em um nome na coluna Cena para ver a mesma ficha, ou use “Consultar no Codex” (também no menu do botão direito). Esc fecha a ficha e o cursor fica onde estava.",
   "help.write.companions": "Mantenha coisas ao seu lado enquanto escreve: clique com o botão direito em Codex, Planejar, Acompanhar ou Início na barra à esquerda e escolha “Abrir na barra lateral”, ou use “Abrir um painel auxiliar na barra lateral…”. Os painéis auxiliares acompanham a cena que você está escrevendo: Codex lista quem e o que aparece nela, Planejar mostra as cenas, as sinopses e os beats deste capítulo e a sua nota de planejamento, Cenas é o esboço inteiro, e Registro de revisões lista o que falta nesta cena. Arraste-os para onde quiser; o Obsidian se lembra. Clicar em uma cena ali a abre em Escrever, ou em uma aba comum se você escolher isso nas Configurações.",
@@ -58,6 +58,7 @@ export const help: Catalog = {
   // --- Topic: codex ---
   "help.codex.title": "Como funciona o Codex",
   "help.codex.intro": "A bíblia da sua história: personagens, locais, facções, itens, eventos e conceitos, cada um com um perfil estruturado que é salvo automaticamente no frontmatter da nota.",
+  "help.codex.existing": "Já tem notas sobre seus personagens ou locais? Deixe-as onde estão: clique com o botão direito em uma nota (toque longo no celular) e escolha “Adicionar ao Codex como…”, ou use o comando “Adicionar a nota atual ao Codex”. O Inkswell só adiciona a propriedade codex. Se você criar um verbete com um nome que já tem nota, o Inkswell pergunta se deve usar essa nota em vez de criar uma segunda.",
   "help.codex.scopeIntro": "Todo verbete tem um escopo que controla onde ele aparece:",
   "help.codex.scope.global": "Global (padrão) — disponível em todos os projetos.",
   "help.codex.scope.project": "Projeto — defina codex-project na nota; só aquele livro o vê. Em Escopo, clique em Alterar…, escolha Livros e marque os livros para compartilhar um verbete entre alguns livros de uma série sem torná-lo válido para a série toda.",
@@ -96,6 +97,13 @@ export const help: Catalog = {
   "help.compile.docx": "O Word (.docx) já vem embutido e funciona em qualquer dispositivo. Ele gera um manuscrito padrão: espaço duplo, parágrafos com recuo, capítulos em página nova, uma folha de rosto com seu nome e a contagem de palavras, e um cabeçalho de página. Adicione seu nome e seus dados de contato em Configurações → Inkswell → Manuscrito; defina um pseudônimo e o sobrenome do cabeçalho de cada livro abaixo do formato.",
   "help.compile.steps": "O processo roda em etapas que você pode ativar ou desativar: etapas por cena (remover marcadores de pendência, inclusive os seus, filtrar metadados) e etapas do manuscrito (títulos, quebras de página, limpeza de linhas em branco). Suas escolhas são lembradas por projeto.",
 
+  // --- Topic: publish/release ---
+  "help.release.title": "Como funciona a lista de postagens",
+  "help.release.list": "A lista de postagens acompanha um folhetim capítulo a capítulo, na ordem do manuscrito. Um capítulo é uma nota, ou as cenas que compartilham um capítulo. Os cartões no topo mostram o próximo dia de postagem, sua reserva e a contagem de capítulos do jeito que o AO3 mostra: 12/30, ou 12/? até você definir Capítulos planejados.",
+  "help.release.mark": "Marque os capítulos pelo menu ⋯ deles, na lista de postagens ou onde quer que uma cena tenha um (Início, Escrever, Planejar): “Marcar como postado” põe a data de hoje no capítulo e “Marcar como não postado” remove a data. Já está postando este folhetim? Escolha “Marcar tudo até aqui como postado…” no último capítulo que você postou e escolha a data: todos os capítulos até ele são marcados de uma vez.",
+  "help.release.buffer": "Sua reserva são os capítulos que você escreveu adiantado: os que vêm em sequência depois do último capítulo postado e cujas cenas já chegaram todas ao status em “A reserva conta capítulos a partir de” (Escrita, a menos que você mude). Defina seus dias de postagem em Cronograma e status para ver o dia em que cada um vai ao ar e quantas semanas a reserva dura.",
+  "help.release.edited": "Mudou um capítulo depois de postá-lo? Ele vai para “Editados após a postagem”. Cole o novo texto no site e escolha “Marcar como atualizado” no menu dele: o aviso some e a data de postagem fica. Só o texto conta, então mudar as propriedades de um capítulo não o marca.",
+
   // --- Topic: customize ---
   "help.customize.title": "Como funciona Personalizar",
   "help.customize.intro": "Personalizar muda a FORMA do Inkswell — quais tipos de Codex existem e que campos cada um mostra, com o que um novo verbete ou uma nova cena começa, estruturas de beats, status de cena, prompts de escrita, os checklists de revisão e de publicação e quais recursos opcionais aparecem. As preferências (metas, comportamento do editor, pastas) ficam nas Configurações.",
@@ -109,6 +117,7 @@ export const help: Catalog = {
   "help.section.home.summary": "Seus livros nas estantes, a árvore de cenas de um livro e uma caixa de entrada para ideias de histórias.",
   "help.home.hub": "Sua central. Todos os projetos mostra seus livros como cartões em estantes — uma estante por série, na ordem dos livros, mais uma para os livros avulsos —, cada um com a capa (ou uma capa gerada provisória), o número do livro, cenas e palavras, o progresso em direção à meta e quando você o editou pela última vez. Clique em um cartão para focar naquele livro; o menu ⋯ dele (ao passar o mouse no computador, sempre visível no toque) renomeia, define a série, troca a capa ou arquiva.",
   "help.home.archive": "Arquivar um livro terminado ou engavetado só o tira de vista: ele sai das estantes e da lista de projetos e fica na seção Arquivados, no fim do Início. As palavras dele continuam contando para as suas metas, e ele compila e mantém o Codex como antes. Desarquive pelo menu ⋯ dele. Numa série, um livro arquivado continua na estante, esmaecido — ou ative “Ocultar livros arquivados das suas séries” nas Configurações para tirá-lo totalmente da estante da série.",
+  "help.home.archiveScene": "Arquivar uma cena (a caixa Arquivada nos detalhes dela) é diferente: ela sai do manuscrito. A cena mantém o seu lugar, esmaecida, em todas as listas, e você ainda pode abri-la e editá-la, mas ela fica fora da compilação, das contagens de palavras, das metas, dos detalhamentos de Acompanhar e das contagens de Planejar. As palavras que você digita nela continuam contando para a sua meta diária.",
   "help.home.focused": "Um livro em foco mostra o cartão de destaque (capa, logline, tema, meta), uma faixa com as outras capas da série (clique em uma para trocar) e a árvore de cenas; arraste as linhas das cenas para reordenar, ou use o menu ⋯ para mover, renomear ou excluir. O inspetor à direita edita os metadados da cena selecionada.",
   "help.home.ideas": "Capture ideias de histórias na caixa de entrada abaixo das estantes sem sair da página — pressione Enter para salvar. Clique em uma ideia para editá-la ali mesmo; o menu ⋯ / do botão direito copia a ideia, salva como nota na pasta Ideas da sua pasta base (e a tira da caixa de entrada), fixa no topo ou exclui. Clique no cabeçalho Ideias para recolher a seção.",
   "help.home.seriesHeading": "Séries",
@@ -153,6 +162,15 @@ export const help: Catalog = {
   "help.publish.checklistHeading": "Checklist e lançamento",
   "help.publish.checklist": "Checklist acompanha cerca de 50 tarefas de autopublicação, além de uma ficha de metadados por formato (ISBN, texto de quarta capa, palavras-chave). Lançamento planeja um cronograma de pré-venda com datas de marcos calculadas automaticamente e acompanhamentos de orçamento, capa, marketing e leitores de ARC.",
 
+  // --- Help index section: serials ---
+  "help.section.serial.phase": "Folhetins",
+  "help.section.serial.summary": "Poste uma história capítulo a capítulo: a lista de postagens, sua reserva e como copiar capítulos para postar.",
+  "help.serial.form": "Um folhetim é uma história que você posta capítulo a capítulo enquanto escreve: uma web novel ou uma fanfic em andamento. Escolha Folhetim em Tipo de obra, no Novo projeto, ou “Mudar para folhetim” no menu ⋯ do projeto (no Início ou no topo do Inkswell). Publicar passa a abrir em Postagens. O tipo de obra só muda o que o Inkswell mostra: volte para romance e nada se perde.",
+  "help.serial.copyHeading": "Copiar um capítulo para postar",
+  "help.serial.copy": "O botão de copiar ao lado de cada capítulo na lista de postagens (o cartão Próxima postagem tem um para o capítulo que vai ao ar a seguir), ou “Copiar para postar…” no menu de qualquer capítulo, põe o capítulo na área de transferência, pronto para colar: como texto formatado para o editor de um site, como HTML para o editor HTML do AO3, ou como texto simples. Marcadores de pendência, %% comentários %%, imagens e o título no topo ficam de fora (Copiar título copia só o título), links viram texto simples e uma quebra de linha dentro de um parágrafo continua sendo uma quebra de linha. Se o capítulo ainda tiver marcadores de pendência, a janela os lista primeiro. Seu formato é lembrado em cada dispositivo e, depois de copiar, o aviso oferece “Marcar como postado hoje”. O Inkswell nunca se conecta a nenhum site: você mesmo cola o capítulo.",
+  "help.serial.target": "Para dar uma meta de palavras a cada capítulo novo, abra Personalizar → Modelo de cena, escolha “Abrir nota de modelo” e adicione targetWords: 3000 (ou o seu número) às propriedades dela. Escrever então mostra as palavras do capítulo em relação à meta, e a lista de postagens também. Só as cenas criadas depois disso recebem a meta. Para os capítulos que você já tem, escolha “Definir metas de palavras das cenas…” no menu do projeto, ou dê uma meta a um capítulo em Meta de palavras, no inspetor (Detalhes da cena, em Escrever).",
+  "help.serial.phones": "No celular, Publicar precisa de uma tela maior, mas todo menu de capítulo tem as ações de postagem, e o cartão do projeto no Início e o cartão Postagens em Acompanhar mostram a próxima postagem e sua reserva. Para ocultar a lista de postagens, o cartão de Acompanhar e a linha do Início, desative Personalizar → Recursos → Controle de postagens.",
+
   // --- Help index section: customize ---
   "help.section.customize.phase": "Personalizar",
   "help.section.customize.summary": "Adapte o Inkswell ao seu processo — tipos, campos, modelos, estruturas, checklists, prompts.",
@@ -176,12 +194,18 @@ export const help: Catalog = {
   "help.panel.reset": "Redefinir dicas e rever as boas-vindas",
   "help.panel.reset.done": "Dicas redefinidas.",
 
+  // The support line (src/help/support.ts), also used by Settings → Help.
+  // {koFi} and {sponsors} become links; the site names stay as they are.
+  "help.support.line": "O Inkswell é gratuito. Se ele ajuda na sua escrita, você pode apoiá-lo pelo {koFi} ou pelo {sponsors}.",
+  "help.support.koFi": "Ko-fi",
+  "help.support.sponsors": "GitHub Sponsors",
+
   // --- Contextual tip ---
   "help.hint.dismiss": "Dispensar esta dica",
 
   // --- Welcome ---
   "welcome.title": "Boas-vindas ao Inkswell",
-  "welcome.intro": "Uma bancada completa para romancistas — uma aba só, organizada pela fase em que você está. Troque de fase pela barra de ícones à esquerda:",
+  "welcome.intro": "Uma bancada completa para romances, folhetins e fanfics — uma aba só, organizada pela fase em que você está. Troque de fase pela barra de ícones à esquerda:",
   "welcome.phase.plan.name": "Planejar",
   "welcome.phase.plan.blurb": "Visão geral, folha de beats e estrutura da história.",
   "welcome.phase.write.name": "Escrever",

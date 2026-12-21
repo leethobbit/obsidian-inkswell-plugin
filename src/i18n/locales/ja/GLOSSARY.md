@@ -139,6 +139,38 @@ Machine-drafted catalog. These are the terms used throughout `locales/ja/`. If y
 | self-publishing | 自費出版 |
 | cover reveal | 表紙のお披露目 |
 
+## Serial terms
+
+Web-novel vocabulary (なろう／カクヨム style). 公開 = the scheduled release; 投稿 = the writer posting a chapter on a site. 更新 is avoided for "release" so it can't be confused with "Mark as updated".
+
+| English | Japanese | Notes |
+|---|---|---|
+| Form (novel / serial) | 形式（小説 / 連載） | "Change form to serial" → 形式を連載に変更 |
+| serial (a work) | 連載 | Help section title too |
+| Release (Publish tab, Track card) | 公開 | |
+| release list | 公開リスト | |
+| next release | 次回公開 | |
+| release days | 公開曜日 | "Chapters per release day" → 公開日ごとの章数 |
+| Release tracking (feature) | 公開管理 | |
+| buffer | 書き溜め | "Buffer counts chapters from" → 書き溜めに数えるステータス |
+| schedule / "Schedule and status" | スケジュール / スケジュールとステータス | |
+| posted / Mark as posted | 投稿済み / 投稿済みにする | "Mark as not posted" → 未投稿に戻す; "Mark as posted today" → 今日投稿済みにする |
+| Mark everything up to here as posted… | ここまでをすべて投稿済みにする… | |
+| posted date | 投稿日 | "Posted {date}" → 投稿 {date}; "Last posted" → 最終投稿 |
+| Not posted yet (list section) | 未投稿 | |
+| Edited since posting | 投稿後に修正 | |
+| Mark as updated | 修正を反映済みにする | Not 更新済み (see above) |
+| Skipped (row) | 投稿漏れ | |
+| Ongoing / Complete / On hiatus | 連載中 / 完結 / 休載中 | |
+| Planned chapters | 予定の章数 | Counts like 12/30, 12/? stay as-is |
+| Copy for posting… | 投稿用にコピー… | |
+| Rich text / Plain text | リッチテキスト / プレーンテキスト | |
+| Ready / Not ready | 準備完了 / 準備中 | |
+| Chapter {number} | 第{number}章 | |
+| Add to Codex as… (file menu) | 設定集に追加… | Command "Add current note to Codex" → 現在のノートを設定集に追加 |
+
+Site names (AO3, Royal Road, Scribble Hub, Wattpad, Ko-fi, GitHub Sponsors) stay as-is.
+
 ## Beat structures
 
 Save the Cat beat names follow the Japanese edition of *Save the Cat!*（『SAVE THE CATの法則』）as best recalled; Hero's Journey follows the common Vogler translation（『神話の法則』）. Both: **verify** against the published Japanese editions.

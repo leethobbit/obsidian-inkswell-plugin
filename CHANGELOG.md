@@ -10,6 +10,21 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.31.0] - 2026-12-21
+
+Compile can now number your chapters, so moving chapters around while you revise never leaves you renumbering by hand. You can also give every scene of a book a word target in one go, and the six draft languages have caught up with everything added since they first shipped.
+
+### Added
+- **Give every scene a word target at once.** **Set scene word targets…** in a book's menu on Home (and the project menu at the top of Inkswell, or the command palette) gives each scene of the book the same **Target words**. Scenes that already have a target keep it unless you say otherwise, and archived scenes are left alone. Until now only new scenes could get a target from the scene template, so a serial you'd already started needed one Inspector edit per chapter.
+- **Compile can number your chapters** ([#93](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/93)). With **Group scenes into chapters** on, tick **Number the chapters** under it and each chapter heading gets its number from where the chapter sits in the book: move chapters around while you revise and the next compile numbers them right, with nothing to renumber by hand. Pick 1, 2, 3, One, Two, Three or I, II, III, and write the heading the way you want it (`Chapter {n}: {title}` to start with, or `Capítulo {n}`, or just `{n}`). Chapters named Prologue, Epilogue or Interlude get no number and don't use one up; change that list as you like. A preview shows your first headings, and warns you when a chapter's name already has a number in it.
+
+### Changed
+- **The six draft languages are up to date again.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 now cover everything added since they first shipped, serials included: the release list, Copy for posting and the Serials help no longer fall back to English. They're still machine-drafted, so corrections from fluent speakers are very welcome ([Translating Inkswell](https://github.com/leethobbit/obsidian-inkswell-plugin/blob/main/src/i18n/TRANSLATING.md)).
+
+### Fixed
+- **Status badges in Write's scene list follow your language** ([#94](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/94)). The small letter beside each scene was always the English initial ("D" for Draft, even when the status reads Borrador). Each language now has its own badge, chosen so no two statuses share one, and a status you renamed in **Customize** shows the first letter of your name for it. Hovering a badge, or a screen reader, gives the full status.
+- **Codex locations line up with the other entries again.** When no place sits inside another, the Locations list no longer starts further right than Characters and the other groups. Places nested inside other places still show as an indented tree with fold arrows.
+
 ## [1.30.0] - 2026-12-19
 
 Scenes with a word target now show your progress toward it, in Write and in a serial's release list. Long books got faster: Analysis no longer freezes the window, and switching scenes in Write stays quick however many chapters you have.
@@ -612,7 +627,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.30.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.31.0...HEAD
+[1.31.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.30.0...1.31.0
 [1.30.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.29.0...1.30.0
 [1.29.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.1...1.29.0
 [1.28.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.28.0...1.28.1

@@ -412,6 +412,13 @@ export class CodexPanel {
    */
   private renderPlaceTree(list: HTMLElement, icon: string, places: CodexEntity[], bookCtx: ScopeContext | null): void {
     const tree = buildPlaceTree(places);
+    // No place sits inside another: draw the plain list every other group
+    // uses. The tree's chevron slot would only be an empty indent that throws
+    // Locations out of line with the groups above and below it.
+    if (tree.children.size === 0) {
+      this.renderRows(list, icon, places, bookCtx, new Map());
+      return;
+    }
     // Pinned places lead among their neighbours; a pin never lifts one out of
     // the place it's inside.
     const walk = (place: CodexEntity, depth: number): void => {

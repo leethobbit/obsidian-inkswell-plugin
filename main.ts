@@ -36,6 +36,7 @@ import { PHONE_BODY_CLASS, isPhone, setForceTabletLayout } from "./src/lib/platf
 import { countWords } from "./src/lib/wordcount";
 import { markerSet } from "./src/lib/placeholders";
 import { openScene, promptText } from "./src/scenes/scene-actions";
+import { openSceneTargets } from "./src/scenes/word-target-bulk";
 import { tryFileOp } from "./src/lib/notify";
 import { joinPath, sanitizeSegment } from "./src/settings/folders";
 import { ActiveProject, resolveActive } from "./src/projects/active-project";
@@ -727,6 +728,11 @@ export default class InkswellPlugin extends Plugin {
             (path) => this.selfWrites.mark(path)
           ).open()
         ),
+    });
+    this.addCommand({
+      id: "set-scene-word-targets",
+      name: t("app.command.setSceneTargets"),
+      callback: () => this.withActiveProject((p) => openSceneTargets(this, p)),
     });
     this.addCommand({
       id: "log-revision",

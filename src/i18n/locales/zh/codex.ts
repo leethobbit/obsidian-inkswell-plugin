@@ -90,11 +90,11 @@ export const codex: Catalog = {
   "codex.new.failed": "无法创建{type}。",
   "codex.empty.typeInScope": "当前范围内没有{types}。新建一个，或切换到“全部项目”。",
   "codex.empty.typeArchived": "已归档的书之外没有{types}。勾选“包括已归档”即可查看。",
-  "codex.empty.typeNone": "还没有{types}。请在上方新建。",
+  "codex.empty.typeNone": "还没有{types}。请在上方新建，或使用已有的笔记：在它的文件菜单中选择“添加到设定集作为…”。",
   "codex.empty.noMatch": "没有匹配的设定集条目。",
   "codex.empty.inScope": "当前范围内没有设定集条目。新建一个，或切换到“全部项目”。",
   "codex.empty.archived": "所有设定集条目都属于已归档的书。勾选“包括已归档”即可查看。",
-  "codex.empty.none": "还没有设定集条目。请在上方新建。",
+  "codex.empty.none": "还没有设定集条目。请在上方新建，或使用已有的笔记：在它的文件菜单中选择“添加到设定集作为…”。",
   "codex.group.heading": "{types}（{count}）",
   "codex.group.uncategorized": "未分类（{count}）",
   "codex.place.show": "显示{name}内的地点",
@@ -112,6 +112,7 @@ export const codex: Catalog = {
 
   // --- Codex panel: detail pane (codex-panel.ts) ---
   "codex.detail.empty": "选择一个设定集条目以编辑其档案。",
+  "codex.detail.resize": "调整条目面板的宽度（双击可重置）",
   "codex.detail.fieldsFrom": "字段来自 {template} · {openNote}",
   "codex.detail.openNoteLink": "打开笔记",
   "codex.detail.customizeFields": "自定义字段…",
@@ -215,6 +216,16 @@ export const codex: Catalog = {
   "codex.quick.matches": "与现有条目“{name}”（{type}）匹配，链接将指向该条目。",
   "codex.quick.link": "链接",
   "codex.quick.chooseType": "请选择设定集类型。",
+  "codex.adopt.title": "你已经有一篇名为“{name}”的笔记",
+  "codex.adopt.body": "将它用作{type}条目？Inkswell 会为它添加 codex 属性，笔记的其他内容保持不变。",
+  "codex.adopt.newWarning": "新建笔记会产生第二个“{name}”，指向这个名称的链接可能打开其中任意一个。",
+  "codex.adopt.use": "使用这篇笔记",
+  "codex.adopt.createNew": "新建笔记",
+  "codex.adopt.menu": "添加到设定集作为…",
+  "codex.adopt.command": "将当前笔记添加到设定集",
+  "codex.adopt.pickType": "将“{name}”添加到设定集作为…",
+  "codex.adopt.already": "“{name}”已在设定集中。",
+  "codex.adopt.done": "已将“{name}”添加到设定集（{type}）。",
 
   // --- Scope dialog (scope-modal.ts) ---
   "codex.scope.modal.title": "范围：{name}",

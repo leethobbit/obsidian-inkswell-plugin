@@ -169,6 +169,7 @@ export const revise: Catalog = {
   "revision.type.character": "人物",
   "revision.type.research": "查证",
   "revision.type.newScene": "新场景",
+  "revision.type.marker": "标记",
 
   // --- Revision log: grouping + filter chips (src/revisions/revision-work.ts)
   "revision.wholeProject": "整个项目",
@@ -193,6 +194,11 @@ export const revise: Catalog = {
 
   // --- Revision rows (src/revisions/revision-rows.ts) -----------------------
   "todo.row.line": "第 {line} 行",
+  "todo.moveToLog": "移入日志",
+  "todo.moveToLog.hint": "将此标记从场景中移除，并作为已完成项保留在修订日志中",
+  "todo.moveToLog.done": "标记已移入修订日志。",
+  "todo.moveToLog.moved": "该标记已不在场景中原来的位置，因此未做任何更改。请打开场景处理它。",
+  "todo.moveToLog.failed": "无法更新场景。标记仍在原处。",
   "revision.row.reopen": "重新打开",
   "revision.row.markApplied": "标记为已落实",
   "revision.row.edit": "编辑决定",
@@ -215,7 +221,7 @@ export const revise: Catalog = {
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "未找到项目。",
   "revise.work.intro":
-    "所有待修订的内容：行内标记（{todo}、{research} 等）和已记录的决定，按场景分组。点击标记可在写作中跳转到它所在的位置；落实某个决定后勾选它。",
+    "所有待修订的内容：行内标记（{todo}、{research} 等）和已记录的决定，按场景分组。点击标记可在写作中跳转到它所在的位置，点击它的 ✓ 可将它从场景中移除并作为已完成项保留在这里；落实某个决定后勾选它。",
   "revise.work.chip": "{label}（{count}）",
   "revise.work.empty": "还没有需要修订的内容。起草时放一个 {todo} 标记，或记录一个之后要处理的决定。",
   "revise.work.noMatch": "没有符合此筛选条件的内容。",

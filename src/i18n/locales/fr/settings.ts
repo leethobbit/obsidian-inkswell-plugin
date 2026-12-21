@@ -127,6 +127,7 @@ export const settings: Catalog = {
   "settings.resetTips.name": "Réinitialiser les conseils et revoir l’accueil",
   "settings.resetTips.desc": "Réactive tous les conseils fermés et affiche de nouveau l’écran de bienvenue.",
   "settings.resetTips.done": "Conseils réinitialisés.",
+  "settings.support.name": "Soutenir Inkswell",
 
   // --- Restore settings modal ------------------------------------------------
   "settings.restore.placeholder": "Restaurer les paramètres depuis la sauvegarde du…",
@@ -151,6 +152,8 @@ export const settings: Catalog = {
   "feature.checklist.desc": "La liste des tâches d’autoédition (Publier → Liste de contrôle).",
   "feature.launch.label": "Planificateur de lancement",
   "feature.launch.desc": "Le calendrier de précommande et les suivis de lancement (Publier → Lancement).",
+  "feature.release.label": "Suivi des parutions",
+  "feature.release.desc": "Pour les feuilletons : la liste et le calendrier des parutions (Publier → Parutions), la carte de réserve dans Suivi et la prochaine parution dans Accueil.",
   "feature.prompts.label": "Amorces d’écriture",
   "feature.prompts.desc": "Le bouton d’amorces d’écriture et d’idées dans la barre d’outils d’Écrire.",
   "feature.stream.label": "Fil des scènes",

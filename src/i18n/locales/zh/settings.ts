@@ -127,6 +127,7 @@ export const settings: Catalog = {
   "settings.resetTips.name": "重置提示并重新显示欢迎页",
   "settings.resetTips.desc": "重新启用所有已关闭的提示，并再次显示欢迎页。",
   "settings.resetTips.done": "提示已重置。",
+  "settings.support.name": "支持 Inkswell",
 
   // --- Restore settings modal ------------------------------------------------
   "settings.restore.placeholder": "从以下日期的备份恢复设置…",
@@ -151,6 +152,8 @@ export const settings: Catalog = {
   "feature.checklist.desc": "自出版任务清单（发布 → 清单）。",
   "feature.launch.label": "上市规划",
   "feature.launch.desc": "预售时间线和上市追踪（发布 → 上市）。",
+  "feature.release.label": "更新追踪",
+  "feature.release.desc": "用于连载：更新列表和更新计划（发布 → 更新）、追踪中的存稿卡片，以及主页上的下次更新。",
   "feature.prompts.label": "写作提示",
   "feature.prompts.desc": "写作工具栏上的写作提示/构思按钮。",
   "feature.stream.label": "场景连读",

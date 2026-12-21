@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   SCENE_STATUSES,
   coerceStatus,
   readSceneMeta,
+  statusBadge,
   statusLabel,
 } from "../src/scenes/scene-meta";
+import { LOCALES } from "../src/i18n/locales";
+import { en } from "../src/i18n/locales/en";
+import { setLocale } from "../src/i18n";
 import { FakeApp } from "./fakes/fake-app";
 
 describe("coerceStatus", () => {
@@ -24,6 +28,41 @@ describe("statusLabel", () => {
     expect(statusLabel("draft")).toBe("Draft");
     expect(statusLabel("final")).toBe("Final");
   });
+});
+
+describe("statusBadge (#94)", () => {
+  afterEach(() => setLocale("en"));
+
+  it("uses the UI language's own badge, not the stored English id", () => {
+    expect(setLocale("es", { includeUnreviewed: true })).toBe("es");
+    expect(statusBadge("draft")).toBe("B");
+    setLocale("en");
+    expect(statusBadge("draft")).toBe("D");
+  });
+
+  it("follows a status renamed in Customize (first character, upper-cased)", () => {
+    const o = { labels: { draft: "  zero draft " } };
+    expect(statusBadge("draft", o)).toBe("Z");
+    expect(statusBadge("written", o)).toBe("W");
+    expect(statusBadge("draft", { labels: { draft: "   " } })).toBe("D");
+    expect(statusBadge("draft", { labels: { draft: "\u{1F4DD} notes" } })).toBe("\u{1F4DD}");
+  });
+
+  const badgeKeys = SCENE_STATUSES.map((s) => `scene.status.badge.${s}`);
+  const catalogs: [string, Record<string, string | undefined>][] = [
+    ["en", en as Record<string, string>],
+    ...Object.entries(LOCALES).map(([c, cat]) => [c, cat as Record<string, string | undefined>] as [string, Record<string, string | undefined>]),
+  ];
+  for (const [code, catalog] of catalogs) {
+    it(`${code}: six badges, each at most two characters, no two alike`, () => {
+      const values = badgeKeys.map((k) => catalog[k] ?? (en as Record<string, string>)[k]);
+      for (const v of values) {
+        expect(Array.from(v).length).toBeGreaterThan(0);
+        expect(Array.from(v).length).toBeLessThanOrEqual(2);
+      }
+      expect(new Set(values.map((v) => v.toLocaleUpperCase())).size).toBe(values.length);
+    });
+  }
 });
 
 describe("readSceneMeta plotlines coercion", () => {

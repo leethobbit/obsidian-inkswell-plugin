@@ -5,6 +5,10 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Inkswell-Schreibeditor",
   "app.ribbon": "Inkswell-Projekte",
+  "app.recovery.waiting": "Die Datendatei von Inkswell ist auf diesem Gerät noch nicht angekommen (lädt dein Synchronisierungsdienst sie noch herunter?), daher siehst du deine Einstellungen und deinen Schreibverlauf aus der Sicherung vom {date}. Inkswell speichert nichts, bis die Datei da ist, damit dieses Gerät keinen neueren Verlauf von einem anderen überschreiben kann. Kommt sie nie an, verwende stattdessen die Sicherung.",
+  "app.recovery.useBackup": "Sicherung verwenden",
+  "app.recovery.usingBackup": "Inkswell verwendet die Sicherung vom {date} und speichert wieder.",
+  "app.recovery.arrived": "Die Datendatei von Inkswell ist angekommen. Deine Einstellungen und dein Schreibverlauf sind auf dem neuesten Stand.",
   "app.recoveredKept":
     "Inkswell konnte seine Datendatei nicht lesen und hat deine Einstellungen und deinen Schreibverlauf aus der Sicherung vom {date} geladen. Änderungen nach diesem Tag fehlen möglicherweise. Die unlesbare Datei wurde als {file} aufbewahrt.",
   "app.categoryNotice":
@@ -48,6 +52,7 @@ export const app: Catalog = {
   "app.command.endSprint": "Aktuellen Sprint jetzt beenden",
   "app.command.cancelSprint": "Aktuellen Sprint abbrechen",
   "app.command.setWordTarget": "Wortziel für das aktive Projekt festlegen",
+  "app.command.setSceneTargets": "Wortziele für alle Szenen im aktiven Projekt festlegen",
   "app.command.logRevision": "Überarbeitungsentscheidung festhalten",
   "app.notInProject": "Die aktive Datei gehört zu keinem Inkswell-Projekt.",
   "app.command.openRevisions": "Überarbeitungsprotokoll öffnen",

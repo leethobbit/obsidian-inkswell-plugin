@@ -450,6 +450,7 @@ export const plan: Catalog = {
   // --- Analysis panel (src/insight) ---------------------------------------
   "insight.analysis.noProjects": "複数シーンのプロジェクトがありません。",
   "insight.analysis.analyzing": "原稿を分析しています…",
+  "insight.analysis.progress": "原稿を分析しています… {done}/{total}シーン",
   "insight.analysis.noText": "分析するシーンの本文がありません。",
   "insight.analysis.readability": "読みやすさ",
   "insight.analysis.grade": "学年レベル {grade} · 読みやすさスコア {ease}",
