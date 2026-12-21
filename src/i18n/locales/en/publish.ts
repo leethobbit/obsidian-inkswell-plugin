@@ -31,6 +31,24 @@ export const publish = {
   "compile.step.prepend-title": "Prepend the scene title as a heading",
   "compile.step.group-by-chapter": "Group scenes into chapters (heading per chapter, scene breaks between)",
   "compile.step.trim-blank-lines": "Collapse excess blank lines and trailing whitespace",
+  // Chapter numbering, under "Group scenes into chapters" (#93). {n} and {title}
+  // in formatHint are shown literally: they're what the writer types.
+  "compile.number.toggle": "Number the chapters",
+  "compile.number.intro": "Numbers follow the chapter order, so they stay right when you move chapters.",
+  "compile.number.style": "Numbers",
+  "compile.number.style.digits": "1, 2, 3",
+  "compile.number.style.words": "One, Two, Three (English)",
+  "compile.number.style.roman": "I, II, III",
+  "compile.number.format": "Chapter heading",
+  "compile.number.formatHint": "{n} is the number and {title} the chapter's name.",
+  "compile.number.skip": "Don't number",
+  "compile.number.skipHint": "Chapters whose names start with one of these, separated by commas.",
+  "compile.number.preview": "Preview: {headings}",
+  "compile.number.none": "No scene has a chapter yet, so there's nothing to number.",
+  "compile.number.doubled.one":
+    "{count} chapter name already starts with a number ({example}). Remove it from the name, or the heading shows it twice.",
+  "compile.number.doubled.other":
+    "{count} chapter names already start with a number ({example}). Remove it from the names, or the headings show it twice.",
   "compile.separator.label": "Scene separator",
   "compile.separator.custom": "Custom (frontmatter)",
   "compile.separator.blank": "Blank line",

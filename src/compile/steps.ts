@@ -8,6 +8,7 @@
 import { stripFrontmatter as stripLeadingFrontmatter } from "../lib/frontmatter";
 import { stripPlaceholders } from "../lib/placeholders";
 import { convertHtmlAlignment, htmlAlignApplies } from "./html-align";
+import { chapterHeadings, readNumbering } from "./chapter-numbers";
 import { CompileScene, CompileStep, ManuscriptStep, SceneStep } from "./types";
 
 const OBSIDIAN_COMMENT_RE = /%%[\s\S]*?%%/g;
@@ -154,7 +155,8 @@ const prependTitle: SceneStep = {
  * heading per run of same-chapter scenes, with a scene-break glyph between scenes
  * inside a chapter. A scene flagged `chapterStart` opens a new chapter even when
  * the one before it has the same name (#58). Scenes with no chapter pass through
- * unheaded. This is the alternative to `prepend-title` for
+ * unheaded. With `number` set, headings are numbered by position
+ * (`chapter-numbers.ts`, #93). This is the alternative to `prepend-title` for
  * multi-scene-per-chapter manuscripts — enable one or the other, not both.
  */
 const groupByChapter: SceneStep = {
@@ -177,12 +179,19 @@ const groupByChapter: SceneStep = {
       else groups.push({ chapter: ch, scenes: [s] });
     }
 
+    // Numbers come from position among the headed chapters (#93), so a
+    // chapter moved while revising is numbered right on the next compile.
+    const titled = groups.filter((g) => g.chapter !== undefined).map((g) => g.chapter as string);
+    const headings = chapterHeadings(titled, readNumbering(options));
+    let next = 0;
+
     return groups.map((g) => {
       const body = g.scenes
         .map((s) => s.contents.replace(/^\s+/, ""))
         .join(`\n\n${sceneBreak}\n\n`);
-      const heading = g.chapter ? `${hashes} ${g.chapter}\n\n` : "";
-      return { title: g.chapter ?? g.scenes[0].title, indent: 0, contents: heading + body };
+      const text = g.chapter !== undefined ? headings[next++] : undefined;
+      const heading = text ? `${hashes} ${text}\n\n` : "";
+      return { title: text ?? g.scenes[0].title, indent: 0, contents: heading + body };
     });
   },
 };

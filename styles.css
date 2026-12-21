@@ -1482,6 +1482,19 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   flex: 0 1 200px;
   min-width: 0;
 }
+/* Chapter numbering, nested under "Group scenes into chapters" (#93). */
+.inkswell-publish__numbering {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 360px;
+  margin: 0 0 var(--size-4-2) var(--size-4-6);
+}
+.inkswell-publish__numbering-preview {
+  margin-top: var(--size-4-1);
+  font-size: var(--font-ui-small);
+  color: var(--text-normal);
+}
 .inkswell-publish__refrow {
   display: flex;
   align-items: center;

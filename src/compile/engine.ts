@@ -210,6 +210,40 @@ async function readImage(app: App, src: string, sourcePath: string): Promise<Uin
   }
 }
 
+/**
+ * A multi-scene book's chapters as compile sees them: each scene's file and
+ * `chapter`, and the chapter runs once archived scenes are left out. Chapter
+ * boundaries come from the outline's runs, not from the chapter string alone:
+ * two same-named chapters side by side are still two (#58). The runs are worked
+ * out on every scene first, so archiving a chapter's first scene moves its
+ * heading to the next one, and archiving the scene that anchors a chapter
+ * doesn't merge it into a same-named neighbour.
+ */
+function chapterLayout(app: App, project: Project) {
+  const files = project.scenes.map((scene) => {
+    const f = scene.path ? app.vault.getAbstractFileByPath(scene.path) : null;
+    return f instanceof TFile ? f : null;
+  });
+  const chapters = files.map((f) => (f ? readSceneMeta(app, f).chapter : undefined));
+  const all = chapterRuns(
+    project.scenes.map((s, i) => ({ title: s.title, chapter: chapters[i] })),
+    project.inkswell?.chapters
+  ).runs;
+  const archived = (i: number) => project.scenes[i].inactive === true;
+  return { files, chapters, runs: countedRuns(all, archived), archived };
+}
+
+/**
+ * The chapter titles a compile heads, in manuscript order (the Compile panel's
+ * numbering preview). Empty for a single-note book.
+ */
+export function compiledChapterTitles(app: App, project: Project): string[] {
+  if (!isMultiScene(project.draft)) return [];
+  const { files, runs } = chapterLayout(app, project);
+  // A chapter whose scenes are all missing files never reaches the manuscript.
+  return runs.filter((r) => r.indices.some((i) => files[i])).map((r) => r.title);
+}
+
 async function loadScenes(app: App, project: Project): Promise<CompileScene[]> {
   if (!isMultiScene(project.draft)) {
     const file = app.vault.getAbstractFileByPath(project.vaultPath);
@@ -218,23 +252,8 @@ async function loadScenes(app: App, project: Project): Promise<CompileScene[]> {
     return [{ title: project.draft.title, indent: 0, contents }];
   }
 
-  // Chapter boundaries come from the outline's runs, not from the chapter
-  // string alone: two same-named chapters side by side are still two (#58).
-  const files = project.scenes.map((scene) => {
-    const f = scene.path ? app.vault.getAbstractFileByPath(scene.path) : null;
-    return f instanceof TFile ? f : null;
-  });
-  const chapters = files.map((f) => (f ? readSceneMeta(app, f).chapter : undefined));
-  const { runs } = chapterRuns(
-    project.scenes.map((s, i) => ({ title: s.title, chapter: chapters[i] })),
-    project.inkswell?.chapters
-  );
-  // Archived scenes never reach the manuscript. The runs are worked out on
-  // every scene first, so archiving a chapter's first scene moves its heading
-  // to the next one, and archiving the scene that anchors a chapter doesn't
-  // merge it into a same-named neighbour.
-  const archived = (i: number) => project.scenes[i].inactive === true;
-  const starts = new Set(countedRuns(runs, archived).map((r) => r.indices[0]));
+  const { files, chapters, runs, archived } = chapterLayout(app, project);
+  const starts = new Set(runs.map((r) => r.indices[0]));
 
   const out: CompileScene[] = [];
   for (const [i, scene] of project.scenes.entries()) {
