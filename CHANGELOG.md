@@ -16,6 +16,9 @@ time the version bump renames that section to the new version and date.
 ### Changed
 - **The six draft languages are up to date again.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 now cover everything added since they first shipped, serials included: the release list, Copy for posting and the Serials help no longer fall back to English. They're still machine-drafted, so corrections from fluent speakers are very welcome ([Translating Inkswell](https://github.com/leethobbit/obsidian-inkswell-plugin/blob/main/src/i18n/TRANSLATING.md)).
 
+### Fixed
+- **Status badges in Write's scene list follow your language** ([#94](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/94)). The small letter beside each scene was always the English initial ("D" for Draft, even when the status reads Borrador). Each language now has its own badge, chosen so no two statuses share one, and a status you renamed in **Customize** shows the first letter of your name for it. Hovering a badge, or a screen reader, gives the full status.
+
 ## [1.30.0] - 2026-12-19
 
 Scenes with a word target now show your progress toward it, in Write and in a serial's release list. Long books got faster: Analysis no longer freezes the window, and switching scenes in Write stays quick however many chapters you have.

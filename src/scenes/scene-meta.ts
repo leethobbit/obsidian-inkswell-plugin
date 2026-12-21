@@ -138,6 +138,34 @@ export function statusLabel(status: SceneStatus, override?: ListOverride): strin
   return override.labels[status]?.trim() || shippedStatusLabel(status);
 }
 
+/**
+ * Catalog key for each status's short badge (Write's scene list). Each
+ * language picks its own, unique within the language: a label's first letter
+ * collides in several (es Esquematizada/Escrita, zh 已…, #94).
+ */
+const STATUS_BADGE_KEYS: Record<SceneStatus, MessageKey> = {
+  idea: "scene.status.badge.idea",
+  outlined: "scene.status.badge.outlined",
+  draft: "scene.status.badge.draft",
+  written: "scene.status.badge.written",
+  revised: "scene.status.badge.revised",
+  final: "scene.status.badge.final",
+};
+
+/**
+ * The short badge for a status: the UI language's own abbreviation, or, once
+ * the writer renamed the status in Customize, the first character of that name.
+ * Always pair it with {@link statusLabel} as the badge's accessible name.
+ */
+export function statusBadge(status: SceneStatus, override?: ListOverride): string {
+  const renamed = override?.labels?.[status]?.trim();
+  if (renamed) {
+    const first = Array.from(renamed)[0];
+    if (first) return first.toLocaleUpperCase();
+  }
+  return t(STATUS_BADGE_KEYS[status]);
+}
+
 /** The status new scenes get by default: `idea` unless the writer hid it. */
 export function defaultNewSceneStatus(override?: ListOverride): SceneStatus | undefined {
   return sceneStatuses(override).some((s) => s.id === "idea" && !s.hidden) ? "idea" : undefined;

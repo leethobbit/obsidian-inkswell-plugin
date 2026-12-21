@@ -9,6 +9,7 @@
 
 import { chapterRuns } from "../outliner/outline";
 import type { StructureGroup } from "../outliner/structure";
+import type { SceneStatus } from "../scenes/scene-meta";
 
 /**
  * One scene as the navigator shows it. Anything a row draws must come from a
@@ -22,7 +23,7 @@ export interface NavScene {
   inactive: boolean;
   /** False when the scene's note is missing: the row has no status and no menu. */
   hasFile: boolean;
-  status?: string;
+  status?: SceneStatus;
   chapter?: string;
 }
 

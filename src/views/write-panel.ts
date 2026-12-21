@@ -103,7 +103,7 @@ import { resolveActive } from "../projects/active-project";
 import { updateNextUp } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project } from "../projects/types";
-import { SceneMeta, SceneStatus, inspectorFields, readSceneMeta, statusLabel } from "../scenes/scene-meta";
+import { SceneMeta, SceneStatus, inspectorFields, readSceneMeta, statusBadge, statusLabel } from "../scenes/scene-meta";
 import { wireColumnResize } from "../lib/column-resize";
 import {
   ChapterStop,
@@ -1704,7 +1704,7 @@ export class WritePanel implements HoverParent {
     drawn: Project,
     scene: Project["scenes"][number],
     file: TFile | null,
-    status: string | undefined,
+    status: SceneStatus | undefined,
     /** Set when this row stands in for a whole one-scene chapter. */
     chapterLabel?: string
   ): void {
@@ -1723,7 +1723,12 @@ export class WritePanel implements HoverParent {
     row.createSpan({ cls: "inkswell-scene__title", text: scene.title });
     if (file) {
       if (status) {
-        row.createSpan({ cls: `inkswell-status inkswell-status--${status}`, text: status[0].toUpperCase() });
+        const o = this.plugin.settings.listOverrides["scene.status"];
+        row.createSpan({
+          cls: `inkswell-status inkswell-status--${status}`,
+          text: statusBadge(status, o),
+          attr: { "aria-label": statusLabel(status, o) },
+        });
       }
       // Same scene context menu as Board/Beats/Home — right-click on desktop,
       // "⋯" on touch. Appended last so the menu button sits after the status.

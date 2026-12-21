@@ -226,6 +226,14 @@ export const home = {
   "scene.status.written": "Written",
   "scene.status.revised": "Revised",
   "scene.status.final": "Final",
+  // One-character (at most two) badge for each status in Write's scene list.
+  // Each must differ from the other five in the same language (#94).
+  "scene.status.badge.idea": "I",
+  "scene.status.badge.outlined": "O",
+  "scene.status.badge.draft": "D",
+  "scene.status.badge.written": "W",
+  "scene.status.badge.revised": "R",
+  "scene.status.badge.final": "F",
   "scene.field.status": "Status",
   "scene.field.subtitle": "Subtitle",
   "scene.field.synopsis": "Synopsis",
