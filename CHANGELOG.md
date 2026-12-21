@@ -19,6 +19,7 @@ time the version bump renames that section to the new version and date.
 
 ### Fixed
 - **Status badges in Write's scene list follow your language** ([#94](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/94)). The small letter beside each scene was always the English initial ("D" for Draft, even when the status reads Borrador). Each language now has its own badge, chosen so no two statuses share one, and a status you renamed in **Customize** shows the first letter of your name for it. Hovering a badge, or a screen reader, gives the full status.
+- **Codex locations line up with the other entries again.** When no place sits inside another, the Locations list no longer starts further right than Characters and the other groups. Places nested inside other places still show as an indented tree with fold arrows.
 
 ## [1.30.0] - 2026-12-19
 
