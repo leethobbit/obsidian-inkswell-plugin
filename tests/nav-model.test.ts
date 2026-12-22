@@ -4,9 +4,11 @@ import {
   PHONE_REDIRECTED,
   RAIL_GROUP_ORDER,
   destinationEnabled,
+  enabledSubtabs,
   phoneBarDestinations,
   phoneMoreDestinations,
   phoneTabForMode,
+  resolveSubtab,
 } from "../src/views/nav-model";
 
 describe("nav model", () => {
@@ -72,9 +74,25 @@ describe("nav model", () => {
     expect(runs).toEqual(RAIL_GROUP_ORDER);
   });
 
-  it("gives Plan three sub-tabs: Overview, Beats, Structure", () => {
-    const plan = DESTINATIONS.find((d) => d.id === "plan");
-    expect(plan?.subtabs?.map((s) => s.id)).toEqual(["overview", "beats", "structure"]);
+  it("gives a novel's Plan three sub-tabs: Overview, Beats, Structure", () => {
+    const plan = DESTINATIONS.find((d) => d.id === "plan")!;
+    expect(enabledSubtabs(plan, [], "novel").map((s) => s.id)).toEqual(["overview", "beats", "structure"]);
+  });
+
+  it("gives a serial's Plan Runway first, and Threads (an optional feature) after Overview", () => {
+    const plan = DESTINATIONS.find((d) => d.id === "plan")!;
+    expect(enabledSubtabs(plan, [], "serial").map((s) => s.id)).toEqual([
+      "runway",
+      "overview",
+      "threads",
+      "beats",
+      "structure",
+    ]);
+    expect(resolveSubtab(plan, undefined, [], "serial")).toBe("runway");
+    expect(resolveSubtab(plan, undefined, [], "novel")).toBe("overview");
+    // A remembered serial-only tab falls back once the story is a novel.
+    expect(resolveSubtab(plan, "runway", [], "novel")).toBe("overview");
+    expect(enabledSubtabs(plan, ["threads"], "serial").map((s) => s.id)).not.toContain("threads");
   });
 
   it("tags optional sub-tabs with their feature id and leaves core ones untagged", () => {

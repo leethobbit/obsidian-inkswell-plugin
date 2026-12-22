@@ -11,8 +11,9 @@
 import { App, TFile, normalizePath } from "obsidian";
 import { Project } from "../projects/types";
 import { sanitizeSegment } from "../settings/folders";
+import type { StoryForm } from "../serial/form";
 
-/** Ordered H2 sections the Overview panel manages. Heading text is the key. */
+/** Ordered H2 sections the Overview panel manages for a novel. Heading text is the key. */
 export const PLAN_SECTIONS = [
   "Synopsis",
   "Plot groundwork",
@@ -20,7 +21,45 @@ export const PLAN_SECTIONS = [
   "Act II",
   "Act III",
 ] as const;
-export type PlanSection = (typeof PLAN_SECTIONS)[number];
+
+/**
+ * A serial's sections: an open-ended story has no Act III in sight. The novel
+ * sections a serial doesn't show stay in the note untouched (form only gates
+ * rendering), so switching back to a novel shows them again.
+ */
+export const SERIAL_PLAN_SECTIONS = ["Synopsis", "Plot groundwork", "Endgame", "Arc ideas"] as const;
+
+export type PlanSection = (typeof PLAN_SECTIONS)[number] | (typeof SERIAL_PLAN_SECTIONS)[number];
+
+/** The sections shown (and seeded into a new note) for a story's form. */
+export function planSectionsFor(form: StoryForm): readonly PlanSection[] {
+  return form === "serial" ? SERIAL_PLAN_SECTIONS : PLAN_SECTIONS;
+}
+
+/** Every section the Overview knows, in reading order. */
+const ALL_PLAN_SECTIONS: readonly PlanSection[] = [
+  "Synopsis",
+  "Plot groundwork",
+  "Act I",
+  "Act II",
+  "Act III",
+  "Endgame",
+  "Arc ideas",
+];
+
+/**
+ * The sections to show for a story: its form's own, then every other known
+ * section that already holds text in the note. Changing a story's form (or a
+ * serial planned before serials had their own sections) never hides what the
+ * writer already wrote.
+ */
+export function shownPlanSections(form: StoryForm, source: string | null): PlanSection[] {
+  const own = planSectionsFor(form);
+  const extra = source
+    ? ALL_PLAN_SECTIONS.filter((h) => !own.includes(h) && readSection(source, h) !== "")
+    : [];
+  return [...own, ...extra];
+}
 
 /** Default planning-note path: sibling of the index note, "<Title> — Plan.md". */
 export function planningNotePath(project: Project): string {
@@ -32,8 +71,8 @@ export function planningNotePath(project: Project): string {
   return normalizePath(folder ? `${folder}/${file}` : file);
 }
 
-function skeleton(): string {
-  return PLAN_SECTIONS.map((h) => `## ${h}\n\n`).join("").trimEnd() + "\n";
+function skeleton(sections: readonly PlanSection[]): string {
+  return sections.map((h) => `## ${h}\n\n`).join("").trimEnd() + "\n";
 }
 
 /**
@@ -73,10 +112,14 @@ export function findPlanningNote(app: App, project: Project): TFile | null {
  * new note goes at the default sibling path — never at a stale stored pointer,
  * whose parent folder may no longer exist.
  */
-export async function ensurePlanningNote(app: App, project: Project): Promise<TFile> {
+export async function ensurePlanningNote(
+  app: App,
+  project: Project,
+  sections: readonly PlanSection[] = PLAN_SECTIONS
+): Promise<TFile> {
   const existing = findPlanningNote(app, project);
   if (existing) return existing;
-  return app.vault.create(planningNotePath(project), skeleton());
+  return app.vault.create(planningNotePath(project), skeleton(sections));
 }
 
 /** Extract the body text under an H2 heading (between it and the next H2 / EOF). */

@@ -118,7 +118,11 @@ export const DESTINATIONS: Destination[] = [
     icon: "compass",
     group: "pipeline",
     subtabs: [
+      // Serials plan from the posted line: Runway first, so a serial's Plan
+      // opens on it; Threads next to Overview. Novels never see either.
+      { id: "runway", labelKey: "nav.tab.runway", form: "serial" },
       { id: "overview", labelKey: "nav.tab.overview" },
+      { id: "threads", labelKey: "nav.tab.threads", feature: "threads", form: "serial" },
       { id: "beats", labelKey: "nav.tab.beats", feature: "beats" },
       { id: "structure", labelKey: "nav.tab.structure" },
     ],

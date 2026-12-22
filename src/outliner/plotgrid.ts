@@ -25,6 +25,10 @@ export interface Plotline {
   title: string;
   /** Optional hex column color, e.g. "#FF6B6B". */
   color?: string;
+  /** Serial Plan → Threads: "resolved" or "dropped"; absent = open (src/serial/threads.ts). */
+  status?: string;
+  /** Serial Plan → Threads: one line on where the thread pays off. */
+  payoff?: string;
 }
 
 /** Prefix marking a ghost column derived from scene tags with no config entry. */
@@ -55,11 +59,15 @@ export function upsertPlotline(
   );
   const existing = idx >= 0 ? list[idx] : undefined;
   const color = plotline.color ?? existing?.color;
+  // Keep every other stored field (a thread's status and payoff, or a later
+  // version's keys): a recolor or rename from the Grid must not wipe them.
   const next: Plotline = {
+    ...(existing ?? {}),
     id: plotline.id ?? existing?.id ?? newPlotlineId(),
     title: plotline.title,
-    ...(color ? { color } : {}),
   };
+  if (color) next.color = color;
+  else delete next.color;
   if (idx >= 0) list[idx] = next;
   else list.push(next);
   return list;

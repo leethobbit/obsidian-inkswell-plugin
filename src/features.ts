@@ -21,6 +21,7 @@ export type FeatureId =
   | "beats"
   | "board"
   | "plot-grid"
+  | "threads"
   | "audit"
   | "analysis"
   | "checklist"
@@ -63,6 +64,7 @@ export const OPTIONAL_FEATURES: FeatureDef[] = [
   { id: "beats", labelKey: "feature.beats.label", group: "Planning", descKey: "feature.beats.desc" },
   { id: "board", labelKey: "feature.board.label", group: "Planning", descKey: "feature.board.desc" },
   { id: "plot-grid", labelKey: "feature.plotGrid.label", group: "Planning", descKey: "feature.plotGrid.desc" },
+  { id: "threads", labelKey: "feature.threads.label", group: "Planning", descKey: "feature.threads.desc" },
   { id: "audit", labelKey: "feature.audit.label", group: "Revision", descKey: "feature.audit.desc" },
   { id: "analysis", labelKey: "feature.analysis.label", group: "Revision", descKey: "feature.analysis.desc" },
   { id: "checklist", labelKey: "feature.checklist.label", group: "Publishing", descKey: "feature.checklist.desc" },
