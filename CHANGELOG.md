@@ -10,6 +10,8 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-12-22
+
 ### Added
 - **Plan for serials: Runway, Threads and Arcs.** Plan was built for a novel with three acts; a serial gets its own planning now. **Runway** (Plan's first tab for a serial) is your story seen from the posted line: the last few chapters you've posted, then every chapter still to come with the day it goes up on your schedule, a line where your buffer runs out, and each chapter's synopsis to type straight into its row. Tag chapters with threads from the row, and **Plan next chapter** sketches placeholder chapters ahead. **Arcs** group your chapters: **Start a new arc here…** in any chapter's menu starts one, it runs until the next arc, and new chapters join the last arc on their own; plan arcs you haven't reached yet and start them when you get there. Arcs never touch your chapter notes. **Threads** lists your plotlines by how many posted chapters readers have gone without each one, flags open threads nothing ahead picks up, and lets you mark them resolved or dropped and note where they pay off. Overview swaps Act I–III for **Endgame** and **Arc ideas** and lists your arcs; act notes you already wrote for a serial still show below them, and nothing in your planning note is removed.
 
@@ -640,7 +642,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.32.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.0...HEAD
+[1.33.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.32.0...1.33.0
 [1.32.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.31.0...1.32.0
 [1.31.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.30.0...1.31.0
 [1.30.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.29.0...1.30.0
