@@ -10,6 +10,11 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.33.1] - 2026-12-22
+
+### Fixed
+- **Runway showed every arc as In progress.** An arc readers haven't reached yet, with none of its chapters posted, now says Planned; only the arc readers are in (or pick up next) says In progress.
+
 ## [1.33.0] - 2026-12-22
 
 ### Added
@@ -642,7 +647,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.1...HEAD
+[1.33.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.0...1.33.1
 [1.33.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.32.0...1.33.0
 [1.32.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.31.0...1.32.0
 [1.31.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.30.0...1.31.0

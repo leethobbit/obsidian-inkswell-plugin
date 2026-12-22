@@ -172,6 +172,16 @@ describe("arcState", () => {
     expect(arcState(layout.groups[0], layout, [true, false, false, false], false)).toBe("current");
   });
 
+  it("an arc readers haven't reached is planned, even with chapters in it", () => {
+    expect(arcState(layout.groups[1], layout, [true, false, false, false], false)).toBe("planned");
+    expect(arcState(layout.groups[1], layout, [false, false, false, false], false)).toBe("planned");
+  });
+
+  it("an arc with nothing posted is current when readers pick up there next", () => {
+    expect(arcState(layout.groups[0], layout, [false, false, false, false], false)).toBe("current");
+    expect(arcState(layout.groups[1], layout, [true, true, false, false], false)).toBe("current");
+  });
+
   it("the last arc stays current when caught up, unless the serial is complete", () => {
     expect(arcState(layout.groups[1], layout, [true, true, true, true], false)).toBe("current");
     expect(arcState(layout.groups[1], layout, [true, true, true, true], true)).toBe("complete");
