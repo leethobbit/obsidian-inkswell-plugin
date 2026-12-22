@@ -25,6 +25,7 @@ import { countWords } from "../lib/wordcount";
 import { assembleManuscript } from "./assemble";
 import { AuthorDetails, buildDocx, isOwnCompile, resolveManuscriptOptions } from "./docx";
 import { runPandoc } from "./pandoc";
+import { pandocMetadataArgs } from "./pandoc-meta";
 import { CompileConfig, CompileScene } from "./types";
 
 export interface CompileResult {
@@ -125,7 +126,20 @@ export async function runCompile(
   if (!config.pandoc) {
     throw new Error("Pandoc output selected but no pandoc options configured.");
   }
-  const outputPath = await runPandoc(app, manuscript, base, config.pandoc);
+  // An EPUB needs the book's title and author, or readers list it as untitled.
+  // The Word byline (a pen name, when set) is the author here too.
+  const meta = pandocMetadataArgs(
+    config.pandoc.to,
+    {
+      title: project.draft.title,
+      author: config.docx?.byline?.trim() || opts.author?.name || "",
+    },
+    config.pandoc.extraArgs
+  );
+  const outputPath = await runPandoc(app, manuscript, base, {
+    ...config.pandoc,
+    extraArgs: [...meta, ...config.pandoc.extraArgs],
+  });
   return { outputPath, wordCountSource: manuscript };
 }
 
