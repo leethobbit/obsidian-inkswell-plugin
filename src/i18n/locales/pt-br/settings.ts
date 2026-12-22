@@ -159,6 +159,9 @@ export const settings: Catalog = {
   "feature.stream.label": "Fluxo de cenas",
   "feature.stream.desc":
     "A visualização Fluxo de Escrever: leia e edite as cenas de um livro como uma página contínua. Não aparece em celulares.",
+  "feature.snapshots.label": "Snapshots de cenas",
+  "feature.snapshots.desc":
+    "Salve o texto de uma cena antes de uma revisão grande, compare com a cena atual e restaure.",
   "feature.tracking.label": "Acompanhamento",
   "feature.tracking.desc":
     "Metas de palavras, sprints de escrita, o contador da barra de status e o painel Acompanhar. As palavras continuam sendo registradas enquanto o recurso está oculto, então reativá-lo mostra o histórico completo.",

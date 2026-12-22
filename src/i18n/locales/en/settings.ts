@@ -157,6 +157,8 @@ export const settings = {
   "feature.stream.label": "Scene stream",
   "feature.stream.desc":
     "Write's Stream view: read and edit a book's scenes as one continuous page. Not shown on phones.",
+  "feature.snapshots.label": "Scene snapshots",
+  "feature.snapshots.desc": "Save a scene's text before a big revision, compare it with the scene now, and restore it.",
   "feature.tracking.label": "Tracking",
   "feature.tracking.desc":
     "Word goals, writing sprints, the status-bar counter, and the Track dashboard. Words are still logged while hidden, so turning it back on shows the full history.",

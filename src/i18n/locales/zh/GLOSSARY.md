@@ -58,6 +58,7 @@ Sub-tabs: Overview 概览 · Beats 节拍 · Structure 结构 (Tree 树状 / Boa
 | scene status Idea / Outlined / Draft / Written / Revised / Final | 构思 / 已列大纲 / 起草中 / 已写完 / 已修订 / 定稿 | |
 | revision log | 修订日志 | |
 | revision decision | 修订决定 | "applied" = 已落实 |
+| snapshot (scene snapshot) | 快照 / 场景快照 | Take snapshot = 创建快照; Restore = 恢复; Compare = 对比 |
 | revision audit | 修订检查 | checkpoint = 检查点 |
 | style sheet | 体例表 | |
 | lift-out test | 删除测试 | verify — no established Chinese term |

@@ -1460,6 +1460,122 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   color: var(--text-muted);
 }
 
+/* --- Scene snapshots (Scene panel, Compare, the snapshot note) --- */
+.inkswell-inspector__snapshots {
+  margin-top: var(--size-4-3);
+}
+.inkswell-inspector__snapshots > summary {
+  cursor: pointer;
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+}
+.inkswell-snapshot__take {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  margin: var(--size-4-2) 0;
+}
+.inkswell-snapshot__takeicon {
+  display: inline-flex;
+}
+.inkswell-snapshot__takeicon svg {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+.inkswell-snapshot__empty {
+  font-size: var(--font-ui-smaller);
+}
+.inkswell-snapshot__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+.inkswell-snapshot__row {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  padding: var(--size-4-2);
+}
+.inkswell-snapshot__name {
+  font-weight: var(--font-medium);
+  overflow-wrap: anywhere;
+}
+.inkswell-snapshot__sub {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.inkswell-snapshot__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+  margin-top: var(--size-4-1);
+}
+.inkswell-snapshot__actions button {
+  font-size: var(--font-ui-smaller);
+}
+.inkswell-snapshot__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.inkswell-snapshot-compare {
+  width: min(760px, 94vw);
+}
+.inkswell-snapshot__comparehead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin-bottom: var(--size-4-2);
+}
+.inkswell-snapshot__legend {
+  display: inline-flex;
+  gap: var(--size-4-2);
+}
+.inkswell-snapshot__diff {
+  max-height: 60vh;
+  overflow-y: auto;
+  user-select: text;
+  font-family: var(--font-text);
+  line-height: var(--line-height-normal);
+}
+.inkswell-snapshot__para {
+  white-space: pre-wrap;
+  margin: 0 0 var(--size-4-3);
+}
+.inkswell-snapshot__fold {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-style: italic;
+  margin: 0 0 var(--size-4-3);
+}
+.inkswell-snapshot__diff del,
+.inkswell-snapshot__legend del {
+  background-color: rgba(var(--color-red-rgb), 0.15);
+  color: var(--text-normal);
+  text-decoration: line-through;
+}
+/* A replaced word: keep the struck word and its replacement apart. */
+.inkswell-snapshot__diff del + ins {
+  margin-left: 0.15em;
+}
+.inkswell-snapshot__diff ins,
+.inkswell-snapshot__legend ins {
+  background-color: rgba(var(--color-green-rgb), 0.18);
+  color: var(--text-normal);
+  text-decoration: none;
+}
+.inkswell-snapshot-block__note {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding-bottom: var(--size-4-1);
+  margin-bottom: var(--size-4-2);
+}
+
 /* --- Publish step editor --- */
 .inkswell-publish__field {
   display: flex;

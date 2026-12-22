@@ -11,6 +11,7 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
+- **Scene snapshots.** Before a big revision, save the scene as it is: **Take snapshot…** in Write's right-click menu, in the Scene panel, or from the command palette, with an optional label ("Before the big cut"). The Scene panel lists a scene's snapshots with their length against the scene now. **Compare** shows what changed since, word by word, and **Restore** puts a snapshot's text back, after saving the current text as a snapshot of its own, so nothing is lost; in Write, Undo brings the text back too. Restoring never touches the scene's properties. Snapshots are ordinary notes in a `Snapshots` folder beside the book, so they sync wherever your vault does, and their text adds no backlinks or tags to your vault. Turn the feature off under **Customize → Features** if you don't want it.
 - **Chapter numbers in Write** ([#93](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/93)). When compile numbers your chapters, Write's scene list shows each chapter's number beside it, the same number the compiled heading will carry: chapters you skip (Prologue, Epilogue, Interlude…) have none, and archived chapters don't use one up. Roman numerals stay roman; One, Two, Three shows as 1, 2, 3 to keep the list compact.
 
 ### Fixed

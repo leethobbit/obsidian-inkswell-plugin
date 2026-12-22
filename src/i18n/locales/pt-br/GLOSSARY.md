@@ -96,6 +96,7 @@ Termos recorrentes da tradução do Inkswell. Se mudar um termo, mude em todos o
 |---|---|---|
 | revision log | registro de revisões | |
 | revision decision | decisão de revisão | "Log a decision" = "Registrar uma decisão" |
+| snapshot (scene snapshot) | snapshot | Masculino ("o snapshot"); "Criar snapshot", Restaurar, Comparar. *verify*: "instantâneo" soa a fotografia |
 | applied | aplicada | |
 | to-do marker / marker | marcador de pendência / marcador | |
 | revision audit | auditoria de revisão | |

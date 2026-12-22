@@ -244,6 +244,19 @@ Body: one explanatory paragraph, then a fenced ```json block `{"daily": {…}, "
 
 ---
 
+## H. Scene snapshot note (since 1.32)
+
+A saved copy of a scene's body, written by **Take snapshot** (Write's editor menu, the Scene panel, the command palette) and read by the Scene panel's Snapshots section. One note per snapshot in `Snapshots/` beside the book's index note, named `<Scene> YYYY-MM-DD HHmm` (` 2`, ` 3`… on a clash). **Identity is the frontmatter**: a note anywhere under a `Snapshots/` folder without `snapshotOf` is ignored; folder and file name are cosmetic. Never a scene: Inkswell's scene list is the index note's, so snapshots never compile or count in Write. Source: `src/snapshots/` (format in `snapshot-format.ts`).
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `snapshotOf` | wikilink string | The scene, `"[[Scene]]"` (a path when the name is ambiguous). Obsidian keeps it current on rename; Inkswell also repairs it after a rename that didn't update links. |
+| `snapshotTaken` | string `YYYY-MM-DDTHH:mm` | Local time it was taken; the list sorts on it. |
+| `snapshotLabel` | string, optional | The writer's label. A restore's automatic snapshot is labelled in the UI language at the time ("Before restoring: …"). |
+| `snapshotWords` | number | The body's word count when taken. |
+
+**Body:** the scene body verbatim inside one fenced block with the info string `inkswell-snapshot`, fenced with one more backtick than the longest backtick run in the prose (at least four). One `\n` always precedes the closing fence and isn't part of the body. The fence keeps Obsidian from indexing the prose's links and tags (no backlinks or tag-pane entries from snapshots); a code block processor renders it as prose. Restoring replaces only the scene's body, never its frontmatter.
+
 ## Backward-compatibility allowances
 
 - **`revArc`** accepts both the current wikilinked-list form and a legacy plain-name-keyed object; always re-emitted as the wikilinked list.

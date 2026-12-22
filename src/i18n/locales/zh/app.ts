@@ -38,6 +38,7 @@ export const app: Catalog = {
   "app.command.toggleItalic": "切换斜体（写作编辑器）",
   "app.command.toggleStrikethrough": "切换删除线（写作编辑器）",
   "app.command.splitScene": "在光标处拆分场景（写作编辑器）",
+  "app.command.takeSnapshot": "为当前场景创建快照",
   "app.command.toggleStream": "切换场景连读（写作）",
   "app.command.jumpToChapter": "跳转到章节…（场景连读）",
   "app.command.nextChapter": "下一章（场景连读）",

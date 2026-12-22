@@ -159,6 +159,9 @@ export const settings: Catalog = {
   "feature.stream.label": "Flujo de escenas",
   "feature.stream.desc":
     "La vista Flujo de Escribir: lee y edita las escenas de un libro como una sola página continua. No se muestra en teléfonos.",
+  "feature.snapshots.label": "Instantáneas de escenas",
+  "feature.snapshots.desc":
+    "Guarda el texto de una escena antes de una revisión grande, compáralo con la escena actual y restáuralo.",
   "feature.tracking.label": "Seguimiento",
   "feature.tracking.desc":
     "Metas de palabras, sprints de escritura, el contador de la barra de estado y el panel de Progreso. Las palabras se siguen registrando mientras está oculto, así que al reactivarlo verás todo el historial.",

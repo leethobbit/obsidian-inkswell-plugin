@@ -159,6 +159,8 @@ export const settings: Catalog = {
   "feature.stream.label": "场景连读",
   "feature.stream.desc":
     "写作的连读视图：把一本书的所有场景当作一整页连续阅读和编辑。手机上不显示。",
+  "feature.snapshots.label": "场景快照",
+  "feature.snapshots.desc": "在大幅修改前保存场景的文本，与场景现在的文本对比，并可恢复它。",
   "feature.tracking.label": "追踪",
   "feature.tracking.desc":
     "字数目标、写作冲刺、状态栏计数器和追踪仪表盘。隐藏期间仍会记录字数，重新开启后可看到完整记录。",
