@@ -2254,6 +2254,10 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   outline: none;
 }
 .inkswell-write__cm .cm-scroller {
+  /* CodeMirror lays the gutters beside the text. Some plugins (Banners 1.3.3)
+     ship a global `.cm-scroller { flex-direction: column }`, which stacks the
+     full-height milestone gutter ABOVE the text and pushes it off screen. */
+  flex-direction: row;
   font-family: var(--font-text);
   font-size: var(--font-text-size);
   line-height: var(--line-height-normal);
