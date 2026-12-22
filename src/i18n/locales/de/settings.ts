@@ -159,6 +159,9 @@ export const settings: Catalog = {
   "feature.stream.label": "Szenenfluss",
   "feature.stream.desc":
     "Die Fluss-Ansicht von Schreiben: Lies und bearbeite die Szenen eines Buchs als eine durchgehende Seite. Nicht auf Smartphones.",
+  "feature.snapshots.label": "Szenen-Schnappschüsse",
+  "feature.snapshots.desc":
+    "Speichere den Text einer Szene vor einer großen Überarbeitung, vergleiche ihn mit der aktuellen Szene und stelle ihn wieder her.",
   "feature.tracking.label": "Tracking",
   "feature.tracking.desc":
     "Wortziele, Schreibsprints, der Zähler in der Statusleiste und das Fortschritt-Dashboard. Wörter werden auch im ausgeblendeten Zustand erfasst, sodass beim Wiedereinschalten der vollständige Verlauf erscheint.",

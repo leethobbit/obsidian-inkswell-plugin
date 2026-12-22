@@ -88,6 +88,7 @@ Machine-drafted catalog. These are the terms used throughout `locales/ja/`. If y
 | template note | テンプレートノート | |
 | starter content | 初期内容 | |
 | revision decision | 推敲の決定 | "Log a decision" → 決定を記録 |
+| snapshot (scene snapshot) | スナップショット | Take → スナップショットを作成; Restore → 復元; Compare → 比較 |
 | applied (decision) | 反映済み | |
 | marker / to-do marker | マーカー / ToDo マーカー | Marker keywords ([TODO: …] etc.) stay ASCII |
 | checkpoint (audit) | チェック項目 | |

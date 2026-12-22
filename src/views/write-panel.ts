@@ -122,6 +122,9 @@ import { WriteMode, loadWriteMode, saveWriteMode } from "./stream/write-mode";
 import { SceneInspector } from "../scenes/scene-inspector";
 import { EditorPlaces } from "./editor-place";
 import { NavItem, NavScene, navItems, navSignature } from "./write-nav";
+import { compileNumbering } from "../compile/config";
+import { LiveSceneEditor, takeSnapshot } from "../snapshots/snapshot-actions";
+import { toLf } from "../lib/line-endings";
 import { RightPanel } from "./right-panel";
 import { CodexSidePanel, PlanSidePanel } from "./side-panels";
 import {
@@ -293,6 +296,25 @@ export class WritePanel implements HoverParent {
   /** Set around a Split-scene edit: the removed text moved to another scene,
    *  so it must re-baseline the tracker instead of counting as deleted words. */
   private movedEdit = false;
+
+  /**
+   * Scene snapshots read and restore the open scene through the editor: the
+   * text the writer sees (saved or not), and a restore that is one undoable
+   * edit the session saves. A restore relocates prose rather than writing it,
+   * so it moves the tracker's baseline (the Split rule, `movedEdit`).
+   */
+  readonly liveEditor: LiveSceneEditor = {
+    text: (path) => (this.editor && this.currentFile?.path === path ? this.editor.state.doc.toString() : null),
+    replace: (path, body) => {
+      const view = this.editor;
+      if (!view || this.currentFile?.path !== path) return false;
+      this.movedEdit = true;
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: toLf(body) }, userEvent: "input.restore" });
+      this.movedEdit = false;
+      void this.session?.save();
+      return true;
+    },
+  };
   /** A token to scroll-to + flash once the editor finishes loading (Todos / Search). */
   private pendingHighlight: SceneHighlight | null = null;
 
@@ -325,7 +347,7 @@ export class WritePanel implements HoverParent {
     this.store = store;
     this.sprints = sprints;
     this.writeMode = loadWriteMode(app.vault.getName());
-    this.inspector = new SceneInspector(this.app, this.plugin, store);
+    this.inspector = new SceneInspector(this.app, this.plugin, store, () => this.liveEditor);
     const revision = new RevisionSidebar(
       this.app,
       store,
@@ -609,6 +631,14 @@ export class WritePanel implements HoverParent {
         .setDisabled(!hasSelection)
         .onClick(() => void this.splitScene("selection"))
     );
+    if (featureEnabled(this.plugin.settings.disabledFeatures, "snapshots")) {
+      menu.addItem((item) =>
+        item
+          .setTitle(t("snapshot.menu.take"))
+          .setIcon("camera")
+          .onClick(() => void this.snapshotScene())
+      );
+    }
 
     menu.addSeparator();
     menu.addItem((item) =>
@@ -738,6 +768,20 @@ export class WritePanel implements HoverParent {
    * the text we copied — a failure never loses prose. The removal is an
    * ordinary editor change (undo restores it here; the new scene stays).
    */
+  /** The open scene, for the snapshot command (null when Write has none). */
+  sceneFile(): TFile | null {
+    return this.currentFile;
+  }
+
+  /** Take a snapshot of the open scene (editor menu, command). */
+  async snapshotScene(): Promise<void> {
+    const file = this.currentFile;
+    if (!file) return;
+    const created = await takeSnapshot({ app: this.app, store: this.store, live: this.liveEditor }, file);
+    // The Scene panel lists snapshots: show the new one there.
+    if (created) this.renderRightColumn();
+  }
+
   async splitScene(mode: "cursor" | "selection"): Promise<void> {
     const view = this.editor;
     const file = this.currentFile;
@@ -1590,7 +1634,7 @@ export class WritePanel implements HoverParent {
         chapter: meta?.chapter,
       };
     });
-    const items = navItems(scenes, project.inkswell?.chapters, this.navCollapsed);
+    const items = navItems(scenes, project.inkswell?.chapters, this.navCollapsed, compileNumbering(project));
     // Stream: a chapter header jumps to its first scene on the page, so the
     // page's scenes are part of what the list shows.
     const page = this.stream ? this.streamShown.map((r) => r.path).join("\n") : "";
@@ -1609,7 +1653,7 @@ export class WritePanel implements HoverParent {
         this.navGroupHead(nav, item, paths);
       } else {
         const scene = project.scenes[item.scene];
-        this.navSceneRow(nav, project, scene, files[item.scene], scenes[item.scene].status, item.chapterLabel);
+        this.navSceneRow(nav, project, scene, files[item.scene], scenes[item.scene].status, item);
       }
     }
 
@@ -1671,6 +1715,7 @@ export class WritePanel implements HoverParent {
     const head = nav.createDiv({ cls: "inkswell-write__navhead" });
     const chev = head.createSpan({ cls: "inkswell-write__navchev" });
     setIcon(chev, collapsed ? "chevron-right" : "chevron-down");
+    if (item.number) head.createSpan({ cls: "inkswell-write__navnum", text: item.number });
     head.createSpan({ cls: "inkswell-write__navheadname", text: chapter });
     // Hint that the open scene is hidden inside this collapsed group.
     const sel = this.selectedScene;
@@ -1705,8 +1750,8 @@ export class WritePanel implements HoverParent {
     scene: Project["scenes"][number],
     file: TFile | null,
     status: SceneStatus | undefined,
-    /** Set when this row stands in for a whole one-scene chapter. */
-    chapterLabel?: string
+    /** The row's item: says whether it stands in for a one-scene chapter. */
+    item: Extract<NavItem, { kind: "scene" }>
   ): void {
     const row = nav.createDiv({ cls: "inkswell-write__scene" });
     if (scene.path === this.selectedScene) row.addClass("is-active");
@@ -1716,10 +1761,9 @@ export class WritePanel implements HoverParent {
       this.navRowByPath.set(scene.path, row);
     }
     if (this.stream && scene.path === this.streamInView) row.addClass("is-inview");
-    if (chapterLabel) {
-      row.addClass("is-chapter-row");
-      row.createSpan({ cls: "inkswell-write__scenechapter", text: chapterLabel });
-    }
+    if (item.chapterRow) row.addClass("is-chapter-row");
+    if (item.number) row.createSpan({ cls: "inkswell-write__navnum", text: item.number });
+    if (item.chapterLabel) row.createSpan({ cls: "inkswell-write__scenechapter", text: item.chapterLabel });
     row.createSpan({ cls: "inkswell-scene__title", text: scene.title });
     if (file) {
       if (status) {

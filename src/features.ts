@@ -28,7 +28,8 @@ export type FeatureId =
   | "release"
   | "prompts"
   | "tracking"
-  | "stream";
+  | "stream"
+  | "snapshots";
 
 /** Grouping id for the Customize → Features section (an id, not display text). */
 export type FeatureGroup = "Planning" | "Revision" | "Publishing" | "Writing";
@@ -69,6 +70,7 @@ export const OPTIONAL_FEATURES: FeatureDef[] = [
   { id: "release", labelKey: "feature.release.label", group: "Publishing", descKey: "feature.release.desc" },
   { id: "prompts", labelKey: "feature.prompts.label", group: "Writing", descKey: "feature.prompts.desc" },
   { id: "stream", labelKey: "feature.stream.label", group: "Writing", descKey: "feature.stream.desc" },
+  { id: "snapshots", labelKey: "feature.snapshots.label", group: "Writing", descKey: "feature.snapshots.desc" },
   { id: "tracking", labelKey: "feature.tracking.label", group: "Writing", descKey: "feature.tracking.desc" },
 ];
 

@@ -298,6 +298,13 @@ class FakeMetadataCache extends Emitter {
         .find((f) => f.name.toLowerCase() === key || f.basename.toLowerCase() === key) ?? null
     );
   }
+
+  /** The shortest link text: the basename when it's unique, else the path (no `.md`). */
+  fileToLinktext(file: TFile, _sourcePath: string, omitMdExtension = true): string {
+    const same = this.vault.getFiles().filter((f) => f.basename.toLowerCase() === file.basename.toLowerCase());
+    const text = same.length === 1 ? file.basename : file.path.replace(/\.md$/, "");
+    return omitMdExtension || file.extension !== "md" ? text : `${text}.md`;
+  }
 }
 
 class FakeFileManager {

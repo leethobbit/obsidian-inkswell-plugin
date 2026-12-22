@@ -159,6 +159,8 @@ export const settings: Catalog = {
   "feature.stream.label": "シーンストリーム",
   "feature.stream.desc":
     "執筆画面のストリーム表示です。本のシーンを 1 枚の続いたページとして読み書きできます。スマートフォンでは表示されません。",
+  "feature.snapshots.label": "シーンのスナップショット",
+  "feature.snapshots.desc": "大きく推敲する前にシーンの本文を保存し、現在のシーンと比較したり、元に戻したりできます。",
   "feature.tracking.label": "記録",
   "feature.tracking.desc":
     "目標語数、執筆スプリント、ステータスバーのカウンター、記録ダッシュボードです。非表示の間も語数は記録されるので、オンに戻すと全履歴が表示されます。",

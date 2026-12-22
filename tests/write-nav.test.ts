@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { NavScene, navItems, navSignature } from "../src/views/write-nav";
 import type { StructureGroup } from "../src/outliner/structure";
+import { readNumbering } from "../src/compile/chapter-numbers";
 
 const sc = (title: string, chapter?: string, extra: Partial<NavScene> = {}): NavScene => ({
   path: `${title}.md`,
@@ -70,6 +71,80 @@ describe("navItems", () => {
     const items = navItems([sc("A"), sc("B", "One"), sc("C", "One")], undefined, new Set());
     expect(items[1]).toEqual({ kind: "head", key: "B", title: "One", collapsed: false, members: [1, 2] });
   });
+
+  it("shows a one-scene chapter's name once when it matches the scene title (#93)", () => {
+    expect(show([sc("The Storm", "the storm "), sc("B", "Two")])).toEqual(["s:The Storm", "s:B[Two]"]);
+    const [row] = navItems([sc("The Storm", "The Storm")], undefined, new Set());
+    expect(row).toEqual({ kind: "scene", scene: 0, chapterRow: true });
+  });
+});
+
+describe("navItems chapter numbers (#93)", () => {
+  /** "3:Title" for a numbered chapter (header or one-scene row), "-:Title" for an unnumbered one; plain scenes dropped. */
+  const numbers = (scenes: NavScene[], options: Record<string, unknown>, chapters?: StructureGroup[]) =>
+    navItems(scenes, chapters, new Set(), readNumbering(options)).flatMap((it) => {
+      if (it.kind === "head") return [`${it.number ?? "-"}:${it.title}`];
+      if (it.chapterRow) return [`${it.number ?? "-"}:${scenes[it.scene].chapter}`];
+      return [];
+    });
+
+  it("adds no numbers when compile doesn't number chapters", () => {
+    const items = navItems([sc("A", "One"), sc("B", "Two"), sc("C", "Two")], undefined, new Set(), null);
+    expect(items.some((it) => "number" in it)).toBe(false);
+  });
+
+  it("numbers chapters by position, skipping the unnumbered names without using a number up", () => {
+    const scenes = [
+      sc("P", "Prologue"),
+      sc("A", "The Storm"),
+      sc("B", "The Storm"),
+      sc("I", "Interlude: Rain"),
+      sc("C", "After"),
+      sc("E", "Epilogue"),
+    ];
+    expect(numbers(scenes, { number: "digits" })).toEqual([
+      "-:Prologue",
+      "1:The Storm",
+      "-:Interlude: Rain",
+      "2:After",
+      "-:Epilogue",
+    ]);
+  });
+
+  it("uses roman numerals for roman, digits for words", () => {
+    const scenes = [sc("A", "One"), sc("B", "Two"), sc("C", "Three"), sc("D", "Four")];
+    expect(numbers(scenes, { number: "roman" })).toEqual(["I:One", "II:Two", "III:Three", "IV:Four"]);
+    expect(numbers(scenes, { number: "words" })).toEqual(["1:One", "2:Two", "3:Three", "4:Four"]);
+  });
+
+  it("honours a custom skip list, and [] numbers every chapter", () => {
+    const scenes = [sc("P", "Prologue"), sc("A", "Fixtures"), sc("B", "Two")];
+    expect(numbers(scenes, { number: "digits", unnumbered: ["Fixtures"] })).toEqual(["1:Prologue", "-:Fixtures", "2:Two"]);
+    expect(numbers(scenes, { number: "digits", unnumbered: [] })).toEqual(["1:Prologue", "2:Fixtures", "3:Two"]);
+  });
+
+  it("gives no number to a chapter that won't compile (all archived), like the compile does", () => {
+    const scenes = [sc("A", "One"), sc("B", "Gone", { inactive: true }), sc("C", "Three")];
+    expect(numbers(scenes, { number: "digits" })).toEqual(["1:One", "-:Gone", "2:Three"]);
+    // One live scene is enough to keep the chapter's number.
+    const partly = [sc("A", "One"), sc("B", "Two", { inactive: true }), sc("C", "Two"), sc("D", "Three")];
+    expect(numbers(partly, { number: "digits" })).toEqual(["1:One", "2:Two", "3:Three"]);
+  });
+
+  it("numbers two same-named chapters split by an anchor separately (#58)", () => {
+    const scenes = [sc("A", "Alice"), sc("B", "Alice"), sc("C", "Alice"), sc("D", "Alice")];
+    const chapters: StructureGroup[] = [
+      { id: "c1", title: "Alice", firstScene: "A" },
+      { id: "c2", title: "Alice", firstScene: "C" },
+    ];
+    expect(numbers(scenes, { number: "digits" }, chapters)).toEqual(["1:Alice", "2:Alice"]);
+  });
+
+  it("keeps the number on a folded chapter's header", () => {
+    const scenes = [sc("A", "One"), sc("B", "One")];
+    const [head] = navItems(scenes, undefined, new Set(["A"]), readNumbering({ number: "digits" }));
+    expect(head).toMatchObject({ kind: "head", collapsed: true, number: "1" });
+  });
 });
 
 describe("navSignature", () => {
@@ -90,6 +165,12 @@ describe("navSignature", () => {
     expect(edit(2, { chapter: "One" })).not.toBe(before);
     expect(edit(2, { hasFile: false })).not.toBe(before);
     expect(sig([base[1], base[0], base[2]])).not.toBe(before);
+  });
+
+  it("changes when compile starts numbering chapters", () => {
+    expect(navSignature(base, navItems(base, undefined, new Set(), readNumbering({ number: "digits" })))).not.toBe(
+      sig(base)
+    );
   });
 
   it("changes when a chapter folds or the panel state changes", () => {

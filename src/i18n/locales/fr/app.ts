@@ -38,6 +38,7 @@ export const app: Catalog = {
   "app.command.toggleItalic": "Activer/désactiver l’italique (éditeur Écrire)",
   "app.command.toggleStrikethrough": "Activer/désactiver le barré (éditeur Écrire)",
   "app.command.splitScene": "Scinder la scène au curseur (éditeur Écrire)",
+  "app.command.takeSnapshot": "Prendre un instantané de la scène actuelle",
   "app.command.toggleStream": "Activer/désactiver le fil des scènes (Écrire)",
   "app.command.jumpToChapter": "Aller au chapitre… (fil des scènes)",
   "app.command.nextChapter": "Chapitre suivant (fil des scènes)",

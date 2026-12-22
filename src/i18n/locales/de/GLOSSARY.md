@@ -72,6 +72,7 @@ Machine-drafted catalog. Keep these terms consistent across all files in this fo
 | deadline & pace | Termin & Tempo |
 | marker / to-do marker | Markierung / To-do-Markierung |
 | revision log / revision decision | Überarbeitungsprotokoll / Überarbeitungsentscheidung |
+| snapshot (scene snapshot) | Schnappschuss / Szenen-Schnappschüsse (as in Scrivener's German UI; Restore = Wiederherstellen) |
 | log a decision | Entscheidung festhalten |
 | revision audit / checkpoint | Überarbeitungsprüfung / Prüfpunkt |
 | prose (audit tier) | Text |

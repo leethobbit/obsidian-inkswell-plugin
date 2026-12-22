@@ -37,6 +37,7 @@ export const app = {
   "app.command.toggleItalic": "Toggle italic (Write editor)",
   "app.command.toggleStrikethrough": "Toggle strikethrough (Write editor)",
   "app.command.splitScene": "Split scene at cursor (Write editor)",
+  "app.command.takeSnapshot": "Take a snapshot of the current scene",
   "app.command.toggleStream": "Toggle scene stream (Write)",
   "app.command.jumpToChapter": "Jump to chapter… (scene stream)",
   "app.command.nextChapter": "Next chapter (scene stream)",

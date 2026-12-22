@@ -38,6 +38,7 @@ export const app: Catalog = {
   "app.command.toggleItalic": "Alternar cursiva (editor de Escribir)",
   "app.command.toggleStrikethrough": "Alternar tachado (editor de Escribir)",
   "app.command.splitScene": "Dividir la escena en el cursor (editor de Escribir)",
+  "app.command.takeSnapshot": "Tomar una instantánea de la escena actual",
   "app.command.toggleStream": "Alternar flujo de escenas (Escribir)",
   "app.command.jumpToChapter": "Ir al capítulo… (flujo de escenas)",
   "app.command.nextChapter": "Capítulo siguiente (flujo de escenas)",

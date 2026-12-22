@@ -38,6 +38,7 @@ export const app: Catalog = {
   "app.command.toggleItalic": "Kursiv ein/aus (Schreibeditor)",
   "app.command.toggleStrikethrough": "Durchgestrichen ein/aus (Schreibeditor)",
   "app.command.splitScene": "Szene am Cursor teilen (Schreibeditor)",
+  "app.command.takeSnapshot": "Schnappschuss der aktuellen Szene erstellen",
   "app.command.toggleStream": "Szenenfluss ein/aus (Schreiben)",
   "app.command.jumpToChapter": "Zu Kapitel springen … (Szenenfluss)",
   "app.command.nextChapter": "Nächstes Kapitel (Szenenfluss)",

@@ -53,6 +53,7 @@ Neutral Spanish for Spain and Latin America. Machine-drafted; reviewers, keep th
 | draft (noun) / drafting | borrador / redacción | |
 | revision log | registro de revisiones | |
 | revision decision | decisión de revisión | |
+| snapshot (scene snapshot) | instantánea / instantáneas de escenas | Fem. *Tomar instantánea*, *Restaurar*, *Comparar*; as in Scrivener's Spanish UI |
 | to-do marker | marcador de tarea | The keywords themselves (`[TODO: …]`) stay unchanged |
 | story bible | biblia de la historia | |
 | logline | logline | Loanword, as in Spanish screenwriting |

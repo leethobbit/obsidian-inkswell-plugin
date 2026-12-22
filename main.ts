@@ -9,7 +9,16 @@
  * (compile, goals, revisions) lives in the project index's `inkswell` frontmatter.
  */
 
-import { MarkdownView, Notice, Plugin, TFile, WorkspaceLeaf, normalizePath } from "obsidian";
+import {
+  MarkdownRenderChild,
+  MarkdownRenderer,
+  MarkdownView,
+  Notice,
+  Plugin,
+  TFile,
+  WorkspaceLeaf,
+  normalizePath,
+} from "obsidian";
 import { runCompile } from "./src/compile/engine";
 import { initLocale } from "./src/i18n/detect";
 import { t, tp } from "./src/i18n";
@@ -53,6 +62,10 @@ import { promptNewScene } from "./src/outliner/create-scene";
 import { sortProjectByChapter } from "./src/outliner/sort-actions";
 import { RevisionModal } from "./src/revisions/revision-modal";
 import { FeatureId, featureEnabled } from "./src/features";
+import { SNAPSHOT_LANG, linkPathOfSnapshot, readSnapshotMeta } from "./src/snapshots/snapshot-format";
+import { repairSnapshotLinks } from "./src/snapshots/snapshot-io";
+import { takeSnapshot } from "./src/snapshots/snapshot-actions";
+import { snapshotDate } from "./src/snapshots/snapshot-modals";
 import { getCodexEntities } from "./src/codex/codex-store";
 import { addNoteToCodex, canAdoptNote } from "./src/codex/adopt-io";
 import {
@@ -285,6 +298,8 @@ export default class InkswellPlugin extends Plugin {
         );
       })
     );
+
+    this.registerSnapshots();
 
     this.registerView(
       VIEW_TYPE_INKSWELL,
@@ -1239,6 +1254,66 @@ export default class InkswellPlugin extends Plugin {
         if (leaf.view instanceof CompanionView) leaf.view.requestRender();
       }
     }
+  }
+
+  /**
+   * Scene snapshots (docs/plans/2026-12-scene-snapshots.md): a snapshot note
+   * reads as prose with a short note on top; renamed scenes keep their
+   * snapshots; and the "take a snapshot" command.
+   */
+  private registerSnapshots(): void {
+    this.registerMarkdownCodeBlockProcessor(SNAPSHOT_LANG, async (source, el, ctx) => {
+      const meta = readSnapshotMeta(ctx.frontmatter as Record<string, unknown> | undefined);
+      if (meta) {
+        el.createDiv({
+          cls: "inkswell-snapshot-block__note",
+          text: t("snapshot.block.note", { scene: linkPathOfSnapshot(meta.of), date: snapshotDate(meta) }),
+        });
+      }
+      const prose = el.createDiv({ cls: "inkswell-snapshot-block__prose" });
+      const child = new MarkdownRenderChild(prose);
+      ctx.addChild(child);
+      await MarkdownRenderer.render(this.app, source, prose, ctx.sourcePath, child);
+    });
+
+    // A folder rename renames every note in it: collect, then repair once.
+    let pending: { file: TFile; oldPath: string }[] = [];
+    let timer: number | null = null;
+    this.register(() => {
+      if (timer !== null) window.clearTimeout(timer);
+    });
+    this.registerEvent(
+      this.app.vault.on("rename", (file, oldPath) => {
+        if (!(file instanceof TFile) || file.extension !== "md") return;
+        pending.push({ file, oldPath });
+        if (timer !== null) window.clearTimeout(timer);
+        // After Obsidian's own link update has had its turn.
+        timer = window.setTimeout(() => {
+          timer = null;
+          const batch = pending;
+          pending = [];
+          void repairSnapshotLinks(this.app, batch);
+        }, 2000);
+      })
+    );
+
+    this.addCommand({
+      id: "take-scene-snapshot",
+      name: t("app.command.takeSnapshot"),
+      checkCallback: (checking) => {
+        if (!featureEnabled(this.settings.disabledFeatures, "snapshots")) return false;
+        // A scene open in a normal tab, else the scene open in Write.
+        const active = this.app.workspace.getActiveViewOfType(MarkdownView)?.file ?? null;
+        if (active && this.store.findSceneByPath(active.path)) {
+          if (!checking) void takeSnapshot({ app: this.app, store: this.store }, active);
+          return true;
+        }
+        const view = this.inkswellView();
+        if (!view?.writeScene()) return false;
+        if (!checking) view.snapshotScene();
+        return true;
+      },
+    });
   }
 
   /**

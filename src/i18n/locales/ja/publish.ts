@@ -35,6 +35,7 @@ export const publish: Catalog = {
   "compile.step.trim-blank-lines": "余分な空行と行末の空白をまとめる",
   "compile.number.toggle": "章に番号を付ける",
   "compile.number.intro": "番号は章の並び順に従うので、章を移動しても正しいままです。",
+  "compile.number.writeHint": "「執筆」でも章の横に同じ番号が表示されます。",
   "compile.number.style": "番号",
   "compile.number.style.digits": "1, 2, 3",
   "compile.number.style.words": "One, Two, Three（英語）",

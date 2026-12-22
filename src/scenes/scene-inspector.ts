@@ -16,6 +16,8 @@ import { renderSceneAuditFields, renderSceneMetaFields } from "./scene-meta-form
 import { inspectorFields, sceneStatuses } from "./scene-meta";
 import { sceneFieldExtras } from "./scene-template-io";
 import { sceneCheckpoints } from "../revisions/audit";
+import type { LiveSceneEditor } from "../snapshots/snapshot-actions";
+import { renderSnapshotSection } from "../snapshots/snapshot-section";
 import type InkswellPlugin from "../../main";
 
 export class SceneInspector implements RightPanel {
@@ -28,10 +30,14 @@ export class SceneInspector implements RightPanel {
   private plugin: InkswellPlugin;
   private store: ProjectStore;
 
-  constructor(app: App, plugin: InkswellPlugin, store: ProjectStore) {
+  /** The Write editor, when there is one: snapshots read and restore through it. */
+  private live: () => LiveSceneEditor | null;
+
+  constructor(app: App, plugin: InkswellPlugin, store: ProjectStore, live: () => LiveSceneEditor | null = () => null) {
     this.app = app;
     this.plugin = plugin;
     this.store = store;
+    this.live = live;
   }
 
   render(container: HTMLElement, file: TFile | null): void {
@@ -94,6 +100,11 @@ export class SceneInspector implements RightPanel {
         markWrite,
         sceneCheckpoints(this.plugin.settings.listOverrides["audit.scene"])
       );
+    }
+
+    // Snapshots: save the text before a big revision, compare, restore.
+    if (featureEnabled(disabled, "snapshots")) {
+      renderSnapshotSection(container, { app: this.app, store: this.store, live: this.live() }, file);
     }
   }
 }

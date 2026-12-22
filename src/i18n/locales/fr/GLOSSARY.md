@@ -65,6 +65,7 @@ Brouillon traduit par machine, à relire. Les termes ci-dessous sont utilisés p
 | writing prompt | amorce d'écriture | |
 | to-do marker | marqueur de tâche | |
 | revision decision / log a decision | décision de révision / consigner une décision | |
+| snapshot (scene snapshot) | instantané (m.) / instantanés de scène | « Prendre un instantané », Restaurer, Comparer ; comme dans Scrivener |
 | checkpoint | point de contrôle | |
 | prose (niveau de l'audit) | style | « Niveau du style » |
 | lift-out test | test du retrait | |

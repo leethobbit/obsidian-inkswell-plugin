@@ -159,6 +159,9 @@ export const settings: Catalog = {
   "feature.stream.label": "Fil des scènes",
   "feature.stream.desc":
     "La vue Fil d’Écrire : lisez et modifiez les scènes d’un livre comme une seule page continue. Non affichée sur téléphone.",
+  "feature.snapshots.label": "Instantanés de scène",
+  "feature.snapshots.desc":
+    "Enregistrez le texte d’une scène avant une grosse révision, comparez-le avec la scène actuelle et restaurez-le.",
   "feature.tracking.label": "Suivi",
   "feature.tracking.desc":
     "Objectifs de mots, sprints d’écriture, compteur de la barre d’état et tableau de bord Suivi. Les mots restent enregistrés pendant que c’est masqué : en réactivant, vous retrouvez tout l’historique.",

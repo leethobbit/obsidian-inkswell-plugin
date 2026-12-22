@@ -38,6 +38,7 @@ export const app: Catalog = {
   "app.command.toggleItalic": "斜体の切り替え（執筆エディター）",
   "app.command.toggleStrikethrough": "取り消し線の切り替え（執筆エディター）",
   "app.command.splitScene": "カーソル位置でシーンを分割（執筆エディター）",
+  "app.command.takeSnapshot": "現在のシーンのスナップショットを作成",
   "app.command.toggleStream": "シーンストリームの切り替え（執筆）",
   "app.command.jumpToChapter": "章へ移動…（シーンストリーム）",
   "app.command.nextChapter": "次の章（シーンストリーム）",

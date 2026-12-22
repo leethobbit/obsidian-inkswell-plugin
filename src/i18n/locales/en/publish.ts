@@ -35,6 +35,7 @@ export const publish = {
   // in formatHint are shown literally: they're what the writer types.
   "compile.number.toggle": "Number the chapters",
   "compile.number.intro": "Numbers follow the chapter order, so they stay right when you move chapters.",
+  "compile.number.writeHint": "Write shows the same numbers beside your chapters.",
   "compile.number.style": "Numbers",
   "compile.number.style.digits": "1, 2, 3",
   "compile.number.style.words": "One, Two, Three (English)",

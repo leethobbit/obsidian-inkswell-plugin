@@ -214,7 +214,7 @@ export class InkswellView extends ItemView {
     });
     this.help = new HelpPanel(this.app, plugin);
     this.customize = new CustomizePanel(this.app, plugin);
-    this.inspector = new SceneInspector(this.app, plugin, store);
+    this.inspector = new SceneInspector(this.app, plugin, store, () => this.write.liveEditor);
 
     // Re-render the active destination whenever projects, the log, or the active
     // project change. The store also reports WHICH paths changed, so a notify
@@ -710,6 +710,15 @@ export class InkswellView extends ItemView {
   }
 
   /** Split the scene in the active Write editor (#54). */
+  /** The scene open in Write, if any (the snapshot command). */
+  writeScene(): TFile | null {
+    return this.write.sceneFile();
+  }
+
+  snapshotScene(): void {
+    void this.write.snapshotScene();
+  }
+
   splitScene(mode: "cursor" | "selection"): void {
     void this.write.splitScene(mode);
   }
