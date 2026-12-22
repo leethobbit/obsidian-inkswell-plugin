@@ -35,6 +35,7 @@ export const publish: Catalog = {
   "compile.step.trim-blank-lines": "Reducir el exceso de líneas en blanco y los espacios finales",
   "compile.number.toggle": "Numerar los capítulos",
   "compile.number.intro": "Los números siguen el orden de los capítulos, así que siguen siendo correctos cuando los mueves.",
+  "compile.number.writeHint": "Escribir muestra los mismos números junto a tus capítulos.",
   "compile.number.style": "Números",
   "compile.number.style.digits": "1, 2, 3",
   "compile.number.style.words": "One, Two, Three (inglés)",

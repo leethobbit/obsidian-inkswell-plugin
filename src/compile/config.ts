@@ -6,6 +6,7 @@
  */
 
 import { Project } from "../projects/types";
+import { ChapterNumbering, readNumbering } from "./chapter-numbers";
 import {
   COMPILE_CONFIG_VERSION,
   CompileConfig,
@@ -83,6 +84,16 @@ export function resolveCompileConfig(
   fallbackFormat: OutputFormat = "md"
 ): CompileConfig {
   return resolveCompileValue(project.inkswell?.compile, fallbackFormat);
+}
+
+/**
+ * The chapter numbering a project's compile applies, or null when it doesn't
+ * group scenes into chapters or doesn't number them (#93). Write shows the same
+ * numbers beside its chapters.
+ */
+export function compileNumbering(project: Project): ChapterNumbering | null {
+  const step = resolveCompileConfig(project).sceneSteps.find((s) => s.id === "group-by-chapter");
+  return step ? readNumbering(step.options ?? {}) : null;
 }
 
 /**

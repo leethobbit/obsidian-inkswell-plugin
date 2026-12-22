@@ -10,6 +10,13 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Added
+- **Chapter numbers in Write** ([#93](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/93)). When compile numbers your chapters, Write's scene list shows each chapter's number beside it, the same number the compiled heading will carry: chapters you skip (Prologue, Epilogue, Interlude…) have none, and archived chapters don't use one up. Roman numerals stay roman; One, Two, Three shows as 1, 2, 3 to keep the list compact.
+
+### Fixed
+- **A one-scene chapter named like its scene shows the name once** in Write's scene list, instead of "The Storm · The Storm" ([#93](https://github.com/leethobbit/obsidian-inkswell-plugin/issues/93)).
+- **EPUBs have a title and an author.** EPUB export through pandoc left the book untitled, so e-readers listed it as "UNTITLED" with no author. The EPUB now carries the book's title and your author name (the Word byline, when you've set one). Title or author you already pass in your own pandoc options, or through a metadata file, still win.
+
 ## [1.31.0] - 2026-12-21
 
 Compile can now number your chapters, so moving chapters around while you revise never leaves you renumbering by hand. You can also give every scene of a book a word target in one go, and the six draft languages have caught up with everything added since they first shipped.

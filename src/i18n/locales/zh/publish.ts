@@ -35,6 +35,7 @@ export const publish: Catalog = {
   "compile.step.trim-blank-lines": "合并多余空行并去除行尾空白",
   "compile.number.toggle": "为章节编号",
   "compile.number.intro": "编号按章节顺序生成，移动章节后也始终正确。",
+  "compile.number.writeHint": "“写作”中的章节旁也会显示相同的编号。",
   "compile.number.style": "编号",
   "compile.number.style.digits": "1, 2, 3",
   "compile.number.style.words": "One, Two, Three（英文）",

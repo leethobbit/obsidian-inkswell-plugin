@@ -7,6 +7,7 @@
  * scene switch.
  */
 
+import { type ChapterNumbering, isUnnumbered, romanNumeral } from "../compile/chapter-numbers";
 import { chapterRuns } from "../outliner/outline";
 import type { StructureGroup } from "../outliner/structure";
 import type { SceneStatus } from "../scenes/scene-meta";
@@ -28,31 +29,53 @@ export interface NavScene {
 }
 
 export type NavItem =
-  /** A scene row. `chapterLabel` is set when the row stands in for a one-scene chapter. */
-  | { kind: "scene"; scene: number; chapterLabel?: string }
+  /**
+   * A scene row. `chapterRow` is set when the row stands in for a one-scene
+   * chapter; `chapterLabel` then carries the chapter's name, unless it's the
+   * scene's own title (shown once, not twice). `number` is the chapter's
+   * position number when compile numbers chapters.
+   */
+  | { kind: "scene"; scene: number; chapterRow?: true; chapterLabel?: string; number?: string }
   /**
    * A collapsible chapter header. `key` is the run's first scene title (collapse
    * state is per run, so folding one "Alice" doesn't fold every chapter named
    * Alice); `members` are the run's scene indices, listed after the header
    * unless it is collapsed.
    */
-  | { kind: "head"; key: string; title: string; collapsed: boolean; members: number[] };
+  | { kind: "head"; key: string; title: string; collapsed: boolean; members: number[]; number?: string };
 
 /**
  * The navigator's rows: scenes grouped by the outline's chapter runs (#58: two
  * same-named chapters side by side stay two groups). Chapterless scenes stand
  * alone; a one-scene chapter is a single row carrying the chapter name (#40).
+ *
+ * With `numbering` (compile's "Number the chapters" is on), each chapter gets
+ * the number its compiled heading will carry (#93): counted by position, a
+ * chapter on the skip list or with no scene that compiles (all archived or
+ * missing) takes none. Roman stays roman; words show as digits (a row has no
+ * room for "Twenty-Three").
  */
 export function navItems(
   scenes: readonly NavScene[],
   chapters: StructureGroup[] | undefined,
-  collapsed: ReadonlySet<string>
+  collapsed: ReadonlySet<string>,
+  numbering: ChapterNumbering | null = null
 ): NavItem[] {
   const { runs } = chapterRuns(
     scenes.map((s) => ({ title: s.title, chapter: s.hasFile ? s.chapter : undefined })),
     chapters
   );
   const runAt = new Map(runs.map((r) => [r.indices[0], r] as const));
+  const numbers = new Map<number, string>();
+  if (numbering) {
+    let n = 0;
+    for (const run of runs) {
+      const compiles = run.indices.some((i) => scenes[i].hasFile && !scenes[i].inactive);
+      if (!compiles || isUnnumbered(run.title, numbering.unnumbered)) continue;
+      n++;
+      numbers.set(run.indices[0], numbering.style === "roman" ? romanNumeral(n) : String(n));
+    }
+  }
   const items: NavItem[] = [];
   for (let i = 0; i < scenes.length; i++) {
     const run = runAt.get(i);
@@ -62,16 +85,32 @@ export function navItems(
     }
     const members = run.indices;
     i = members[members.length - 1];
+    const number = numbers.get(members[0]);
     if (members.length === 1) {
-      items.push({ kind: "scene", scene: members[0], chapterLabel: run.title });
+      const item: NavItem = { kind: "scene", scene: members[0], chapterRow: true };
+      if (!sameName(run.title, scenes[members[0]].title)) item.chapterLabel = run.title;
+      if (number) item.number = number;
+      items.push(item);
       continue;
     }
     const key = scenes[members[0]].title;
     const isCollapsed = collapsed.has(key);
-    items.push({ kind: "head", key, title: run.title, collapsed: isCollapsed, members: [...members] });
+    items.push({
+      kind: "head",
+      key,
+      title: run.title,
+      collapsed: isCollapsed,
+      members: [...members],
+      ...(number ? { number } : {}),
+    });
     if (!isCollapsed) for (const m of members) items.push({ kind: "scene", scene: m });
   }
   return items;
+}
+
+/** A chapter named like its only scene, ignoring case and outer spaces. */
+function sameName(a: string, b: string): boolean {
+  return a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
 }
 
 /**

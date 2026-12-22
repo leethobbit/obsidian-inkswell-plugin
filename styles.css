@@ -661,6 +661,14 @@ body.inkswell-phone .inkswell-codex__portrait {
 .inkswell-write__scenechapter::after {
   content: " ·";
 }
+/* Write navigator: a chapter's position number, when compile numbers chapters (#93). */
+.inkswell-write__navnum {
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+  min-width: 1.6em;
+}
 /* Rail: a feature-gated destination (Track) hidden by the writer. */
 .inkswell-rail__item.is-hidden {
   display: none;

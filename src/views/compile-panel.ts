@@ -525,6 +525,7 @@ export class CompilePanel {
     if (!numbering) return;
 
     box.createDiv({ cls: "inkswell-stats__muted", text: t("compile.number.intro") });
+    box.createDiv({ cls: "inkswell-stats__muted", text: t("compile.number.writeHint") });
 
     const styleRow = box.createDiv({ cls: "inkswell-publish__docx-row" });
     styleRow.createSpan({ text: t("compile.number.style") });

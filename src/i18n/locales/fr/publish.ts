@@ -35,6 +35,7 @@ export const publish: Catalog = {
   "compile.step.trim-blank-lines": "Supprimer les lignes vides superflues et les espaces en fin de ligne",
   "compile.number.toggle": "Numéroter les chapitres",
   "compile.number.intro": "Les numéros suivent l’ordre des chapitres : ils restent justes quand vous déplacez un chapitre.",
+  "compile.number.writeHint": "Écrire affiche les mêmes numéros à côté de vos chapitres.",
   "compile.number.style": "Numéros",
   "compile.number.style.digits": "1, 2, 3",
   "compile.number.style.words": "One, Two, Three (anglais)",

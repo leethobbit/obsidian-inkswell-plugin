@@ -35,6 +35,7 @@ export const publish: Catalog = {
   "compile.step.trim-blank-lines": "Überzählige Leerzeilen und Leerzeichen am Zeilenende entfernen",
   "compile.number.toggle": "Kapitel nummerieren",
   "compile.number.intro": "Die Nummern folgen der Kapitelreihenfolge und stimmen also auch, wenn du Kapitel verschiebst.",
+  "compile.number.writeHint": "Schreiben zeigt dieselben Nummern neben deinen Kapiteln.",
   "compile.number.style": "Nummern",
   "compile.number.style.digits": "1, 2, 3",
   "compile.number.style.words": "One, Two, Three (Englisch)",
