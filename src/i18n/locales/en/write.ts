@@ -107,6 +107,8 @@ export const write = {
   "nav.tab.overview": "Overview",
   "nav.tab.beats": "Beats",
   "nav.tab.structure": "Structure",
+  "nav.tab.runway": "Runway",
+  "nav.tab.threads": "Threads",
   "nav.write": "Write",
   "nav.revise": "Revise",
   "nav.tab.audit": "Audit",

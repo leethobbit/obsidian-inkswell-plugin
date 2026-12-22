@@ -33,6 +33,7 @@ import { setChapterChecklistItem, setChecklistItem } from "../revisions/checklis
 import type { StyleEntry } from "../revisions/stylesheet";
 import { type StoryForm, storedForm } from "../serial/form";
 import { SerialPatch, SerialSettings, parseSerial } from "../serial/settings";
+import { Arc, parseArcs, passArcAnchors, renameSceneInArcs } from "../serial/arcs";
 
 /**
  * Write a full draft object to the index note's `longform` frontmatter.
@@ -86,13 +87,30 @@ export async function updateScenes(
     if (!draft || draft.format !== "scenes") return;
     const after = transform(draft.scenes);
     writeDraftToFrontmatter(fm, { ...draft, scenes: after });
-    if (!chapters) return;
     const inkswell = { ...asRecord(fm["inkswell"]) };
-    const cur = Array.isArray(inkswell["chapters"]) ? (inkswell["chapters"] as StructureGroup[]) : undefined;
-    const next = chapters(cur, draft.scenes, after);
-    if (!next) return;
-    if (next.length === 0) delete inkswell["chapters"];
-    else inkswell["chapters"] = next;
+    let changed = false;
+    // An arc that started at a scene leaving the list passes its anchor on to
+    // the scene that followed it, whichever transform removed it.
+    const kept = new Set(after.map((s) => s.title));
+    let arcs: unknown = inkswell["arcs"];
+    for (const gone of draft.scenes.filter((s) => !kept.has(s.title))) {
+      const passed = passArcAnchors(arcs, draft.scenes, gone.title);
+      if (passed) {
+        arcs = passed;
+        changed = true;
+      }
+    }
+    if (changed) inkswell["arcs"] = arcs;
+    if (chapters) {
+      const cur = Array.isArray(inkswell["chapters"]) ? (inkswell["chapters"] as StructureGroup[]) : undefined;
+      const next = chapters(cur, draft.scenes, after);
+      if (next) {
+        if (next.length === 0) delete inkswell["chapters"];
+        else inkswell["chapters"] = next;
+        changed = true;
+      }
+    }
+    if (!changed) return;
     if (Object.keys(inkswell).length === 0) delete fm["inkswell"];
     else fm["inkswell"] = inkswell;
   });
@@ -161,7 +179,10 @@ export async function renameSceneInIndex(
     const chapters = Array.isArray(inkswell["chapters"]) ? (inkswell["chapters"] as StructureGroup[]) : undefined;
     const anchors = renameSceneInChapters(chapters, oldTitle, newTitle);
     if (anchors) inkswell["chapters"] = anchors;
-    if (next || anchors) fm["inkswell"] = inkswell;
+    // So do arcs that start at it.
+    const arcs = renameSceneInArcs(inkswell["arcs"], oldTitle, newTitle);
+    if (arcs) inkswell["arcs"] = arcs;
+    if (next || anchors || arcs) fm["inkswell"] = inkswell;
   });
 }
 
@@ -344,6 +365,29 @@ export async function updateSerial(
       else serial[key] = value;
     }
     return Object.keys(serial).length === 0 ? undefined : serial;
+  });
+}
+
+/**
+ * Transform a draft's arcs (`inkswell.arcs`) against the CURRENT stored list.
+ * The transform gets the parsed arcs; entries this version can't parse are
+ * kept at the end untouched. An emptied list deletes the key. Per draft, like
+ * `chapters` (arcs anchor on this draft's scene titles).
+ */
+export async function updateArcs(
+  app: App,
+  indexFile: TFile,
+  transform: (current: Arc[]) => Arc[]
+): Promise<void> {
+  await updateInkswellKey(app, indexFile, "arcs", (raw) => {
+    const current = parseArcs(raw);
+    const ids = new Set(current.map((a) => a.id));
+    const unparsed = asArray<unknown>(raw).filter((a) => {
+      const id = a && typeof a === "object" ? (a as Record<string, unknown>)["id"] : undefined;
+      return typeof id !== "string" || !ids.has(id);
+    });
+    const next = [...transform(current), ...unparsed];
+    return next.length === 0 ? undefined : next;
   });
 }
 

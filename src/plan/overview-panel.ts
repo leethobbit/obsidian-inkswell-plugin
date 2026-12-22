@@ -9,8 +9,8 @@
  * (inkswell-view renderActive) never rebuilds the body mid-keystroke.
  */
 
-import { App, TFile } from "obsidian";
-import { MessageKey, lowerInSentence, t } from "../i18n";
+import { App, Menu, TFile, setIcon } from "obsidian";
+import { MessageKey, formatNumber, lowerInSentence, t } from "../i18n";
 import { preserveFocus, tagField } from "../lib/focus-preserve";
 import { tryFileOp } from "../lib/notify";
 import { ActiveProject, resolveActive } from "../projects/active-project";
@@ -20,12 +20,17 @@ import { baseDraftFor } from "../projects/stories";
 import { Project, ProjectOverview } from "../projects/types";
 import { openScene } from "../scenes/scene-actions";
 import { renderEmptyStateAction } from "../views/panel-kit";
+import { Arc } from "../serial/arcs";
+import { addArcItems, arcLayoutOf, promptNewArc } from "../serial/arc-actions";
+import { StoryForm, storyForm } from "../serial/form";
+import { readReleaseState } from "../serial/release-data";
 import {
-  PLAN_SECTIONS,
   PlanSection,
   ensurePlanningNote,
   findPlanningNote,
+  planSectionsFor,
   readSection,
+  shownPlanSections,
   writeSection,
 } from "./planning-note";
 import type InkswellPlugin from "../../main";
@@ -58,6 +63,8 @@ const SECTION_LABELS: Record<PlanSection, MessageKey> = {
   "Act I": "plan.overview.section.act1",
   "Act II": "plan.overview.section.act2",
   "Act III": "plan.overview.section.act3",
+  Endgame: "plan.overview.section.endgame",
+  "Arc ideas": "plan.overview.section.arcIdeas",
 };
 
 /**
@@ -67,6 +74,8 @@ const SECTION_LABELS: Record<PlanSection, MessageKey> = {
  */
 const SECTION_PROMPTS: Partial<Record<PlanSection, MessageKey>> = {
   "Plot groundwork": "plan.overview.section.plotGroundwork.placeholder",
+  Endgame: "plan.overview.section.endgame.placeholder",
+  "Arc ideas": "plan.overview.section.arcIdeas.placeholder",
 };
 
 export class OverviewPanel {
@@ -107,9 +116,59 @@ export class OverviewPanel {
     // Overview + planning note are story-level — always read/write the base draft
     // so all drafts of a story share them (matches the Home hero card).
     const project = baseDraftFor(this.store.getProjects(), active);
+    const form = storyForm(this.store.getProjects(), active);
 
     this.renderFields(container, project);
-    this.renderProse(container, project);
+    // A serial's arcs belong to the draft being looked at (per draft, like chapters).
+    if (form === "serial") this.renderArcs(container, active);
+    this.renderProse(container, project, form);
+  }
+
+  /** A serial's arcs, in story order, then the planned ones. */
+  private renderArcs(root: HTMLElement, active: Project): void {
+    const state = readReleaseState(this.app, this.store.getProjects(), active);
+    if (!state) return;
+    const sec = root.createDiv({ cls: "inkswell-overview__arcs" });
+    const head = sec.createDiv({ cls: "inkswell-overview__prosehead" });
+    head.createSpan({ cls: "inkswell-overview__prosetitle", text: t("plan.overview.arcs") });
+    const add = head.createEl("button", { text: t("arc.plan") });
+    add.type = "button";
+    add.setAttribute("aria-label", t("arc.plan.aria"));
+    add.onclick = () => promptNewArc(this.plugin, state.project);
+
+    const layout = arcLayoutOf(state.project, state.units);
+    const rows: { arc: Arc; range: string }[] = [];
+    for (const g of layout.groups) {
+      if (!g.arc) continue;
+      const from = state.units[g.start].number;
+      const to = state.units[g.end - 1].number;
+      rows.push({
+        arc: g.arc,
+        range: from === to ? t("arc.rangeSingle", { from: formatNumber(from) }) : t("arc.range", { from: formatNumber(from), to: formatNumber(to) }),
+      });
+    }
+    for (const arc of [...layout.planned, ...layout.missing]) rows.push({ arc, range: t("arc.state.planned") });
+    if (rows.length === 0) {
+      sec.createDiv({ cls: "inkswell-stats__muted", text: t("plan.overview.arcs.empty") });
+      return;
+    }
+    const list = sec.createDiv({ cls: "inkswell-overview__arclist" });
+    for (const { arc, range } of rows) {
+      const row = list.createDiv({ cls: "inkswell-overview__arc" });
+      const line = row.createDiv({ cls: "inkswell-overview__arcline" });
+      line.createSpan({ cls: "inkswell-overview__arctitle", text: arc.title });
+      line.createSpan({ cls: "inkswell-overview__arcrange", text: range });
+      const btn = line.createEl("button", { cls: "clickable-icon" });
+      btn.type = "button";
+      setIcon(btn, "more-horizontal");
+      btn.setAttribute("aria-label", t("arc.actions"));
+      btn.onclick = (e) => {
+        const menu = new Menu();
+        addArcItems(menu, this.plugin, state.project, arc);
+        menu.showAtMouseEvent(e);
+      };
+      if (arc.summary) row.createDiv({ cls: "inkswell-overview__arcsummary", text: arc.summary });
+    }
   }
 
   /** Short, single-line fields → inkswell.overview frontmatter. */
@@ -137,7 +196,8 @@ export class OverviewPanel {
   }
 
   /** Long-form prose → the project's planning note, one textarea per H2 section. */
-  private renderProse(root: HTMLElement, project: Project): void {
+  private renderProse(root: HTMLElement, project: Project, form: StoryForm): void {
+    const sections = planSectionsFor(form);
     const sec = root.createDiv({ cls: "inkswell-overview__prose" });
     const head = sec.createDiv({ cls: "inkswell-overview__prosehead" });
     head.createSpan({ cls: "inkswell-overview__prosetitle", text: t("plan.overview.planningNote") });
@@ -145,7 +205,7 @@ export class OverviewPanel {
     open.setAttribute("aria-label", t("plan.overview.openPlanningNote.aria"));
     open.onclick = async () => {
       const file = await tryFileOp(async () => {
-        const f = await ensurePlanningNote(this.app, project);
+        const f = await ensurePlanningNote(this.app, project, sections);
         await this.rememberNote(project, f);
         return f;
       }, t("plan.overview.openFailed"));
@@ -153,26 +213,33 @@ export class OverviewPanel {
     };
 
     const editors = new Map<PlanSection, HTMLTextAreaElement>();
-    for (const heading of PLAN_SECTIONS) {
+    const addEditor = (heading: PlanSection) => {
       const block = sec.createDiv({ cls: "inkswell-overview__section" });
       const label = t(SECTION_LABELS[heading]);
       block.createDiv({ cls: "inkswell-overview__label", text: label });
       const ta = block.createEl("textarea", { cls: "inkswell-overview__textarea" });
       tagField(ta, `overview:section:${heading}`);
-      ta.rows = heading === "Synopsis" || heading === "Plot groundwork" ? 5 : 3;
+      ta.rows = heading === "Act I" || heading === "Act II" || heading === "Act III" ? 3 : 5;
       const prompt = SECTION_PROMPTS[heading];
       ta.placeholder = prompt ? t(prompt) : t("plan.overview.section.placeholder", { heading: label });
-      ta.onchange = () => void this.saveSection(project, heading, ta.value);
+      ta.onchange = () => void this.saveSection(project, heading, ta.value, sections);
       editors.set(heading, ta);
-    }
+    };
+    for (const heading of sections) addEditor(heading);
 
-    // Seed textareas from the existing planning note (if any) without blocking render.
-    void this.loadProse(project, editors);
+    // Seed textareas from the existing planning note (if any) without blocking
+    // render. Sections the form doesn't show but that already hold text (a
+    // serial planned with acts before serials had their own sections) get an
+    // editor too, so nothing the writer wrote disappears from view.
+    void this.loadProse(project, editors, (source) => {
+      for (const h of shownPlanSections(form, source)) if (!editors.has(h)) addEditor(h);
+    });
   }
 
   private async loadProse(
     project: Project,
-    editors: Map<PlanSection, HTMLTextAreaElement>
+    editors: Map<PlanSection, HTMLTextAreaElement>,
+    addFound: (source: string) => void
   ): Promise<void> {
     const file = findPlanningNote(this.app, project);
     if (!file) return; // note not created yet — textareas stay empty
@@ -180,6 +247,7 @@ export class OverviewPanel {
     // later saves and the tracker's classifier agree on which note this is.
     await this.rememberNote(project, file);
     const source = await this.app.vault.read(file);
+    addFound(source);
     for (const [heading, ta] of editors) {
       // Don't clobber a field the user is actively editing.
       if (activeDocument.activeElement === ta) continue;
@@ -187,9 +255,14 @@ export class OverviewPanel {
     }
   }
 
-  private async saveSection(project: Project, heading: PlanSection, text: string): Promise<void> {
+  private async saveSection(
+    project: Project,
+    heading: PlanSection,
+    text: string,
+    sections: readonly PlanSection[]
+  ): Promise<void> {
     await tryFileOp(async () => {
-      const file = await ensurePlanningNote(this.app, project);
+      const file = await ensurePlanningNote(this.app, project, sections);
       await this.rememberNote(project, file);
       await writeSection(this.app, file, heading, text);
     }, t("plan.overview.saveFailed"));

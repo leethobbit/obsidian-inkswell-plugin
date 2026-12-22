@@ -4260,6 +4260,279 @@ body.is-mobile .inkswell-scope-modal__row {
   font-weight: var(--font-semibold);
 }
 
+/* Plan → Overview (serials): the arc list. */
+.inkswell-overview__arcs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  border-top: 1px solid var(--background-modifier-border);
+  padding-top: var(--size-4-4);
+}
+.inkswell-overview__arclist {
+  display: flex;
+  flex-direction: column;
+}
+.inkswell-overview__arc {
+  padding: var(--size-4-1) 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.inkswell-overview__arc:first-child {
+  border-top: none;
+}
+.inkswell-overview__arcline {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.inkswell-overview__arctitle {
+  font-weight: var(--font-semibold);
+}
+.inkswell-overview__arcrange {
+  flex: 1;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+.inkswell-overview__arcsummary {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+/* --- Plan → Runway (serials) --- */
+.inkswell-runway {
+  padding: var(--size-4-3);
+}
+.inkswell-runway__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+.inkswell-runway__top,
+.inkswell-runway__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-3);
+}
+.inkswell-runway__arc {
+  display: flex;
+  flex-direction: column;
+}
+.inkswell-runway__archead {
+  padding: var(--size-4-2) 0 var(--size-4-1);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.inkswell-runway__arcline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2) var(--size-4-3);
+}
+.inkswell-runway__arctitle {
+  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-medium);
+}
+.inkswell-runway__arcmeta {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+}
+.inkswell-runway__arcstate {
+  font-size: var(--font-ui-smaller);
+  padding: 0 6px;
+  border-radius: var(--radius-s);
+  background: var(--background-modifier-border);
+  color: var(--text-muted);
+}
+.inkswell-runway__arcstate.is-current {
+  color: var(--text-accent);
+}
+.inkswell-runway__arcmenu {
+  margin-left: auto;
+}
+.inkswell-runway__arcsummary {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin-top: var(--size-4-1);
+}
+.inkswell-runway__warning {
+  color: var(--text-warning, #b45309);
+  font-size: var(--font-ui-smaller);
+}
+.inkswell-runway__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+  padding: var(--size-4-2) 0;
+  border-top: 1px solid var(--background-modifier-border);
+  /* A long serial has hundreds of rows: skip layout for the ones off screen. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 5em;
+}
+.inkswell-runway__archead + .inkswell-runway__row,
+.inkswell-runway__arc > .inkswell-runway__row:first-child {
+  border-top: none;
+}
+.inkswell-runway__row.is-posted {
+  opacity: 0.7;
+}
+.inkswell-runway__main {
+  display: grid;
+  /* Fixed-minimum cells so badges and dates line up from row to row. */
+  grid-template-columns: 4ch minmax(0, 1fr) minmax(2.5em, auto) minmax(10ch, auto) minmax(20ch, auto) auto;
+  align-items: center;
+  gap: var(--size-4-3);
+}
+.inkswell-runway__status {
+  text-align: center;
+}
+.inkswell-runway__date {
+  text-align: right;
+}
+.inkswell-runway__num,
+.inkswell-runway__words {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+/* ⋯ per chapter: hover-revealed on desktop, always on touch (like ideas). */
+.inkswell-runway__main .inkswell-rowmenu {
+  display: inline-flex;
+  min-width: 24px;
+  min-height: 24px;
+  margin-left: 0;
+  opacity: 0;
+}
+.inkswell-runway__row:hover .inkswell-rowmenu,
+.inkswell-runway__row:focus-within .inkswell-rowmenu,
+body.is-mobile .inkswell-runway__main .inkswell-rowmenu {
+  opacity: 1;
+}
+.inkswell-runway__words.is-met {
+  color: var(--text-success, var(--text-accent));
+}
+.inkswell-runway__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inkswell-runway__date {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.inkswell-runway__date.is-gap {
+  color: var(--text-warning, #b45309);
+}
+.inkswell-runway__detail {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-4-3);
+  margin-left: calc(4ch + var(--size-4-3));
+}
+.inkswell-runway__synopses {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-1);
+}
+.inkswell-runway__synopsis {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.inkswell-runway__scene {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  white-space: nowrap;
+}
+.inkswell-runway__input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  field-sizing: content;
+  max-height: 8lh;
+}
+.inkswell-runway__threads {
+  flex: 0 1 auto;
+  max-width: 40%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--size-4-1);
+  min-height: var(--input-height);
+}
+.inkswell-runway__marker {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+  color: var(--text-accent);
+  padding: var(--size-4-1) 0;
+}
+.inkswell-runway__marker::after {
+  content: "";
+  flex: 1;
+  border-top: 2px solid var(--text-accent);
+}
+.inkswell-runway__marker.is-buffer {
+  color: var(--text-muted);
+}
+.inkswell-runway__marker.is-buffer::after {
+  border-top: 1px dashed var(--text-muted);
+}
+
+/* --- Plan → Threads (serials) --- */
+.inkswell-threads {
+  padding: var(--size-4-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-3);
+}
+.inkswell-threads__row {
+  display: grid;
+  grid-template-columns: minmax(10ch, 1.2fr) minmax(8ch, 0.6fr) minmax(12ch, 1fr) minmax(8ch, 0.6fr) minmax(12ch, 1.4fr) auto;
+  align-items: center;
+  gap: var(--size-4-3);
+  padding: var(--size-4-1) 0;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.inkswell-threads__row.is-head {
+  border-top: none;
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+}
+.inkswell-threads__name {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  min-width: 0;
+}
+.inkswell-threads__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--background-modifier-border);
+}
+.inkswell-threads__cell {
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+.inkswell-threads__cell.is-warning {
+  color: var(--text-warning, #b45309);
+  font-weight: var(--font-semibold);
+}
+.inkswell-threads__payoff {
+  width: 100%;
+  min-width: 0;
+}
+
 /* --- Revision log --- */
 .inkswell-revision {
   padding: var(--size-4-3);

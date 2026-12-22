@@ -189,6 +189,21 @@ export const HINTS: Record<string, HintEntry> = {
       p(el, "help.compile.steps");
     },
   },
+  "plan/runway": {
+    titleKey: "help.runway.title",
+    body: (el) => {
+      p(el, "help.runway.list");
+      p(el, "help.runway.plan");
+      p(el, "help.runway.arcs");
+    },
+  },
+  "plan/threads": {
+    titleKey: "help.threads.title",
+    body: (el) => {
+      p(el, "help.threads.list");
+      p(el, "help.threads.status");
+    },
+  },
   "publish/release": {
     titleKey: "help.release.title",
     body: (el) => {
@@ -309,6 +324,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     summaryKey: "help.section.serial.summary",
     body: (el) => {
       p(el, "help.serial.form");
+      hintSection(el, "plan/runway");
+      hintSection(el, "plan/threads");
+      p(el, "help.runway.overview");
       hintSection(el, "publish/release");
       h4(el, "help.serial.copyHeading");
       p(el, "help.serial.copy");

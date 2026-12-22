@@ -152,6 +152,8 @@ export const settings = {
   "feature.launch.desc": "The pre-order timeline and launch trackers (Publish → Launch).",
   "feature.release.label": "Release tracking",
   "feature.release.desc": "For serials: the release list and schedule (Publish → Release), the buffer card on Track, and the next release on Home.",
+  "feature.threads.label": "Threads",
+  "feature.threads.desc": "For serials: the open-thread list (Plan → Threads), showing how long readers have gone without each plotline.",
   "feature.prompts.label": "Writing prompts",
   "feature.prompts.desc": "The writing-prompt / ideation button on the Write toolbar.",
   "feature.stream.label": "Scene stream",

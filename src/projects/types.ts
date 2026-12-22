@@ -16,6 +16,7 @@ import type { RevisionChecklistData } from "../revisions/checklist";
 import type { StyleSheetData } from "../revisions/stylesheet";
 import type { RevisionDecision } from "../revisions/types";
 import type { SerialSettings } from "../serial/settings";
+import type { Arc } from "../serial/arcs";
 
 /** A scene with its nesting depth (0 = top level). */
 export interface IndentedScene {
@@ -134,6 +135,8 @@ export interface InkswellProjectData {
   chapters?: StructureGroup[];
   /** Act config objects (same model as chapters). */
   acts?: StructureGroup[];
+  /** A serial's arcs: ranges anchored on their first scene's title (src/serial/arcs.ts). Per draft, like `chapters`. Read with `parseArcs`; write with `updateArcs`. */
+  arcs?: Arc[];
   /** Plotline config list (Plan → Grid columns). Membership derives from scene `plotlines` title arrays; array order = column order. */
   plotlines?: Plotline[];
   series?: SeriesInfo;

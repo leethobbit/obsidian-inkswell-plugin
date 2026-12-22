@@ -26,7 +26,8 @@ import { readSceneMeta } from "../scenes/scene-meta";
 import { sanitizeSegment } from "../settings/folders";
 import { dateKey } from "../tracking/types";
 import { OVERVIEW_FIELDS } from "./overview-panel";
-import { PLAN_SECTIONS, findPlanningNote, readSection } from "./planning-note";
+import { findPlanningNote, readSection, shownPlanSections } from "./planning-note";
+import { storyForm } from "../serial/form";
 import {
   CodexEntryData,
   OutlineSceneInfo,
@@ -113,7 +114,11 @@ export async function gatherStoryBible(
     generated: dateKey(new Date()),
     overview: {
       fields: OVERVIEW_FIELDS.map((f) => ({ label: f.label, value: overview[f.key] })),
-      sections: PLAN_SECTIONS.map((h) => ({ heading: h, text: planSource ? readSection(planSource, h) : "" })),
+      // Every section with text, not only the form's: a serial planned with acts keeps them.
+      sections: shownPlanSections(storyForm(plugin.store.getProjects(), project), planSource).map((h) => ({
+        heading: h,
+        text: planSource ? readSection(planSource, h) : "",
+      })),
     },
   };
 

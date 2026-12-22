@@ -44,6 +44,8 @@ import { ProjectStore } from "../projects/project-store";
 import { ChecklistPanel } from "./publish/checklist-panel";
 import { LaunchPanel } from "./publish/launch-panel";
 import { ReleasePanel } from "./publish/release-panel";
+import { RunwayPanel } from "../plan/runway-panel";
+import { ThreadsPanel } from "../plan/threads-panel";
 import { AuditPanel } from "../revisions/audit-panel";
 import { RevisionWorkPanel } from "../revisions/work-panel";
 import { StatsPanel } from "../stats/stats-view";
@@ -103,6 +105,8 @@ export class InkswellView extends ItemView {
   private checklist: ChecklistPanel;
   private launch: LaunchPanel;
   private release: ReleasePanel;
+  private runway: RunwayPanel;
+  private threads: ThreadsPanel;
   private search: SearchPanel;
   private help: HelpPanel;
   private customize: CustomizePanel;
@@ -198,6 +202,8 @@ export class InkswellView extends ItemView {
     this.checklist = new ChecklistPanel(this.app, plugin, store);
     this.launch = new LaunchPanel(this.app, plugin, store);
     this.release = new ReleasePanel(this.app, plugin, store, stats, (path) => this.openSceneInWrite(path));
+    this.runway = new RunwayPanel(this.app, plugin, store, stats, (path) => this.openSceneInWrite(path));
+    this.threads = new ThreadsPanel(this.app, plugin, store);
     this.search = new SearchPanel(this.app, store, plugin.activeProject, {
       onOpenInWrite: (path, hl) => this.openSceneInWrite(path, hl),
       // Flush the open scene's unsaved text before replace re-reads from disk.
@@ -1228,6 +1234,14 @@ export class InkswellView extends ItemView {
           this.beats.softRefresh();
           return true;
         }
+        if (sub === "runway") {
+          this.runway.softRefresh();
+          return true;
+        }
+        if (sub === "threads") {
+          this.threads.softRefresh();
+          return true;
+        }
         return false;
       }
       case "revise": {
@@ -1342,6 +1356,8 @@ export class InkswellView extends ItemView {
         const sub = this.effectiveSubtab("plan") ?? "overview";
         if (sub === "beats") this.beats.render(panel);
         else if (sub === "structure") this.structure.render(panel);
+        else if (sub === "runway") this.runway.render(panel);
+        else if (sub === "threads") this.threads.render(panel);
         else this.overview.render(panel);
         break;
       }
