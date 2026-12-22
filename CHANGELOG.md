@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- **Write showed no place to type with the Banners plugin on.** Banners changes the layout of every editor in the vault, which pushed Write's text far down the page (an empty scene showed nothing at all). Write and Stream now keep their own layout.
+
 ## [1.33.1] - 2026-12-22
 
 ### Fixed
