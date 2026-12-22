@@ -220,6 +220,9 @@ export type ArcState = "planned" | "current" | "complete";
  * A group's state: complete once every unit is posted and a later group has
  * units (the last arc of an ongoing serial is never "complete" just because
  * the writer is caught up), or every unit is posted and the serial is complete.
+ * Current: readers are in it (some of it is posted), or it's where they pick
+ * up next (nothing posted yet, but everything before it is). An arc readers
+ * haven't reached is planned, even when its chapters are written.
  */
 export function arcState(
   group: ArcGroup,
@@ -229,7 +232,15 @@ export function arcState(
 ): ArcState {
   if (group.end <= group.start) return "planned";
   let all = true;
-  for (let u = group.start; u < group.end; u++) if (!postedByUnit[u]) all = false;
+  let any = false;
+  for (let u = group.start; u < group.end; u++) {
+    if (postedByUnit[u]) any = true;
+    else all = false;
+  }
+  if (!any) {
+    for (let u = 0; u < group.start; u++) if (!postedByUnit[u]) return "planned";
+    return "current";
+  }
   if (!all) return "current";
   const later = layout.groups.some((g) => g.start >= group.end && g.end > g.start);
   return later || serialComplete ? "complete" : "current";

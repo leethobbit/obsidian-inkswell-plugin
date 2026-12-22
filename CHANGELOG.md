@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- **Runway showed every arc as In progress.** An arc readers haven't reached yet, with none of its chapters posted, now says Planned; only the arc readers are in (or pick up next) says In progress.
+
 ## [1.33.0] - 2026-12-22
 
 ### Added
