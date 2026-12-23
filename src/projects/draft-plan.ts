@@ -19,7 +19,9 @@
  * files go to trash and which another project still needs.
  */
 
+import { normKey, pathKey, projectKey, projectName } from "../codex/codex-scope";
 import { joinPath, parentFolder, sanitizeSegment as sanitize } from "../settings/folders";
+import { baseDraft, storyDrafts } from "./stories";
 import { Draft, Project } from "./types";
 
 /** Scene folder (relative to the new index note) that copied scenes land in. */
@@ -125,4 +127,42 @@ export function planDraftDelete(project: Project, all: readonly Project[]): Draf
     (inUse.has(s.path) ? kept : trash).push(s.path);
   }
   return { trash, kept };
+}
+
+/**
+ * The `inkswell` keys that describe the BOOK, read off the base draft (SCHEMA
+ * §C "Story-level"). A sibling draft holds only a stale byte-copy of them.
+ */
+export const STORY_LEVEL_KEYS = ["overview", "goals", "publishing", "series", "archived", "form", "serial"] as const;
+
+/** What deleting a story's base draft hands to the draft that takes over (#30). */
+export interface BaseHandover {
+  /** The draft that becomes the base once the deleted one is gone. */
+  heir: Project;
+  /** Codex book keys (scope, pins) naming the deleted base → the heir's key. */
+  bookKeys: Map<string, string>;
+}
+
+/**
+ * When `project` is its story's base draft and other drafts remain, plan the
+ * hand-over: which draft becomes the base, and how codex entries scoped to the
+ * book by the deleted index's name are re-keyed so they stay with the book.
+ * Null for any other draft (deleting it changes nothing story-level).
+ *
+ * The bare-basename key moves only when no remaining index answers to that
+ * name: with Longform's `Draft 1/Index.md` + `Draft 2/Index.md`, `[[Index]]`
+ * still names the heir, and a key another story shares is never taken from it.
+ */
+export function planBaseHandover(project: Project, all: readonly Project[]): BaseHandover | null {
+  const drafts = storyDrafts(project, [...all]);
+  if (drafts.length < 2) return null;
+  const title = project.draft.title;
+  if (baseDraft({ title, drafts }).vaultPath !== project.vaultPath) return null;
+  const heir = baseDraft({ title, drafts: drafts.filter((d) => d.vaultPath !== project.vaultPath) });
+  const remaining = all.filter((p) => p.vaultPath !== project.vaultPath);
+  const to = projectKey(heir, remaining);
+  const bookKeys = new Map<string, string>([[pathKey(project), to]]);
+  const name = normKey(projectName(project));
+  if (!remaining.some((p) => normKey(projectName(p)) === name)) bookKeys.set(projectName(project), to);
+  return { heir, bookKeys };
 }

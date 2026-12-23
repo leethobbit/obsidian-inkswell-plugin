@@ -7,9 +7,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { ProjectStore } from "../src/projects/project-store";
 import { baseDraftFor } from "../src/projects/stories";
-import { createDraft } from "../src/projects/draft-actions";
+import { createDraft, deleteDraft } from "../src/projects/draft-actions";
 import { renameSceneInIndex, updateScenes } from "../src/projects/index-writer";
 import { parseNote } from "../src/lib/frontmatter";
+import { findPlanningNote } from "../src/plan/planning-note";
+import { confirmDelete } from "../src/scenes/scene-actions";
 import { Project } from "../src/projects/types";
 import { FakeApp, flushAsync } from "./fakes/fake-app";
 
@@ -123,5 +125,92 @@ describe("New draft works from the index as it is now (#32 #44)", () => {
     expect(app.vault.raw("Book/Drafts/Second/Scenes/Deux.md")).toBe("Two prose.\n");
     // The original keeps the rename (not reverted to the snapshot's "Two").
     expect(longformOf(app, INDEX).scenes).toEqual(["One", "Deux"]);
+  });
+});
+
+describe("Delete draft on the base hands the book's details over (#30)", () => {
+  const D2 = "Book/Drafts/D2/Book — D2.md";
+  function index(draftTitle: string, inkswell: string): string {
+    return `---\nlongform:\n  format: scenes\n  title: Book\n  draftTitle: ${draftTitle}\n  sceneFolder: Scenes\n  scenes:\n    - One\n${inkswell}---\n# Book\n`;
+  }
+  function seed(extra: Record<string, string> = {}): FakeApp {
+    return new FakeApp({
+      // Draft 1 = base: story-level edits made through December live here.
+      "Book/Book.md": index(
+        "Draft 1",
+        "inkswell:\n  overview:\n    logline: December logline\n    theme: Grief\n  beats:\n    template: three-act\n    assignments: {}\n"
+      ),
+      "Book/Scenes/One.md": "Draft 1 prose.\n",
+      // Draft 2 = March byte copy of the index (story-level keys frozen then).
+      [D2]: index(
+        "D2",
+        "inkswell:\n  overview:\n    logline: March logline\n  goals:\n    target: 50000\n  nextUp: Fix the ending\n"
+      ),
+      "Book/Drafts/D2/Scenes/One.md": "Draft 2 prose.\n",
+      ...extra,
+    });
+  }
+  function inkswellOf(app: FakeApp, path: string): Record<string, unknown> {
+    return (parseNote(app.vault.raw(path) ?? "").data["inkswell"] ?? {}) as Record<string, unknown>;
+  }
+
+  it("deleting Draft 1 (the base) keeps the story's current overview; the heir keeps its own per-draft data", async () => {
+    const app = seed();
+    const store = await startStore(app);
+    const d1 = store.getProject("Book/Book.md")!;
+    expect(baseDraftFor(store.getProjects(), d1).vaultPath).toBe("Book/Book.md");
+
+    const deleted = await deleteDraft(app.asApp(), d1, false, () => store.getProjects());
+    await flushAsync();
+    expect(deleted).toBe(true);
+    expect(app.vault.raw("Book/Book.md")).toBeUndefined();
+
+    const projects = store.getProjects();
+    expect(projects.map((p) => p.vaultPath)).toEqual([D2]);
+    const base = baseDraftFor(projects, projects[0]);
+    expect(base.inkswell?.overview?.logline).toBe("December logline");
+    expect(base.inkswell?.overview?.theme).toBe("Grief");
+    // Goals were cleared on the base since March: the stale copy doesn't come back.
+    expect(base.inkswell?.goals).toBeUndefined();
+    // Per-draft keys stay the heir's own.
+    expect(inkswellOf(app, D2)["nextUp"]).toBe("Fix the ending");
+    expect(inkswellOf(app, D2)["beats"]).toBeUndefined();
+    // The dialog said where the details go.
+    expect(vi.mocked(confirmDelete).mock.calls.at(-1)?.[1]).toContain('they move to "D2"');
+  });
+
+  it("the heir points at the book's planning note, and Codex entries for the book stay with it", async () => {
+    const app = seed({
+      "Book/Book — Plan.md": "## Synopsis\n\nThe real synopsis.\n",
+      "Codex/Anna.md": '---\ncodex: character\ncodex-project: "[[Book]]"\ncodex-pinned:\n  - "[[Book]]"\n---\nAnna.\n',
+      "Codex/Bram.md": '---\ncodex: character\ncodex-project:\n  - "[[Book]]"\n  - "[[Other]]"\n---\nBram.\n',
+      "Codex/Cole.md": '---\ncodex: character\ncodex-project: "[[Other]]"\n---\nCole.\n',
+    });
+    const store = await startStore(app);
+    const d1 = store.getProject("Book/Book.md")!;
+    await deleteDraft(app.asApp(), d1, false, () => store.getProjects());
+    await flushAsync();
+
+    const heir = store.getProject(D2)!;
+    expect(heir.inkswell?.overview?.planningNote).toBe("Book/Book — Plan.md");
+    expect(findPlanningNote(app.asApp(), heir)?.path).toBe("Book/Book — Plan.md");
+
+    const fm = (p: string) => parseNote(app.vault.raw(p) ?? "").data;
+    expect(fm("Codex/Anna.md")["codex-project"]).toBe("[[Book — D2]]");
+    expect(fm("Codex/Anna.md")["codex-pinned"]).toEqual(["[[Book — D2]]"]);
+    expect(fm("Codex/Bram.md")["codex-project"]).toEqual(["[[Book — D2]]", "[[Other]]"]);
+    expect(app.vault.raw("Codex/Cole.md")).toBe('---\ncodex: character\ncodex-project: "[[Other]]"\n---\nCole.\n');
+  });
+
+  it("deleting a draft that isn't the base hands nothing over", async () => {
+    const app = seed();
+    const store = await startStore(app);
+    const before = app.vault.raw("Book/Book.md");
+    const deleted = await deleteDraft(app.asApp(), store.getProject(D2)!, false, () => store.getProjects());
+    await flushAsync();
+    expect(deleted).toBe(true);
+    expect(app.vault.raw(D2)).toBeUndefined();
+    expect(app.vault.raw("Book/Book.md")).toBe(before);
+    expect(vi.mocked(confirmDelete).mock.calls.at(-1)?.[1]).not.toContain("they move to");
   });
 });

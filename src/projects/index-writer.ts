@@ -401,6 +401,30 @@ export async function persistDraftCreated(
 }
 
 /**
+ * Make this index hold the given `inkswell` keys exactly as `from` (another
+ * index's CURRENT `inkswell` block) has them — a key `from` lacks is removed —
+ * and leave every other key alone. The hand-over when the base draft is
+ * deleted: the heir's own copies of the story-level keys are stale byte-copies
+ * (#30).
+ */
+export async function adoptInkswellKeys(
+  app: App,
+  indexFile: TFile,
+  from: Record<string, unknown>,
+  keys: readonly string[]
+): Promise<void> {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
+    const inkswell = { ...asRecord(fm["inkswell"]) };
+    for (const key of keys) {
+      if (from[key] === undefined) delete inkswell[key];
+      else inkswell[key] = from[key];
+    }
+    if (Object.keys(inkswell).length === 0) delete fm["inkswell"];
+    else fm["inkswell"] = inkswell;
+  });
+}
+
+/**
  * Transform the beat sheet against its CURRENT stored state. The transform gets
  * the current sheet (undefined when none) and returns the next sheet — or null
  * to skip the write (nothing to change). Panels express edits as deltas

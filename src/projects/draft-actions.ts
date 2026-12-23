@@ -8,13 +8,28 @@
  */
 
 import { App, Notice, TFile, normalizePath } from "obsidian";
+import { remapBookKeys } from "../codex/codex-scope";
+import { getCodexEntities, updateEntityPins, updateEntityProjects } from "../codex/codex-store";
 import { t, tp } from "../i18n";
 import { asRecord, parseNote } from "../lib/frontmatter";
 import { tryFileOp } from "../lib/notify";
+import { findPlanningNote } from "../plan/planning-note";
 import { confirmDelete } from "../scenes/scene-actions";
-import { DraftDeletePlan, planDraftCopy, planDraftDelete } from "./draft-plan";
+import {
+  BaseHandover,
+  DraftDeletePlan,
+  STORY_LEVEL_KEYS,
+  planBaseHandover,
+  planDraftCopy,
+  planDraftDelete,
+} from "./draft-plan";
 import { parseDraft } from "./draft-serialization";
-import { persistDraft, persistDraftCreated, updateDraftFields } from "./index-writer";
+import {
+  adoptInkswellKeys,
+  persistDraft,
+  persistDraftCreated,
+  updateDraftFields,
+} from "./index-writer";
 import { InkswellProjectData, Project, isMultiScene } from "./types";
 
 /** Create a folder and any missing ancestors (mkdir -p), swallowing races. */
@@ -170,13 +185,57 @@ function deleteDraftMessage(label: string, plan: DraftDeletePlan): string {
 }
 
 /**
+ * Before the story's base draft goes (#30): the heir takes over the book's
+ * details as the leaving index holds them NOW, not its own stale byte-copies;
+ * it keeps pointing at the book's planning note (which sits beside the leaving
+ * index, where the heir's default lookup wouldn't find it); and codex entries
+ * scoped or pinned to the book by the leaving index's name are re-keyed to the
+ * heir, so they stay with the book. Throws (and so stops the delete) when the
+ * heir's index is gone.
+ */
+async function handOverStory(
+  app: App,
+  leaving: TFile,
+  project: Project,
+  handover: BaseHandover
+): Promise<void> {
+  const heirIndex = app.vault.getAbstractFileByPath(handover.heir.vaultPath);
+  if (!(heirIndex instanceof TFile)) throw new Error(`Draft "${handover.heir.vaultPath}" not found.`);
+  const from = { ...asRecord(parseNote(await app.vault.read(leaving)).data["inkswell"]) };
+  const overview = { ...asRecord(from["overview"]) };
+  const stored = overview["planningNote"];
+  if (typeof stored !== "string" || !stored.trim()) {
+    const note = findPlanningNote(app, { ...project, inkswell: from });
+    if (note) {
+      overview["planningNote"] = note.path;
+      from["overview"] = overview;
+    }
+  }
+  await adoptInkswellKeys(app, heirIndex, from, STORY_LEVEL_KEYS);
+
+  const keys = handover.bookKeys;
+  for (const e of getCodexEntities(app)) {
+    const scoped = !e.scope?.series && remapBookKeys(e.scope?.projects ?? [], keys) !== null;
+    const pinned = remapBookKeys(e.pinned ?? [], keys) !== null;
+    if (!scoped && !pinned) continue;
+    const f = app.vault.getAbstractFileByPath(e.path);
+    if (!(f instanceof TFile)) continue;
+    // Deltas against each note's CURRENT list, not the cache's.
+    if (scoped) await updateEntityProjects(app, f, (cur) => remapBookKeys(cur, keys) ?? cur);
+    if (pinned) await updateEntityPins(app, f, (cur) => remapBookKeys(cur, keys) ?? cur);
+  }
+}
+
+/**
  * Delete a draft: trash its index note and scene files (recoverable). Blocked when
  * it's the story's only draft (that's deleting the whole project). Files are
  * trashed individually — never whole folders — and a scene file another project
  * also resolves to is left alone ({@link planDraftDelete}): a sync conflict copy
  * of an index shares the real draft's scene folder. `getProjects` is read again
  * after the confirm, so a file that became shared while the dialog was open is
- * kept too. Returns whether the delete happened.
+ * kept too. Deleting the BASE draft first hands the book's details to the draft
+ * that takes over ({@link planBaseHandover}), and the dialog says so. Returns
+ * whether the delete happened.
  */
 export async function deleteDraft(
   app: App,
@@ -190,13 +249,25 @@ export async function deleteDraft(
   }
   const label = project.draft.draftTitle ?? project.draft.title;
   const plan = planDraftDelete(project, getProjects());
-  if (!(await confirmDelete(app, deleteDraftMessage(label, plan)))) return false;
+  const promised = planBaseHandover(project, getProjects());
+  let message = deleteDraftMessage(label, plan);
+  if (promised) {
+    const heir = promised.heir.draft.draftTitle ?? promised.heir.draft.title;
+    message = t("project.draft.delete.withHandover", {
+      message,
+      handover: t("project.draft.delete.handover", { draft: heir }),
+    });
+  }
+  if (!(await confirmDelete(app, message))) return false;
 
-  // Trash only what the dialog promised AND is still unshared now.
+  // Trash only what the dialog promised AND is still unshared now; hand over
+  // to whichever draft takes over NOW.
   const stillUnshared = new Set(planDraftDelete(project, getProjects()).trash);
   const trash = plan.trash.filter((p) => stillUnshared.has(p));
+  const handover = planBaseHandover(project, getProjects());
   const done = await tryFileOp(async () => {
     const index = app.vault.getAbstractFileByPath(project.vaultPath);
+    if (index instanceof TFile && handover) await handOverStory(app, index, project, handover);
     if (index instanceof TFile) await app.fileManager.trashFile(index);
     for (const path of trash) {
       const f = app.vault.getAbstractFileByPath(path);
