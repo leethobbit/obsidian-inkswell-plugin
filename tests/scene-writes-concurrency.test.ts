@@ -19,7 +19,7 @@ import { parseScenes } from "../src/projects/draft-serialization";
 import { rebaseSceneOrder } from "../src/outliner/outline";
 import { setAssignment } from "../src/outliner/beats";
 import type { BeatSheet } from "../src/outliner/beat-templates";
-import { updateSceneList, writeSceneMeta } from "../src/scenes/scene-meta";
+import { readSceneMeta, updateSceneList, writeSceneMeta } from "../src/scenes/scene-meta";
 import { FakeApp } from "./fakes/fake-app";
 
 const INDEX_PATH = "Books/My Novel/My Novel.md";
@@ -269,6 +269,24 @@ describe("scene link-list ops (updateSceneList)", () => {
     await writeSceneMeta(app.asApp(), file, { location: [] });
     cache = app.metadataCache.getFileCache(file as never);
     expect(cache?.frontmatter && "location" in cache.frontmatter).toBe(false);
+    expect(app.vault.raw(SCENE_PATH)).toContain("Prose body stays put.");
+  });
+
+  it("a chip edit keeps items the Inspector can't show, and an unquoted [[link]] shows as a chip (#55)", async () => {
+    app = new FakeApp({
+      // Hand-typed: an unquoted [[Anna]] (YAML: a nested list), a number, a null.
+      [SCENE_PATH]: "---\ncharacters:\n  - [[Anna]]\n  - 7\n  - ~\n---\nProse body stays put.\n",
+    });
+    const file = app.file(SCENE_PATH);
+    expect(readSceneMeta(app.asApp(), file).characters).toEqual(["[[Anna]]", "7"]);
+
+    await updateSceneList(app.asApp(), file, "characters", (cur) => [...cur, "[[Bob]]"]);
+    const cache = app.metadataCache.getFileCache(file as never);
+    // Anna becomes the quoted link it meant; 7 stays a number; the null is kept.
+    expect(cache?.frontmatter?.["characters"]).toEqual(["[[Anna]]", 7, "[[Bob]]", null]);
+
+    await updateSceneList(app.asApp(), file, "characters", (cur) => cur.filter((c) => c !== "[[Anna]]"));
+    expect(app.metadataCache.getFileCache(file as never)?.frontmatter?.["characters"]).toEqual([7, "[[Bob]]", null]);
     expect(app.vault.raw(SCENE_PATH)).toContain("Prose body stays put.");
   });
 });

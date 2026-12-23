@@ -31,6 +31,7 @@ import {
 } from "obsidian";
 import { createOrAdoptEntity } from "../codex/adopt-io";
 import { getCodexEntities } from "../codex/codex-store";
+import { applyListEdit } from "../codex/profile-schema";
 import { isPinnedIn } from "../codex/codex-list";
 import {
   defaultScopeForProject,
@@ -897,13 +898,17 @@ export class WritePanel implements HoverParent {
           this.plugin.selfWrites.mark(entryFile.path);
           await tryFileOp(
             () =>
+              // Appended to the stored list as it stands: a scalar `aliases: Bob`
+              // or a numeric alias stays (applyListEdit).
               writeFrontmatter(this.app, entryFile, (fm: Record<string, unknown>) => {
-                const cur = Array.isArray(fm["aliases"])
-                  ? fm["aliases"].filter((x): x is string => typeof x === "string")
-                  : [];
-                if (!cur.some((a) => a.toLowerCase() === alias.toLowerCase())) {
-                  fm["aliases"] = [...cur, alias];
-                }
+                const lower = alias.toLowerCase();
+                let added = false;
+                const next = applyListEdit(fm["aliases"], (cur) => {
+                  if (!alias || cur.some((a) => a.toLowerCase() === lower)) return cur;
+                  added = true;
+                  return [...cur, alias];
+                });
+                if (added) fm["aliases"] = next;
               }),
             t("write.codex.aliasFailed")
           );

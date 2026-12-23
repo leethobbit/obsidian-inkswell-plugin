@@ -41,7 +41,7 @@ import {
   allCategories,
   defaultBuiltinDef,
 } from "./types";
-import { FIELDS_KEY } from "./profile-schema";
+import { FIELDS_KEY, applyListEdit } from "./profile-schema";
 import { writeFrontmatter } from "../lib/frontmatter";
 
 /** Settings the codex I/O depends on (subset of InkswellSettings). */
@@ -344,7 +344,7 @@ export async function createEntity(
     await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
       fm["codex"] = category; // app marker always wins
       delete fm[FIELDS_KEY]; // template-only directive — never part of an entry
-      if (!Array.isArray(fm["aliases"])) fm["aliases"] = [];
+      fm["aliases"] = applyListEdit(fm["aliases"], (cur) => cur); // a template's `aliases: X` stays
       // Series wins over project; force exactly one (or neither) scope key.
       applyScopeToFrontmatter(fm, scope);
     });

@@ -41,7 +41,7 @@ import { ProjectStore } from "../projects/project-store";
 import { Project, isMultiScene } from "../projects/types";
 import { EditSceneModal } from "../scenes/edit-scene-modal";
 import { addSceneMenuItems, confirmDelete, openSceneOnModClick, promptText } from "../scenes/scene-actions";
-import { SceneMeta, readSceneMeta, statusLabel, writeSceneMeta } from "../scenes/scene-meta";
+import { readSceneMeta, statusLabel, updateSceneList } from "../scenes/scene-meta";
 import { COLORS } from "../scenes/scene-meta-form";
 import { EmptyStateAction, renderEmptyState, renderEmptyStateAction } from "../views/panel-kit";
 import type InkswellPlugin from "../../main";
@@ -685,35 +685,23 @@ export class PlotGridPanel {
   ): Promise<void> {
     const file = this.app.vault.getAbstractFileByPath(path);
     if (!(file instanceof TFile)) return;
-    const meta = readSceneMeta(this.app, file);
-    const patch: Partial<SceneMeta> = {};
-
-    if (fromCol !== toCol) {
-      let tags = meta.plotlines ?? [];
-      let changed = false;
-      if (fromCol) {
-        const next = removePlotlineTag(tags, fromCol);
-        if (next) {
-          tags = next;
-          changed = true;
-        }
-      }
-      if (toCol) {
-        const next = addPlotlineTag(tags, toCol);
-        if (next) {
-          tags = next;
-          changed = true;
-        }
-      }
-      if (changed) patch.plotlines = tags;
-    }
+    // The tag move applies to the scene's CURRENT list inside the write (gotcha
+    // 10); the cached tags only decide whether there is anything to write.
+    const retag = (tags: string[]): string[] => {
+      if (fromCol === toCol) return tags;
+      let next = tags;
+      if (fromCol) next = removePlotlineTag(next, fromCol) ?? next;
+      if (toCol) next = addPlotlineTag(next, toCol) ?? next;
+      return next;
+    };
+    const cached = readSceneMeta(this.app, file).plotlines ?? [];
     const intoChapter =
       toRow !== null && toRow.chapterId !== undefined && !toRow.scenes.some((s) => s.path === path)
         ? toRow.chapterId
         : undefined;
-    if (Object.keys(patch).length > 0) {
+    if (retag(cached) !== cached) {
       this.mark(file.path);
-      await tryFileOp(() => writeSceneMeta(this.app, file, patch), t("grid.moveFailed"));
+      await tryFileOp(() => updateSceneList(this.app, file, "plotlines", retag), t("grid.moveFailed"));
     }
     if (intoChapter !== undefined) await this.moveToChapter(path, intoChapter);
   }
@@ -763,10 +751,11 @@ export class PlotGridPanel {
         if (!s.path) continue;
         const f = this.app.vault.getAbstractFileByPath(s.path);
         if (!(f instanceof TFile)) continue;
-        const next = renamePlotlineTag(readSceneMeta(this.app, f).plotlines, col.title, title);
-        if (next) {
+        if (renamePlotlineTag(readSceneMeta(this.app, f).plotlines, col.title, title)) {
           this.mark(f.path);
-          await writeSceneMeta(this.app, f, { plotlines: next });
+          await updateSceneList(this.app, f, "plotlines", (cur) =>
+            renamePlotlineTag(cur, col.title, title) ?? cur
+          );
         }
       }
       this.mark(file.path);
@@ -818,11 +807,8 @@ export class PlotGridPanel {
 
   private async stripTag(title: string): Promise<void> {
     for (const f of this.taggedScenes(title)) {
-      const next = removePlotlineTag(readSceneMeta(this.app, f).plotlines, title);
-      if (next) {
-        this.mark(f.path);
-        await writeSceneMeta(this.app, f, { plotlines: next });
-      }
+      this.mark(f.path);
+      await updateSceneList(this.app, f, "plotlines", (cur) => removePlotlineTag(cur, title) ?? cur);
     }
   }
 }

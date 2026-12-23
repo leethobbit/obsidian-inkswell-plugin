@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   ProfileField,
+  applyListEdit,
   coerceValue,
   isArrayField,
   isEmptyValue,
   linkCategories,
+  listItemTexts,
+  nestedWikilink,
   profileFields,
 } from "../src/codex/profile-schema";
 import { BuiltinCodexCategory, CODEX_CATEGORIES } from "../src/codex/types";
@@ -122,6 +125,50 @@ describe("coerceValue", () => {
     expect(coerceValue(field({ type: "links" }), "[[Anna]]")).toEqual(["[[Anna]]"]);
     expect(coerceValue(field({ type: "list" }), undefined)).toEqual([]);
     expect(coerceValue(field({ type: "list" }), "  ")).toEqual([]);
+  });
+
+  it("shows a hand-typed unquoted [[link]] (a nested YAML list) as that link (#7)", () => {
+    expect(coerceValue(field({ type: "links" }), [[["Boris"]], "[[Cara]]"])).toEqual(["[[Boris]]", "[[Cara]]"]);
+    expect(coerceValue(field({ type: "links" }), [["Boris|brother"]])).toEqual(["[[Boris|brother]]"]); // `key: [[Boris|brother]]`
+    expect(coerceValue(field({ type: "links", single: true }), [["Boris"]])).toBe("[[Boris]]");
+  });
+});
+
+describe("list edits against the stored value (#6 #7 #8)", () => {
+  it("nestedWikilink recognises only the [[x]] shape", () => {
+    expect(nestedWikilink([["Anna"]])).toBe("[[Anna]]");
+    expect(nestedWikilink(["Anna"])).toBeNull();
+    expect(nestedWikilink([["Anna", "Bob"]])).toBeNull();
+    expect(nestedWikilink([[1]])).toBeNull();
+    expect(nestedWikilink("[[Anna]]")).toBeNull();
+  });
+
+  it("listItemTexts reads a scalar as one item and nothing as none", () => {
+    expect(listItemTexts("Annie")).toEqual(["Annie"]);
+    expect(listItemTexts(1984)).toEqual(["1984"]);
+    expect(listItemTexts(null)).toEqual([]);
+    expect(listItemTexts(undefined)).toEqual([]);
+    expect(listItemTexts("")).toEqual([]);
+  });
+
+  it("keeps a scalar value and appends", () => {
+    expect(applyListEdit("Annie", (cur) => [...cur, "Ann"])).toEqual(["Annie", "Ann"]);
+  });
+
+  it("writes untouched numbers back as numbers and keeps items it can't show, after the rest", () => {
+    const raw = [1984, null, "Nan", { a: 1 }, true];
+    expect(applyListEdit(raw, (cur) => [...cur, "Ann"])).toEqual([1984, "Nan", "Ann", null, { a: 1 }, true]);
+    expect(applyListEdit(raw, (cur) => cur.filter((c) => c !== "1984"))).toEqual(["Nan", null, { a: 1 }, true]);
+  });
+
+  it("writes an unquoted [[link]] back as the quoted link it meant", () => {
+    expect(applyListEdit([[["Boris"]]], (cur) => [...cur, "[[Cara]]"])).toEqual(["[[Boris]]", "[[Cara]]"]);
+    expect(applyListEdit([[["Boris"]]], (cur) => cur.filter((c) => c !== "[[Boris]]"))).toEqual([]);
+  });
+
+  it("an emptied list with nothing hidden is empty (the caller deletes the key)", () => {
+    expect(applyListEdit(["a"], () => [])).toEqual([]);
+    expect(applyListEdit(undefined, (cur) => cur)).toEqual([]);
   });
 });
 
