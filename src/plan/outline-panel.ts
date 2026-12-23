@@ -24,7 +24,7 @@ import { Project, isMultiScene } from "../projects/types";
 import { addSceneMenuItems, confirmDelete, openSceneOnModClick, promptText } from "../scenes/scene-actions";
 import { readSceneMeta } from "../scenes/scene-meta";
 import { renderEmptyState, renderEmptyStateAction } from "../views/panel-kit";
-import { applyOutline } from "../outliner/apply-outline";
+import { applyOutline, currentOutline } from "../outliner/apply-outline";
 import { promptNewScene } from "../outliner/create-scene";
 import { sortProjectByChapter } from "../outliner/sort-actions";
 import {
@@ -33,13 +33,25 @@ import {
   OutlineTree,
   SceneRef,
   buildOutline,
-  moveAct,
-  moveChapter,
-  moveScene,
   newActNode,
   newChapterNode,
   sceneSlotForChapter,
 } from "../outliner/outline";
+import {
+  OutlineOp,
+  opAddAct,
+  opAddChapter,
+  opDeleteAct,
+  opDeleteChapter,
+  opMoveAct,
+  opMoveChapter,
+  opMoveScene,
+  opRenameAct,
+  opRenameChapter,
+  opSetChapterTarget,
+  replayPending,
+  sameOutline,
+} from "../outliner/outline-ops";
 import type InkswellPlugin from "../../main";
 
 type DragKind = "scene" | "chapter" | "act";
@@ -58,6 +70,12 @@ export class OutlinePanel {
    *  that survives host re-renders, because panels are constructed once
    *  (same pattern as PlotGridPanel.collapsedActs). */
   private collapsed = new Set<string>();
+  /** Edits run one at a time (see commit). */
+  private writing: Promise<void> = Promise.resolve();
+  /** Per index path, this panel's edits not yet seen in the store. */
+  private pending = new Map<string, OutlineOp[]>();
+  /** Store subscription that prunes `pending`; held only while it's non-empty. */
+  private unwatch: (() => void) | null = null;
 
   constructor(app: App, plugin: InkswellPlugin, store: ProjectStore, active: ActiveProject) {
     this.app = app;
@@ -161,12 +179,6 @@ export class OutlinePanel {
     }
   }
 
-  private indexFile(): TFile | null {
-    if (!this.project) return null;
-    const f = this.app.vault.getAbstractFileByPath(this.project.vaultPath);
-    return f instanceof TFile ? f : null;
-  }
-
   // --- Rendering -----------------------------------------------------------
 
   private renderAct(
@@ -195,8 +207,8 @@ export class OutlinePanel {
     this.dropZone(
       row,
       (kind, id, after) => {
-        if (kind === "act") this.commit(moveAct(this.tree, id, act.id, after));
-        else if (kind === "chapter") this.commit(moveChapter(this.tree, id, act.id, null));
+        if (kind === "act") this.commit(opMoveAct(id, act.id, after));
+        else if (kind === "chapter") this.commit(opMoveChapter(id, act.id, null));
       },
       true
     );
@@ -206,7 +218,7 @@ export class OutlinePanel {
     const body = box.createDiv({ cls: "inkswell-outline__children" });
     // Empty act still accepts chapter drops.
     this.dropZone(body, (kind, id) => {
-      if (kind === "chapter") this.commit(moveChapter(this.tree, id, act.id, null));
+      if (kind === "chapter") this.commit(opMoveChapter(id, act.id, null));
     });
     if (act.chapters.length === 0) {
       body.createDiv({ cls: "inkswell-outline__empty", text: t("outline.dropChapters") });
@@ -240,7 +252,7 @@ export class OutlinePanel {
     target.value = chapter.targetWords ? String(chapter.targetWords) : "";
     target.onchange = () => {
       const n = Math.floor(Number(target.value));
-      void this.setTarget(chapter.id, Number.isFinite(n) && n > 0 ? n : 0);
+      this.setTarget(chapter.id, Number.isFinite(n) && n > 0 ? n : 0);
     };
 
     const addSc = row.createEl("button", { cls: "inkswell-outline__mini", text: t("outline.addScene") });
@@ -253,8 +265,8 @@ export class OutlinePanel {
     this.dropZone(
       row,
       (kind, id, after) => {
-        if (kind === "chapter") this.commit(moveChapter(this.tree, id, actId, chapter.id, after));
-        else if (kind === "scene") this.commit(moveScene(this.tree, id, chapter.id, null));
+        if (kind === "chapter") this.commit(opMoveChapter(id, actId, chapter.id, after));
+        else if (kind === "scene") this.commit(opMoveScene(id, chapter.id, null));
       },
       true
     );
@@ -263,7 +275,7 @@ export class OutlinePanel {
     if (!collapsed) {
       const body = box.createDiv({ cls: "inkswell-outline__children" });
       this.dropZone(body, (kind, id) => {
-        if (kind === "scene") this.commit(moveScene(this.tree, id, chapter.id, null));
+        if (kind === "scene") this.commit(opMoveScene(id, chapter.id, null));
       });
       if (chapter.scenes.length === 0) {
         body.createDiv({ cls: "inkswell-outline__empty", text: t("outline.dropScenes") });
@@ -307,7 +319,7 @@ export class OutlinePanel {
     this.dropZone(
       row,
       (kind, id, after) => {
-        if (kind === "scene") this.commit(moveScene(this.tree, id, chapterId, scene.title, after));
+        if (kind === "scene") this.commit(opMoveScene(id, chapterId, scene.title, after));
       },
       true
     );
@@ -326,8 +338,8 @@ export class OutlinePanel {
     const body = box.createDiv({ cls: "inkswell-outline__children" });
     this.dropZone(body, (kind, id) => {
       if (kind !== accept) return;
-      if (accept === "scene") this.commit(moveScene(this.tree, id, target, null));
-      else this.commit(moveChapter(this.tree, id, target, null));
+      if (accept === "scene") this.commit(opMoveScene(id, target, null));
+      else this.commit(opMoveChapter(id, target, null));
     });
     return body;
   }
@@ -410,16 +422,68 @@ export class OutlinePanel {
     return null;
   }
 
-  /** Persist a new tree (no-op if the transform returned the same reference). */
-  private commit(next: OutlineTree): void {
-    const file = this.indexFile();
-    if (!file || !this.project || next === this.tree) return;
-    this.tree = next;
+  /**
+   * Apply an edit to the outline as the vault has it NOW, never to the tree
+   * built at render: the host doesn't re-render while a field here has focus
+   * (a chapter target), and writing that tree back undid another device's
+   * scene moves and planned chapters (data-safety #43). Edits run one at a
+   * time; this panel's earlier edits the store doesn't show yet are replayed
+   * first ({@link replayPending}), so a quick second edit can't undo the first.
+   */
+  private commit(op: OutlineOp): void {
+    const path = this.project?.vaultPath;
+    if (!path) return;
+    this.writing = this.writing.then(() => this.write(path, op));
+  }
+
+  private async write(path: string, op: OutlineOp): Promise<void> {
+    const project = this.store.getProject(path);
+    const file = this.app.vault.getAbstractFileByPath(path);
+    if (!project || !isMultiScene(project.draft) || !(file instanceof TFile)) return;
+    const { base, pending } = replayPending(currentOutline(this.app, project), this.pending.get(path) ?? []);
+    const next = op(base);
+    if (sameOutline(next, base)) {
+      this.setPending(path, pending);
+      return;
+    }
+    this.setPending(path, [...pending, op]);
+    if (this.project?.vaultPath === path) this.tree = next;
     // Self-write marks → the host soft-refreshes the structure panel in place,
     // so repeated drags don't reset the scroll position to the top each time.
-    void applyOutline(this.app, file, this.project, next, (p) =>
-      this.plugin.selfWrites.mark(p)
-    );
+    const ok = await applyOutline(this.app, file, project, next, (p) => this.plugin.selfWrites.mark(p));
+    if (!ok) this.setPending(path, (this.pending.get(path) ?? []).filter((p) => p !== op));
+  }
+
+  /**
+   * Record the edits still pending for `path`. While any are, every store
+   * refresh drops the ones it now shows: an edit stays pending only until the
+   * store has it, so a later change made elsewhere to the same chapter or
+   * scene is never redone by this panel's next edit.
+   */
+  private setPending(path: string, ops: OutlineOp[]): void {
+    if (ops.length > 0) this.pending.set(path, ops);
+    else this.pending.delete(path);
+    if (this.pending.size > 0 && !this.unwatch) {
+      // subscribe() calls back at once, before `unwatch` is set: skip that call.
+      let ready = false;
+      const unsub = this.store.subscribe(() => {
+        if (ready) this.prunePending();
+      });
+      ready = true;
+      this.unwatch = unsub;
+    }
+    if (this.pending.size === 0 && this.unwatch) {
+      this.unwatch();
+      this.unwatch = null;
+    }
+  }
+
+  private prunePending(): void {
+    for (const [path, ops] of [...this.pending]) {
+      const project = this.store.getProject(path);
+      const left = project && isMultiScene(project.draft) ? replayPending(currentOutline(this.app, project), ops).pending : [];
+      if (left.length !== ops.length) this.setPending(path, left);
+    }
   }
 
   // --- Row menus (also the touch fallback for drag-drop) -------------------
@@ -440,11 +504,11 @@ export class OutlinePanel {
     const labels = numberRepeats(chapters.map((c) => c.title)); // chapters may share a name (#58)
     chapters.forEach((c, k) => {
       menu.addItem((i) =>
-        i.setTitle(t("outline.moveTo", { name: labels[k] })).onClick(() => this.commit(moveScene(this.tree, scene.title, c.id, null)))
+        i.setTitle(t("outline.moveTo", { name: labels[k] })).onClick(() => this.commit(opMoveScene(scene.title, c.id, null)))
       );
     });
     menu.addItem((i) =>
-      i.setTitle(t("outline.moveToUnassigned")).onClick(() => this.commit(moveScene(this.tree, scene.title, null, null)))
+      i.setTitle(t("outline.moveToUnassigned")).onClick(() => this.commit(opMoveScene(scene.title, null, null)))
     );
     return menu;
   }
@@ -458,12 +522,12 @@ export class OutlinePanel {
     for (const a of this.tree.acts) {
       if (a.id === actId) continue;
       menu.addItem((i) =>
-        i.setTitle(t("outline.moveTo", { name: a.title })).onClick(() => this.commit(moveChapter(this.tree, chapter.id, a.id, null)))
+        i.setTitle(t("outline.moveTo", { name: a.title })).onClick(() => this.commit(opMoveChapter(chapter.id, a.id, null)))
       );
     }
     if (actId !== null) {
       menu.addItem((i) =>
-        i.setTitle(t("outline.moveToNoAct")).onClick(() => this.commit(moveChapter(this.tree, chapter.id, null, null)))
+        i.setTitle(t("outline.moveToNoAct")).onClick(() => this.commit(opMoveChapter(chapter.id, null, null)))
       );
     }
     return menu;
@@ -476,11 +540,11 @@ export class OutlinePanel {
     const idx = this.tree.acts.findIndex((a) => a.id === act.id);
     if (idx > 0) {
       const before = this.tree.acts[idx - 1];
-      menu.addItem((i) => i.setTitle(t("outline.menu.moveUp")).setIcon("arrow-up").onClick(() => this.commit(moveAct(this.tree, act.id, before.id))));
+      menu.addItem((i) => i.setTitle(t("outline.menu.moveUp")).setIcon("arrow-up").onClick(() => this.commit(opMoveAct(act.id, before.id))));
     }
     if (idx < this.tree.acts.length - 1) {
       const after = this.tree.acts[idx + 2]?.id ?? null; // insert before the act two down = after the next
-      menu.addItem((i) => i.setTitle(t("outline.menu.moveDown")).setIcon("arrow-down").onClick(() => this.commit(moveAct(this.tree, act.id, after))));
+      menu.addItem((i) => i.setTitle(t("outline.menu.moveDown")).setIcon("arrow-down").onClick(() => this.commit(opMoveAct(act.id, after))));
     }
     return menu;
   }
@@ -515,38 +579,27 @@ export class OutlinePanel {
   private async addAct(): Promise<void> {
     const name = await promptText(this.app, { title: t("outline.newAct"), value: "", multiline: false, cta: t("common.add") });
     if (!name?.trim()) return;
-    const next = { ...this.tree, acts: [...this.tree.acts, newActNode(name.trim())] };
-    this.commit(next);
+    this.commit(opAddAct(newActNode(name.trim())));
   }
 
   private async addChapter(actId: string | null): Promise<void> {
     const name = await promptText(this.app, { title: t("outline.newChapter"), value: "", multiline: false, cta: t("common.add") });
     if (!name?.trim()) return;
-    const node = newChapterNode(name.trim());
-    let next: OutlineTree;
-    if (actId === null) {
-      next = { ...this.tree, looseChapters: [...this.tree.looseChapters, node] };
-    } else {
-      next = {
-        ...this.tree,
-        acts: this.tree.acts.map((a) => (a.id === actId ? { ...a, chapters: [...a.chapters, node] } : a)),
-      };
-    }
-    this.commit(next);
+    this.commit(opAddChapter(newChapterNode(name.trim()), actId));
   }
 
   private async renameChapter(chapter: ChapterNode): Promise<void> {
     const input = await promptText(this.app, { title: t("outline.renameChapter"), value: chapter.title, multiline: false, cta: t("common.rename") });
     const title = input?.trim();
     if (!title || title === chapter.title) return;
-    this.commit(this.mapChapter(chapter.id, (c) => ({ ...c, title })));
+    this.commit(opRenameChapter(chapter.id, title));
   }
 
   private async renameAct(act: ActNode): Promise<void> {
     const input = await promptText(this.app, { title: t("outline.renameAct"), value: act.title, multiline: false, cta: t("common.rename") });
     const title = input?.trim();
     if (!title || title === act.title) return;
-    this.commit({ ...this.tree, acts: this.tree.acts.map((a) => (a.id === act.id ? { ...a, title } : a)) });
+    this.commit(opRenameAct(act.id, title));
   }
 
   private async deleteChapter(chapter: ChapterNode): Promise<void> {
@@ -558,13 +611,7 @@ export class OutlinePanel {
     );
     if (!ok) return;
     // Move its scenes to unassigned, then drop the chapter node.
-    const orphans = chapter.scenes;
-    const stripAct = (a: ActNode): ActNode => ({ ...a, chapters: a.chapters.filter((c) => c.id !== chapter.id) });
-    this.commit({
-      acts: this.tree.acts.map(stripAct),
-      looseChapters: this.tree.looseChapters.filter((c) => c.id !== chapter.id),
-      unassignedScenes: [...this.tree.unassignedScenes, ...orphans],
-    });
+    this.commit(opDeleteChapter(chapter.id));
   }
 
   private async deleteAct(act: ActNode): Promise<void> {
@@ -575,31 +622,12 @@ export class OutlinePanel {
         : t("outline.deleteAct", { name: act.title })
     );
     if (!ok) return;
-    this.commit({
-      ...this.tree,
-      acts: this.tree.acts.filter((a) => a.id !== act.id),
-      looseChapters: [...this.tree.looseChapters, ...act.chapters],
-    });
+    this.commit(opDeleteAct(act.id));
   }
 
-  private async setTarget(chapterId: string, value: number): Promise<void> {
-    // Target lives on the chapter config; route through the tree so the write
-    // path stays single. value 0 clears it.
-    this.commit(this.mapChapter(chapterId, (c) => {
-      const next = { ...c };
-      if (value > 0) next.targetWords = value;
-      else delete next.targetWords;
-      return next;
-    }));
-  }
-
-  /** Return a new tree with `fn` applied to the chapter node with `id`. */
-  private mapChapter(id: string, fn: (c: ChapterNode) => ChapterNode): OutlineTree {
-    const mapCh = (c: ChapterNode) => (c.id === id ? fn(c) : c);
-    return {
-      acts: this.tree.acts.map((a) => ({ ...a, chapters: a.chapters.map(mapCh) })),
-      looseChapters: this.tree.looseChapters.map(mapCh),
-      unassignedScenes: this.tree.unassignedScenes,
-    };
+  /** Target lives on the chapter config; it goes through the outline so the
+   *  write path stays single. 0 clears it. */
+  private setTarget(chapterId: string, value: number): void {
+    this.commit(opSetChapterTarget(chapterId, value));
   }
 }

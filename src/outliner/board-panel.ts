@@ -270,7 +270,10 @@ export class BoardPanel {
    * moveScene + applyOutline so the manuscript reorders, chapters stay
    * contiguous, and the Tree/Grid show the same structure.
    */
-  private assignStructural(path: string, key: string, project: Project): void {
+  private assignStructural(path: string, key: string, rendered: Project): void {
+    // The project as the store has it now, not as it was at render (#43): the
+    // acts/chapters config is written back whole from this tree.
+    const project = this.store.getProject(rendered.vaultPath) ?? rendered;
     const sceneTitle = project.scenes.find((s) => s.path === path)?.title;
     const indexFile = this.app.vault.getAbstractFileByPath(project.vaultPath);
     if (!sceneTitle || !(indexFile instanceof TFile)) return;
