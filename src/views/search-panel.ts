@@ -73,6 +73,16 @@ interface SceneResult {
   path: string;
   inactive: boolean;
   matches: HitRow[];
+  /** The file's mtime when its body was scanned (query scans only). */
+  mtime?: number;
+}
+
+/** What a Replace dialog confirmed: these scenes, matched with these options (#41). */
+interface ReplacePlan {
+  opts: SearchOptions;
+  replacement: string;
+  targets: Array<{ title: string; path: string; mtime: number | undefined }>;
+  matches: number;
 }
 
 /** Distinct filterable values gathered from the scenes currently in scope. */
@@ -108,6 +118,9 @@ export class SearchPanel {
   private debounce: number | null = null;
 
   private results: SceneResult[] = [];
+  /** The options and scope `results` were scanned with (the panel's may have moved on). */
+  private resultsOpts: SearchOptions | null = null;
+  private resultsScope: SearchScope = "draft";
   private scanned = 0;
   private capped = false;
 
@@ -397,6 +410,7 @@ export class SearchPanel {
     const token = ++this.scanToken;
     if (!this.hasCriteria()) {
       this.results = [];
+      this.resultsOpts = null;
       this.renderEmptyPrompt();
       return;
     }
@@ -426,6 +440,7 @@ export class SearchPanel {
       scanned++;
 
       const matches: HitRow[] = [];
+      let mtime: number | undefined;
       // Synopsis first (it's a summary), then body hits.
       if (opts.query && meta.synopsis) {
         for (const m of findMatches(meta.synopsis, opts, "synopsis")) {
@@ -435,6 +450,7 @@ export class SearchPanel {
       if (opts.query) {
         const body = await this.readBody(file);
         if (token !== this.scanToken) return;
+        mtime = this.bodyCache.get(file.path)?.mtime;
         for (const m of findMatches(body, opts, "body")) {
           matches.push({ ...m, text: body.slice(m.from, m.to) });
         }
@@ -449,6 +465,7 @@ export class SearchPanel {
         path: sc.path,
         inactive: meta.inactive === true,
         matches,
+        mtime,
       });
       total += matches.length;
       if (total >= RESULT_CAP) {
@@ -459,6 +476,8 @@ export class SearchPanel {
 
     if (token !== this.scanToken) return;
     this.results = results;
+    this.resultsOpts = opts;
+    this.resultsScope = this.scope;
     this.scanned = scanned;
     this.capped = capped;
     this.renderList();
@@ -559,21 +578,32 @@ export class SearchPanel {
     this.replaceBtn.disabled = this.query.trim().length === 0 || matches === 0;
   }
 
+  /**
+   * Confirm, then replace exactly what the dialog states: the listed scenes,
+   * matched with the options they were listed under. A scan still running when
+   * Replace is clicked (scope or Whole word just changed) can't widen it (#41).
+   */
   private promptReplace(): void {
-    const { matches, scenes } = this.replaceStats();
-    if (matches === 0) return;
-    const needsAck = this.scope === "series" || this.scope === "vault";
+    const opts = this.resultsOpts;
+    if (!opts?.query) return;
+    const targets = this.results
+      .filter((g) => g.matches.some((m) => m.target === "body"))
+      .map((g) => ({ title: g.title, path: g.path, mtime: g.mtime }));
+    const { matches } = this.replaceStats();
+    if (matches === 0 || targets.length === 0) return;
+    const plan: ReplacePlan = { opts, replacement: this.replacement, targets, matches };
+    const scope = this.resultsScope;
     new ReplaceConfirmModal(
       this.app,
       {
-        find: this.query.trim(),
-        replace: this.replacement,
+        find: opts.query,
+        replace: plan.replacement,
         matches,
-        scenes,
-        scope: this.scope === "series" ? "series" : "vault",
-        needsAck,
+        scenes: targets.length,
+        scope: scope === "series" ? "series" : "vault",
+        needsAck: scope === "series" || scope === "vault",
       },
-      () => void this.executeReplace()
+      () => void this.executeReplace(plan)
     ).open();
   }
 
@@ -583,15 +613,10 @@ export class SearchPanel {
    * inside the lock — stale scan offsets are never used to write, and frontmatter
    * (incl. `synopsis`) is reattached untouched. A scene whose file changed since
    * the scan (mtime moved) or vanished is skipped and reported, never clobbered.
+   * Works only from the confirmed plan, never from the panel's live state.
    */
-  private async executeReplace(): Promise<void> {
-    const opts: SearchOptions = {
-      query: this.query.trim(),
-      caseSensitive: this.caseSensitive,
-      wholeWord: this.wholeWord,
-    };
-    const replacement = this.replacement;
-    const targets = this.results.filter((g) => g.matches.some((m) => m.target === "body"));
+  private async executeReplace(plan: ReplacePlan): Promise<void> {
+    const { opts, replacement, targets } = plan;
 
     // Flush the open scene's unsaved text so replace re-reads the latest content.
     await this.cb.beforeReplace();
@@ -607,8 +632,7 @@ export class SearchPanel {
         skipped.push(`${g.title} (no longer exists)`);
         continue;
       }
-      const cached = this.bodyCache.get(g.path);
-      if (!cached || cached.mtime !== file.stat.mtime) {
+      if (g.mtime === undefined || g.mtime !== file.stat.mtime) {
         skipped.push(`${g.title} (changed since scan)`);
         continue;
       }

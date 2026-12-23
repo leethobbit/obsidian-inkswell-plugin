@@ -88,3 +88,16 @@ describe("cross-scene replace — data safety", () => {
     expect(file.stat.mtime).not.toBe(scannedMtime);
   });
 });
+
+describe("replace in a Turkish scene (#19)", () => {
+  it("the panel's vault.process transform leaves the prose around each hit intact", async () => {
+    const path = "Book/Scenes/One.md";
+    const prose = "İstanbul was loud. John ran to the İskele, and John waited.";
+    const app = new FakeApp({ [path]: `---\nstatus: draft\n---\n${prose}\n` });
+    const n = await replaceInScene(app, app.file(path), opts({ query: "John" }), "Jon");
+    expect(n).toBe(2);
+    expect(app.vault.raw(path)).toBe(
+      "---\nstatus: draft\n---\nİstanbul was loud. Jon ran to the İskele, and Jon waited.\n"
+    );
+  });
+});

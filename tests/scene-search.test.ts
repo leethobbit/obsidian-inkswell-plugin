@@ -58,6 +58,33 @@ describe("findMatches — case sensitivity", () => {
     const [m] = findMatches("The LOCKET", opts({ query: "locket" }), "body");
     expect([m.from, m.to]).toEqual([4, 10]);
   });
+
+  // İ lowercases to two code units ("i" + U+0307); offsets from the lowercased
+  // copy pointed one character early after every İ (#19).
+  const TURKISH = "İstanbul was loud. John ran to the İskele, and John waited.";
+
+  it("offsets after a Turkish İ point at the matched text in the original (#19)", () => {
+    const ms = findMatches(TURKISH, opts({ query: "John" }), "body");
+    expect(ms).toHaveLength(2);
+    for (const m of ms) expect(TURKISH.slice(m.from, m.to)).toBe("John");
+  });
+
+  it("case-insensitive Replace all keeps the prose around each hit after an İ (#19)", () => {
+    const res = replaceMatches(TURKISH, opts({ query: "John" }), "Jon");
+    expect(res).toEqual({ text: "İstanbul was loud. Jon ran to the İskele, and Jon waited.", count: 2 });
+  });
+
+  it("matches İ itself and never half of it", () => {
+    const ms = findMatches("İskele and iskele", opts({ query: "İskele" }), "body");
+    expect(ms.map((m) => [m.from, m.to])).toEqual([[0, 6]]);
+    // "i" alone is the first half of İ's lowercase form: not a hit on İ.
+    expect(froms("İ i", opts({ query: "i" }))).toEqual([2]);
+  });
+
+  it("a Greek word ending in Σ matches a query typed with final ς", () => {
+    expect(froms("ΟΔΟΣ και οδος", opts({ query: "οδος" }))).toEqual([0, 9]);
+    expect(froms("ΟΔΟΣ", opts({ query: "οδοσ" }))).toEqual([0]);
+  });
 });
 
 describe("findMatches — whole word", () => {
@@ -75,6 +102,22 @@ describe("findMatches — whole word", () => {
 
   it("counts punctuation and edges as boundaries", () => {
     expect(froms("(cat) cat", opts({ query: "cat", wholeWord: true }))).toEqual([1, 6]);
+  });
+
+  it("a combining mark after the hit continues the word (#20)", () => {
+    // Devanagari: रामा is राम + the vowel sign ा (a mark, not a letter).
+    const res = replaceMatches("राम घर गया। रामा भी आई।", opts({ query: "राम", wholeWord: true }), "श्याम");
+    expect(res).toEqual({ text: "श्याम घर गया। रामा भी आई।", count: 1 });
+    // NFD-decomposed José is Jose + U+0301.
+    const nfd = "Jose\u0301 smiled. Jose waved.";
+    const r2 = replaceMatches(nfd, opts({ query: "Jose", wholeWord: true, caseSensitive: true }), "Joseph");
+    expect(r2).toEqual({ text: "Jose\u0301 smiled. Joseph waved.", count: 1 });
+  });
+
+  it("a letter outside the BMP next to the hit continues the word", () => {
+    // 𠀋 (U+2000B) is a CJK letter stored as two UTF-16 code units.
+    expect(froms("𠀋ab ab", opts({ query: "ab", wholeWord: true }))).toEqual([5]);
+    expect(froms("ab𠀋 ab", opts({ query: "ab", wholeWord: true }))).toEqual([5]);
   });
 });
 
