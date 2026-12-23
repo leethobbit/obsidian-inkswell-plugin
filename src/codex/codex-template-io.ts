@@ -14,6 +14,7 @@
 
 import { App, TFile, normalizePath } from "obsidian";
 import { replaceBody, stripFrontmatter, writeFrontmatter } from "../lib/frontmatter";
+import { trackWrite } from "../lib/pending-writes";
 import { resolveTemplateFolder, sanitizeSegment } from "../settings/folders";
 import { CodexSettings, resolveCodexTemplate } from "./codex-store";
 import { starterCodexTemplate } from "./codex-template";
@@ -54,7 +55,7 @@ export async function readTemplateBody(app: App, file: TFile): Promise<string> {
 
 /** Replace the template's body, keeping its frontmatter bytes untouched. */
 export async function writeTemplateBody(app: App, file: TFile, body: string): Promise<void> {
-  await app.vault.process(file, (text) => replaceBody(text, body));
+  await trackWrite(app.vault.process(file, (text) => replaceBody(text, body)));
 }
 
 /**

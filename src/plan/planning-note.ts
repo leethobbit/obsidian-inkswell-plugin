@@ -9,6 +9,7 @@
  */
 
 import { App, TFile, normalizePath } from "obsidian";
+import { trackWrite } from "../lib/pending-writes";
 import { Project } from "../projects/types";
 import { sanitizeSegment } from "../settings/folders";
 import type { StoryForm } from "../serial/form";
@@ -180,5 +181,5 @@ export async function writeSection(
   heading: string,
   text: string
 ): Promise<void> {
-  await app.vault.process(file, (source) => replaceSection(source, heading, text));
+  await trackWrite(app.vault.process(file, (source) => replaceSection(source, heading, text)));
 }

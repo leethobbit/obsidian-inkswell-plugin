@@ -72,7 +72,7 @@ import { PromptModal } from "../ideation/prompt-modal";
 import { writingPrompts } from "../ideation/prompts";
 import { RevisionModal } from "../revisions/revision-modal";
 import { renderEmptyState } from "./panel-kit";
-import { tagField } from "../lib/focus-preserve";
+import { commitFocusedField, tagField } from "../lib/focus-preserve";
 import { preserveUi, tagScroller } from "../lib/scroll-preserve";
 import { SceneSession } from "./scene-session";
 import {
@@ -251,6 +251,8 @@ export class WritePanel implements HoverParent {
   /** Stable hosts inside the panel, re-rendered in place by {@link update}. */
   private navEl: HTMLElement | null = null;
   private inspectorHost: HTMLElement | null = null;
+  /** What the side column last drew: panel id + scene path (null = hidden). */
+  private sideDrawn: string | null = null;
   /** The single-scene editor column; a scene switch refills only this (null in Stream). */
   private editorWrapEl: HTMLElement | null = null;
   /** The book the page was last drawn for. Not `lastProject`: selectScene sets
@@ -1104,6 +1106,10 @@ export class WritePanel implements HoverParent {
   }
 
   render(container: HTMLElement): void {
+    // A field still being typed in (Next up, the side column) saves on blur, and
+    // emptying the page fires none: commit it first. (A no-op for a fresh
+    // container, and for the manuscript editor, which saves through its session.)
+    commitFocusedField(container);
     // Retire the outgoing session before we rebuild the DOM: the doc is captured
     // synchronously and the final write is chained into `teardown`, which the
     // next scene load awaits before reading the file.
@@ -1219,6 +1225,9 @@ export class WritePanel implements HoverParent {
    */
   toggleFocus(): void {
     this.focusMode = !this.focusMode;
+    // Focus mode hides Next up and the scene fields: a field being typed in
+    // there would vanish with its text unsaved (hiding it fires no change).
+    if (this.focusMode && this.container) commitFocusedField(this.container);
     this.syncSidePanel();
   }
 
@@ -1411,10 +1420,18 @@ export class WritePanel implements HoverParent {
   private renderRightColumn(): void {
     const col = this.inspectorHost;
     if (!col) return;
-    col.empty();
     // Hidden (by the writer, or by the phone layout): draw nothing, so a panel
     // nobody can see costs nothing on a refresh.
-    if (this.layout.sideCollapsed || this.focusMode || isPhone()) return;
+    const hidden = this.layout.sideCollapsed || this.focusMode || isPhone();
+    const drawn = hidden ? null : `${this.activePanel().id}\n${this.currentFile?.path ?? ""}`;
+    // Hiding the column, or showing another panel or scene in it, takes the
+    // focused field off the page with no blur, so its typed text would never
+    // save: commit it first, to the scene it was drawn for. A refresh of the
+    // same panel and scene keeps the field (the caller's preserveUi).
+    if (drawn !== this.sideDrawn) commitFocusedField(col);
+    this.sideDrawn = drawn;
+    col.empty();
+    if (hidden) return;
     if (this.rightPanels.length > 1) {
       const bar = col.createDiv({ cls: "inkswell-write__insptabs" });
       const seg = bar.createDiv({ cls: "inkswell-viewswitch" });
@@ -1841,9 +1858,12 @@ export class WritePanel implements HoverParent {
 
   /** Fill the editor column (`wrap`, emptied first) for the selected scene. */
   private renderEditor(wrap: HTMLElement): void {
-    wrap.empty();
     const file =
       this.selectedScene && this.app.vault.getAbstractFileByPath(this.selectedScene);
+    // Phones show the scene's fields above the editor: one being typed in for
+    // the outgoing scene saves to that scene before the column is refilled.
+    if (!(file instanceof TFile) || file.path !== this.currentFile?.path) commitFocusedField(wrap);
+    wrap.empty();
     // Invalidate any in-flight scene-load from a prior render before we branch.
     const token = ++this.editorToken;
     if (!(file instanceof TFile)) {

@@ -41,6 +41,7 @@ import {
   recoveryMayWrite,
 } from "./src/lib/recovery-merge";
 import { PendingSession, readPending, removePending, writePending } from "./src/lib/pending-session";
+import { settleWrites } from "./src/lib/pending-writes";
 import { StoredSettings, rememberStored, settingsForSave, storedExtras } from "./src/lib/settings-passthrough";
 import { vaultUsesInkswell } from "./src/lib/fresh-install";
 import { RestoreSettingsModal } from "./src/settings/restore-settings-modal";
@@ -1363,21 +1364,25 @@ export default class InkswellPlugin extends Plugin {
   }
 
   /**
-   * Drain every pending write before the app closes: Write-editor sessions
-   * across all Inkswell leaves, the in-flight sprint (recorded, silently), the
-   * tracker's debounced log save, and finally the data.json persist chain.
-   * Registered as a workspace "quit" task so Obsidian awaits it.
+   * Drain every pending write before the app closes: the field being typed in
+   * and the Write-editor session in every Inkswell leaf, the in-flight sprint
+   * (recorded, silently), the tracker's debounced log save, and finally the
+   * data.json persist chain. Registered as a workspace "quit" task so Obsidian
+   * awaits it.
    */
   async flushAllPending(): Promise<void> {
     const flushes: Promise<unknown>[] = [];
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_INKSWELL)) {
       if (leaf.view instanceof InkswellView) {
+        // Inline fields save on blur, and a keyboard quit blurs nothing.
+        leaf.view.commitFields();
         flushes.push(leaf.view.flushWrites().catch(() => {}));
       }
     }
     if (this.sprints.isActive()) this.sprints.finish({ silent: true });
     this.tracker.flushPendingSave();
     await Promise.all(flushes);
+    await settleWrites(); // the fields' saves start fire-and-forget: wait for them
     await this.persist(); // snapshots final state AND drains the chain
     await this.logSync.flush(); // …and the device log note mirrors that final state
   }
