@@ -17,7 +17,7 @@ const OBSIDIAN_COMMENT_RE = /%%[\s\S]*?%%/g;
 // Any embed: `![[target]]`, `![[target|alias-or-size]]`, `![[target#heading]]`.
 // Captures target (up to `#`/`|`) and the optional alias. Must run before the
 // plain-wikilink pass or that pass would leave a dangling `!` behind.
-const EMBED_RE = /!\[\[([^\]|#]*)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g;
+export const EMBED_RE = /!\[\[([^\]|#]*)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g;
 // Plain wikilink: target stops at `#` or `|`; the `#heading`/`#^block` part is
 // captured so `[[#Heading]]` (same-note link, empty target) can still show text.
 // Deliberately different from wordcount.ts's WIKILINK_RE, which keeps the whole

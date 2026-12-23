@@ -32,7 +32,7 @@ describe("preparePost: what never reaches readers", () => {
     for (const text of [out.html, out.plain]) {
       expect(text).not.toMatch(/\[(TODO|RESEARCH|NOTE|DIALOGUE|SCENE|CHECK|TK)/i);
     }
-    expect(out.plain.replace(/\s+/g, " ")).toBe("A B C D E F G H I J");
+    expect(out.plain).toBe("A B C D E\n\nF G H I J");
     // The marker-only paragraph leaves no empty paragraph behind.
     expect(out.html).not.toMatch(/<p>\s*<\/p>/);
     expect(out.todos).toEqual([
@@ -51,9 +51,32 @@ describe("preparePost: what never reaches readers", () => {
 
   it("leaves out %% comments %% and HTML comments, and markers inside comments don't count", () => {
     const out = post("Kept %%cut [TODO: inside]%% text.\n\n%%\nwhole\nblock\n%%\n\nAfter <!-- hidden --> this.");
-    expect(out.plain).toBe("Kept  text.\n\nAfter  this.");
+    expect(out.plain).toBe("Kept text.\n\nAfter this.");
     expect(out.html).not.toMatch(/%%|<!--|hidden|whole|inside/);
     expect(out.todos).toEqual([]);
+  });
+
+  it("closes the gap a left-out marker leaves: one space, not two", () => {
+    const out = post("She walked in [TODO: describe] and sat.");
+    expect(out.plain).toBe("She walked in and sat.");
+    expect(out.html).toBe("<p>She walked in and sat.</p>");
+  });
+
+  it("takes the space before a left-out marker that ends a sentence or a clause", () => {
+    expect(post("She walked in [TODO: the room]. Then [NOTE], quietly [RESEARCH: x]!").plain).toBe(
+      "She walked in. Then, quietly!"
+    );
+  });
+
+  it("keeps italics whole when a left-out marker opens or closes them", () => {
+    const out = post("*She wondered [TODO: what]* and *[NOTE: x] went* on.");
+    expect(out.plain).toBe("She wondered and went on.");
+    expect(out.html).toBe("<p><em>She wondered</em> and <em>went</em> on.</p>");
+  });
+
+  it("keeps the spacing the writer typed everywhere else", () => {
+    const out = post("Two  spaces stay.  So do these [TODO: x] ones, and 他走了[TODO: 补充]。 [NOTE]Joined.");
+    expect(out.plain).toBe("Two  spaces stay.  So do these ones, and 他走了。 Joined.");
   });
 
   it("reports marker-shaped tokens the vault doesn't know (they'd be copied as written)", () => {
@@ -68,7 +91,7 @@ describe("preparePost: what never reaches readers", () => {
         "![[map.png|The map]]\n\n" +
         "Inline ![a](pic.jpg) image and a ![[Other note]] embed."
     );
-    expect(out.plain).toBe("She met Mira at The Docks, see the map.\n\nInline  image and a  embed.");
+    expect(out.plain).toBe("She met Mira at The Docks, see the map.\n\nInline image and a embed.");
     expect(out.images).toBe(2);
     expect(out.html).not.toMatch(/\[\[|\]\]|\]\(|!\[|<img|href/);
   });
