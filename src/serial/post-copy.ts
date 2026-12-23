@@ -82,7 +82,8 @@ const CLOSING_RE = /[.,;:!?…)\]}”’]/;
  * leaves so the sentence reads as if it had never been typed: "in [TODO: x]
  * the" → "in the", "the room [TODO: x]." → "the room.", and an emphasis
  * delimiter keeps hugging its word ("*in [TODO: x]*" → "*in*"; a space inside
- * one would make the asterisks show). Only a space touching the cut goes:
+ * one would make the asterisks show), and a line the cut leaves empty inside
+ * a paragraph goes too. Only a space or line break touching the cut goes:
  * spacing the writer typed anywhere else is copied as typed.
  */
 function cut(text: string, re: RegExp, onCut?: (m: RegExpExecArray) => void): string {
@@ -97,6 +98,24 @@ function cut(text: string, re: RegExp, onCut?: (m: RegExpExecArray) => void): st
     onCut?.(m);
     out += text.slice(from, m.index);
     from = m.index + m[0].length;
+    // A cut that empties a line between two lines of text takes the line out
+    // with it: left blank, it would split the paragraph in two.
+    const lineStart = out.lastIndexOf("\n") + 1;
+    if (lineStart > 0 && !out.slice(lineStart).trim()) {
+      let k = from;
+      while (k < text.length && SPACE_RE.test(text[k])) k++;
+      const nl = text.startsWith("\r\n", k) ? 2 : text[k] === "\n" ? 1 : 0;
+      if (nl) {
+        const prevLine = out.slice(out.lastIndexOf("\n", lineStart - 2) + 1, lineStart - 1);
+        const nextEnd = text.indexOf("\n", k + nl);
+        const nextLine = text.slice(k + nl, nextEnd < 0 ? text.length : nextEnd);
+        if (prevLine.trim() && nextLine.trim()) {
+          out = out.slice(0, lineStart);
+          from = k + nl;
+          continue;
+        }
+      }
+    }
     const prev = out.charAt(out.length - 1);
     if (SPACE_RE.test(prev)) {
       let j = from;

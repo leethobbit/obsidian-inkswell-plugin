@@ -74,6 +74,13 @@ describe("preparePost: what never reaches readers", () => {
     expect(out.html).toBe("<p><em>She wondered</em> and <em>went</em> on.</p>");
   });
 
+  it("a marker on its own line inside a paragraph doesn't split the paragraph", () => {
+    const out = post("**March 7th:** up??\n[TODO: one more text]\r\n**Dan Heng:** No.\n%%\naside\n%%\nEnd.\n\n[NOTE]\n\nNext.");
+    expect(out.html).toBe(
+      "<p><strong>March 7th:</strong> up??<br /><strong>Dan Heng:</strong> No.<br />End.</p>\n<p>Next.</p>"
+    );
+  });
+
   it("keeps the spacing the writer typed everywhere else", () => {
     const out = post("Two  spaces stay.  So do these [TODO: x] ones, and 他走了[TODO: 补充]。 [NOTE]Joined.");
     expect(out.plain).toBe("Two  spaces stay.  So do these ones, and 他走了。 Joined.");
