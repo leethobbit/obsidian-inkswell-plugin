@@ -23,9 +23,11 @@ const EMBED_RE = /!\[\[([^\]|#]*)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g;
 // Deliberately different from wordcount.ts's WIKILINK_RE, which keeps the whole
 // inner text for counting — here we want what the reader should SEE.
 const WIKILINK_RE = /\[\[([^\]|#]*)(?:#([^\]|]*))?(?:\|([^\]]*))?\]\]/g;
-// Inline markdown link `[text](url "title")` — NOT an image (`![alt](src)`,
-// guarded by the lookbehind) and not a reference link (`[text][ref]`).
-const MD_LINK_RE = /(?<!!)\[([^\][]*)\]\((?:<[^>]*>|[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)(?:\s+(?:"[^"]*"|'[^']*'))?\)/g;
+// Inline markdown link `[text](url "title")` — not a reference link
+// (`[text][ref]`). Images (`![alt](src)`) also match; the replacer leaves them
+// alone by checking the character before the match. No lookbehind: a regex
+// LITERAL with one is a parse error on iOS < 16.4, so main.js wouldn't load.
+const MD_LINK_RE = /\[([^\][]*)\]\((?:<[^>]*>|[^\s()]*(?:\([^\s()]*\)[^\s()]*)*)(?:\s+(?:"[^"]*"|'[^']*'))?\)/g;
 const IMAGE_EXT_RE = /\.(?:png|jpe?g|gif|svg|webp|bmp|avif)$/i;
 // An Obsidian image alias that's really a size hint: `300` or `300x200`.
 const SIZE_ALIAS_RE = /^\d+(?:x\d+)?$/;
@@ -61,7 +63,9 @@ export function flattenLinkSyntax(text: string): string {
         return (heading ?? "").replace(/^\^/, "");
       }
     )
-    .replace(MD_LINK_RE, (_m, text: string) => text);
+    .replace(MD_LINK_RE, (m: string, text: string, at: number, src: string) =>
+      src[at - 1] === "!" ? m : text
+    );
 }
 
 /** Remove a leading YAML frontmatter block from each scene. Shares the ONE

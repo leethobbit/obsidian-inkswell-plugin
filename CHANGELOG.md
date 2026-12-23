@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- **Inkswell didn't load on iPhones and iPads running iOS 15 to 16.3.** One pattern in the compile code used a feature those versions of Safari can't read, which stopped the whole plugin from starting there (since 1.14.0). It's rewritten, and a test now keeps that feature out of the code.
+
 ## [1.33.2] - 2026-12-22
 
 ### Fixed

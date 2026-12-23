@@ -181,6 +181,7 @@ describe("flatten-links step", () => {
     );
     expect(only("See [notes](<My Notes.md>) and [x](a_(b).md).")).toBe("See notes and x.");
     expect(only("![A map](maps/city.png) stays.")).toBe("![A map](maps/city.png) stays.");
+    expect(only("![m](m.png)[next](n.md) and ![](e.png)")).toBe("![m](m.png)next and ![](e.png)");
     expect(only("[text][ref] stays.")).toBe("[text][ref] stays."); // reference links: out of scope
     expect(only("<https://example.com> stays.")).toBe("<https://example.com> stays.");
   });
