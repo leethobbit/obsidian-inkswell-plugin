@@ -1,0 +1,127 @@
+/**
+ * Draft actions against current state (data-safety review 2026-12): New draft
+ * plans its copy from the index as it reads when the copy starts and renames
+ * the original with a field-level write (#32 #44); Delete draft on the base
+ * hands the story's details to the draft that takes over (#30).
+ */
+import { describe, expect, it, vi } from "vitest";
+import { ProjectStore } from "../src/projects/project-store";
+import { baseDraftFor } from "../src/projects/stories";
+import { createDraft } from "../src/projects/draft-actions";
+import { renameSceneInIndex, updateScenes } from "../src/projects/index-writer";
+import { parseNote } from "../src/lib/frontmatter";
+import { Project } from "../src/projects/types";
+import { FakeApp, flushAsync } from "./fakes/fake-app";
+
+// Delete draft asks through a modal; the fake Modal never resolves, so the
+// writer's "Delete" click is simulated here. Everything else in the module is real.
+vi.mock("../src/scenes/scene-actions", async (importOriginal) => {
+  const mod = await importOriginal<typeof import("../src/scenes/scene-actions")>();
+  return { ...mod, confirmDelete: vi.fn(async () => true) };
+});
+
+async function startStore(app: FakeApp): Promise<ProjectStore> {
+  const store = new ProjectStore(app.asApp());
+  store.load();
+  await flushAsync();
+  return store;
+}
+
+function longformOf(app: FakeApp, path: string): { scenes?: string[]; draftTitle?: string } {
+  return (parseNote(app.vault.raw(path) ?? "").data["longform"] ?? {}) as { scenes?: string[]; draftTitle?: string };
+}
+
+function book(scenes: string[]): string {
+  return `---\nlongform:\n  format: scenes\n  title: Book\n  sceneFolder: Scenes\n  scenes:\n${scenes
+    .map((s) => `    - ${s}`)
+    .join("\n")}\n---\n# Book\n`;
+}
+
+describe("New draft works from the index as it is now (#32 #44)", () => {
+  it("the first New draft keeps a scene added to the original after the menu opened", async () => {
+    const INDEX = "Books/Novel/Novel.md";
+    const app = new FakeApp({
+      [INDEX]: "---\nlongform:\n  format: scenes\n  title: Novel\n  sceneFolder: Scenes\n  scenes:\n    - One\n    - Two\n---\n",
+      "Books/Novel/Scenes/One.md": "One.\n",
+      "Books/Novel/Scenes/Two.md": "Two.\n",
+    });
+    const store = await startStore(app);
+    // Header menu → New draft: `source` is captured here.
+    const source = store.getProject(INDEX) as Project;
+    const anchor = baseDraftFor(store.getProjects(), source);
+    expect(source.draft.draftTitle).toBeNull(); // first split
+
+    // While the modal is open, a new scene lands in the original index
+    // (synced from the phone, or created in Write).
+    await app.vault.create("Books/Novel/Scenes/Three.md", "Three — the phone's new scene.\n");
+    await updateScenes(app.asApp(), app.file(INDEX), (s) => [...s, { title: "Three", indent: 0 }]);
+    await flushAsync();
+
+    const made = await createDraft(app.asApp(), source, anchor, "Second", "First");
+    expect(made).not.toBeNull();
+
+    const original = longformOf(app, INDEX);
+    expect(original.draftTitle).toBe("First");
+    expect(original.scenes).toEqual(["One", "Two", "Three"]);
+    // The copy has it too: it was planned from the index as it read then.
+    const copy = longformOf(app, made!.path);
+    expect(copy.scenes).toEqual(["One", "Two", "Three"]);
+    expect(app.vault.raw("Books/Novel/Drafts/Second/Scenes/Three.md")).toBe("Three — the phone's new scene.\n");
+  });
+
+  it("a scene added while the scenes are copying stays in the original's manuscript", async () => {
+    const INDEX = "Book/Book.md";
+    const app = new FakeApp({
+      [INDEX]: book(["One", "Two"]),
+      "Book/Scenes/One.md": "One prose.\n",
+      "Book/Scenes/Two.md": "Two prose.\n",
+    });
+    const store = await startStore(app);
+    const source = store.getProject(INDEX)!; // the header's render-time snapshot
+
+    // While the copy loop runs, the writer adds a scene in Write (or Sync
+    // delivers one) through the real delta writer.
+    const vault = app.vault as unknown as { create: (p: string, c: string) => Promise<unknown> };
+    const realCreate = vault.create.bind(app.vault);
+    let injected = false;
+    vault.create = async (path: string, content: string) => {
+      const f = await realCreate(path, content);
+      if (!injected && path.startsWith("Book/Drafts/") && path.endsWith("/Scenes/One.md")) {
+        injected = true;
+        await realCreate("Book/Scenes/Three.md", "Three prose, written today.\n");
+        await updateScenes(app.asApp(), app.file(INDEX), (s) => [...s, { title: "Three", indent: 0 }]);
+      }
+      return f;
+    };
+
+    const created = await createDraft(app.asApp(), source, source, "Second draft", "First draft");
+    expect(created).not.toBeNull();
+    expect(injected).toBe(true);
+    const original = longformOf(app, INDEX);
+    expect(original.scenes).toEqual(["One", "Two", "Three"]);
+    expect(original.draftTitle).toBe("First draft");
+    expect(app.vault.raw("Book/Scenes/Three.md")).toBe("Three prose, written today.\n");
+  });
+
+  it("a scene renamed after the header rendered is copied under its new name", async () => {
+    const INDEX = "Book/Book.md";
+    const app = new FakeApp({
+      [INDEX]: book(["One", "Two"]),
+      "Book/Scenes/One.md": "One prose.\n",
+      "Book/Scenes/Two.md": "Two prose.\n",
+    });
+    const store = await startStore(app);
+    const source = store.getProject(INDEX)!;
+
+    // Renamed in the file explorer; the store heals the index title.
+    await app.vault.rename(app.file("Book/Scenes/Two.md"), "Book/Scenes/Deux.md");
+    await renameSceneInIndex(app.asApp(), app.file(INDEX), "Two", "Deux");
+
+    const created = await createDraft(app.asApp(), source, source, "Second", "First");
+    expect(created).not.toBeNull();
+    expect(longformOf(app, created!.path).scenes).toEqual(["One", "Deux"]);
+    expect(app.vault.raw("Book/Drafts/Second/Scenes/Deux.md")).toBe("Two prose.\n");
+    // The original keeps the rename (not reverted to the snapshot's "Two").
+    expect(longformOf(app, INDEX).scenes).toEqual(["One", "Deux"]);
+  });
+});

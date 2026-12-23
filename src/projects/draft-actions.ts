@@ -9,11 +9,13 @@
 
 import { App, Notice, TFile, normalizePath } from "obsidian";
 import { t, tp } from "../i18n";
+import { asRecord, parseNote } from "../lib/frontmatter";
 import { tryFileOp } from "../lib/notify";
 import { confirmDelete } from "../scenes/scene-actions";
 import { DraftDeletePlan, planDraftCopy, planDraftDelete } from "./draft-plan";
+import { parseDraft } from "./draft-serialization";
 import { persistDraft, persistDraftCreated, updateDraftFields } from "./index-writer";
-import { Project } from "./types";
+import { InkswellProjectData, Project, isMultiScene } from "./types";
 
 /** Create a folder and any missing ancestors (mkdir -p), swallowing races. */
 async function ensureFolderDeep(app: App, path: string): Promise<void> {
@@ -31,6 +33,34 @@ async function ensureFolderDeep(app: App, path: string): Promise<void> {
   }
 }
 
+/** A scene folder as the store resolves it (mirrors `ProjectStore.resolveSceneFolder`). */
+function sceneFolderOf(indexFile: TFile, sceneFolder: string): string {
+  const base = indexFile.parent ? indexFile.parent.path : "";
+  const rel = (sceneFolder || "/").replace(/^\/+/, "").replace(/\/+$/, "");
+  if (!rel) return base || "/";
+  return normalizePath(base ? `${base}/${rel}` : rel);
+}
+
+/**
+ * `source` as its index note `text` reads NOW, not as the header rendered it
+ * (#32): a scene added, renamed or removed since then is copied as it is. Keeps
+ * the snapshot when the note no longer reads as a book.
+ */
+function sourceAsNow(app: App, sourceIndex: TFile, text: string, source: Project): Project {
+  const data = parseNote(text).data;
+  const draft = parseDraft(data["longform"], sourceIndex.basename);
+  if (!draft) return source;
+  const raw = data["inkswell"];
+  const inkswell = raw && typeof raw === "object" ? (asRecord(raw) as InkswellProjectData) : null;
+  if (!isMultiScene(draft)) return { ...source, draft, inkswell, scenes: [] };
+  const folder = sceneFolderOf(sourceIndex, draft.sceneFolder);
+  const scenes = draft.scenes.map((s) => {
+    const path = normalizePath(folder === "/" ? `${s.title}.md` : `${folder}/${s.title}.md`);
+    return { ...s, path: app.vault.getAbstractFileByPath(path) instanceof TFile ? path : null };
+  });
+  return { ...source, draft, inkswell, scenes };
+}
+
 /**
  * Create a new draft of `source` named `newName` (a full copy). `anchor` is the
  * story's base draft — the copy is placed under ITS folder's `Drafts/`, so
@@ -38,6 +68,12 @@ async function ensureFolderDeep(app: App, path: string): Promise<void> {
  * `originalName` names the original draft when it had no `draftTitle` yet (the
  * lone original being split). Returns the new index note, or null if it
  * couldn't be created.
+ *
+ * `source` is the header's snapshot: only its path is trusted. The copy is
+ * planned from the index note as it reads when the copy starts, and the
+ * original is renamed by a field-level write against its CURRENT state, so a
+ * scene added or renamed while the dialog was open or the scenes were copying
+ * stays in the original's manuscript (#32 #44).
  */
 export async function createDraft(
   app: App,
@@ -46,15 +82,18 @@ export async function createDraft(
   newName: string,
   originalName: string
 ): Promise<TFile | null> {
-  const plan = planDraftCopy(source, anchor, newName, originalName);
+  const sourceIndex = app.vault.getAbstractFileByPath(source.vaultPath);
+  if (!(sourceIndex instanceof TFile)) {
+    new Notice(t("project.draft.sourceMissing"));
+    return null;
+  }
+  // Read once: the copy's text and its plan come from the same moment.
+  const sourceText = await app.vault.read(sourceIndex);
+  const current = sourceAsNow(app, sourceIndex, sourceText, source);
+  const plan = planDraftCopy(current, anchor, newName, originalName);
 
   if (app.vault.getAbstractFileByPath(plan.indexPath)) {
     new Notice(t("project.draft.exists", { path: plan.indexPath }));
-    return null;
-  }
-  const sourceIndex = app.vault.getAbstractFileByPath(plan.indexFrom);
-  if (!(sourceIndex instanceof TFile)) {
-    new Notice(t("project.draft.sourceMissing"));
     return null;
   }
 
@@ -62,9 +101,10 @@ export async function createDraft(
 
   const newIndex = await tryFileOp(async () => {
     // Copy the index note first: this brings its `inkswell` planning block and body
-    // with it. persistDraft then overwrites only the `longform` block for the copy.
+    // with it. persistDraft then overwrites only the `longform` block for the copy
+    // (a brand-new note: the create-time write is right here).
     // (read+create rather than Vault.copy, which needs Obsidian 1.8.7 > our floor.)
-    const index = await app.vault.create(plan.indexPath, await app.vault.read(sourceIndex));
+    const index = await app.vault.create(plan.indexPath, sourceText);
     await persistDraft(app, index, plan.newDraft);
     // The copy inherited the source's `inkswell` block (byte copy above), so overwrite
     // draftCreated with *now* — otherwise the new draft would carry the source's stamp.
@@ -76,16 +116,19 @@ export async function createDraft(
       if (f instanceof TFile) await app.vault.create(c.to, await app.vault.read(f));
     }
 
-    // First split: give the original a name so both drafts read clearly in the switcher.
-    if (plan.renameOriginalTo) {
-      await persistDraft(app, sourceIndex, {
-        ...source.draft,
-        draftTitle: plan.renameOriginalTo,
+    // First split: give the original a name so both drafts read clearly in the
+    // switcher. A field-level write against the CURRENT draft: the original is
+    // a live index, and its scenes may have changed during the copy (#44).
+    const renameTo = plan.renameOriginalTo;
+    if (renameTo) {
+      await updateDraftFields(app, sourceIndex, (d) => ({
+        ...d,
+        draftTitle: renameTo,
         titleInFrontmatter: true,
-      });
+      }));
       // Backfill the original's creation stamp only if it never had one — never
       // clobber a real earlier value. Absent stays absent (pre-existing/unknown).
-      if (!source.inkswell?.draftCreated) {
+      if (!current.inkswell?.draftCreated) {
         await persistDraftCreated(app, sourceIndex, new Date().toISOString());
       }
     }
