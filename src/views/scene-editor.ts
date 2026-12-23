@@ -220,7 +220,7 @@ export interface EditorPrefs {
  * scene's running word count passes each multiple of N ("500", "1k", "1.5k").
  * Recomputed on every doc change (one tokenizer pass, the same cost class as
  * the topbar count) and on an explicit refresh effect when the setting
- * changes. The gutter sits INSIDE the centered 90ch editor box, so it never
+ * changes. The gutter sits INSIDE the centered editor box (capped at the theme's readable line width), so it never
  * fights the layout; with no markers it renders no elements and takes no width.
  */
 const milestoneRefresh = StateEffect.define<null>();
