@@ -25,6 +25,11 @@
  * `color="*red*"` never emphasise. Known limitation (shared with wikilinks):
  * emphasis that STRADDLES a tag pair (`*a <b>x</b> c*`) is not styled.
  *
+ * Backslash escapes are honoured as reading view and compile honour them: an
+ * escaped character (`\*`, `\_`, `` \` ``, `\[`, `\<`…) never opens or closes a
+ * construct (`maskEscapes`). To-do markers are still matched on the raw text,
+ * as compile's strip step matches them.
+ *
  * To-do markers (`[TODO: …]`, `[DIALOGUE: …]`, etc. — see
  * `lib/placeholders.ts`) are styled as whole-token marks (never hidden, so the
  * cursor edits inside them normally) and their interiors are protected from
@@ -77,6 +82,55 @@ const CODE_RE = /(`{1,3})([^`]+?)\1/g;
 // `*`. Group 1/2 = asterisk marker/content, 3/4 = underscore, 5/6 = strikethrough.
 const EMPH_RE =
   /(\*\*\*|\*\*|\*)(?=\S)([\s\S]*?\S)\1|(___|__|_)(?=\S)([\s\S]*?\S)\3|(~~)(?=\S)([\s\S]*?\S)\5/g;
+
+// CommonMark's backslash-escapable set: every ASCII punctuation character.
+const ESCAPABLE = new Set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~");
+/**
+ * Stand-in for an escaped character in the scan copy of a line: not
+ * whitespace (so `\S` still matches it), not a word character (so the
+ * underscore boundary rule reads it like punctuation) and no Markdown marker.
+ */
+const ESCAPED = "\u0001";
+
+/**
+ * The line with every backslash-escaped character replaced by {@link ESCAPED},
+ * offsets unchanged, so the inline scanners never read `\*` or `\[` as syntax
+ * (reading view and compile's `parseInline` treat them as literal text).
+ * Inside a code span a backslash is literal (CommonMark), so spans are copied
+ * as they are.
+ */
+function maskEscapes(text: string): string {
+  if (!text.includes("\\")) return text;
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === "\\" && i + 1 < text.length && ESCAPABLE.has(text[i + 1])) {
+      out += c + ESCAPED;
+      i += 2;
+      continue;
+    }
+    if (c === "`") {
+      let n = 1;
+      while (text[i + n] === "`") n++;
+      const ticks = "`".repeat(n);
+      let close = text.indexOf(ticks, i + n);
+      // The closing run must be exactly as long as the opening one.
+      while (close >= 0 && text[close + n] === "`") {
+        let skip = close;
+        while (text[skip] === "`") skip++;
+        close = text.indexOf(ticks, skip);
+      }
+      const end = close >= 0 ? close + n : i + n;
+      out += text.slice(i, end);
+      i = end;
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
 
 /** Does any selection touch [from, to] (inclusive on both edges)? */
 function anyTouch(from: number, to: number, sels: Sel[]): boolean {
@@ -163,10 +217,14 @@ function scanLine(
     pushMarker(out, base, base + quote[0].length, lineTouched);
   }
 
+  // Inline constructs are found on a copy with escaped characters masked
+  // (`\*`, `\[`, `\<`…), offsets unchanged: an escaped marker is literal text.
+  const scan = maskEscapes(text);
+
   // --- Inline code: protects its interior from emphasis scanning ---
   CODE_RE.lastIndex = 0;
   let code: RegExpExecArray | null;
-  while ((code = CODE_RE.exec(text)) !== null) {
+  while ((code = CODE_RE.exec(scan)) !== null) {
     const s = code.index;
     const e = s + code[0].length;
     if (overlapsLocal(s, e, protectedSpans)) continue; // skip backticks inside a placeholder
@@ -186,7 +244,7 @@ function scanLine(
   let closesBlock = false;
   let sawHr = false;
   let tag: RegExpExecArray | null;
-  while ((tag = tagRe.exec(text)) !== null) {
+  while ((tag = tagRe.exec(scan)) !== null) {
     const s = tag.index;
     const e = s + tag[0].length;
     if (overlapsLocal(s, e, protectedSpans)) continue;
@@ -216,7 +274,10 @@ function scanLine(
 
   // --- Wikilinks: styled content, hidden brackets (and `Target|` when aliased);
   // the whole link is protected so `[[snake_case]]` / `[[Note*]]` never emphasise ---
+  // Found on the raw text so the link target keeps its characters; an escaped
+  // opening bracket (`\[[`) means it isn't a link.
   for (const link of scanWikilinks(text)) {
+    if (scan[link.from] !== "[" || scan[link.from + 1] !== "[") continue;
     if (overlapsLocal(link.from, link.to, protectedSpans)) continue;
     protectedSpans.push([link.from, link.to]);
     const revealed = anyTouch(base + link.from, base + link.to, sels);
@@ -234,7 +295,7 @@ function scanLine(
   // --- Emphasis / strong / strikethrough ---
   EMPH_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
-  while ((m = EMPH_RE.exec(text)) !== null) {
+  while ((m = EMPH_RE.exec(scan)) !== null) {
     const s = m.index;
     const e = s + m[0].length;
     if (overlapsLocal(s, e, protectedSpans)) continue;
@@ -244,8 +305,8 @@ function scanLine(
     // Underscore emphasis must stand on word boundaries so `snake_case` and
     // `a_b_c` in prose don't accidentally italicise.
     if (marker[0] === "_") {
-      const before = s > 0 ? text[s - 1] : " ";
-      const after = e < text.length ? text[e] : " ";
+      const before = s > 0 ? scan[s - 1] : " ";
+      const after = e < scan.length ? scan[e] : " ";
       if (/\w/.test(before) || /\w/.test(after)) continue;
     }
 
