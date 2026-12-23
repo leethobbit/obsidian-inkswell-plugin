@@ -10,6 +10,10 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.33.3] - 2026-12-23
+
+This release fixes several ways Inkswell could lose your words, settings or files, most of them when two devices share a vault through sync. Inkswell also loads on iPhones and iPads running iOS 15 to 16.3 again.
+
 ### Fixed
 - **A scene that opens with a `---` scene break could lose its first passage.** Changing anything Inkswell stores about such a scene (its status, color, characters, word target, posted date, and so on) replaced the text between the first two `---` lines with that setting, or deleted it along with both breaks. "Set scene word targets…" and "Mark everything up to here as posted" did it to every such scene at once, and Split scene did it when you split right at a `---` line. Inkswell now adds its settings above the scene and leaves your text alone. If a scene of yours opened with a `---` line, check its first passage: Obsidian's File recovery (Settings → Core plugins) keeps earlier versions.
 - **Compiling could replace a file you had edited.** "Word via pandoc" (and EPUB/PDF) wrote over whatever was at the output path, including a manuscript you had re-saved in Word with an editor's changes; a Markdown or HTML compile you had polished by hand was replaced on the next compile; and "Regenerate reference doc" wrote pandoc's default over the reference doc you had styled. Every format now works like built-in Word: only Inkswell's own untouched output is replaced. Anything else makes Publish → Compile ask first and save your version to the Inkswell conflicts folder, and a regenerated reference doc gets a new name. The first recompile of a Markdown or HTML file made by an earlier version asks once.
@@ -663,7 +667,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.2...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.3...HEAD
+[1.33.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.2...1.33.3
 [1.33.2]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.1...1.33.2
 [1.33.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.0...1.33.1
 [1.33.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.32.0...1.33.0
