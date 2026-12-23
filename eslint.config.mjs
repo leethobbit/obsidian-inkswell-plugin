@@ -53,8 +53,9 @@ const SENTENCE_CASE_OPTIONS = {
   brands: [
     "Inkswell", "Obsidian", "Codex", "Vault", "Scene Inspector", "Inspector",
     "Word", "Times New Roman", "Courier New", "LaTeX", "MiKTeX", "TeX Live",
-    // Serial posting sites named in Copy for posting and Help.
-    "Royal Road", "Scribble Hub", "Wattpad",
+    // Serial posting sites named in Copy for posting and Help, and Royal Road's
+    // "Enable Clean Paste" checkbox (Help names it as the site spells it).
+    "Royal Road", "Scribble Hub", "Wattpad", "Enable Clean Paste",
     // Where to support Inkswell (Settings → Help, Help tab).
     "Ko-fi", "GitHub Sponsors",
   ],

@@ -11,6 +11,7 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Changed
+- **Help on pasting a chapter into Royal Road.** Help's Copy for posting section now says to leave Royal Road's "Enable Clean Paste" off (it drops italics) and that the HTML format only works on AO3 and Royal Road, the two sites with a place to paste HTML. The HTML option in the copy dialog names Royal Road's source code view too.
 - **The six draft languages cover Plan for serials.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 now translate Runway, Threads and Arcs and their help instead of falling back to English. They're still machine-drafted, so corrections from fluent speakers are very welcome ([Translating Inkswell](https://github.com/leethobbit/obsidian-inkswell-plugin/blob/main/src/i18n/TRANSLATING.md)).
 
 ### Fixed

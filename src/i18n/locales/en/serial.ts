@@ -62,7 +62,7 @@ export const serial = {
   "serial.copy.format.html": "HTML",
   "serial.copy.format.plain": "Plain text",
   "serial.copy.formatDesc.rich": "For a site's rich-text editor: AO3, Royal Road, Scribble Hub, Wattpad.",
-  "serial.copy.formatDesc.html": "The HTML source, for AO3's HTML editor.",
+  "serial.copy.formatDesc.html": "The HTML source, for AO3's HTML editor or Royal Road's source code view.",
   "serial.copy.formatDesc.plain": "No italics or bold, for sites that only take plain text.",
   "serial.copy.copyTitle": "Copy title",
   "serial.copy.titleCopied": "Copied the title: {title}",

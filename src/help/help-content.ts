@@ -330,6 +330,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       hintSection(el, "publish/release");
       h4(el, "help.serial.copyHeading");
       p(el, "help.serial.copy");
+      p(el, "help.serial.copySites");
       p(el, "help.serial.target");
       p(el, "help.serial.phones");
     },
