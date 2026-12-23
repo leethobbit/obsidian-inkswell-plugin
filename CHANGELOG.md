@@ -12,6 +12,7 @@ time the version bump renames that section to the new version and date.
 
 ### Fixed
 - **A scene that opens with a `---` scene break could lose its first passage.** Changing anything Inkswell stores about such a scene (its status, color, characters, word target, posted date, and so on) replaced the text between the first two `---` lines with that setting, or deleted it along with both breaks. "Set scene word targets…" and "Mark everything up to here as posted" did it to every such scene at once, and Split scene did it when you split right at a `---` line. Inkswell now adds its settings above the scene and leaves your text alone. If a scene of yours opened with a `---` line, check its first passage: Obsidian's File recovery (Settings → Core plugins) keeps earlier versions.
+- **To-do markers in Chinese, Japanese and other scripts without capital letters came back.** Since 1.26, a marker word like 待定 or 要確認 that you added on an earlier version was deleted from your settings when Inkswell started, so compile and Copy for posting left those notes in your text. Such words are valid markers again. If yours disappeared, add it again under Customize → To-do markers; until you do, compile and Copy for posting now warn about it.
 - **Inkswell didn't load on iPhones and iPads running iOS 15 to 16.3.** One pattern in the compile code used a feature those versions of Safari can't read, which stopped the whole plugin from starting there (since 1.14.0). It's rewritten, and a test now keeps that feature out of the code.
 
 ## [1.33.2] - 2026-12-22

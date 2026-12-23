@@ -91,10 +91,12 @@ export interface PlaceholderTemplate {
 }
 
 /** A letter, then 1–19 letters, digits or hyphens. Checked on the uppercased form. */
-// Mirrors MARKER_SHAPE_RE (the prose scanner): after uppercasing, the word must be
-// capital letters, so a caseless script (Chinese, Japanese) can't make a marker
-// the scanner would never find.
-const KEYWORD_RE = /^\p{Lu}[\p{Lu}\p{N}-]{1,19}$/u;
+// Any script: a marker is found through the set's case-insensitive `re`, which
+// matches a caseless word (待定, 要確認) as well as CHECK. 1.26–1.33.2 required
+// capitals here, which made load-time normalization DELETE caseless markers
+// stored by 1.22–1.25 (gotcha 22: a stored keyword must never stop matching).
+// Never narrow this rule: a stored keyword that fails it is dropped on load.
+const KEYWORD_RE = /^\p{L}[\p{L}\p{N}-]{1,19}$/u;
 
 /** The stored form of a keyword: trimmed, uppercased. */
 export function normalizeKeyword(raw: string): string {
@@ -226,7 +228,9 @@ export function scanPlaceholders(text: string, set: MarkerSet = DEFAULT_MARKERS)
 }
 
 /** An uppercase colon-form token like `[CHEKC: …]` — what a marker looks like. */
-const MARKER_SHAPE_RE = /\[(\p{Lu}[\p{Lu}\p{N}-]{1,19}):[^\]\n]*\]/gu;
+// Capital or caseless letters (`[CHECK: …]`, `[待定: …]`), never lower-case Latin,
+// so `[sic: …]` in prose isn't flagged.
+const MARKER_SHAPE_RE = /\[([\p{Lu}\p{Lo}][\p{Lu}\p{Lo}\p{N}-]{1,19}):[^\]\n]*\]/gu;
 
 /**
  * Tokens shaped like a marker whose keyword `set` doesn't know — a removed
