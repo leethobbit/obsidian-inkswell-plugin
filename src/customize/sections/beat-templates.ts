@@ -160,7 +160,10 @@ function renderTemplate(host: HTMLElement, ctx: SectionCtx, id: string): void {
   rename.type = "button";
   rename.onclick = () =>
     new RenameTemplateModal(app, tpl.name, async (name) => {
-      await saveBeatTemplate(plugin, { ...tpl, name });
+      // The template as stored now: a beat edit saved since this page was drawn stays.
+      const live = liveTemplate(ctx, tpl.id);
+      if (!live) return;
+      await saveBeatTemplate(plugin, { ...live, name });
       ctx.rerender();
     }).open();
 
@@ -169,20 +172,37 @@ function renderTemplate(host: HTMLElement, ctx: SectionCtx, id: string): void {
     text: t("customize.beats.pageIntro"),
   });
 
-  const beats = [...tpl.beats].sort((a, b) => a.position - b.position);
-  const save = async (next: BeatDef[]): Promise<void> => {
-    await saveBeatTemplate(plugin, { ...tpl, beats: next });
+  const beats = byPosition(tpl.beats);
+  /** Apply `edit` to the beats as STORED when it runs, never to this page's
+   *  `beats`: a handler from an older render (Add beat's dialog, a field the
+   *  writer left just as a save re-rendered the page) must not undo the edit
+   *  saved in between. `edit` returns null to save nothing. */
+  const save = async (edit: (current: BeatDef[]) => BeatDef[] | null): Promise<void> => {
+    const live = liveTemplate(ctx, tpl.id);
+    if (!live) return; // deleted meanwhile
+    const next = edit(byPosition(live.beats));
+    if (next) await saveBeatTemplate(plugin, { ...live, beats: next });
     ctx.rerender();
   };
-  /** Re-derive ids from the (possibly renamed) rows through the shared policy. */
-  const commitRows = (rows: { name: string; blurb: string; position: number | null }[]): void => {
+  /** Re-derive ids from the (possibly renamed) rows through the shared policy (null after a Notice when invalid). */
+  const fromRows = (rows: { name: string; blurb: string; position: number | null }[]): BeatDef[] | null => {
     const result = beatsFromRows(rows);
     if ("error" in result) {
       new Notice(result.error);
-      ctx.rerender();
-      return;
+      return null;
     }
-    void save(result.beats);
+    return result.beats;
+  };
+  /** Where this page's beat `index` is in `current`: by id, else (a rename saved
+   *  since gave it a new id) at the same place in a list of the same length. */
+  const indexIn = (current: readonly BeatDef[], index: number): number => {
+    const i = current.findIndex((b) => b.id === beats[index].id);
+    return i >= 0 ? i : current.length === beats.length ? index : -1;
+  };
+  /** `patch` on this page's beat `index`, as stored now. */
+  const patched = (current: BeatDef[], index: number, patch: Partial<BeatDef>): BeatDef[] | null => {
+    const i = indexIn(current, index);
+    return i < 0 ? null : current.map((b, j) => (j === i ? { ...b, ...patch } : b));
   };
   const prefix = `customize:beats:${tpl.id}`;
 
@@ -197,7 +217,10 @@ function renderTemplate(host: HTMLElement, ctx: SectionCtx, id: string): void {
       name.placeholder = t("customize.beats.namePlaceholder");
       name.setAttribute("aria-label", t("customize.beats.nameAria"));
       name.onchange = () =>
-        commitRows(beats.map((b, i) => (i === index ? { ...b, name: name.value } : b)));
+        void save((cur) => {
+          const next = patched(cur, index, { name: name.value });
+          return next && fromRows(next);
+        });
 
       const at = taggedInput(el, `${prefix}:at:${beat.id}`, { type: "number", cls: "inkswell-customize__pct" });
       at.min = "0";
@@ -207,8 +230,15 @@ function renderTemplate(host: HTMLElement, ctx: SectionCtx, id: string): void {
       at.setAttribute("aria-label", t("customize.beats.atAria"));
       at.onchange = () => {
         const n = Number(at.value);
-        const position = Number.isFinite(n) ? Math.min(100, Math.max(0, n)) / 100 : beat.position;
-        void save(beats.map((b, i) => (i === index ? { ...b, position } : b)).sort((a, b) => a.position - b.position));
+        if (!Number.isFinite(n)) {
+          ctx.rerender(); // put the stored value back in the box
+          return;
+        }
+        const position = Math.min(100, Math.max(0, n)) / 100;
+        void save((cur) => {
+          const next = patched(cur, index, { position });
+          return next && byPosition(next);
+        });
       };
       el.createSpan({ cls: "inkswell-stats__muted", text: "%" });
 
@@ -216,7 +246,7 @@ function renderTemplate(host: HTMLElement, ctx: SectionCtx, id: string): void {
       blurb.value = beat.blurb;
       blurb.placeholder = t("customize.beats.purposePlaceholder");
       blurb.setAttribute("aria-label", t("customize.beats.purposeAria"));
-      blurb.onchange = () => void save(beats.map((b, i) => (i === index ? { ...b, blurb: blurb.value } : b)));
+      blurb.onchange = () => void save((cur) => patched(cur, index, { blurb: blurb.value }));
     },
     onReorder: (next) => {
       // The list editor hands back the new order; convert it into a position
@@ -227,21 +257,22 @@ function renderTemplate(host: HTMLElement, ctx: SectionCtx, id: string): void {
       // `moved` is the first index that differs: if the beat moved down, that index
       // is where its old successor now sits, so the beat itself landed further on.
       const to = next.findIndex((b) => b.id === beats[from].id);
-      return save(repositionBeat(beats, from, to));
+      return save((cur) => {
+        const i = indexIn(cur, from);
+        return i < 0 ? null : repositionBeat(cur, i, to);
+      });
     },
     onRemove: (beat) => {
       if (beats.length <= 1) {
         new Notice(t("customize.beats.needOne"));
         return;
       }
-      return save(beats.filter((b) => b.id !== beat.id));
+      return save((cur) => (cur.length <= 1 ? null : cur.filter((b) => b.id !== beat.id)));
     },
     add: {
       label: t("customize.beats.addBeat"),
       action: () =>
-        new AddBeatModal(app, (name, blurb) =>
-          commitRows([...beats, { name, blurb, position: null }])
-        ).open(),
+        new AddBeatModal(app, (name, blurb) => void save((cur) => fromRows([...cur, { name, blurb, position: null }]))).open(),
     },
   });
 
@@ -267,8 +298,19 @@ function renderTemplate(host: HTMLElement, ctx: SectionCtx, id: string): void {
       new Notice(parsed.error);
       return;
     }
-    void save(parsed.beats);
+    // An explicit whole replacement: the text IS the list.
+    void save(() => parsed.beats);
   };
+}
+
+/** Beats in story order. */
+function byPosition(beats: readonly BeatDef[]): BeatDef[] {
+  return [...beats].sort((a, b) => a.position - b.position);
+}
+
+/** The custom template `id` as stored right now. */
+function liveTemplate(ctx: SectionCtx, id: string): BeatTemplateDef | undefined {
+  return ctx.plugin.settings.customBeatTemplates.find((x) => x.id === id);
 }
 
 // ---------------------------------------------------------------------------

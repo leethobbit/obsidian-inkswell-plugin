@@ -271,7 +271,7 @@ function renderDisplay(body: HTMLElement, ctx: SectionCtx, cat: CategoryDef): vo
 function renderFields(body: HTMLElement, ctx: SectionCtx, cat: CategoryDef): void {
   const { app, plugin } = ctx;
   const settings: CodexSettings = plugin.settings;
-  const { fields, template } = resolveProfileFields(app, settings, cat.id);
+  const { template } = resolveProfileFields(app, settings, cat.id);
 
   const src = body.createDiv({ cls: "inkswell-stats__muted inkswell-customize__fieldsrc" });
   if (template) {
@@ -294,7 +294,7 @@ function renderFields(body: HTMLElement, ctx: SectionCtx, cat: CategoryDef): voi
   renderFieldSpecEditor(body, ctx, {
     keyPrefix: `customize:fields:${cat.id}`,
     template,
-    fields,
+    fields: () => resolveProfileFields(app, settings, cat.id).fields,
     ensureTemplate: () => ensureCodexTemplate(app, settings, cat),
     specKey: FIELDS_KEY,
     reserved: RESERVED_FIELD_KEYS,

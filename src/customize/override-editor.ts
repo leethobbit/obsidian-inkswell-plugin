@@ -9,7 +9,10 @@
  *
  * Persistence: every edit → override op → normalize against the list's spec →
  * `settings.listOverrides[id]` → saveSettings → ctx.rerender(). Consumers read
- * the resolvers at their next render (AGENTS.md gotcha 17).
+ * the resolvers at their next render (AGENTS.md gotcha 17). An edit is applied
+ * to the override STORED when it's saved, never to the one this render drew
+ * from: a rename saved a moment before (then "Add", a row menu, a confirm
+ * dialog from the old render) must survive.
  */
 
 import { Menu, Notice } from "obsidian";
@@ -77,6 +80,9 @@ export interface OverrideEditorOptions<X> {
   onSaved?: () => void;
 }
 
+/** One edit, applied to the override stored at save time. */
+type OverrideEdit<X> = (current: ListOverride<X> | undefined) => ListOverride<X>;
+
 /** Read the current stored override for a list (typed loosely — the spec re-narrows on write). */
 function current<X>(ctx: SectionCtx, id: OverridableListId): ListOverride<X> | undefined {
   return (ctx.plugin.settings.listOverrides as Record<string, ListOverride<X> | undefined>)[id];
@@ -107,7 +113,8 @@ export function renderOverrideEditor<X extends object>(
   const { listId, spec } = opts;
   const meta = LIST_META[listId];
   const o = current<X>(ctx, listId);
-  const save = (next: ListOverride<X>) => void persist(ctx, listId, next, spec, opts.onSaved);
+  const save = (edit: OverrideEdit<X>) =>
+    void persist(ctx, listId, edit(current<X>(ctx, listId)), spec, opts.onSaved);
 
   if (opts.intro) host.createEl("p", { cls: "inkswell-stats__muted", text: opts.intro });
 
@@ -121,7 +128,7 @@ export function renderOverrideEditor<X extends object>(
       })),
       o
     );
-    for (const g of groups) renderGroup(host, ctx, opts, o, g, groups, save);
+    for (const g of groups) renderGroup(host, ctx, opts, g, groups, save);
     if (opts.allowAddGroup) {
       const foot = host.createDiv({ cls: "inkswell-listedit__foot" });
       const add = foot.createEl("button", { text: t("list.addGroup") });
@@ -134,7 +141,8 @@ export function renderOverrideEditor<X extends object>(
           cta: t("common.add"),
         });
         if (!label?.trim()) return;
-        save(ops.addGroup(o, { id: newListItemId(meta.groupPrefix ?? "pg"), label: label.trim() }));
+        const group = { id: newListItemId(meta.groupPrefix ?? "pg"), label: label.trim() };
+        save((cur) => ops.addGroup(cur, group));
       };
       renderReset(foot, ctx, listId, spec, o);
     } else {
@@ -144,17 +152,16 @@ export function renderOverrideEditor<X extends object>(
   }
 
   const items = applyOverride(opts.shipped, o);
-  renderItems(host, ctx, opts, o, items, save, (ids) => save(ops.setOrder(o, ids)));
+  renderItems(host, ctx, opts, o, items, save, (ids) => save((cur) => ops.setOrder(cur, ids)));
 }
 
 function renderGroup<X extends object>(
   host: HTMLElement,
   ctx: SectionCtx,
   opts: OverrideEditorOptions<X>,
-  o: ListOverride<X> | undefined,
   g: EffectiveGroup<X>,
   all: EffectiveGroup<X>[],
-  save: (next: ListOverride<X>) => void
+  save: (edit: OverrideEdit<X>) => void
 ): void {
   const shipped = opts.shippedGroups?.find((s) => s.id === g.id);
   const card = host.createEl("details", { cls: "inkswell-customize__card" });
@@ -171,16 +178,16 @@ function renderGroup<X extends object>(
   const name = taggedInput(head, `customize:${opts.listId}:group:${g.id}`, { type: "text" });
   name.value = g.label;
   name.setAttribute("aria-label", t("list.groupName"));
-  name.onchange = () => save(ops.setGroupLabel(o, g.id, name.value, shipped?.label));
+  name.onchange = () => save((cur) => ops.setGroupLabel(cur, g.id, name.value, shipped?.label));
   const hide = head.createEl("button", { text: g.hidden ? t("list.showGroup") : t("list.hideGroup") });
   hide.type = "button";
-  hide.onclick = () => save(ops.setGroupHidden(o, g.id, !g.hidden));
+  hide.onclick = () => save((cur) => ops.setGroupHidden(cur, g.id, !g.hidden));
   if (g.custom) {
     const rm = head.createEl("button", { text: t("list.removeGroup") });
     rm.type = "button";
     rm.onclick = () => {
       if (g.items.some((i) => !i.custom)) return; // can't happen — shipped items never sit in custom groups
-      save(ops.removeGroup(o, g.id));
+      save((cur) => ops.removeGroup(cur, g.id));
     };
   }
 
@@ -188,18 +195,19 @@ function renderGroup<X extends object>(
   // spliced into the other groups' current orders.
   const reorder = (ids: readonly string[]) => {
     const global = all.flatMap((x) => (x.id === g.id ? [...ids] : x.items.map((i) => i.id)));
-    save(ops.setOrder(o, global));
+    save((cur) => ops.setOrder(cur, global));
   };
-  renderItems(body, ctx, opts, o, g.items, save, reorder, g.id);
+  renderItems(body, ctx, opts, undefined, g.items, save, reorder, g.id);
 }
 
 function renderItems<X extends object>(
   host: HTMLElement,
   ctx: SectionCtx,
   opts: OverrideEditorOptions<X>,
+  /** The override this render drew from: only decides whether Reset shows. */
   o: ListOverride<X> | undefined,
   items: EffectiveItem<X>[],
-  save: (next: ListOverride<X>) => void,
+  save: (edit: OverrideEdit<X>) => void,
   reorder: (ids: readonly string[]) => void,
   groupId?: string
 ): void {
@@ -226,7 +234,7 @@ function renderItems<X extends object>(
         const label = taggedInput(el, `${prefix}:label:${it.id}`, { type: "text" });
         label.value = it.label;
         label.setAttribute("aria-label", t(nounKeys.aria));
-        label.onchange = () => save(ops.setItemLabel(o, it.id, label.value, it.shippedLabel));
+        label.onchange = () => save((cur) => ops.setItemLabel(cur, it.id, label.value, it.shippedLabel));
       }
       if (!fixed && it.shippedLabel && it.shippedLabel !== it.label) {
         el.createSpan({
@@ -236,21 +244,21 @@ function renderItems<X extends object>(
       }
       if (it.custom) el.createSpan({ cls: "inkswell-customize__badge", text: t("customize.badge.yours") });
       if (it.hidden) el.createSpan({ cls: "inkswell-customize__badge", text: t("customize.badge.hidden") });
-      opts.renderExtra?.(el, it, (p) => save(ops.patchItem(o, it.id, p)));
+      opts.renderExtra?.(el, it, (p) => save((cur) => ops.patchItem(cur, it.id, p)));
     },
     extendMenu(menu: Menu, it) {
       menu.addItem((i) =>
         i
           .setTitle(it.hidden ? t("list.show") : t("list.hide"))
           .setIcon(it.hidden ? "eye" : "eye-off")
-          .onClick(() => save(ops.setItemHidden(o, it.id, !it.hidden)))
+          .onClick(() => save((cur) => ops.setItemHidden(cur, it.id, !it.hidden)))
       );
       if (spec.allowRename !== false && it.shippedLabel && it.shippedLabel !== it.label) {
         menu.addItem((i) =>
           i
             .setTitle(t("list.restoreName"))
             .setIcon("rotate-ccw")
-            .onClick(() => save(ops.setItemLabel(o, it.id, it.shippedLabel ?? "", it.shippedLabel)))
+            .onClick(() => save((cur) => ops.setItemLabel(cur, it.id, it.shippedLabel ?? "", it.shippedLabel)))
         );
       }
     },
@@ -259,7 +267,7 @@ function renderItems<X extends object>(
       if (!it.custom) return;
       void (async () => {
         if (opts.confirmRemove && !(await opts.confirmRemove(it))) return;
-        save(ops.removeItem(o, it.id));
+        save((cur) => ops.removeItem(cur, it.id));
         new Notice(
           opts.removeNotice?.(it) ?? t("list.removed", { label: it.label })
         );
@@ -284,7 +292,7 @@ function renderItems<X extends object>(
               ...(groupId ? { group: groupId } : {}),
               ...extra,
             } as AddedItem<X>;
-            save(ops.addItem(o, item));
+            save((cur) => ops.addItem(cur, item));
           },
         }
       : undefined,

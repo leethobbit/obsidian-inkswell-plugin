@@ -8,6 +8,11 @@
  * Cache-lag rule (AGENTS.md gotcha 18): after a write we render from the rows we
  * wrote (`pending`), not the metadata cache, until the cache reports the note
  * re-indexed.
+ *
+ * Every edit is applied to the rows current when it's saved (pending, else a
+ * fresh resolve), never to this render's rows, and one editor's saves run one
+ * at a time: a rename saved a moment before "Add field…" (whose dialog closes
+ * later, on the old render's closure) must survive it.
  */
 
 import { App, Notice, Setting, TFile } from "obsidian";
@@ -35,13 +40,23 @@ import type { SectionCtx } from "./section";
 /** The rows we just wrote per template path, rendered until the cache catches up. */
 const pending = new Map<string, FieldRow[]>();
 
+/** Each editor's save queue (by key prefix): one save reads what the last one wrote. */
+const queues = new Map<string, Promise<void>>();
+
+/** `ids` order, of the rows in `rows` (any row `ids` doesn't name keeps its place after them). */
+function orderRows(rows: readonly FieldRow[], ids: readonly string[]): FieldRow[] {
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const ordered = ids.map((id) => byId.get(id)).filter((r): r is FieldRow => !!r);
+  return [...ordered, ...rows.filter((r) => !ids.includes(r.id))];
+}
+
 export interface FieldSpecEditorOptions {
   /** Prefix for focus tags and the list editor's keys. */
   keyPrefix: string;
   /** The template note holding the spec, or null when none exists yet. */
   template: TFile | null;
-  /** The resolved fields shown when nothing is pending. */
-  fields: readonly ProfileField[];
+  /** The resolved fields shown when nothing is pending, resolved afresh at each save. */
+  fields: () => readonly ProfileField[];
   /** Create the template note on first edit. */
   ensureTemplate: () => Promise<TFile>;
   /** Frontmatter key holding the spec (`codex-fields` / `scene-fields`). */
@@ -67,11 +82,13 @@ export function renderFieldSpecEditor(body: HTMLElement, ctx: SectionCtx, opts: 
   const { app, plugin } = ctx;
   const { template } = opts;
   const held = template ? pending.get(template.path) : undefined;
-  const rows = held ?? rowsFromFields([...opts.fields]);
+  const rows = held ?? rowsFromFields([...opts.fields()]);
+  const prefix = opts.keyPrefix;
 
-  const save = async (next: FieldRow[]): Promise<void> => {
+  const write = async (edit: (current: FieldRow[]) => FieldRow[]): Promise<void> => {
     const file = template ?? (await tryFileOp(() => opts.ensureTemplate(), t("customize.fields.createTemplateFailed")));
     if (!file) return;
+    const next = edit(pending.get(file.path) ?? rowsFromFields([...opts.fields()]));
     ctx.markSelfWrite(file.path);
     const written = await tryFileOp(
       () => writeTemplateFields(app, file, rowsToSpec(next, opts.defaultLabel), opts.specKey, opts.reserved),
@@ -85,23 +102,27 @@ export function renderFieldSpecEditor(body: HTMLElement, ctx: SectionCtx, opts: 
       ctx.rerender();
     });
   };
-  const update = (index: number, patch: Partial<FieldRow>): void => {
-    void save(rows.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+  const save = (edit: (current: FieldRow[]) => FieldRow[]): Promise<void> => {
+    const run = (queues.get(prefix) ?? Promise.resolve()).catch(() => undefined).then(() => write(edit));
+    queues.set(prefix, run);
+    return run;
+  };
+  const update = (id: string, patch: Partial<FieldRow>): void => {
+    void save((cur) => cur.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   };
   const types = () => allCategories(plugin.settings.customCategories, plugin.settings.categoryOverrides);
-  const prefix = opts.keyPrefix;
 
   renderListEditor<FieldRow>(body, {
     items: rows,
     keyPrefix: prefix,
     dragType: "inkswell/customize-fields",
     emptyText: opts.emptyText,
-    renderRow(el, row, index) {
+    renderRow(el, row) {
       const label = taggedInput(el, `${prefix}:label:${row.key}`, { type: "text" });
       label.value = row.label;
       label.placeholder = t("customize.fields.labelPlaceholder");
       label.setAttribute("aria-label", t("customize.fields.labelAria", { key: row.key }));
-      label.onchange = () => update(index, { label: label.value });
+      label.onchange = () => update(row.id, { label: label.value });
 
       el.createSpan({ cls: "inkswell-customize__key", text: row.key });
 
@@ -115,7 +136,7 @@ export function renderFieldSpecEditor(body: HTMLElement, ctx: SectionCtx, opts: 
         const patch: Partial<FieldRow> = { kind: next };
         if (next !== "links" && next !== "link") patch.linkCategory = undefined;
         if (next !== "links") patch.labeled = undefined;
-        update(index, patch);
+        update(row.id, patch);
       };
 
       if (row.kind === "links" || row.kind === "link") {
@@ -141,18 +162,18 @@ export function renderFieldSpecEditor(body: HTMLElement, ctx: SectionCtx, opts: 
         }
         restrict.value = row.linkCategory ?? "";
         restrict.setAttribute("aria-label", t("customize.fields.restrictAria", { key: row.key }));
-        restrict.onchange = () => update(index, { linkCategory: restrict.value || undefined });
+        restrict.onchange = () => update(row.id, { linkCategory: restrict.value || undefined });
       }
       if (row.kind === "links") {
         const wrap = el.createEl("label", { cls: "inkswell-customize__check" });
         const cb = wrap.createEl("input", { type: "checkbox" });
         cb.checked = !!row.labeled;
-        cb.onchange = () => update(index, { labeled: cb.checked || undefined });
+        cb.onchange = () => update(row.id, { labeled: cb.checked || undefined });
         wrap.appendText(` ${t("customize.fields.perLinkLabels")}`);
       }
     },
-    onReorder: (next) => save(next),
-    onRemove: (item) => save(rows.filter((r) => r.id !== item.id)),
+    onReorder: (next) => save((cur) => orderRows(cur, next.map((r) => r.id))),
+    onRemove: (item) => save((cur) => cur.filter((r) => r.id !== item.id)),
     add: {
       label: t("customize.fields.add"),
       action: () =>
@@ -162,7 +183,8 @@ export function renderFieldSpecEditor(body: HTMLElement, ctx: SectionCtx, opts: 
           kinds: opts.kinds,
           labelDesc: opts.add.labelDesc,
           catalog: opts.add.catalog,
-          onAdd: (row) => void save([...rows, row]),
+          // A key added meanwhile (another tap) isn't added twice.
+          onAdd: (row) => void save((cur) => (cur.some((r) => r.key === row.key) ? cur : [...cur, row])),
         }).open(),
     },
     reset: template
