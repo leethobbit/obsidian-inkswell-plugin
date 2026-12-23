@@ -8,7 +8,7 @@
  */
 
 import { App, TFile, normalizePath } from "obsidian";
-import { splitFrontmatter } from "../lib/frontmatter";
+import { splitFrontmatter, writeFrontmatter } from "../lib/frontmatter";
 import { detectEol, toLf, withEol } from "../lib/line-endings";
 import { countWords } from "../lib/wordcount";
 import {
@@ -91,7 +91,7 @@ export async function readSnapshotBody(app: App, file: TFile): Promise<string | 
 /** Set or clear (empty) a snapshot's label. */
 export async function setSnapshotLabel(app: App, file: TFile, label: string): Promise<void> {
   const value = label.trim();
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     if (value) fm.snapshotLabel = value;
     else delete fm.snapshotLabel;
   });
@@ -142,7 +142,7 @@ export async function repairSnapshotLinks(
     if (!renamed) continue;
     if (linkedScene(app, file, meta)) continue; // still resolves: nothing to repair
     const link = sceneLink(app, renamed, file.path);
-    await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+    await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
       fm.snapshotOf = link;
     });
     fixed++;

@@ -21,6 +21,7 @@ import {
   parseFieldSpec,
   profileFields,
 } from "./profile-schema";
+import { writeFrontmatter } from "../lib/frontmatter";
 
 /** The field list an entity of `category` edits with, and where it came from. */
 export interface ResolvedFields {
@@ -75,7 +76,7 @@ export async function writeProfile(
   patch: Partial<Profile>
 ): Promise<void> {
   const managed = new Set(fields.map((f) => f.key));
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     for (const key of Object.keys(patch)) {
       if (!managed.has(key)) continue;
       const value = patch[key];

@@ -11,6 +11,7 @@
 import type { App, TFile } from "obsidian";
 import { MessageKey, t } from "../i18n";
 import { ListOverride, applyOverride } from "../lib/list-override";
+import { writeFrontmatter } from "../lib/frontmatter";
 
 export type SceneStatus =
   | "idea"
@@ -322,7 +323,7 @@ export async function updateSceneList(
   key: string,
   transform: (current: string[]) => string[]
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     const raw = fm[key];
     const current = Array.isArray(raw)
       ? raw.filter((x: unknown): x is string => typeof x === "string")
@@ -343,7 +344,7 @@ export async function writeSceneMeta(
   /** Keys to delete in the same write (template-only keys on a new scene). */
   remove: readonly string[] = []
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     for (const key of remove) delete fm[key];
     for (const key of FIELD_KEYS) {
       if (!(key in patch)) continue;

@@ -138,6 +138,7 @@ import {
 import { RevisionSidebar } from "../revisions/revision-sidebar";
 import { SprintController } from "../sprints/sprint-controller";
 import type InkswellPlugin from "../../main";
+import { writeFrontmatter } from "../lib/frontmatter";
 
 /**
  * A scroll-to + flash target handed to the Write panel by another panel (Todos,
@@ -896,7 +897,7 @@ export class WritePanel implements HoverParent {
           this.plugin.selfWrites.mark(entryFile.path);
           await tryFileOp(
             () =>
-              this.app.fileManager.processFrontMatter(entryFile, (fm: Record<string, unknown>) => {
+              writeFrontmatter(this.app, entryFile, (fm: Record<string, unknown>) => {
                 const cur = Array.isArray(fm["aliases"])
                   ? fm["aliases"].filter((x): x is string => typeof x === "string")
                   : [];

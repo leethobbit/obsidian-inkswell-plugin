@@ -77,7 +77,7 @@ export async function createSceneFile(
   const scaffold = template
     ? applyTemplateVars(await app.vault.cachedRead(template), { title })
     : "";
-  const body = prose === undefined ? scaffold : splitFrontmatter(scaffold).frontmatter + prose;
+  const body = prose === undefined ? scaffold : proseAfter(splitFrontmatter(scaffold).frontmatter, prose);
   const file = await app.vault.create(path, body);
   // The app never writes a status the writer hid (Customize → Scene statuses):
   // with `idea` hidden, a new scene simply starts without one.
@@ -89,6 +89,16 @@ export async function createSceneFile(
     FIELDS_KEY,
   ]);
   return file;
+}
+
+/**
+ * The new scene's text: `frontmatter` then `prose`. Moved prose that opens with
+ * a `---` divider gets an empty frontmatter block in front when there's none,
+ * so its first passage can never be read as properties (a passage like
+ * `Dawn: the city wakes.` between two dividers parses as YAML).
+ */
+function proseAfter(frontmatter: string, prose: string): string {
+  return frontmatter === "" && /^---\r?\n/.test(prose) ? `---\n---\n${prose}` : frontmatter + prose;
 }
 
 /** Anchor the chapter `chapterId` on `sceneTitle` — only while it's still

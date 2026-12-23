@@ -12,7 +12,7 @@
  */
 
 import type { App, TFile } from "obsidian";
-import { asRecord } from "../lib/frontmatter";
+import { asRecord, writeFrontmatter } from "../lib/frontmatter";
 import { ArcSnapshot, parseSceneArc, serializeSceneArc } from "./arc";
 import { OpeningType } from "./openings";
 
@@ -94,7 +94,7 @@ export async function writeSceneAudit(
   file: TFile,
   patch: SceneAuditPatch
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     if (patch.checks) {
       const cur: Record<string, unknown> = { ...asRecord(fm[SCENE_KEY]) };
       // Only the ids in the patch are touched; unknown/stale ids already stored stay.

@@ -11,6 +11,7 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Fixed
+- **A scene that opens with a `---` scene break could lose its first passage.** Changing anything Inkswell stores about such a scene (its status, color, characters, word target, posted date, and so on) replaced the text between the first two `---` lines with that setting, or deleted it along with both breaks. "Set scene word targets…" and "Mark everything up to here as posted" did it to every such scene at once, and Split scene did it when you split right at a `---` line. Inkswell now adds its settings above the scene and leaves your text alone. If a scene of yours opened with a `---` line, check its first passage: Obsidian's File recovery (Settings → Core plugins) keeps earlier versions.
 - **Inkswell didn't load on iPhones and iPads running iOS 15 to 16.3.** One pattern in the compile code used a feature those versions of Safari can't read, which stopped the whole plugin from starting there (since 1.14.0). It's rewritten, and a test now keeps that feature out of the code.
 
 ## [1.33.2] - 2026-12-22

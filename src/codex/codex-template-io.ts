@@ -13,7 +13,7 @@
  */
 
 import { App, TFile, normalizePath } from "obsidian";
-import { replaceBody, stripFrontmatter } from "../lib/frontmatter";
+import { replaceBody, stripFrontmatter, writeFrontmatter } from "../lib/frontmatter";
 import { resolveTemplateFolder, sanitizeSegment } from "../settings/folders";
 import { CodexSettings, resolveCodexTemplate } from "./codex-store";
 import { starterCodexTemplate } from "./codex-template";
@@ -71,7 +71,7 @@ export async function writeTemplateFields(
   reserved?: ReadonlySet<string>
 ): Promise<FieldSpec[]> {
   const value = spec.length > 0 ? serializeFieldSpec(spec, reserved) : null;
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     if (value === null) delete fm[key];
     else fm[key] = value;
   });

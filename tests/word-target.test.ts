@@ -145,14 +145,14 @@ describe("bulk scene word targets", () => {
       ...d,
       app: {
         ...d.app,
-        vault: d.app.vault,
-        metadataCache: d.app.metadataCache,
-        fileManager: {
-          processFrontMatter: async (f: never, fn: (fm: Record<string, unknown>) => void) => {
+        vault: {
+          cachedRead: (f: never) => d.app.vault.cachedRead(f),
+          process: async (f: never, fn: (text: string) => string) => {
             if (++calls === 2) throw new Error("disk full");
-            return d.app.fileManager.processFrontMatter(f, fn);
+            return d.app.vault.process(f, fn);
           },
         },
+        metadataCache: d.app.metadataCache,
       } as never,
     };
     const res = await writeFrontmatterBulk(failing, files(app), decide(3000, false));

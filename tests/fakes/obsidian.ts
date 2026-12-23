@@ -101,8 +101,9 @@ export function parseYaml(text: string): unknown {
   return YAML.parse(text);
 }
 
+/** Obsidian's own options (`Ca` in the 1.15.1 bundle, exported as stringifyYaml). */
 export function stringifyYaml(obj: unknown): string {
-  return YAML.stringify(obj);
+  return YAML.stringify(obj, null, { nullStr: "", lineWidth: 0, aliasDuplicateObjects: false });
 }
 
 /** Mirrors Obsidian's normalizePath: forward slashes, collapsed, no edge slashes. */

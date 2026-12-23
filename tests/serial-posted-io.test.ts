@@ -154,9 +154,9 @@ describe("writePosted", () => {
 
   it("a failure stops the run, keeps what's written, and still releases the hold", async () => {
     const s = spy(app);
-    const fm = app.fileManager as unknown as { processFrontMatter: (...a: unknown[]) => Promise<void> };
-    const original = fm.processFrontMatter.bind(app.fileManager);
-    fm.processFrontMatter = (file, fn) =>
+    const vault = app.vault as unknown as { process: (...a: unknown[]) => Promise<string> };
+    const original = vault.process.bind(app.vault);
+    vault.process = (file, fn) =>
       (file as { path: string }).path === CH2 ? Promise.reject(new Error("disk full")) : original(file, fn);
     const res = await writePosted(s.deps, [app.file(CH1), app.file(CH2)] as never, "post", { date: "2026-12-16" });
     expect(res.changed).toBe(1);
