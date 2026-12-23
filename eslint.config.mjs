@@ -95,6 +95,18 @@ export default tseslint.config(
     },
     rules: {
       "local/no-disable-store-rules": "error",
+      // Obsidian's writer takes ANY leading `---…---` pair as frontmatter, so on a
+      // scene that opens with a `---` divider it replaces or deletes the opening
+      // passage (data-safety review #4/#5, 2026-12). lib/frontmatter's
+      // writeFrontmatter is the same splice with Inkswell's own fence rule.
+      "no-restricted-properties": [
+        "error",
+        {
+          property: "processFrontMatter",
+          message:
+            "Use writeFrontmatter(app, file, edit) from src/lib/frontmatter.ts: Obsidian's processFrontMatter overwrites a scene's opening passage when the scene starts with a `---` divider.",
+        },
+      ],
     },
   },
   {

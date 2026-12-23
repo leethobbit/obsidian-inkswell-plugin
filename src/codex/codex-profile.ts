@@ -1,7 +1,7 @@
 /**
  * Read/write structured profile fields on a codex entity note. Like
- * `scene-meta`, writes go through `fileManager.processFrontMatter` (frontmatter
- * only, never the prose body) and clear emptied keys. Only the keys in the
+ * `scene-meta`, writes go through `writeFrontmatter` (frontmatter only, never
+ * the prose body) and clear emptied keys. Only the keys in the
  * entity's resolved field list are managed; any other frontmatter is preserved.
  *
  * Which fields an entity has is resolved per call by {@link resolveProfileFields}:
@@ -16,11 +16,13 @@ import {
   FIELDS_KEY,
   Profile,
   ProfileField,
+  applyListEdit,
   coerceValue,
   isEmptyValue,
   parseFieldSpec,
   profileFields,
 } from "./profile-schema";
+import { writeFrontmatter } from "../lib/frontmatter";
 
 /** The field list an entity of `category` edits with, and where it came from. */
 export interface ResolvedFields {
@@ -75,12 +77,31 @@ export async function writeProfile(
   patch: Partial<Profile>
 ): Promise<void> {
   const managed = new Set(fields.map((f) => f.key));
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     for (const key of Object.keys(patch)) {
       if (!managed.has(key)) continue;
       const value = patch[key];
       if (isEmptyValue(value)) delete fm[key];
       else fm[key] = value;
     }
+  });
+}
+
+/**
+ * Apply a chip edit to one of an entity's list / multi-link fields against the
+ * note's CURRENT value, inside the write (gotcha 10). An alias or link synced in
+ * after the panel rendered survives the next chip add or remove, and items the
+ * panel can't show are kept ({@link applyListEdit}). An emptied list clears the key.
+ */
+export async function updateProfileList(
+  app: App,
+  file: TFile,
+  key: string,
+  transform: (current: string[]) => string[]
+): Promise<void> {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
+    const next = applyListEdit(fm[key], transform);
+    if (next.length === 0) delete fm[key];
+    else fm[key] = next;
   });
 }

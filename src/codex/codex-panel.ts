@@ -59,7 +59,7 @@ import { tryFileOp } from "../lib/notify";
 import { codexEntryText } from "../plan/story-bible";
 import { renderProfileFieldControl } from "./profile-field-controls";
 import { codexEntryData } from "../plan/story-bible-io";
-import { readProfile, resolveProfileFields, writeProfile } from "./codex-profile";
+import { readProfile, resolveProfileFields, updateProfileList, writeProfile } from "./codex-profile";
 import { Profile, ProfileField, RESERVED_FIELD_KEYS, fieldLabel, isEmptyValue } from "./profile-schema";
 import {
   CategoryDef,
@@ -965,10 +965,13 @@ export class CodexPanel {
         tagPrefix: "codex",
         // Plain fields save quietly; links re-render the panes (the list shows them).
         saveValue: (value, structural) => void (structural ? saveAndRefresh(value) : save(value)),
-        // Lists apply against the rendered value, as the panel always has.
+        // Chip edits apply to the note's current list, not the rendered one (gotcha 10).
         updateList: (transform) => {
-          const cur = profile[field.key];
-          void saveAndRefresh(transform(Array.isArray(cur) ? cur : []));
+          this.plugin.selfWrites.mark(file.path);
+          void tryFileOp(
+            () => updateProfileList(this.app, file, field.key, transform),
+            t("codex.detail.fieldSaveFailed")
+          ).then(() => this.refreshPanes());
         },
       })
     );

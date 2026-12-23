@@ -71,7 +71,7 @@ describe("readSceneMeta plotlines coercion", () => {
     return readSceneMeta(app.asApp(), app.file("Scenes/S.md"));
   };
 
-  it("reads a string array, dropping non-string entries", () => {
+  it("reads a string array", () => {
     expect(read("plotlines:\n  - Main\n  - Romance").plotlines).toEqual([
       "Main",
       "Romance",
@@ -97,11 +97,13 @@ describe("readSceneMeta location (string or list — #44)", () => {
     expect(read('location: "[[The Lattice]]"').location).toEqual(["[[The Lattice]]"]);
   });
 
-  it("reads a list, dropping non-string entries", () => {
-    expect(read('location:\n  - "[[Docks]]"\n  - "[[Tower]]"\n  - 3').location).toEqual([
+  it("reads a list the way the chip editor keeps it: a number as its text, an unquoted [[link]] as the link (#55)", () => {
+    expect(read('location:\n  - "[[Docks]]"\n  - "[[Tower]]"\n  - 3\n  - ~').location).toEqual([
       "[[Docks]]",
       "[[Tower]]",
+      "3",
     ]);
+    expect(read("location:\n  - [[Docks]]").location).toEqual(["[[Docks]]"]);
   });
 
   it("is undefined when absent or blank", () => {

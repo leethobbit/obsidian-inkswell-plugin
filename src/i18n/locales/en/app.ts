@@ -4,7 +4,13 @@ export const app = {
   "app.hoverSource": "Inkswell Write editor",
   "app.ribbon": "Inkswell projects",
   "app.recovery.waiting":
-    "Inkswell's data file hasn't arrived on this device yet (is your sync service still downloading it?), so you're seeing your settings and writing history from the backup of {date}. Inkswell won't save anything until the file arrives, so this device can't overwrite newer history from another one. If it never arrives, use the backup instead.",
+    "Inkswell's data file hasn't arrived on this device yet (is your sync service still downloading it?), so you're seeing your settings and writing history from the backup of {date}. Until the file arrives, Inkswell keeps what you do here on this device and adds it to the file when it comes, so this device can't overwrite newer history from another one. If it never arrives, use the backup instead.",
+  "app.recovery.waitingFresh":
+    "This vault already has Inkswell books or notes, but Inkswell's settings file hasn't arrived on this device yet (is your sync service still downloading it?). Until it does, you're seeing the default settings, and Inkswell keeps what you do here on this device and adds it to the file when it comes. If you haven't used Inkswell on another device, start fresh.",
+  "app.recovery.startFresh": "Start fresh",
+  "app.recovery.startedFresh": "Inkswell is starting with the default settings and saving them.",
+  "app.saveFailed":
+    "Inkswell couldn't save its settings, ideas and writing history ({error}). They're kept while Obsidian stays open, and Inkswell tries again with each change. If this keeps happening, check that Obsidian can write to this vault's settings folder.",
   "app.recovery.useBackup": "Use the backup",
   "app.recovery.usingBackup": "Inkswell is using the backup of {date} and saving again.",
   "app.recovery.arrived": "Inkswell's data file has arrived. Your settings and writing history are up to date.",

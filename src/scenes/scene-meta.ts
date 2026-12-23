@@ -11,6 +11,8 @@
 import type { App, TFile } from "obsidian";
 import { MessageKey, t } from "../i18n";
 import { ListOverride, applyOverride } from "../lib/list-override";
+import { writeFrontmatter } from "../lib/frontmatter";
+import { applyListEdit, listItemTexts } from "../codex/profile-schema";
 
 export type SceneStatus =
   | "idea"
@@ -176,6 +178,12 @@ export function readSceneMeta(app: App, file: TFile): SceneMeta {
   const fm = app.metadataCache.getFileCache(file)?.frontmatter ?? {};
   const str = (v: unknown) =>
     v === undefined || v === null ? undefined : String(v);
+  // A list key reads the way its chip editor writes it (an unquoted `[[Anna]]`
+  // is the link Anna, a number its text); absent or a blank scalar is undefined.
+  const list = (v: unknown): string[] | undefined => {
+    const items = listItemTexts(v);
+    return items.length === 0 && !Array.isArray(v) ? undefined : items;
+  };
   return {
     status: coerceStatus(fm["status"]),
     pov: str(fm["pov"]),
@@ -185,21 +193,9 @@ export function readSceneMeta(app: App, file: TFile): SceneMeta {
     chapter: str(fm["chapter"]),
     color: str(fm["color"]),
     inactive: fm["inactive"] === true,
-    characters: Array.isArray(fm["characters"])
-      ? fm["characters"].filter((x: unknown): x is string => typeof x === "string")
-      : typeof fm["characters"] === "string"
-        ? [fm["characters"]]
-        : undefined,
-    location: Array.isArray(fm["location"])
-      ? fm["location"].filter((x: unknown): x is string => typeof x === "string")
-      : typeof fm["location"] === "string" && fm["location"]
-        ? [fm["location"]]
-        : undefined,
-    plotlines: Array.isArray(fm["plotlines"])
-      ? fm["plotlines"].filter((x: unknown): x is string => typeof x === "string")
-      : typeof fm["plotlines"] === "string"
-        ? [fm["plotlines"]]
-        : undefined,
+    characters: list(fm["characters"]),
+    location: list(fm["location"]),
+    plotlines: list(fm["plotlines"]),
     targetWords: typeof fm["targetWords"] === "number" ? fm["targetWords"] : undefined,
     // Strings only: a non-text `notes` from another tool must never be
     // stringified into the editor and written back over the original.
@@ -302,7 +298,7 @@ export function inspectorFields(override?: ListOverride): InspectorFieldDef[] {
 const SINGLE_AS_STRING: ReadonlySet<string> = new Set(["location"]);
 
 /** The frontmatter value for a list-typed key: `location` keeps one item as a plain string. */
-function listValue(key: string, list: string[]): unknown {
+function listValue(key: string, list: readonly unknown[]): unknown {
   return SINGLE_AS_STRING.has(key) && list.length === 1 ? list[0] : list;
 }
 
@@ -313,7 +309,8 @@ function listValue(key: string, list: string[]): unknown {
  * drag, another Inspector) since this form rendered is never dropped by the
  * next chip edit. An emptied list deletes the key; a legacy single-string value
  * is folded into a one-element list on read (and `location` writes a single
- * item back as that string).
+ * item back as that string). Items the Inspector can't show (an unquoted
+ * `[[Anna]]` YAML reads as a nested list, a number) are kept ({@link applyListEdit}).
  */
 export async function updateSceneList(
   app: App,
@@ -322,14 +319,8 @@ export async function updateSceneList(
   key: string,
   transform: (current: string[]) => string[]
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
-    const raw = fm[key];
-    const current = Array.isArray(raw)
-      ? raw.filter((x: unknown): x is string => typeof x === "string")
-      : typeof raw === "string" && raw
-        ? [raw]
-        : [];
-    const next = transform(current);
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
+    const next = applyListEdit(fm[key], transform);
     if (next.length === 0) delete fm[key];
     else fm[key] = listValue(key, next);
   });
@@ -343,7 +334,7 @@ export async function writeSceneMeta(
   /** Keys to delete in the same write (template-only keys on a new scene). */
   remove: readonly string[] = []
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     for (const key of remove) delete fm[key];
     for (const key of FIELD_KEYS) {
       if (!(key in patch)) continue;

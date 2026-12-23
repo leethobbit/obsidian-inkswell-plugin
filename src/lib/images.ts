@@ -5,7 +5,7 @@
  * (projects/cover.ts) and codex entry portraits (codex/codex-panel.ts).
  */
 
-import { App, FuzzySuggestModal, TFile } from "obsidian";
+import { App, FuzzySuggestModal, TFile, TFolder } from "obsidian";
 import { t } from "../i18n";
 
 export const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "svg"];
@@ -30,15 +30,27 @@ export function extensionFor(file: File): string {
   return sub && IMAGE_EXTENSIONS.includes(sub) ? sub : "png";
 }
 
-/** Write an uploaded image to `path` (replacing a same-path file in place). */
+/** Write an uploaded image to a NEW file at `path`. Never replaces a file: an
+ *  existing one makes the create fail (callers pick a free path first). */
 export async function writeImageBinary(app: App, path: string, file: File): Promise<TFile> {
   const data = await file.arrayBuffer();
-  const existing = app.vault.getAbstractFileByPath(path);
-  if (existing instanceof TFile) {
-    await app.vault.modifyBinary(existing, data);
-    return existing;
-  }
   return app.vault.createBinary(path, data);
+}
+
+/**
+ * `<folder>/<stem>.<ext>`, or `<stem> 1.<ext>`, `<stem> 2.<ext>`… : the first
+ * name no file in `folder` has, compared case-insensitively (a case-insensitive
+ * disk would otherwise collide `Cover.PNG` with `cover.png`).
+ */
+export function freeFilePath(app: App, folder: string, stem: string, ext: string): string {
+  const parent = folder ? app.vault.getAbstractFileByPath(folder) : app.vault.getRoot();
+  const taken = new Set(
+    parent instanceof TFolder ? parent.children.map((c) => c.name.toLowerCase()) : []
+  );
+  for (let n = 0; ; n++) {
+    const name = n === 0 ? `${stem}.${ext}` : `${stem} ${n}.${ext}`;
+    if (!taken.has(name.toLowerCase())) return folder ? `${folder}/${name}` : name;
+  }
 }
 
 /** Fuzzy-pick an image already in the vault. Resolves with the file, or null if dismissed. */

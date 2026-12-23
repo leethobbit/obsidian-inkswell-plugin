@@ -52,7 +52,7 @@ export class RevisionSidebar implements RightPanel {
     private getMarkers: () => MarkerSet = () => DEFAULT_MARKERS,
     /** Write's editor, which may hold a scene "Move to log" rewrites; no
      *  "Move to log" button without it. */
-    private editor?: Pick<MoveToLogHooks, "flush" | "changed">
+    private editor?: Pick<MoveToLogHooks, "flush" | "changed" | "beforeWrite">
   ) {}
 
   render(host: HTMLElement, file: TFile | null): void {

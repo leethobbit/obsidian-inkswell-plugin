@@ -37,7 +37,7 @@ export const help: Catalog = {
   // --- Topic: plan/board ---
   "help.board.title": "Cómo funciona el tablero",
   "help.board.groupBy": "Una vista Kanban de tus escenas. Usa el selector Agrupar por para organizar las columnas por Estado, Acto, Capítulo o POV.",
-  "help.board.drag": "Arrastra una tarjeta a otra columna para cambiar ese valor de la escena (p. ej., pasarla de Borrador a Revisada). Haz clic en una tarjeta para abrir la escena; haz clic derecho (o usa el botón ⋯) para cambiarle el nombre, editarla o eliminarla. El color de la tarjeta sale del campo de color de la escena.",
+  "help.board.drag": "Arrastra una tarjeta a otra columna para cambiar ese valor de la escena (p. ej., pasarla de Borrador a Revisado). Haz clic en una tarjeta para abrir la escena; haz clic derecho (o usa el botón ⋯) para cambiarle el nombre, editarla o eliminarla. El color de la tarjeta sale del campo de color de la escena.",
 
   // --- Topic: plan/grid ---
   "help.grid.title": "Cómo funciona la cuadrícula de tramas",
@@ -101,7 +101,7 @@ export const help: Catalog = {
   "help.release.title": "Cómo funciona la lista de entregas",
   "help.release.list": "La lista de entregas sigue una obra por entregas capítulo a capítulo, en el orden del manuscrito. Un capítulo es una nota, o las escenas que comparten capítulo. Las tarjetas de arriba muestran el próximo día de publicación, tu colchón y el recuento de capítulos tal como lo muestra AO3: 12/30, o 12/? hasta que fijes «Capítulos previstos».",
   "help.release.mark": "Marca los capítulos desde su menú ⋯, en la lista de entregas o allí donde una escena tenga uno (Inicio, Escribir, Planificar): «Marcar como publicado» le pone al capítulo la fecha de hoy y «Marcar como no publicado» quita la fecha. ¿Ya estás publicando esta obra? Elige «Marcar todo hasta aquí como publicado…» en el último capítulo que hayas publicado y elige la fecha: todos los capítulos hasta ese se marcan de una vez.",
-  "help.release.buffer": "Tu colchón son los capítulos que llevas escritos por adelantado: los que van seguidos después del último capítulo publicado y cuyas escenas han llegado todas al estado de «Estado mínimo para el colchón» (Escrita, salvo que lo cambies). Fija tus días de publicación en «Calendario y estado» para ver qué día sale cada uno y cuántas semanas dura el colchón.",
+  "help.release.buffer": "Tu colchón son los capítulos que llevas escritos por adelantado: los que van seguidos después del último capítulo publicado y cuyas escenas han llegado todas al estado de «Estado mínimo para el colchón» (Manuscrito, salvo que lo cambies). Fija tus días de publicación en «Calendario y estado» para ver qué día sale cada uno y cuántas semanas dura el colchón.",
   "help.release.edited": "¿Cambiaste un capítulo después de publicarlo? Pasa a «Editados tras publicar». Pega el texto nuevo en el sitio y luego elige «Marcar como actualizado» en su menú: el aviso desaparece y la fecha de publicación se mantiene. Solo cuenta el texto, así que cambiar las propiedades de un capítulo no lo marca.",
 
   // --- Topic: customize ---

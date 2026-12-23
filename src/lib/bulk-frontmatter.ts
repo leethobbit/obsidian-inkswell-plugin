@@ -15,7 +15,7 @@
  */
 
 import { App, TFile } from "obsidian";
-import { parseNote } from "./frontmatter";
+import { parseNote, writeFrontmatter } from "./frontmatter";
 
 export interface BulkWriteDeps {
   app: App;
@@ -93,7 +93,7 @@ export async function writeFrontmatterBulk(
         deps.mark(file.path);
         writing = file.path;
         unindexed.add(file.path);
-        await deps.app.fileManager.processFrontMatter(file, edit);
+        await writeFrontmatter(deps.app, file, edit);
         writing = null;
         changed++;
       }

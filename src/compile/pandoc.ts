@@ -171,7 +171,8 @@ export async function runPandoc(
 
 /**
  * Write pandoc's default reference.docx to `vaultRelativePath` (a starting point
- * the user then styles in Word). Returns the absolute path written.
+ * the user then styles in Word). Returns the absolute path written. Never
+ * replaces a file (the writer styles this one by hand): an existing path throws.
  */
 export async function generateReferenceDoc(
   app: App,
@@ -182,6 +183,7 @@ export async function generateReferenceDoc(
   const path = nodeRequire("path") as typeof import("path");
 
   const outPath = path.join(basePath(app), vaultRelativePath);
+  if (fs.existsSync(outPath)) throw new Error(t("compile.refdoc.exists", { path: vaultRelativePath }));
   const buf = await new Promise<Buffer>((resolve, reject) => {
     execFile(
       "pandoc",
@@ -193,6 +195,6 @@ export async function generateReferenceDoc(
       }
     );
   });
-  fs.writeFileSync(outPath, buf);
+  fs.writeFileSync(outPath, buf, { flag: "wx" });
   return outPath;
 }

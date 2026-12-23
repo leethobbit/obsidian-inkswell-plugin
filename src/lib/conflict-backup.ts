@@ -11,7 +11,7 @@ import { App, TFile, normalizePath } from "obsidian";
 
 export const CONFLICT_FOLDER = "Inkswell conflicts";
 
-export type BackupLabel = "disk version" | "unsaved editor text";
+export type BackupLabel = "disk version" | "unsaved editor text" | "newer version";
 
 function two(n: number): string {
   return String(n).padStart(2, "0");

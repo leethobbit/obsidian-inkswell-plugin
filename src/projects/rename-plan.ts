@@ -30,6 +30,7 @@ export interface DraftPatch {
   /** Remapped stored paths; only present when the draft carried the field. */
   planningNote?: string;
   cover?: string;
+  coverUploaded?: string;
   sceneTemplate?: string;
 }
 
@@ -155,6 +156,7 @@ export function planProjectRename(
     const ov = d.inkswell?.overview;
     if (ov?.planningNote) patch.planningNote = afterFiles(ov.planningNote);
     if (ov?.cover) patch.cover = afterFiles(ov.cover);
+    if (ov?.coverUploaded) patch.coverUploaded = afterFiles(ov.coverUploaded);
     if (d.draft.format === "scenes" && d.draft.sceneTemplate) {
       patch.sceneTemplate = afterFiles(d.draft.sceneTemplate);
     }

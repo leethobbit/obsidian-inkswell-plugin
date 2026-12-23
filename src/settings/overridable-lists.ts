@@ -209,11 +209,33 @@ export const SPEC_MARKERS: ListSpec<MarkerExtra> = {
   },
 };
 
-/** Sanitize the stored map on load (unknown list ids dropped, each override normalized). */
+/** The list ids this build knows (normalizeListOverrides handles each). */
+const KNOWN_LIST_IDS: ReadonlySet<string> = new Set([
+  "audit.scene",
+  "audit.story",
+  "audit.chapter",
+  "audit.page",
+  "publishing",
+  "prompts",
+  "scene.status",
+  "scene.fields",
+  "markers",
+]);
+
+/**
+ * Sanitize the stored map on load: each known list's override is normalized.
+ * A list id this build doesn't know is kept exactly as stored (#16): a newer
+ * release wrote it, and data.json is shared with devices that may run that
+ * release. Nothing here reads it; it only has to survive this device's saves.
+ */
 export function normalizeListOverrides(raw: unknown): ListOverrides {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
   const rec = raw as Record<string, unknown>;
   const out: ListOverrides = {};
+  for (const [id, value] of Object.entries(rec)) {
+    if (KNOWN_LIST_IDS.has(id) || !value || typeof value !== "object" || Array.isArray(value)) continue;
+    (out as Record<string, unknown>)[id] = JSON.parse(JSON.stringify(value)) as unknown;
+  }
   const scene = normalizeListOverride(rec["audit.scene"], SPEC_AUDIT_SCENE);
   if (scene) out["audit.scene"] = scene;
   const story = normalizeListOverride(rec["audit.story"], SPEC_AUDIT_STORY);

@@ -222,6 +222,10 @@ export const write = {
   "write.save.conflictBackedUp": "\"{name}\" changed on disk while you were editing, so Inkswell kept the disk version. Your version was saved to \"{path}\".",
   "write.save.conflictNoBackup": "\"{name}\" changed on disk while you were editing, and Inkswell couldn't back up your version — it was printed to the developer console (Ctrl/Cmd-Shift-I).",
   "write.save.olderCopyReplaced": "An older copy of \"{name}\" replaced it on disk, probably through sync. Inkswell put your newer text back.",
+  "write.save.olderVersionTaken":
+    "\"{name}\" went back to an earlier version on disk (restored on another device, or by another tool). Write now shows that version; the newer text it replaced was saved to {path}.",
+  "write.save.olderVersionTakenNoBackup":
+    "\"{name}\" went back to an earlier version on disk (restored on another device, or by another tool). Write now shows that version, and Inkswell couldn't save a copy of the newer text: check File recovery.",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "Edit “{title}”",

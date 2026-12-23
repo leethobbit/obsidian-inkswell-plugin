@@ -1,7 +1,7 @@
 /**
  * Opt-in cross-device writing history (`settings.syncWritingHistory`, #44).
  *
- * Model: `data.json`'s `writingLog` stays THIS device's log, untouched. When
+ * Model: `data.json`'s `writingLog` stays THIS device's log. When
  * enabled, this component (1) mirrors it into one markdown note for this
  * device — found by its `inkswell-log` id, never by path, so the user may
  * rename or move the note — and (2) discovers every OTHER device's note
@@ -9,6 +9,10 @@
  * parses it, and hands the snapshots to the tracker, whose merged view is what
  * Track, goals and streaks read. Only the owning device writes its note, so
  * there is nothing to conflict; the vault's own sync carries the notes.
+ *
+ * Before its first mirror each session it folds in any history the device's
+ * own note holds that the log lacks (`foldNoteIntoLog`, #12): after a
+ * reinstall or a restored backup the note is the newest copy, not the log.
  *
  * Disabling stops the mirror and drops the remote snapshots; the notes are
  * left for the user (deleting them is a one-time manual step).
@@ -41,12 +45,51 @@ export interface LogSyncDeps {
   /** True while data.json saves are held (the session runs on a backup, main.ts):
    *  mirroring then would copy a stale log over this device's newer note. */
   paused?: () => boolean;
+  /** The note held history the log lacked and it was folded in: save data.json. */
+  recovered?: () => void;
+}
+
+/**
+ * Fold a device note's history into `log` where the note has more: a day the
+ * log lacks or counts lower (with that day's category split), a sprint the log
+ * doesn't have (matched by start time). Returns whether anything changed.
+ *
+ * The note mirrors this device's own log, so normally it holds nothing extra.
+ * It does when data.json went back in time (a reinstall, a restored or
+ * fallback backup): then the note is the only copy of the newer days (#12).
+ */
+export function foldNoteIntoLog(log: WritingLogData, note: DeviceLogSnapshot): boolean {
+  let changed = false;
+  for (const [day, words] of Object.entries(note.daily)) {
+    if (typeof words !== "number" || !Number.isFinite(words)) continue;
+    const mine = log.daily[day];
+    if (mine !== undefined && mine >= words) continue;
+    log.daily[day] = words;
+    const split = note.dailyBy?.[day];
+    if (split) {
+      log.dailyBy ??= {};
+      log.dailyBy[day] = { ...split };
+    } else if (log.dailyBy?.[day]) {
+      delete log.dailyBy[day]; // the note's count has no split: keep the day unsplit
+    }
+    changed = true;
+  }
+  const starts = new Set(log.sprints.map((sp) => sp.start));
+  const extra = note.sprints.filter((sp) => !starts.has(sp.start));
+  if (extra.length > 0) {
+    log.sprints.push(...extra);
+    log.sprints.sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+    changed = true;
+  }
+  return changed;
 }
 
 export class LogSync extends Component {
   private enabled = false;
   /** Last serialized text minus the timestamp — skip writes that change nothing. */
   private lastWritten: string | null = null;
+  /** The note's history has been folded into the log since enabling (once per session). */
+  private reconciled = false;
   private writeSoon: Debouncer<[], void>;
   private rescanSoon: Debouncer<[], void>;
 
@@ -83,6 +126,7 @@ export class LogSync extends Component {
     this.enabled = on;
     if (on) {
       this.lastWritten = null;
+      this.reconciled = false;
       void this.rescan();
       this.schedule();
     } else {
@@ -141,6 +185,21 @@ export class LogSync extends Component {
   private async writeOwn(): Promise<void> {
     if (!this.enabled || this.deps.paused?.()) return;
     const own = this.ownNote();
+    // Never write over history only the note holds (#12): fold it in first.
+    if (!this.reconciled && own) {
+      let noteText: string;
+      try {
+        noteText = await this.deps.app.vault.read(own);
+      } catch {
+        return; // can't check what the note holds: don't write over it (retried next save)
+      }
+      const snap = parseDeviceLog(noteText);
+      if (!this.enabled || this.deps.paused?.()) return;
+      if (snap && snap.id === this.deps.identity.id && foldNoteIntoLog(this.deps.log, snap)) {
+        this.deps.recovered?.();
+      }
+    }
+    this.reconciled = true;
     // The note's `device` property wins (the user can rename the device there).
     const fmName = own ? this.frontmatter(own)?.["device"] : undefined;
     const name =

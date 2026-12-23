@@ -44,8 +44,38 @@ class Emitter {
   }
 }
 
-/** Frontmatter block at the top of a note: [full match incl. fences+newline, yaml text]. */
-const FM_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/;
+/**
+ * Obsidian 1.15.1's frontmatter fence finder (`no()` in the app bundle), ported
+ * as-is: `---` + newline at offset 0, closed by the first later `---` that sits
+ * at a line start and is followed by a newline or the end. NO YAML check: a
+ * body-leading `---` scene divider is a "block" to Obsidian's writer.
+ */
+function obsidianFence(
+  o: string
+): { exists: boolean; frontmatter: string; from: number; to: number; contentStart: number } {
+  const none = { exists: false, frontmatter: "", from: 0, to: 0, contentStart: 0 };
+  const open = /^---(\r?\n)/g;
+  if (!open.exec(o)) return none;
+  const e = open.lastIndex;
+  const close = /---(\r?\n|$)/g;
+  close.lastIndex = e;
+  let i = close.exec(o);
+  while (i && o.charAt(i.index - 1) !== "\n") i = close.exec(o);
+  if (!i) return none;
+  return { exists: true, frontmatter: o.slice(e, i.index), from: e, to: i.index, contentStart: close.lastIndex };
+}
+
+/** Obsidian 1.15.1's `O4` (processFrontMatter's transform), ported as-is. */
+function obsidianO4(o: string, fn: (fm: Record<string, unknown>) => void): string {
+  const e = obsidianFence(o);
+  let i: unknown = e.exists ? parseYaml(e.frontmatter) : {};
+  if (!i || typeof i !== "object") i = {};
+  const fm = i as Record<string, unknown>;
+  fn(fm);
+  if (Object.keys(fm).length === 0) return e.exists ? o.slice(e.contentStart) : o;
+  const r = stringifyYaml(fm);
+  return e.exists ? o.slice(0, e.from) + r + o.slice(e.to) : `---\n${r}---\n${o}`;
+}
 
 export class FakeVault extends Emitter {
   private contents = new Map<string, string>();
@@ -209,10 +239,30 @@ export class FakeVault extends Emitter {
     this.trigger("modify", file);
   }
 
-  async process(file: TFile, fn: (data: string) => string): Promise<string> {
-    const next = fn(await this.read(file));
-    await this.modify(file, next);
-    return next;
+  /** The vault's folder name (real API). */
+  getName(): string {
+    return "fake-vault";
+  }
+
+  /** The config folder (real API; `.obsidian` unless the user renamed it). */
+  configDir = ".obsidian";
+
+  /** Real `process` runs on the adapter's serial queue: one read → fn → write at
+   *  a time, so two calls from the same pre-state both land. */
+  private processChain: Promise<unknown> = Promise.resolve();
+
+  /** Obsidian 1.15.1: queued, and an unchanged result is NOT written (no
+   *  modify event, mtime kept). */
+  process(file: TFile, fn: (data: string) => string): Promise<string> {
+    const run = this.processChain.then(async () => {
+      const current = await this.read(file);
+      const next = fn(current);
+      if (next === current) return current;
+      await this.modify(file, next);
+      return next;
+    });
+    this.processChain = run.catch(() => {});
+    return run;
   }
 
   async rename(file: TAbstractFile, newPath: string): Promise<void> {
@@ -267,14 +317,14 @@ class FakeMetadataCache extends Emitter {
   ): { frontmatter?: Record<string, unknown>; sections?: { type: string }[] } | null {
     const content = this.vault.raw(file.path);
     if (content === undefined) return null;
-    const m = content.match(FM_RE);
-    if (!m) return {};
+    const fence = obsidianFence(content);
+    if (!fence.exists) return {};
     // As measured in Obsidian: a block that won't parse loses `frontmatter`
     // but is still typed as a `yaml` section.
     const sections = [{ type: "yaml" }];
     try {
-      const parsed = parseYaml(m[1]);
-      return parsed && typeof parsed === "object"
+      const parsed = parseYaml(fence.frontmatter);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
         ? { frontmatter: parsed as Record<string, unknown>, sections }
         : { sections };
     } catch {
@@ -310,37 +360,20 @@ class FakeMetadataCache extends Emitter {
 class FakeFileManager {
   /** Paths moved to trash (recoverable-delete assertions). */
   trashed: string[] = [];
-  /** Real Obsidian queues processFrontMatter ops; serialize to match. */
-  private chain: Promise<unknown> = Promise.resolve();
-
   constructor(private vault: FakeVault) {}
 
-  processFrontMatter(
+  /** Real: `vault.process(file, text => O4(text, fn))`, so it shares the vault's
+   *  queue. Kept so tests can still drive the REAL writer's behaviour (fixtures,
+   *  audit repros); Inkswell itself writes through lib/frontmatter's
+   *  writeFrontmatter. */
+  async processFrontMatter(
     file: TFile,
     fn: (fm: Record<string, unknown>) => void
   ): Promise<void> {
-    const run = this.chain.then(() => this.processFrontMatterNow(file, fn));
-    this.chain = run.catch(() => {});
-    return run;
+    if (file.extension !== "md") return;
+    await this.vault.process(file, (o) => obsidianO4(o, fn));
   }
 
-  private async processFrontMatterNow(
-    file: TFile,
-    fn: (fm: Record<string, unknown>) => void
-  ): Promise<void> {
-    const content = await this.vault.read(file);
-    const m = content.match(FM_RE);
-    const body = m ? content.slice(m[0].length) : content;
-    let fm: Record<string, unknown> = {};
-    if (m) {
-      const parsed = parseYaml(m[1]);
-      if (parsed && typeof parsed === "object") fm = parsed as Record<string, unknown>;
-    }
-    fn(fm);
-    const next =
-      Object.keys(fm).length === 0 ? body : `---\n${stringifyYaml(fm)}---\n${body}`;
-    await this.vault.modify(file, next);
-  }
 
   async trashFile(file: TAbstractFile): Promise<void> {
     this.trashed.push(file.path);

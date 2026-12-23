@@ -64,7 +64,7 @@ export class RevisionWorkPanel {
     store: ProjectStore,
     onOpenInWrite: (path: string, highlight?: TodoHighlight) => void,
     /** Write's editor, which may hold a scene "Move to log" rewrites. */
-    private editor: Pick<MoveToLogHooks, "flush" | "changed">
+    private editor: Pick<MoveToLogHooks, "flush" | "changed" | "beforeWrite">
   ) {
     this.app = app;
     this.plugin = plugin;

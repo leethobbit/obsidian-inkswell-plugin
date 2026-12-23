@@ -539,28 +539,87 @@ function toFiniteNumber(raw: unknown): number | null {
 }
 
 /**
+ * The link a hand-typed, unquoted `[[Anna]]` meant. YAML reads it as a flow
+ * sequence inside a flow sequence (`[["Anna"]]`), not as text; any other shape
+ * gives null.
+ */
+export function nestedWikilink(x: unknown): string | null {
+  if (!Array.isArray(x) || x.length !== 1) return null;
+  const inner: unknown = x[0];
+  if (!Array.isArray(inner) || inner.length !== 1 || typeof inner[0] !== "string") return null;
+  return `[[${inner[0]}]]`;
+}
+
+/** A stored list value, split into what a chip control shows and what it can't. */
+interface ListItems {
+  /** The items as text, in order: strings, finite numbers, unquoted `[[links]]`. */
+  shown: string[];
+  /** Shown text whose stored item isn't that text (a YAML number), to write back as stored. */
+  stored: Map<string, unknown>;
+  /** Items no control can show (null, true, a map…). A list edit keeps them. */
+  hidden: unknown[];
+}
+
+function splitListItems(raw: unknown): ListItems {
+  const out: ListItems = { shown: [], stored: new Map(), hidden: [] };
+  if (raw === undefined || raw === null) return out;
+  const link = nestedWikilink(raw); // `key: [[Anna]]` — the whole value is one link
+  const fromList = Array.isArray(raw) && link === null;
+  const items: unknown[] = fromList ? (raw as unknown[]) : [raw];
+  for (const x of items) {
+    if (typeof x === "string") {
+      // A blank scalar is no value; a blank list item is an item.
+      if (fromList || x.trim() !== "") out.shown.push(x);
+    } else if (typeof x === "number" && Number.isFinite(x)) {
+      const text = String(x);
+      if (!out.stored.has(text)) out.stored.set(text, x);
+      out.shown.push(text);
+    } else {
+      const asLink = nestedWikilink(x);
+      if (asLink !== null) out.shown.push(asLink);
+      else out.hidden.push(x);
+    }
+  }
+  return out;
+}
+
+/** The items of a stored list value that a chip control shows, as text. */
+export function listItemTexts(raw: unknown): string[] {
+  return splitListItems(raw).shown;
+}
+
+/**
+ * Apply a chip edit to a list's STORED value (gotcha 10): `transform` gets the
+ * items as text and returns the new text list. Items written back unchanged
+ * keep their stored form (a YAML number stays a number); an unquoted `[[link]]`
+ * is written back as the quoted link it meant; items no control can show are
+ * kept, after the rest. A scalar value is read as a one-item list.
+ */
+export function applyListEdit(raw: unknown, transform: (current: string[]) => string[]): unknown[] {
+  const { shown, stored, hidden } = splitListItems(raw);
+  const next = transform([...shown]).map((text) => (stored.has(text) ? stored.get(text) : text));
+  return [...next, ...hidden];
+}
+
+/**
  * Coerce a raw frontmatter value into the shape expected by a field. Array
- * fields keep strings and stringify bare numbers (a hand-typed `- 42` is a
- * chip, not a vanished entry). A `number` field reads a YAML number or a
- * numeric string as a number and anything else as "" (shown empty; the stored
- * value is left alone until the user edits the field). A `date` field reads any
- * calendar date as its `YYYY-MM-DD` key and anything else as its raw text, so a
- * value like "Spring 1204" stays visible (the control shows it as text).
+ * fields show strings, bare numbers (a hand-typed `- 42` is a chip, not a
+ * vanished entry) and unquoted `[[links]]` ({@link listItemTexts}). A `number`
+ * field reads a YAML number or a numeric string as a number and anything else
+ * as "" (shown empty; the stored value is left alone until the user edits the
+ * field). A `date` field reads any calendar date as its `YYYY-MM-DD` key and
+ * anything else as its raw text, so a value like "Spring 1204" stays visible
+ * (the control shows it as text). Any other field shows an unquoted
+ * `[[link]]` as that link, not as the bare name.
  */
 export function coerceValue(field: ProfileField, raw: unknown): ProfileValue {
-  if (isArrayField(field)) {
-    const items = Array.isArray(raw) ? raw : [raw];
-    return items.flatMap((x) => {
-      if (typeof x === "string") return x.trim() !== "" || Array.isArray(raw) ? [x] : [];
-      if (typeof x === "number" && Number.isFinite(x)) return [String(x)];
-      return [];
-    });
-  }
+  if (isArrayField(field)) return listItemTexts(raw);
   if (field.type === "number") return toFiniteNumber(raw) ?? "";
   if (field.type === "date") {
     const key = normalizeDate(raw);
     if (key) return key;
     return typeof raw === "string" ? raw : typeof raw === "number" ? String(raw) : "";
   }
-  return raw === undefined || raw === null ? "" : String(raw);
+  if (raw === undefined || raw === null) return "";
+  return nestedWikilink(raw) ?? String(raw);
 }

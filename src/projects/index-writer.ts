@@ -8,7 +8,7 @@
  */
 
 import { App, TFile } from "obsidian";
-import { asRecord } from "../lib/frontmatter";
+import { asRecord, writeFrontmatter } from "../lib/frontmatter";
 import { resolveCompileValue } from "../compile/config";
 import type { CompileConfig, OutputFormat } from "../compile/types";
 import { parseDraft, writeDraftToFrontmatter } from "./draft-serialization";
@@ -47,7 +47,7 @@ export async function persistDraft(
   indexFile: TFile,
   draft: Draft
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     writeDraftToFrontmatter(fm, draft);
   });
 }
@@ -82,7 +82,7 @@ export async function updateScenes(
     after: IndentedScene[]
   ) => StructureGroup[] | null
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     if (!draft || draft.format !== "scenes") return;
     const after = transform(draft.scenes);
@@ -141,7 +141,7 @@ export async function updateDraftFields(
   indexFile: TFile,
   transform: (current: Draft) => Draft
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     if (!draft) return;
     writeDraftToFrontmatter(fm, transform(draft));
@@ -162,7 +162,7 @@ export async function renameSceneInIndex(
   oldTitle: string,
   newTitle: string
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     if (draft && draft.format === "scenes") {
       writeDraftToFrontmatter(fm, {
@@ -199,7 +199,7 @@ export async function persistOutline(
   indexFile: TFile,
   outline: { order: IndentedScene[]; acts: StructureGroup[]; chapters: StructureGroup[] }
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     if (draft && draft.format === "scenes") {
       writeDraftToFrontmatter(fm, {
@@ -239,7 +239,7 @@ export async function persistScaffoldIndex(
   }
 ): Promise<{ addedScenes: number }> {
   let addedScenes = 0;
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     if (draft && draft.format === "scenes") {
       const have = new Set(draft.scenes.map((s) => s.title));
@@ -293,7 +293,7 @@ async function updateInkswellKey(
   key: keyof InkswellProjectData,
   compute: (current: unknown) => unknown
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const inkswell = { ...asRecord(fm["inkswell"]) };
     const next = compute(inkswell[key]);
     if (next === undefined) delete inkswell[key];
@@ -452,7 +452,7 @@ export async function persistChapterChecklistItem(
   id: string,
   patch: Partial<ChecklistItem>
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const inkswell = { ...asRecord(fm["inkswell"]) };
     const raw = inkswell["revisionChecklist"];
     const current = raw && typeof raw === "object" ? (raw as RevisionChecklistData) : undefined;
@@ -541,7 +541,7 @@ export async function persistPublishing(
   indexFile: TFile,
   mutator: (publishing: Record<string, unknown>) => void
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const inkswell = { ...asRecord(fm["inkswell"]) };
     const publishing = { ...asRecord(inkswell["publishing"]) };
     mutator(publishing);
@@ -563,7 +563,7 @@ export async function persistOverview(
   indexFile: TFile,
   patch: Partial<ProjectOverview>
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const inkswell = { ...asRecord(fm["inkswell"]) };
     const overview = { ...asRecord(inkswell["overview"]) };
     for (const [key, value] of Object.entries(patch)) {
@@ -575,6 +575,36 @@ export async function persistOverview(
     if (Object.keys(inkswell).length === 0) delete fm["inkswell"];
     else fm["inkswell"] = inkswell;
   });
+}
+
+/**
+ * Point the story at a new cover (`cover` = "" removes it) and record whether
+ * Inkswell created that file (`uploaded`). Returns the cover Inkswell had
+ * created BEFORE this write, read from the CURRENT frontmatter (never a render
+ * snapshot): the only file a caller may trash, after this write landed.
+ */
+export async function persistCover(
+  app: App,
+  indexFile: TFile,
+  cover: string,
+  uploaded: boolean
+): Promise<string | null> {
+  let previous: string | null = null;
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
+    const inkswell = { ...asRecord(fm["inkswell"]) };
+    const overview = { ...asRecord(inkswell["overview"]) };
+    const cur = overview["cover"];
+    previous = typeof cur === "string" && cur && overview["coverUploaded"] === cur ? cur : null;
+    if (cover) overview["cover"] = cover;
+    else delete overview["cover"];
+    if (cover && uploaded) overview["coverUploaded"] = cover;
+    else delete overview["coverUploaded"];
+    if (Object.keys(overview).length === 0) delete inkswell["overview"];
+    else inkswell["overview"] = overview;
+    if (Object.keys(inkswell).length === 0) delete fm["inkswell"];
+    else fm["inkswell"] = inkswell;
+  });
+  return previous === cover ? null : previous;
 }
 
 /**
@@ -606,7 +636,7 @@ export async function writeSeries(
   indexFile: TFile,
   series: SeriesInfo | null
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const existing = asRecord(fm["inkswell"]);
     if (series && series.name.trim()) {
       existing["series"] =

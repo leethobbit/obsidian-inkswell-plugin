@@ -16,6 +16,8 @@ import {
   scanPlaceholders,
   stripPlaceholders,
 } from "../src/lib/placeholders";
+import { normalizeListOverrides } from "../src/settings/overridable-lists";
+import { newListItemId } from "../src/lib/list-override";
 import type { ListOverride } from "../src/lib/list-override";
 
 const kinds = (text: string, set = DEFAULT_MARKERS): string[] =>
@@ -124,11 +126,15 @@ describe("findGaps", () => {
 });
 
 describe("isValidKeyword", () => {
-  it("rejects words in scripts without capitals (the scanner could never find them)", () => {
-    expect(isValidKeyword("メモ")).toBe(false);
-    expect(isValidKeyword("待办")).toBe(false);
+  it("accepts words in scripts without capitals, and finds and strips them (#21)", () => {
+    // 1.26–1.33.2 rejected these, so loading DELETED markers 1.22–1.25 had stored.
+    expect(isValidKeyword("メモ")).toBe(true);
+    expect(isValidKeyword("待办")).toBe(true);
     expect(isValidKeyword("prüfen")).toBe(true);
     expect(isValidKeyword("проверка")).toBe(true);
+    const set = markerSet({ added: [{ id: "mk-1", label: "待定", keyword: "待定" }] });
+    expect(kinds("她推开门。[待定: 查一下]海风很冷。[待定]", set)).toEqual(["mk-1", "mk-1"]);
+    expect(stripPlaceholders("她推开门。[待定: 查一下]海风很冷。", set)).toBe("她推开门。海风很冷。");
   });
 
   it("accepts a letter then 1–19 letters, digits or hyphens (any case, any script)", () => {
@@ -226,6 +232,10 @@ describe("findUnknownMarkers", () => {
     expect(findUnknownMarkers("[CHECK: date]", set)).toEqual([]);
   });
 
+  it("flags a caseless-script token too (a marker lost on 1.26–1.33.2 still warns)", () => {
+    expect(findUnknownMarkers("她推开门。[待定: 查一下] [要確認: x]")).toEqual(["待定", "要確認"]);
+  });
+
   it("ignores bare tokens and lowercase brackets (ordinary prose far more often)", () => {
     expect(findUnknownMarkers("[REDACTED] and [sic: x] and [Note: y]")).toEqual([]);
   });
@@ -277,5 +287,17 @@ describe("resolving a marker (#83)", () => {
   it("removes the copy at the scanned offset even when the text repeats it", () => {
     const body = `${T} and ${T}`;
     expect(removeMarker(body, body.lastIndexOf(T), T)).toBe(`${T} and`);
+  });
+});
+
+describe("stored markers survive load (#21)", () => {
+  it("a CJK marker stored by 1.22–1.25 survives load and is still stripped from compile", () => {
+    // 1.22–1.25's rule was /^\p{L}[\p{L}\p{N}-]{1,19}$/u, so 待定 was stored.
+    const stored = { markers: { added: [{ id: newListItemId("mk"), label: "待定", keyword: "待定" }] } };
+    const loaded = normalizeListOverrides(stored);
+    const kept = (loaded.markers?.added ?? []).map((a) => (a as { keyword?: string }).keyword);
+    expect(kept).toContain("待定");
+    const prose = "她推开门。[待定: 查一下港口的名字]海风很冷。";
+    expect(stripPlaceholders(prose, markerSet(loaded.markers))).toBe("她推开门。海风很冷。");
   });
 });

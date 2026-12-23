@@ -31,6 +31,7 @@ import {
 } from "obsidian";
 import { createOrAdoptEntity } from "../codex/adopt-io";
 import { getCodexEntities } from "../codex/codex-store";
+import { applyListEdit } from "../codex/profile-schema";
 import { isPinnedIn } from "../codex/codex-list";
 import {
   defaultScopeForProject,
@@ -138,6 +139,7 @@ import {
 import { RevisionSidebar } from "../revisions/revision-sidebar";
 import { SprintController } from "../sprints/sprint-controller";
 import type InkswellPlugin from "../../main";
+import { writeFrontmatter } from "../lib/frontmatter";
 
 /**
  * A scroll-to + flash target handed to the Write panel by another panel (Todos,
@@ -359,6 +361,7 @@ export class WritePanel implements HoverParent {
         changed: (path) => {
           if (this.currentScenePath() === path) this.handleExternalChange(path);
         },
+        beforeWrite: (path) => this.expectDeliberateWrite(path),
       }
     );
     // Keep in step with SIDE_PANELS (right-panel.ts), which names these for commands.
@@ -458,6 +461,16 @@ export class WritePanel implements HoverParent {
     if (this.session && this.session.file.path === path) {
       void this.session.handleExternalModify();
     }
+  }
+
+  /**
+   * An Inkswell surface is about to rewrite this scene on purpose (Replace,
+   * Move to log, a revision action). The open editor must take that change even
+   * when it matches an earlier version of the scene, instead of writing its own
+   * text back over it as a sync echo (#28).
+   */
+  expectDeliberateWrite(path: string): void {
+    if (this.session && this.session.file.path === path) this.session.acceptChangesFor();
   }
 
   /**
@@ -896,13 +909,17 @@ export class WritePanel implements HoverParent {
           this.plugin.selfWrites.mark(entryFile.path);
           await tryFileOp(
             () =>
-              this.app.fileManager.processFrontMatter(entryFile, (fm: Record<string, unknown>) => {
-                const cur = Array.isArray(fm["aliases"])
-                  ? fm["aliases"].filter((x): x is string => typeof x === "string")
-                  : [];
-                if (!cur.some((a) => a.toLowerCase() === alias.toLowerCase())) {
-                  fm["aliases"] = [...cur, alias];
-                }
+              // Appended to the stored list as it stands: a scalar `aliases: Bob`
+              // or a numeric alias stays (applyListEdit).
+              writeFrontmatter(this.app, entryFile, (fm: Record<string, unknown>) => {
+                const lower = alias.toLowerCase();
+                let added = false;
+                const next = applyListEdit(fm["aliases"], (cur) => {
+                  if (!alias || cur.some((a) => a.toLowerCase() === lower)) return cur;
+                  added = true;
+                  return [...cur, alias];
+                });
+                if (added) fm["aliases"] = next;
               }),
             t("write.codex.aliasFailed")
           );

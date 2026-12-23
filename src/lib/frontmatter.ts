@@ -4,19 +4,65 @@
  * through these keeps the rest of the codebase free of unsafe `any` access.
  */
 
-import { parseYaml } from "obsidian";
+import { parseYaml, stringifyYaml } from "obsidian";
+import type { App, DataWriteOptions, TFile } from "obsidian";
 
 /** Narrow an unknown frontmatter value to a plain object (empty if not one). */
 export function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" ? (value as Record<string, unknown>) : {};
 }
 
-// Anchored, non-global capture: group 1 = the leading frontmatter block (fence +
-// content + trailing newline(s)); group 2 = the inner content between the fences;
-// group 3 = everything after the block (the body). The body match is greedy
-// `[\s\S]*` to the end, so a note with no leading fence simply doesn't match and
-// falls through to { frontmatter: "", body: text }.
-const FRONTMATTER_CAPTURE = /^(---\r?\n([\s\S]*?)\r?\n---\r?\n?)([\s\S]*)$/;
+/**
+ * Where a leading `---` fence pair sits, by OBSIDIAN's rule (FileManager's fence
+ * finder, read from the 1.15.1 app bundle): `---` + newline at offset 0, closed
+ * by the first later line that is exactly `---` followed by a newline or the end
+ * of the text. An empty pair (`---\n---\n`) counts. No YAML check: that's the
+ * caller's job. `from`/`to` bound the inner text (`to` = the closing fence's
+ * first dash); `end` is just past the closing fence's newline.
+ */
+interface Fence {
+  from: number;
+  to: number;
+  end: number;
+}
+
+const OPEN_FENCE = /^---\r?\n/;
+
+function findFence(text: string): Fence | null {
+  const open = OPEN_FENCE.exec(text);
+  if (!open) return null;
+  const from = open[0].length;
+  const close = /---(\r?\n|$)/g;
+  close.lastIndex = from;
+  for (let m = close.exec(text); m; m = close.exec(text)) {
+    if (text.charAt(m.index - 1) === "\n") return { from, to: m.index, end: close.lastIndex };
+  }
+  return null;
+}
+
+/**
+ * What the text between a fence pair is. `mapping` = real frontmatter (a YAML
+ * mapping, or nothing but whitespace, which Obsidian reads as no properties);
+ * `prose` = it parses, but to a scalar/array/null: a novelist's body-leading `---`
+ * scene divider, never properties; `invalid` = it doesn't parse as YAML at all.
+ */
+type Inner =
+  | { kind: "mapping"; data: Record<string, unknown> }
+  | { kind: "prose" }
+  | { kind: "invalid"; error: unknown };
+
+function classifyInner(inner: string): Inner {
+  if (inner.trim() === "") return { kind: "mapping", data: {} };
+  let parsed: unknown;
+  try {
+    parsed = parseYaml(inner);
+  } catch (error) {
+    return { kind: "invalid", error };
+  }
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+    ? { kind: "mapping", data: parsed as Record<string, unknown> }
+    : { kind: "prose" };
+}
 
 export interface SplitNote {
   /** The leading frontmatter block verbatim (incl. fences + trailing newline), or "". */
@@ -53,18 +99,66 @@ export function splitFrontmatter(text: string): SplitNote {
  * metadata cache is empty for a moment while a just-saved note re-indexes.
  */
 export function parseNote(text: string): SplitNote & { data: Record<string, unknown> } {
-  const m = text.match(FRONTMATTER_CAPTURE);
-  if (!m) return { frontmatter: "", body: text, data: {} };
-  let parsed: unknown;
-  try {
-    parsed = parseYaml(m[2]);
-  } catch {
-    return { frontmatter: "", body: text, data: {} };
+  const fence = findFence(text);
+  const inner = fence ? classifyInner(text.slice(fence.from, fence.to)) : null;
+  if (!fence || inner?.kind !== "mapping") return { frontmatter: "", body: text, data: {} };
+  return { frontmatter: text.slice(0, fence.end), body: text.slice(fence.end), data: inner.data };
+}
+
+/**
+ * `text` after `edit` changes its frontmatter: the same splice Obsidian's
+ * `processFrontMatter` does (new YAML between the existing fences, body bytes
+ * untouched; a block left with no keys is removed; a note with none gets one
+ * prepended), with ONE difference: a leading fence pair only counts as
+ * frontmatter when {@link parseNote} says so.
+ *
+ * Obsidian's own writer takes ANY leading `---…---` pair as frontmatter. On a
+ * scene that opens with a `---` divider, its parser reads the opening passage as
+ * a YAML string, hands the callback `{}`, and then writes the new keys over that
+ * passage, or (no keys left) deletes it with both dividers. Here such a pair is
+ * prose: a new block is prepended and the passage stays.
+ *
+ * Also:
+ * - Unchanged keys → the text comes back byte-identical (no YAML reformatting,
+ *   comments kept).
+ * - Removing the last key never leaves a note whose first line is `---`: that
+ *   would turn the body's opening passage into "properties" for every other
+ *   tool, so an empty block is kept instead.
+ * - A block that isn't valid YAML throws (the parse error), as Obsidian does:
+ *   nothing is written.
+ */
+export function applyFrontmatterEdit(text: string, edit: (fm: Record<string, unknown>) => void): string {
+  const fence = findFence(text);
+  const inner = fence ? classifyInner(text.slice(fence.from, fence.to)) : null;
+  if (inner?.kind === "invalid") throw inner.error;
+  const real = fence && inner?.kind === "mapping" ? fence : null;
+  const fm = inner?.kind === "mapping" ? inner.data : {};
+  const before = JSON.stringify(fm);
+  edit(fm);
+  const empty = Object.keys(fm).length === 0;
+  if (real) {
+    if (JSON.stringify(fm) === before) return text;
+    if (!empty) return text.slice(0, real.from) + stringifyYaml(fm) + text.slice(real.to);
+    const rest = text.slice(real.end);
+    return OPEN_FENCE.test(rest) ? text.slice(0, real.from) + text.slice(real.to) : rest;
   }
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    return { frontmatter: "", body: text, data: {} };
-  }
-  return { frontmatter: m[1], body: m[3], data: parsed as Record<string, unknown> };
+  return empty ? text : `---\n${stringifyYaml(fm)}---\n${text}`;
+}
+
+/**
+ * THE way Inkswell edits a note's frontmatter: {@link applyFrontmatterEdit} as
+ * one atomic `vault.process` (read → edit → write, no await between). Never call
+ * `fileManager.processFrontMatter` (lint-banned): on a scene that opens with a
+ * `---` divider it replaces or deletes the opening passage.
+ */
+export async function writeFrontmatter(
+  app: App,
+  file: TFile,
+  edit: (fm: Record<string, unknown>) => void,
+  options?: DataWriteOptions
+): Promise<void> {
+  if (file.extension !== "md") return;
+  await app.vault.process(file, (text) => applyFrontmatterEdit(text, edit), options);
 }
 
 /** The body of a note with any leading frontmatter block removed. */

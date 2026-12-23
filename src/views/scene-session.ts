@@ -29,9 +29,21 @@
  *  6. An older copy of the session's OWN text is not someone else's edit
  *     (#88). When the disk body is a version this session has since written
  *     past (`BaselineHistory`), it holds no unseen words: the editor's newer
- *     text is written back over it, with no reload and no conflict. A sync loop
- *     that re-stamps notes on another device did this every few seconds; the
- *     old handling stopped all saving for half an hour of typing.
+ *     text (and the frontmatter it last saw, #38) is written back over it,
+ *     with no reload and no conflict. A sync loop that re-stamps notes on
+ *     another device did this every few seconds; the old handling stopped all
+ *     saving for half an hour of typing. But content alone can't tell that
+ *     echo from someone going back on purpose (a snapshot restored on another
+ *     device, Move to log, File recovery), so the write-back is limited
+ *     (`olderCopyIsEcho`): once per older version (the second arrival is meant,
+ *     #27), only while this session wrote recently (#33), and never for a
+ *     change an Inkswell action announced (`acceptChangesFor`, #28). A
+ *     deliberate older version reloads like any other change; a clean editor's
+ *     newer text is backed up first, and unsaved edits raise the conflict.
+ *  7. A detached session never adopts the disk (#1): its queued teardown flush
+ *     must see the change and back the editor text up, not write over it. And
+ *     a version the writer turned down with "Keep my version" coming back
+ *     raises the conflict again instead of quietly reloading over their choice.
  *
  * EditorView-free by design (`getDoc` is a thunk): fully unit-testable against
  * the FakeApp harness.
@@ -39,7 +51,8 @@
 
 import { App, Notice, TFile, debounce, Debouncer } from "obsidian";
 import { t } from "../i18n";
-import { splitFrontmatter } from "../lib/frontmatter";
+import { fingerprint } from "../lib/fingerprint";
+import { applyFrontmatterEdit, parseNote, splitFrontmatter } from "../lib/frontmatter";
 import { writeConflictBackup } from "../lib/conflict-backup";
 import { Eol, detectEol, sameText, withEol } from "../lib/line-endings";
 import { BaselineHistory } from "./scene-history";
@@ -68,7 +81,19 @@ export interface SceneSessionOptions {
   onReloaded: (body: string) => void;
   /** Autosave debounce in ms (default 2000; tests pass 0-ish values). */
   autosaveMs?: number;
+  /** Clock (tests). */
+  now?: () => number;
 }
+
+/**
+ * An older copy of the session's own text is written over as a sync echo only
+ * this soon after the session last wrote (#33). Echoes come back within a sync
+ * round trip; an older version turning up long after is someone going back.
+ */
+export const OLDER_COPY_WINDOW_MS = 5 * 60_000;
+
+/** How many times Keep my version re-reads when the other device keeps saving meanwhile (#2). */
+const KEEP_MINE_ATTEMPTS = 4;
 
 export class SceneSession {
   readonly file: TFile;
@@ -94,6 +119,15 @@ export class SceneSession {
   private history = new BaselineHistory();
   /** The "older copy replaced" notice is shown once per session, not per sync round. */
   private olderCopyNoticed = false;
+  private now: () => number;
+  /** When this session last wrote the file (the older-copy window, #33). */
+  private lastWriteAt = 0;
+  /** Older versions already written over once: the next arrival is meant (#27). */
+  private restoredOnce = new Set<string>();
+  /** Until then, a change to an older version was announced by an Inkswell action (#28). */
+  private acceptUntil = 0;
+  /** Disk versions the writer turned down with Keep my version. */
+  private rejected = new Set<string>();
 
   private constructor(opts: SceneSessionOptions, frontmatter: string, body: string) {
     this.app = opts.app;
@@ -101,6 +135,7 @@ export class SceneSession {
     this.getDoc = opts.getDoc;
     this.onStateChange = opts.onStateChange;
     this.onReloaded = opts.onReloaded;
+    this.now = opts.now ?? (() => Date.now());
     this.loadedFrontmatter = frontmatter;
     this.loadedBody = body;
     this.history.record(body, false);
@@ -181,19 +216,54 @@ export class SceneSession {
         return;
       }
       const doc = this.getDoc();
+      // Detached (a switch or close is tearing the editor down): keep the
+      // baseline, so the queued teardown flush sees this change and backs the
+      // editor text up instead of writing over it (contract 7, #1).
+      if (doc === null) return;
+      let olderOnPurpose = false;
       // A pending conflict stays with its banner: the writer is choosing.
-      if (doc !== null && this.state !== "conflict" && this.history.isSuperseded(body)) {
-        await this.restoreNewer(doc);
+      if (this.state !== "conflict") {
+        const key = fingerprint(body);
+        if (this.history.isSuperseded(body)) {
+          if (this.olderCopyIsEcho(key)) {
+            await this.restoreNewer(doc);
+            return;
+          }
+          olderOnPurpose = this.now() >= this.acceptUntil; // announced changes need no backup
+        }
+        if (this.rejected.has(key)) {
+          this.setState("conflict"); // the version the writer turned down is back
+          return;
+        }
+      }
+      if (!sameText(doc, this.loadedBody)) {
+        this.setState("conflict");
         return;
       }
-      if (doc === null || sameText(doc, this.loadedBody)) {
-        this.adoptBaseline(frontmatter, body);
-        this.setState("clean");
-        this.onReloaded(body);
-      } else {
-        this.setState("conflict");
+      // Clean editor: reload. Going back to an older version replaces newer text
+      // this session wrote, so that is backed up first (contract 6).
+      const backup = olderOnPurpose ? await this.backUpReplaced() : null;
+      this.adoptBaseline(frontmatter, body);
+      this.setState("clean");
+      this.onReloaded(body);
+      if (olderOnPurpose) {
+        new Notice(
+          backup
+            ? t("write.save.olderVersionTaken", { name: this.file.basename, path: backup })
+            : t("write.save.olderVersionTakenNoBackup", { name: this.file.basename }),
+          0
+        );
       }
     });
+  }
+
+  /**
+   * An Inkswell action is about to change this scene on disk on purpose (Move
+   * to log, Find & replace): for the next `ms`, a change back to an older
+   * version is taken as meant, not written over as a sync echo (#28).
+   */
+  acceptChangesFor(ms = 10_000): void {
+    this.acceptUntil = this.now() + ms;
   }
 
   /**
@@ -217,6 +287,7 @@ export class SceneSession {
         );
       }
       this.adoptBaseline(frontmatter, body);
+      this.rejected.delete(fingerprint(body));
       this.setState("clean");
       this.onReloaded(body);
       return backupPath;
@@ -232,23 +303,33 @@ export class SceneSession {
     return this.enqueue(async () => {
       const doc = this.getDoc();
       if (doc === null) return "";
-      const diskContent = await this.app.vault.cachedRead(this.file);
-      const backupPath = await writeConflictBackup(
-        this.app,
-        this.file.basename,
-        "disk version",
-        diskContent
-      );
       const out = withEol(doc, this.eol);
-      await this.app.vault.process(this.file, (cur) => {
-        const { frontmatter } = splitFrontmatter(cur);
-        this.loadedFrontmatter = frontmatter;
-        return frontmatter + out;
-      });
-      this.loadedBody = out;
-      this.history.record(out, true);
-      this.setState("clean");
-      return backupPath;
+      // The write only goes ahead over the exact disk version that was backed
+      // up: a save from the other device landing in between is backed up too,
+      // then the write is tried again (#2). Never words destroyed unbacked.
+      for (let attempt = 0; attempt < KEEP_MINE_ATTEMPTS; attempt++) {
+        const diskContent = await this.app.vault.read(this.file);
+        const diskBody = splitFrontmatter(diskContent).body;
+        const backupPath = await writeConflictBackup(this.app, this.file.basename, "disk version", diskContent);
+        let moved = false;
+        await this.app.vault.process(this.file, (cur) => {
+          const { frontmatter, body } = splitFrontmatter(cur);
+          if (body !== diskBody) {
+            moved = true;
+            return cur; // unchanged: no write
+          }
+          this.loadedFrontmatter = frontmatter;
+          return frontmatter + out;
+        });
+        if (moved) continue;
+        this.rejected.add(fingerprint(diskBody));
+        this.loadedBody = out;
+        this.history.record(out, true);
+        this.lastWriteAt = this.now();
+        this.setState("clean");
+        return backupPath;
+      }
+      throw new Error("The scene kept changing on disk; Keep my version gave up.");
     });
   }
 
@@ -295,16 +376,54 @@ export class SceneSession {
    * never saw, and the write aborts with `ConflictError`.
    */
   private async writeChecked(out: string): Promise<void> {
+    let overwrote: string | null = null;
     await this.app.vault.process(this.file, (cur) => {
-      const { frontmatter, body: diskBody } = splitFrontmatter(cur);
-      if (!sameText(diskBody, this.loadedBody) && !this.history.isSuperseded(diskBody)) {
-        throw new ConflictError();
+      const { frontmatter, body: diskBody, data } = parseNote(cur);
+      if (!sameText(diskBody, this.loadedBody)) {
+        const key = fingerprint(diskBody);
+        if (!this.history.isSuperseded(diskBody) || !this.olderCopyIsEcho(key)) throw new ConflictError();
+        overwrote = key;
       }
-      this.loadedFrontmatter = frontmatter;
-      return frontmatter + out;
+      // Writing over an older copy of our own text: its properties are older
+      // too, so the values this session last saw go back with the body (#38: a
+      // Status set here must not silently revert). Keys only the copy has (the
+      // other device's fresh `updated:` stamp) are kept.
+      const fm = overwrote !== null ? withTheirNewKeys(this.loadedFrontmatter, data) : frontmatter;
+      this.loadedFrontmatter = fm;
+      return fm + out;
     });
+    if (overwrote !== null) this.restoredOnce.add(overwrote);
     this.loadedBody = out;
     this.history.record(out, true);
+    this.lastWriteAt = this.now();
+  }
+
+  /**
+   * Is an older copy of this session's own text (already `isSuperseded`) a
+   * sync echo to write over (contract 6)? Not when an Inkswell action
+   * announced the change, not when it was written over once already and came
+   * back, and not long after this session last wrote.
+   */
+  private olderCopyIsEcho(key: string): boolean {
+    const now = this.now();
+    if (now < this.acceptUntil) return false;
+    if (this.restoredOnce.has(key)) return false;
+    return this.lastWriteAt > 0 && now - this.lastWriteAt <= OLDER_COPY_WINDOW_MS;
+  }
+
+  /** Back up the version a reload is about to replace (this session's newer text). */
+  private async backUpReplaced(): Promise<string | null> {
+    try {
+      return await writeConflictBackup(
+        this.app,
+        this.file.basename,
+        "newer version",
+        this.loadedFrontmatter + this.loadedBody
+      );
+    } catch (e) {
+      console.error("[Inkswell] Couldn't back up the newer scene text before reloading", e);
+      return null;
+    }
   }
 
   /**
@@ -422,5 +541,22 @@ export class SceneSession {
       console.error(body);
       return null;
     }
+  }
+}
+
+/**
+ * `ours` (a frontmatter block, or "") plus the keys of `theirs` it lacks. Ours
+ * comes back byte-identical when there is nothing to add. A block that isn't
+ * valid YAML is kept as it is.
+ */
+function withTheirNewKeys(ours: string, theirs: Record<string, unknown>): string {
+  const extra = Object.keys(theirs).filter((k) => !(k in parseNote(ours).data));
+  if (extra.length === 0) return ours;
+  try {
+    return applyFrontmatterEdit(ours, (fm) => {
+      for (const k of extra) fm[k] = theirs[k];
+    });
+  } catch {
+    return ours;
   }
 }

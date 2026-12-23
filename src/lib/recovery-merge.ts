@@ -103,7 +103,13 @@ function mergeLog(fileRaw: unknown, loaded: WritingLogData, now: WritingLogData)
   return out;
 }
 
-function mergeIdeas(fileRaw: unknown, loaded: Idea[], now: Idea[]): Idea[] {
+/**
+ * Three-way ideas merge: the file's list, minus ideas this side removed since
+ * `loaded`, with ideas this side added or edited since then. Ideas only the
+ * file changed stand as the file has them. Also used when another device's
+ * data.json arrives (#15): `loaded` is then the list as last synced.
+ */
+export function mergeIdeas(fileRaw: unknown, loaded: Idea[], now: Idea[]): Idea[] {
   const file = Array.isArray(fileRaw) ? (JSON.parse(JSON.stringify(fileRaw)) as Idea[]) : [];
   const loadedById = new Map(loaded.map((i) => [i.id, i]));
   const nowIds = new Set(now.map((i) => i.id));

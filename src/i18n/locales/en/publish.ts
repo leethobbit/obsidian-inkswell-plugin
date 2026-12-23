@@ -65,6 +65,7 @@ export const publish = {
   "compile.refdoc.generate": "Generate reference doc",
   "compile.refdoc.regenerate": "Regenerate reference doc",
   "compile.refdoc.created": "Reference doc created: {path}. Edit its styles in Word.",
+  "compile.refdoc.exists": "\"{path}\" already exists, and Inkswell never replaces it.",
   "compile.refdoc.failed": "Couldn't generate reference doc: {error}",
   "compile.output.label": "Output file name",
   "compile.run": "Compile",
@@ -122,6 +123,8 @@ export const publish = {
 
   // --- Publish → Compile: errors shown in the "Compile failed" notice -------
   "compile.error.noScenes": "No scenes with content to compile.",
+  "compile.error.outputExists":
+    "\"{path}\" has changes Inkswell didn't make (or Inkswell didn't create it). To replace it, compile from Publish → Compile, which saves your version to the Inkswell conflicts folder first; or change the output file name there.",
   "compile.error.folderExists": "Can't write \"{path}\" — a folder with that name exists.",
   "compile.error.noNode": "Node APIs unavailable (mobile?) — pandoc export needs desktop.",
   "compile.error.notLocal": "Pandoc export requires a local (desktop) vault.",

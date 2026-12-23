@@ -41,7 +41,8 @@ import {
   allCategories,
   defaultBuiltinDef,
 } from "./types";
-import { FIELDS_KEY } from "./profile-schema";
+import { FIELDS_KEY, applyListEdit } from "./profile-schema";
+import { writeFrontmatter } from "../lib/frontmatter";
 
 /** Settings the codex I/O depends on (subset of InkswellSettings). */
 export interface CodexSettings extends FolderSettings {
@@ -136,7 +137,7 @@ export async function writeEntityScope(
   file: TFile,
   scope: EntityScope
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     applyScopeToFrontmatter(fm, scope);
   });
 }
@@ -153,7 +154,7 @@ export async function updateEntityProjects(
   file: TFile,
   fn: (current: string[]) => string[]
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     const next = dedupe(fn(parseProjectScopeValue(fm[SCOPE_PROJECT_KEY])));
     applyScopeToFrontmatter(fm, { projects: next });
   });
@@ -170,7 +171,7 @@ export async function updateEntityPins(
   file: TFile,
   fn: (current: string[]) => string[]
 ): Promise<void> {
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     const next = dedupe(fn(parseProjectScopeValue(fm[PINNED_KEY])));
     if (next.length) fm[PINNED_KEY] = next.map((b) => `[[${b}]]`);
     else delete fm[PINNED_KEY];
@@ -340,10 +341,10 @@ export async function createEntity(
   if (templateFile instanceof TFile) {
     const raw = applyTemplateVars(await app.vault.cachedRead(templateFile), { title: safe });
     const file = await app.vault.create(path, raw);
-    await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+    await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
       fm["codex"] = category; // app marker always wins
       delete fm[FIELDS_KEY]; // template-only directive — never part of an entry
-      if (!Array.isArray(fm["aliases"])) fm["aliases"] = [];
+      fm["aliases"] = applyListEdit(fm["aliases"], (cur) => cur); // a template's `aliases: X` stays
       // Series wins over project; force exactly one (or neither) scope key.
       applyScopeToFrontmatter(fm, scope);
     });
@@ -391,7 +392,7 @@ export async function adoptEntity(
   scope: EntityScope = {}
 ): Promise<boolean> {
   let adopted = false;
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     const cur = fm["codex"];
     if (typeof cur === "string" && cur.trim()) return;
     fm["codex"] = category;
@@ -452,7 +453,7 @@ export async function createPlaceInside(
   const template = def ? resolveCodexTemplate(app, settings, def) : null;
   const file = await createEntity(app, PLACE_CATEGORY, safe, folder, container.scope ?? {}, template);
   if (!file) return "invalid";
-  await app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
     fm["parent"] = toLink(container.name);
   });
   return file;
