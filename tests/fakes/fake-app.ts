@@ -84,8 +84,32 @@ export class FakeVault extends Emitter {
   /** Monotonic clock for stat.mtime — every write bumps it (mtime caches rely on it). */
   private tick = 1;
 
-  /** Not a FileSystemAdapter instance → pandoc/vaultHasFilesystem stay false. */
-  adapter = {};
+  /**
+   * Wall clock for new stamps (tests that compare mtimes with real times set
+   * it). Stamps stay strictly increasing either way: the parse caches key on
+   * mtime, so two writes must never share one.
+   */
+  clock: (() => number) | null = null;
+
+  private stamp(): number {
+    this.tick = this.clock ? Math.max(this.clock(), this.tick + 1) : this.tick + 1;
+    return this.tick;
+  }
+
+  /**
+   * Not a FileSystemAdapter instance → pandoc/vaultHasFilesystem stay false.
+   * `exists` answers like a case-INSENSITIVE disk (Windows, macOS), unless
+   * `sensitive` forces an exact match (the real `DataAdapter.exists`).
+   */
+  adapter = {
+    exists: async (path: string, sensitive = false): Promise<boolean> => {
+      if (path === "" || path === "/") return true;
+      if (sensitive) return this.nodes.has(path);
+      const key = path.toLowerCase();
+      for (const p of this.nodes.keys()) if (p.toLowerCase() === key) return true;
+      return false;
+    },
+  };
 
   constructor() {
     super();
@@ -116,7 +140,7 @@ export class FakeVault extends Emitter {
     const parent = this.folderAt(parentOf(path));
     const file = new TFile();
     setFileFields(file, path);
-    file.stat.ctime = file.stat.mtime = this.tick++;
+    file.stat.ctime = file.stat.mtime = this.stamp();
     file.parent = parent;
     parent.children.push(file);
     this.nodes.set(path, file);
@@ -141,6 +165,10 @@ export class FakeVault extends Emitter {
   getAbstractFileByPath(path: string): TAbstractFile | null {
     if (path === "" || path === "/") return this.root;
     return this.nodes.get(path) ?? null;
+  }
+
+  getRoot(): TFolder {
+    return this.root;
   }
 
   getMarkdownFiles(): TFile[] {
@@ -171,7 +199,10 @@ export class FakeVault extends Emitter {
     return file;
   }
 
+  /** Like the real API: throws when anything already sits at `path`
+   *  ("@throws Error if folder already exists"); missing parents are made. */
   async createFolder(path: string): Promise<TFolder> {
+    if (this.nodes.has(path)) throw new Error(`Folder already exists: ${path}`);
     return this.folderAt(path);
   }
 
@@ -192,7 +223,7 @@ export class FakeVault extends Emitter {
     if (!this.contents.has(file.path)) throw new Error(`File not found: ${file.path}`);
     this.contents.set(file.path, "<binary>");
     this.bins.set(file.path, new Uint8Array(data.slice(0)));
-    file.stat.mtime = this.tick++;
+    file.stat.mtime = this.stamp();
     this.trigger("modify", file);
   }
 
@@ -235,7 +266,7 @@ export class FakeVault extends Emitter {
     }
     this.contents.set(file.path, content);
     this.bins.delete(file.path);
-    file.stat.mtime = this.tick++;
+    file.stat.mtime = this.stamp();
     this.trigger("modify", file);
   }
 
@@ -294,6 +325,8 @@ export class FakeVault extends Emitter {
   }
 
   private removeNode(file: TAbstractFile): void {
+    // A folder goes with everything in it, like the real vault.
+    if (file instanceof TFolder) for (const child of [...file.children]) this.removeNode(child);
     this.contents.delete(file.path);
     this.bins.delete(file.path);
     this.nodes.delete(file.path);
@@ -407,6 +440,11 @@ export class FakeApp {
     for (const [path, content] of Object.entries(seed)) this.vault.seed(path, content);
     // Vault edits invalidate metadata like the real app: modify → cache "changed".
     this.vault.on("modify", (file) => this.metadataCache.trigger("changed", file));
+    // A new note is indexed too (the real cache fires "changed" once it has
+    // parsed it). Binary files have no metadata.
+    this.vault.on("create", (file) => {
+      if (file instanceof TFile && file.extension === "md") this.metadataCache.trigger("changed", file);
+    });
   }
 
   /** This fake, typed as the real App for passing into src functions. */
