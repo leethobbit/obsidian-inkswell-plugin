@@ -36,9 +36,13 @@ import {
   PersistedState,
   RecoveryKind,
   cloneState,
+  mergeIdeas,
   mergeRecoveredSession,
   recoveryMayWrite,
 } from "./src/lib/recovery-merge";
+import { PendingSession, readPending, removePending, writePending } from "./src/lib/pending-session";
+import { StoredSettings, rememberStored, settingsForSave, storedExtras } from "./src/lib/settings-passthrough";
+import { vaultUsesInkswell } from "./src/lib/fresh-install";
 import { RestoreSettingsModal } from "./src/settings/restore-settings-modal";
 import { MarkKind } from "./src/lib/inline-format";
 import { PHONE_BODY_CLASS, isPhone, setForceTabletLayout } from "./src/lib/platform";
@@ -126,6 +130,11 @@ import {
   InkswellView,
   VIEW_TYPE_INKSWELL,
 } from "./src/views/inkswell-view";
+
+/** A JSON copy of an ideas list (data.json's shape). */
+function cloneIdeas(ideas: readonly Idea[]): Idea[] {
+  return JSON.parse(JSON.stringify(ideas)) as Idea[];
+}
 
 /** Settings that describe this device, not the vault — kept on external sync. */
 const DEVICE_LOCAL_SETTINGS = ["forceTabletLayout", "codexCountMigrated", "cjkCountMigrated"] as const;
@@ -249,6 +258,7 @@ export default class InkswellPlugin extends Plugin {
       folder: () => joinPath(this.settings.baseFolder, "Writing log"),
       markSelfWrite: (p) => this.selfWrites.mark(p),
       paused: () => this.recovery !== null,
+      recovered: () => void this.persist(),
     });
     this.addChild(this.store);
     this.addChild(this.tracker);
@@ -350,10 +360,12 @@ export default class InkswellPlugin extends Plugin {
       // The metadata cache is populated by now — safe to discover log notes.
       this.logSync.setEnabled(this.settings.syncWritingHistory);
 
-      // Still on a backup (the real file didn't turn up in the first seconds)?
-      this.showRecoveryNotice();
-
-      if (!this.settings.welcomeSeen) new WelcomeModal(this.app, this).open();
+      // No file and no backup at load: a new install, or a file on its way (#14)?
+      // Then: still on a backup or held (the real file didn't turn up yet)?
+      void this.settleFreshStart().then(() => {
+        this.showRecoveryNotice();
+        if (!this.settings.welcomeSeen && !this.recovery?.fresh) new WelcomeModal(this.app, this).open();
+      });
 
       // Codex counting includes frontmatter (profile prose). One-time: rebuild
       // codex baselines computed under the old body-only rule, then warm any
@@ -848,18 +860,44 @@ export default class InkswellPlugin extends Plugin {
 
   /**
    * Set while this session runs on a daily backup because data.json couldn't be
-   * read at load (#61). Saves are held (see settleRecovery) until the real file
-   * can be read and this session's changes are folded into it, or the writer
-   * chooses the backup. `loaded` is the state as loaded, for that fold.
+   * read at load (#61), or on the defaults because there was neither a file nor
+   * a backup (`fresh`, #14: a new install, or a device the file hasn't reached;
+   * settled once the vault can be checked). Saves are held (see settleRecovery)
+   * until the real file can be read and this session's changes are folded into
+   * it, or the writer chooses the backup / a fresh start; meanwhile they go to
+   * this device's pending-session file (#13). `loaded` is the state as loaded,
+   * for that fold.
    */
   private recovery: {
-    date: string;
+    /** The backup's day; null when running on the defaults (`fresh`). */
+    date: string | null;
     kept: string | null;
     kind: RecoveryKind;
+    fresh: boolean;
     startedAt: number;
     loaded: PersistedState | null;
     notice: Notice | null;
   } | null = null;
+
+  /** data.json's settings as last read or adopted: unchanged ones are saved back as stored (#35). */
+  private storedSettings: StoredSettings | null = null;
+  /** Top-level data.json keys this build doesn't write itself, kept as stored (#35). */
+  private storedExtras: Record<string, unknown> = {};
+  /** The ideas list as data.json last held it here: the base for merging another device's copy (#15). */
+  private syncedIdeas: Idea[] = [];
+  /** This device's pending-session file exists; it goes once a save to data.json lands (#13). */
+  private pendingOnDisk = false;
+  /** The last pending-session text written, so an unchanged session isn't rewritten every 5 s. */
+  private lastPendingText: string | null = null;
+  /** A failed save was shown to the writer; the next successful save clears it (#39). */
+  private saveFailureShown = false;
+  private deviceIdCache: string | null = null;
+
+  /** This device's id (per app install; same one LogSync uses). */
+  private get deviceId(): string {
+    this.deviceIdCache ??= deviceIdentity(this.app.vault.getName()).id;
+    return this.deviceIdCache;
+  }
 
   /** Everything persist() writes, as live references (not a copy). */
   private currentState(): PersistedState {
@@ -872,19 +910,70 @@ export default class InkswellPlugin extends Plugin {
   }
 
   async loadPersisted(): Promise<void> {
-    const stored = (await this.readStoredData()) as {
+    type Stored = {
       settings?: Partial<InkswellSettings>;
       writingLog?: Partial<WritingLogData>;
       ideas?: Idea[];
       activeProject?: string;
-    };
+    } & Record<string, unknown>;
+    const file = (await this.readStoredData()) as Stored;
+    let stored: Stored = file;
+    // A session that ran with saves held left its changes here (#13).
+    const pending = await this.readOwnPending();
+    if (pending) {
+      this.pendingOnDisk = true;
+      stored =
+        !this.recovery && isUsableData(file)
+          ? // The file is readable now: fold that session into it (saved below).
+            ({ ...file, ...mergeRecoveredSession(file, pending.loaded, pending.now) } as unknown as Stored)
+          : // Still held (or no settings to fold into): carry on from where it got to.
+            ({ ...file, ...cloneState(pending.now) } as unknown as Stored);
+    }
     this.settings = readSettings(stored.settings);
+    this.storedSettings = rememberStored(stored.settings, this.settings);
+    this.storedExtras = storedExtras(stored);
     this.writingLog = Object.assign({}, emptyLog(), stored.writingLog ?? {});
     this.ideas = Array.isArray(stored.ideas) ? stored.ideas : [];
+    // The merge base is what data.json itself holds, not the folded-in session.
+    this.syncedIdeas = cloneIdeas(this.recovery ? [] : Array.isArray(file.ideas) ? file.ideas : []);
     this.activeProject = new ActiveProject(
       typeof stored.activeProject === "string" ? stored.activeProject : null
     );
-    if (this.recovery) this.recovery.loaded = cloneState(this.currentState());
+    if (this.recovery) this.recovery.loaded = cloneState(pending ? pending.loaded : this.currentState());
+    else if (pending) void this.persist();
+  }
+
+  private async readOwnPending(): Promise<PendingSession | null> {
+    const dir = this.manifest.dir;
+    return dir ? readPending(this.app, dir, this.deviceId) : null;
+  }
+
+  /** A held save: keep this session's changes in the pending-session file, never data.json (#13). */
+  private async savePending(): Promise<void> {
+    const rec = this.recovery;
+    const dir = this.manifest.dir;
+    if (!rec || !dir) return;
+    const loaded = rec.loaded ?? cloneState(this.currentState());
+    const now = cloneState(this.currentState());
+    const key = JSON.stringify({ loaded, now });
+    if (key === this.lastPendingText) return;
+    await writePending(this.app, dir, this.deviceId, { loaded, now, saved: new Date().toISOString() });
+    this.lastPendingText = key;
+    this.pendingOnDisk = true;
+  }
+
+  /** data.json now holds the pending session's changes: remove its file. */
+  private async dropPending(): Promise<void> {
+    const dir = this.manifest.dir;
+    if (!dir) return;
+    try {
+      await removePending(this.app, dir, this.deviceId);
+      this.pendingOnDisk = false;
+      this.lastPendingText = null;
+    } catch (e) {
+      // Left in place it would be folded in again at the next launch: retried on the next save.
+      console.warn("[Inkswell] Couldn't remove the pending-session file; will retry.", e);
+    }
   }
 
   /**
@@ -902,15 +991,25 @@ export default class InkswellPlugin extends Plugin {
     const again: unknown = await this.loadData();
     if (isUsableData(again)) return again;
     const dir = this.manifest.dir;
-    const backup = dir ? (await listBackups(this.app, dir))[0] : undefined;
-    if (!dir || !backup) return isPlainObject(again) ? again : {};
+    if (!dir) return isPlainObject(again) ? again : {};
+    if (isPlainObject(again) && !isUsableData(again)) return again; // readable, just no settings yet
+    const backup = (await listBackups(this.app, dir))[0];
     const kept = await keepDataCopy(this.app, dir, "data-unreadable");
+    if (!backup) {
+      // Nothing to fall back to. A damaged file was kept aside above; a missing
+      // one may be a new install or a file still on its way (#14): run on the
+      // defaults, saves held, until onLayoutReady can tell (settleFreshStart).
+      if (kept) return {};
+      this.recovery = { date: null, kept: null, kind: "missing", fresh: true, startedAt: Date.now(), loaded: null, notice: null };
+      return {};
+    }
     this.recovery = {
       date: backup.date,
       kept,
       // A kept copy means there was content that wouldn't parse; none means the
       // file was missing or empty — on a synced vault, not downloaded yet.
       kind: kept ? "corrupt" : "missing",
+      fresh: false,
       startedAt: Date.now(),
       loaded: null,
       notice: null,
@@ -933,6 +1032,8 @@ export default class InkswellPlugin extends Plugin {
     const raw: unknown = await this.loadData();
     if (isUsableData(raw)) {
       const merged = mergeRecoveredSession(raw, rec.loaded ?? cloneState(this.currentState()), this.currentState());
+      this.storedExtras = storedExtras(raw);
+      this.syncedIdeas = cloneIdeas(Array.isArray(raw["ideas"]) ? (raw["ideas"] as Idea[]) : []);
       this.adoptRecovered(merged);
       this.endRecovery(t("app.recovery.arrived"));
       // The file is good again: today's backup (skipped at load) can be taken now.
@@ -953,7 +1054,21 @@ export default class InkswellPlugin extends Plugin {
     Object.assign(this.writingLog, merged.writingLog);
     this.ideas.splice(0, this.ideas.length, ...merged.ideas);
     this.activeProject.set(merged.activeProject);
-    this.adoptSettings(readSettings(merged.settings));
+    this.adoptStored(merged.settings);
+  }
+
+  /**
+   * No data.json and no backup at load (#14): a new install starts saving now;
+   * on a vault that already uses Inkswell, saves stay held (the notice explains,
+   * with a Start fresh button) until the file arrives.
+   */
+  private async settleFreshStart(): Promise<void> {
+    const rec = this.recovery;
+    if (!rec?.fresh) return;
+    if (await vaultUsesInkswell(this.app)) return;
+    if (this.recovery !== rec) return;
+    this.endRecovery(null);
+    void this.persist();
   }
 
   /** Leave backup mode. `arrived` is shown only if the writer saw the waiting notice. */
@@ -969,22 +1084,36 @@ export default class InkswellPlugin extends Plugin {
   /** Shown once the layout is ready, if the real file still hasn't turned up. */
   private showRecoveryNotice(): void {
     const rec = this.recovery;
-    if (!rec) return;
+    if (!rec || rec.notice) return;
+    if (rec.fresh) {
+      const body = createFragment((f) => {
+        f.createDiv({ text: t("app.recovery.waitingFresh") });
+        const start = f.createEl("button", { text: t("app.recovery.startFresh"), cls: "inkswell-notice-action" });
+        start.onclick = () => {
+          if (this.recovery !== rec) return;
+          this.endRecovery(null);
+          new Notice(t("app.recovery.startedFresh"));
+          void this.persist();
+        };
+      });
+      rec.notice = new Notice(body, 0);
+      return;
+    }
     if (rec.kind === "corrupt" && rec.kept) {
       rec.notice = new Notice(
-        t("app.recoveredKept", { date: rec.date, file: rec.kept.split("/").pop() ?? rec.kept }),
+        t("app.recoveredKept", { date: rec.date ?? "", file: rec.kept.split("/").pop() ?? rec.kept }),
         0
       );
       return;
     }
     const body = createFragment((f) => {
-      f.createDiv({ text: t("app.recovery.waiting", { date: rec.date }) });
+      f.createDiv({ text: t("app.recovery.waiting", { date: rec.date ?? "" }) });
       const use = f.createEl("button", { text: t("app.recovery.useBackup"), cls: "inkswell-notice-action" });
       use.onclick = () => {
         // The notice hides itself on click; keep the backup and save it.
         if (this.recovery !== rec) return;
         this.endRecovery(null);
-        new Notice(t("app.recovery.usingBackup", { date: rec.date }));
+        new Notice(t("app.recovery.usingBackup", { date: rec.date ?? "" }));
         void this.persist();
       };
     });
@@ -995,8 +1124,10 @@ export default class InkswellPlugin extends Plugin {
    * data.json was changed by something else — in practice Obsidian Sync
    * delivering another device's copy. Adopt its SETTINGS (a challenge, Customize
    * overrides, preferences set elsewhere); without this, this device's next save
-   * writes its stale in-memory settings back over them. The writing log, ideas
-   * and active project stay this device's own (see gotcha 19).
+   * writes its stale in-memory settings back over them. Ideas are MERGED (#15):
+   * the other device's captures, edits and deletions since the last sync are
+   * taken, and so are this device's own unsaved ones. The writing log and active
+   * project stay this device's own (see gotcha 19).
    *
    * A file that can't be read (a sync mid-write) is IGNORED: adopting it as
    * "no settings" reset every setting to its default, and the next save wrote
@@ -1014,7 +1145,22 @@ export default class InkswellPlugin extends Plugin {
       console.warn("[Inkswell] data.json changed but couldn't be read; keeping the current settings.");
       return;
     }
-    this.adoptSettings(readSettings(stored.settings));
+    this.adoptStored(stored.settings);
+    this.storedExtras = storedExtras(stored);
+    const incoming = Array.isArray(stored["ideas"]) ? (stored["ideas"] as Idea[]) : [];
+    const merged = mergeIdeas(incoming, this.syncedIdeas, this.ideas);
+    this.syncedIdeas = cloneIdeas(incoming);
+    if (JSON.stringify(merged) !== JSON.stringify(this.ideas)) {
+      this.ideas = merged;
+      this.refreshExplorer();
+    }
+  }
+
+  /** Adopt settings read from a stored copy, remembering it so unchanged settings save back as stored (#35). */
+  private adoptStored(raw: unknown): void {
+    const read = readSettings(isPlainObject(raw) ? raw : undefined);
+    this.storedSettings = rememberStored(raw, read);
+    this.adoptSettings(read);
   }
 
   /** Take `incoming` as the settings (keeping this device's own keys) and re-apply them. */
@@ -1047,7 +1193,7 @@ export default class InkswellPlugin extends Plugin {
     new RestoreSettingsModal(this.app, backups, (b) => {
       void (async () => {
         await keepDataCopy(this.app, dir, "data-before-restore");
-        this.adoptSettings(readSettings(b.data.settings));
+        this.adoptStored(b.data.settings);
         await this.saveSettings();
         new Notice(t("app.settingsRestored", { date: b.date }));
       })();
@@ -1111,14 +1257,35 @@ export default class InkswellPlugin extends Plugin {
   persist(): Promise<void> {
     this.persistChain = this.persistChain
       .then(async () => {
-        // On a backup, a save waits for the real file (settleRecovery).
-        if (this.recovery && !(await this.settleRecovery())) return;
+        // On a backup, a save waits for the real file (settleRecovery); until
+        // then the session goes to this device's pending-session file (#13).
+        if (this.recovery && !(await this.settleRecovery())) {
+          await this.savePending();
+          return;
+        }
         // Every data.json save also (debounced) mirrors this device's log note.
         this.logSync?.schedule();
-        await this.saveData(this.currentState());
+        const state = this.currentState();
+        const ideas = cloneIdeas(state.ideas);
+        await this.saveData({
+          ...this.storedExtras,
+          ...state,
+          settings: settingsForSave(state.settings, this.storedSettings),
+        });
+        this.syncedIdeas = ideas;
+        this.saveFailureShown = false;
+        if (this.pendingOnDisk) await this.dropPending();
       })
-      .catch((e) => console.error("[Inkswell] Failed to save data.json", e));
+      .catch((e) => this.reportSaveFailure(e));
     return this.persistChain;
+  }
+
+  /** A failed save is shown once until a save works again (#39); it stays in memory meanwhile. */
+  private reportSaveFailure(e: unknown): void {
+    console.error("[Inkswell] Failed to save data.json", e);
+    if (this.saveFailureShown) return;
+    this.saveFailureShown = true;
+    new Notice(t("app.saveFailed", { error: e instanceof Error ? e.message : String(e) }), 0);
   }
 
   // --- Story ideas inbox ---

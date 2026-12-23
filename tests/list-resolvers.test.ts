@@ -198,9 +198,10 @@ describe("normalizeListOverrides", () => {
     expect(out["audit.chapter"]).toEqual({ hidden: ["hook"], added: [{ id: "ch-1", label: "Has a set piece" }] });
   });
 
-  it("drops unknown list ids, strips customs from statuses, validates prompt extras", () => {
+  it("keeps unknown list ids as stored (a newer build's, #16), strips customs from statuses, validates prompt extras", () => {
     const out = normalizeListOverrides({
       bogus: { hidden: ["x"] },
+      notAList: ["x"],
       "scene.status": { added: [{ id: "ss-1", label: "Polish" }], labels: { draft: "Draft 1" } },
       prompts: {
         added: [
@@ -211,6 +212,7 @@ describe("normalizeListOverrides", () => {
       "audit.story": { added: [{ id: "structure", label: "collides" }] },
     });
     expect(out).toEqual({
+      bogus: { hidden: ["x"] },
       "scene.status": { labels: { draft: "Draft 1" } },
       prompts: { added: [{ id: "wp-1", label: "ok", phase: "revise", category: "tension" }] },
     });

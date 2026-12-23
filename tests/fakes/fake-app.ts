@@ -244,6 +244,9 @@ export class FakeVault extends Emitter {
     return "fake-vault";
   }
 
+  /** The config folder (real API; `.obsidian` unless the user renamed it). */
+  configDir = ".obsidian";
+
   /** Real `process` runs on the adapter's serial queue: one read → fn → write at
    *  a time, so two calls from the same pre-state both land. */
   private processChain: Promise<unknown> = Promise.resolve();
