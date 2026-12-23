@@ -16,6 +16,7 @@ time the version bump renames that section to the new version and date.
 ### Fixed
 - **Badges, chips and headings were hard to read under many community themes.** With Minimal, AnuPpuccin, Blue Topaz, Cupertino, Red Graphite and other popular themes, Write's status badges, Codex chips, section headings, the selected rail item and Track's cards could show text in nearly the colour behind it, and under a few themes it vanished. Even the default light theme's Draft badge was faint. That text now uses your theme's normal text colour, and the status colour, accent edge or card around it still marks it. Sub-tabs, view switches, "+ New scene" and the other small controls now look flat as designed instead of like ordinary buttons. Write's text column follows your theme's readable line width (about the same in the default theme), so a theme with a smaller or larger interface font no longer narrows or widens it. Scene word counts in Write, Plan and the Plot grid are easier to read.
 - Track's deadline hint says "≈1 week suggested" instead of "≈1 weeks".
+- **Help describes Inkswell as it works today.** Corrected tips on when Write saves (a couple of seconds after you stop typing), what a click on a Board card does, beats shared between templates, Scaffold structure, the scope a new Codex entry gets, the compile steps, where sprints start, the Revision log companion, how the data.json backups are kept and what Restore settings brings back, and where plan data and scene details are stored.
 
 ## [1.33.3] - 2026-12-23
 
