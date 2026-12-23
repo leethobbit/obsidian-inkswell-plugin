@@ -28,6 +28,8 @@ export const plan = {
   "plan.overview.openFailed": "Couldn't open the planning note.",
   "plan.overview.section.placeholder": "{heading}…",
   "plan.overview.saveFailed": "Couldn't save the planning note.",
+  "plan.overview.sectionConflict":
+    "{section} was also changed somewhere else while you edited it here. Both versions are kept in the planning note, one after the other, so check that section.",
 
   "plan.overview.section.endgame": "Endgame",
   "plan.overview.section.endgame.placeholder": "Where is the story ultimately going, however far off?",

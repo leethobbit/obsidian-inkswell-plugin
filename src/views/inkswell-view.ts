@@ -537,6 +537,7 @@ export class InkswellView extends ItemView {
     this.commitFields();
     this.unsubs.forEach((u) => u());
     this.unsubs = [];
+    this.overview.dispose();
     // Await the Write editor's final save — the vault API outlives the view, so
     // even a close-during-typing lands its last write instead of abandoning it.
     await this.write.dispose();
