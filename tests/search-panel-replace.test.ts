@@ -57,13 +57,19 @@ describe("Replace does what its dialog confirmed (#41)", () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  function makePanel(app: FakeApp, projects: Project[], activePath: string): PanelInternals {
+  function makePanel(
+    app: FakeApp,
+    projects: Project[],
+    activePath: string,
+    beforeWrite?: (path: string) => void
+  ): PanelInternals {
     const store = { getProjects: () => projects };
     const active = { get: () => activePath };
     const panel = new SearchPanel(app.asApp(), store as never, active as never, {
       onOpenInWrite: () => {},
       beforeReplace: async () => {},
       afterReplace: () => {},
+      beforeWrite,
     });
     return panel as unknown as PanelInternals;
   }
@@ -133,5 +139,28 @@ describe("Replace does what its dialog confirmed (#41)", () => {
     const body = app.vault.raw(s[0]) ?? "";
     const applied = (body.match(/Jo/g) ?? []).length;
     expect(applied).toBe(dialog.opts.matches);
+  });
+
+  it("announces each scene before rewriting it, so an open Write editor takes the change (#28)", async () => {
+    const s = ["A/Scenes/A1.md", "A/Scenes/A2.md"];
+    const app = new FakeApp({
+      "A/A.md": "---\nlongform:\n  format: scenes\n  title: A\n---\n",
+      [s[0]]: "Anna laughed.\n",
+      [s[1]]: "Anna stayed.\n",
+    });
+    const announced: { path: string; body: string }[] = [];
+    const panel = makePanel(app, [sceneProject("A/A.md", "A", s)], "A/A.md", (path) =>
+      announced.push({ path, body: app.vault.raw(path) ?? "" })
+    );
+    panel.query = "Anna";
+    panel.replacement = "Ines";
+    await panel.runScan();
+    panel.promptReplace();
+    modals[0].submit();
+    await flushAsync();
+
+    // Each scene is announced once, before its rewrite lands.
+    expect(announced.map((a) => a.path).sort()).toEqual([...s].sort());
+    for (const a of announced) expect(a.body).toContain("Anna");
   });
 });

@@ -188,6 +188,7 @@ export class InkswellView extends ItemView {
       changed: (path) => {
         if (this.write.currentScenePath() === path) this.write.handleExternalChange(path);
       },
+      beforeWrite: (path) => this.write.expectDeliberateWrite(path),
     });
     this.audit = new AuditPanel(
       this.app,
@@ -208,6 +209,9 @@ export class InkswellView extends ItemView {
       onOpenInWrite: (path, hl) => this.openSceneInWrite(path, hl),
       // Flush the open scene's unsaved text before replace re-reads from disk.
       beforeReplace: () => this.write.flushPendingSave(),
+      // Each rewrite is meant: Write must take it even when it matches an
+      // earlier version of the scene (not write its own text back, #28).
+      beforeWrite: (path) => this.write.expectDeliberateWrite(path),
       // If the editor is bound to a scene that just changed, hand the change to
       // its session: a clean editor reloads in place (lossless); one the user
       // typed into during the replace raises the conflict banner instead of

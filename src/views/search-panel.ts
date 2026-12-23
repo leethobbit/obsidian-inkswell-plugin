@@ -44,6 +44,8 @@ export interface SearchPanelCallbacks {
   beforeReplace: () => Promise<void>;
   /** Notify that these scene paths were rewritten (so an open editor can reload). */
   afterReplace: (changedPaths: string[]) => void;
+  /** This scene is about to be rewritten on purpose (an open editor must take it, #28). */
+  beforeWrite?: (path: string) => void;
   /** The writer's list overrides (status labels/visibility for the filter). */
   getListOverrides?: () => ListOverrides;
 }
@@ -638,6 +640,7 @@ export class SearchPanel {
       }
       try {
         let count = 0;
+        this.cb.beforeWrite?.(g.path);
         await this.app.vault.process(file, (cur) => {
           const { frontmatter, body } = splitFrontmatter(cur);
           const res = replaceMatches(body, opts, replacement);

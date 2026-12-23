@@ -30,6 +30,9 @@ export interface MoveToLogHooks {
   changed: (path: string) => void;
   /** Mark a path as this surface's own write, before writing it. */
   markWrite?: (path: string) => void;
+  /** The scene is about to change on purpose: an editor showing it must take the
+   *  change, not write its own text back over it as a sync echo (#28). */
+  beforeWrite?: (path: string) => void;
 }
 
 /** Move one marker from `scene` into the log. Resolves true when it moved. */
@@ -59,6 +62,7 @@ export async function moveMarkerToLog(
   if (!(await logRevisions((cur) => upsertDecision(cur, entry)))) return false;
 
   let removed = false;
+  hooks.beforeWrite?.(scene.path);
   const wrote = await tryFileOp(
     () =>
       app.vault.process(file, (cur) => {

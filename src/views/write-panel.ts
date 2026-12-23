@@ -361,6 +361,7 @@ export class WritePanel implements HoverParent {
         changed: (path) => {
           if (this.currentScenePath() === path) this.handleExternalChange(path);
         },
+        beforeWrite: (path) => this.expectDeliberateWrite(path),
       }
     );
     // Keep in step with SIDE_PANELS (right-panel.ts), which names these for commands.
@@ -460,6 +461,16 @@ export class WritePanel implements HoverParent {
     if (this.session && this.session.file.path === path) {
       void this.session.handleExternalModify();
     }
+  }
+
+  /**
+   * An Inkswell surface is about to rewrite this scene on purpose (Replace,
+   * Move to log, a revision action). The open editor must take that change even
+   * when it matches an earlier version of the scene, instead of writing its own
+   * text back over it as a sync echo (#28).
+   */
+  expectDeliberateWrite(path: string): void {
+    if (this.session && this.session.file.path === path) this.session.acceptChangesFor();
   }
 
   /**
