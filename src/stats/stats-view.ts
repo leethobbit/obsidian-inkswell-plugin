@@ -800,7 +800,7 @@ export class StatsPanel {
         } else if (!p.done) {
           row.createDiv({
             cls: "inkswell-stats__muted",
-            text: t("stats.targets.suggestDeadline", { weeks: suggestedDeadlineWeeks(target) }),
+            text: tp("stats.targets.suggestDeadline", suggestedDeadlineWeeks(target)),
           });
         }
 

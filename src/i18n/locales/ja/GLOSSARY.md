@@ -33,6 +33,8 @@ Machine-drafted catalog. These are the terms used throughout `locales/ja/`. If y
 | Compile (tab, verb, button) | コンパイル |
 | Checklist | チェックリスト |
 | Launch | 発売 |
+| Runway (Plan, serials) | 公開予定 |
+| Threads (Plan, serials) | 伏線 |
 | Scene stream / Stream | シーンストリーム / ストリーム |
 | Focus (mode) | 集中（集中モード） |
 | Typewriter mode | タイプライターモード |
@@ -169,6 +171,20 @@ Web-novel vocabulary (なろう／カクヨム style). 公開 = the scheduled re
 | Ready / Not ready | 準備完了 / 準備中 | |
 | Chapter {number} | 第{number}章 | |
 | Add to Codex as… (file menu) | 設定集に追加… | Command "Add current note to Codex" → 現在のノートを設定集に追加 |
+| Runway (Plan tab) | 公開予定 | Upcoming chapters with projected dates. verify — ランウェイ/滑走路 read oddly; "Goes up {date}" → {date}に公開予定 |
+| Posted so far (marker line) | ここまで投稿済み | "the posted line" in help → 投稿済みのライン |
+| Buffer runs out here | 書き溜めはここまで | |
+| Plan next chapter | 次の章を計画 | placeholder chapter → 仮の章 |
+| thread (Plan tab, feature) | 伏線 | なろう-style 伏線管理; a plotline seen from the reader's side. verify — a rivalry isn't strictly a 伏線 |
+| planted (column) | 初出 | |
+| payoff / pays off | 回収 | 伏線を回収する |
+| thread status Open / Resolved / Dropped | 未回収 / 回収済み / 断念 | "Resolved and dropped" → 回収済み・断念 |
+| Nothing ahead | この先の予定なし | |
+| arc (serial story arc) | アーク | Same word as character arc (人物アーク); 〇〇編 is the native label for a named arc, but awkward as a UI noun |
+| arc state Planned / In progress / Complete | 予定 / 進行中 / 完結 | |
+| Endgame (Overview section) | 終着点 | |
+| Arc ideas (Overview section) | アークのアイデア | |
+| Ch. {n} | 第{n}章 | range → 第{from}〜{to}章 (〜 U+301C, as elsewhere in ja) |
 
 Site names (AO3, Royal Road, Scribble Hub, Wattpad, Ko-fi, GitHub Sponsors) stay as-is.
 

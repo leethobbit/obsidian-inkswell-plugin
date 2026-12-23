@@ -10,6 +10,12 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Changed
+- **The six draft languages cover Plan for serials.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 now translate Runway, Threads and Arcs and their help instead of falling back to English. They're still machine-drafted, so corrections from fluent speakers are very welcome ([Translating Inkswell](https://github.com/leethobbit/obsidian-inkswell-plugin/blob/main/src/i18n/TRANSLATING.md)).
+
+### Fixed
+- Track's deadline hint says "≈1 week suggested" instead of "≈1 weeks".
+
 ## [1.33.3] - 2026-12-23
 
 This release fixes several ways Inkswell could lose your words, settings or files, most of them when two devices share a vault through sync. Inkswell also loads on iPhones and iPads running iOS 15 to 16.3 again.

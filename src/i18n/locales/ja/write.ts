@@ -109,6 +109,8 @@ export const write: Catalog = {
   "nav.tab.overview": "概要",
   "nav.tab.beats": "ビート",
   "nav.tab.structure": "構成",
+  "nav.tab.runway": "公開予定",
+  "nav.tab.threads": "伏線",
   "nav.write": "執筆",
   "nav.revise": "推敲",
   "nav.tab.audit": "チェック",

@@ -137,6 +137,21 @@ Noms de sites laissés tels quels : AO3, Royal Road, Scribble Hub, Wattpad.
 | skipped / partly posted | Sauté / Publié en partie | |
 | rich text / plain text | texte enrichi / texte brut | |
 
+### Planifier un feuilleton (feuille de route, fils narratifs, arcs)
+
+| Anglais | Français | Note |
+|---------|----------|------|
+| Runway (onglet de Planifier) | Feuille de route | les chapitres à venir avec leur jour de parution ; « Plan next chapter » → « Planifier le chapitre suivant » |
+| posted line / buffer runs out here (repères de la feuille de route) | Publié jusqu'ici / Fin de la réserve | |
+| thread / Threads (onglet, fonctionnalité) | fil (m.) / Fils narratifs | jamais « Fils » seul (se lit comme « fils », l'enfant) ; « Fil » seul reste la vue Fil des scènes d'Écrire |
+| thread status Open / Resolved / Dropped | Ouvert / Résolu / Abandonné | « Résolus et abandonnés » pour la section repliée |
+| planted / pays off, payoff | Introduit / Dénouement, se dénouer | en-têtes : Fil, Introduit, Vu par les lecteurs, Suite, Dénouement, Statut |
+| Nothing ahead | Rien en vue | fil ouvert qu'aucun chapitre à venir ne reprend |
+| arc (arc d'un feuilleton) | arc (m.) | états : Prévu / En cours / Terminé |
+| arc start (arc ancré sur un chapitre) | début d'arc | « Retirer ce début d'arc » |
+| Endgame / Arc ideas (sections de la vue d'ensemble d'un feuilleton) | Point d'arrivée / Idées d'arcs | libellés seulement ; les titres de la note de planification restent en anglais |
+| Ch. {n} | Chap. {n} | « Chap. 3–7 » |
+
 ## Interface (Inkswell et Obsidian)
 
 | Anglais | Français | Statut |

@@ -115,7 +115,8 @@ export const track = {
     "On track · need ~{rate}/writing-day · {days} days left (avg {avg}/day over {window} days)",
   "stats.targets.pace.behind":
     "Behind · need ~{rate}/writing-day · {days} days left (avg {avg}/day over {window} days)",
-  "stats.targets.suggestDeadline": "Set a deadline (≈{weeks} weeks suggested) for pace tracking.",
+  "stats.targets.suggestDeadline.one": "Set a deadline (≈{count} week suggested) for pace tracking.",
+  "stats.targets.suggestDeadline.other": "Set a deadline (≈{count} weeks suggested) for pace tracking.",
   "stats.targets.zone": "{pct}% · {label} — {note}",
   "stats.ring.percent": "{pct}%",
   "stats.ring.ofMax": "{value} / {max}",

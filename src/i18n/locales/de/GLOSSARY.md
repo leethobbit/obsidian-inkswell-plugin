@@ -115,6 +115,22 @@ German fanfic/web-serial writers say „hochladen“ and „Upload(plan)“ for 
 | skipped / partly posted | Übersprungen / Teilweise hochgeladen | |
 | site names (AO3, Royal Road, Scribble Hub, Wattpad), Ko-fi, GitHub Sponsors | kept | |
 
+### Plan for serials (Runway, Threads, Arcs)
+
+| English | German | Notes |
+|---------|--------|-------|
+| Runway (Plan tab) | Fahrplan | the upcoming chapters with the day each goes up; "Plan next chapter" → „Nächstes Kapitel planen“ |
+| posted line / buffer runs out here (Runway markers) | Bis hier hochgeladen / Hier endet der Puffer | |
+| thread / Threads (Plan tab, feature) | Faden / Fäden | der (Handlungs-)Faden: a Handlungsstrang seen from the serial side; "New thread" → „Neuer Faden“ |
+| thread status Open / Resolved / Dropped | Offen / Aufgelöst / Fallen gelassen | „Resolved and dropped“ → „Aufgelöst und fallen gelassen“ |
+| planted / pays off, payoff | Eingeführt / Auflösung, aufgelöst werden | column headers: Faden, Eingeführt, Zuletzt gesehen, Nächstes, Auflösung, Status |
+| Nothing ahead | Nichts in Sicht | an open thread no coming chapter picks up |
+| arc (a serial's story arc) | Handlungsbogen, pl. Handlungsbögen | not bare „Bogen“ (reads as a sheet of paper); the craft term (Figurenbogen, Grid onboarding) stays Bogen |
+| arc states Planned / In progress / Complete | Geplant / Laufend / Abgeschlossen | match the serial statuses |
+| arc start (an arc anchored on a chapter) | Beginn des Handlungsbogens | "Remove this arc start" → „Beginn des Handlungsbogens entfernen“ |
+| Endgame / Arc ideas (Overview sections of a serial) | Endziel / Ideen für Handlungsbögen | display labels only; the planning note's headings stay English |
+| Ch. {n} | Kap. {n} | ranges „Kap. 3–7“ |
+
 ## Beat structures
 
 | English | German |

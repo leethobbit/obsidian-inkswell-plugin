@@ -108,6 +108,8 @@ export const write: Catalog = {
   "nav.tab.overview": "概览",
   "nav.tab.beats": "节拍",
   "nav.tab.structure": "结构",
+  "nav.tab.runway": "排期",
+  "nav.tab.threads": "线索",
   "nav.write": "写作",
   "nav.revise": "修订",
   "nav.tab.audit": "检查",

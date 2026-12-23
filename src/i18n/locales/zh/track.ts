@@ -117,7 +117,8 @@ export const track: Catalog = {
     "进度正常 · 每个写作日需约 {rate} 字 · 还剩 {days} 天（近 {window} 天平均每天 {avg} 字）",
   "stats.targets.pace.behind":
     "落后 · 每个写作日需约 {rate} 字 · 还剩 {days} 天（近 {window} 天平均每天 {avg} 字）",
-  "stats.targets.suggestDeadline": "设置截止日期（建议约 {weeks} 周）即可追踪进度。",
+  "stats.targets.suggestDeadline.one": "设置截止日期（建议约 {count} 周）即可追踪进度。",
+  "stats.targets.suggestDeadline.other": "设置截止日期（建议约 {count} 周）即可追踪进度。",
   "stats.targets.zone": "{pct}% · {label}：{note}",
   "stats.ring.percent": "{pct}%",
   "stats.ring.ofMax": "{value} / {max}",

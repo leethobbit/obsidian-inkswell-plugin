@@ -154,6 +154,8 @@ export const settings: Catalog = {
   "feature.launch.desc": "O cronograma de pré-venda e os acompanhamentos de lançamento (Publicar → Lançamento).",
   "feature.release.label": "Controle de postagens",
   "feature.release.desc": "Para folhetins: a lista e o cronograma de postagens (Publicar → Postagens), o cartão da reserva em Acompanhar e a próxima postagem no Início.",
+  "feature.threads.label": "Fios",
+  "feature.threads.desc": "Para folhetins: a lista de fios em aberto (Planejar → Fios), mostrando há quanto tempo os leitores não veem cada linha de enredo.",
   "feature.prompts.label": "Prompts de escrita",
   "feature.prompts.desc": "O botão de prompts de escrita / ideias na barra de ferramentas de Escrever.",
   "feature.stream.label": "Fluxo de cenas",

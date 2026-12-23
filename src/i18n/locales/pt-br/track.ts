@@ -115,7 +115,8 @@ export const track: Catalog = {
     "No ritmo · precisa de ~{rate}/dia de escrita · faltam {days} dias (média de {avg}/dia nos últimos {window} dias)",
   "stats.targets.pace.behind":
     "Atrasado · precisa de ~{rate}/dia de escrita · faltam {days} dias (média de {avg}/dia nos últimos {window} dias)",
-  "stats.targets.suggestDeadline": "Defina um prazo (sugestão: ≈{weeks} semanas) para acompanhar o ritmo.",
+  "stats.targets.suggestDeadline.one": "Defina um prazo (sugestão: ≈{count} semana) para acompanhar o ritmo.",
+  "stats.targets.suggestDeadline.other": "Defina um prazo (sugestão: ≈{count} semanas) para acompanhar o ritmo.",
   "stats.targets.zone": "{pct}% · {label} — {note}",
   "stats.ring.percent": "{pct}%",
   "stats.ring.ofMax": "{value} / {max}",

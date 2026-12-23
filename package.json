@@ -17,6 +17,7 @@
     "lint:css": "stylelint styles.css --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
+    "i18n:stale": "node scripts/i18n-stale.mjs",
     "version": "node version-bump.mjs && git add manifest.json versions.json"
   },
   "keywords": [

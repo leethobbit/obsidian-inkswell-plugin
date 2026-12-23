@@ -154,6 +154,8 @@ export const settings: Catalog = {
   "feature.launch.desc": "予約販売のタイムラインと発売準備の管理です（出版 → 発売）。",
   "feature.release.label": "公開管理",
   "feature.release.desc": "連載向けの機能です：公開リストとスケジュール（出版 → 公開）、記録の書き溜めカード、ホームの次回公開の表示。",
+  "feature.threads.label": "伏線",
+  "feature.threads.desc": "連載向けの機能です：未回収の伏線の一覧（構想 → 伏線）。各プロットラインが最後に読者の前に出てから、どれだけたったかを表示します。",
   "feature.prompts.label": "執筆プロンプト",
   "feature.prompts.desc": "執筆ツールバーにある、執筆プロンプト／アイデア出し用のボタンです。",
   "feature.stream.label": "シーンストリーム",

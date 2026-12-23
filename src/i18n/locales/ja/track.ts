@@ -117,7 +117,8 @@ export const track: Catalog = {
     "順調 · 執筆日 1 日あたり約 {rate} 必要 · 残り {days} 日（直近 {window} 日の平均 {avg}/日）",
   "stats.targets.pace.behind":
     "遅れ · 執筆日 1 日あたり約 {rate} 必要 · 残り {days} 日（直近 {window} 日の平均 {avg}/日）",
-  "stats.targets.suggestDeadline": "ペースを追跡するには締め切りを設定してください（目安は約 {weeks} 週間）。",
+  "stats.targets.suggestDeadline.one": "ペースを追跡するには締め切りを設定してください（目安は約 {count} 週間）。",
+  "stats.targets.suggestDeadline.other": "ペースを追跡するには締め切りを設定してください（目安は約 {count} 週間）。",
   "stats.targets.zone": "{pct}% · {label} — {note}",
   "stats.ring.percent": "{pct}%",
   "stats.ring.ofMax": "{value} / {max}",

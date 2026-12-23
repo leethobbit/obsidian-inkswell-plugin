@@ -154,6 +154,8 @@ export const settings: Catalog = {
   "feature.launch.desc": "Le calendrier de précommande et les suivis de lancement (Publier → Lancement).",
   "feature.release.label": "Suivi des parutions",
   "feature.release.desc": "Pour les feuilletons : la liste et le calendrier des parutions (Publier → Parutions), la carte de réserve dans Suivi et la prochaine parution dans Accueil.",
+  "feature.threads.label": "Fils narratifs",
+  "feature.threads.desc": "Pour les feuilletons : la liste des fils ouverts (Planifier → Fils narratifs), qui montre depuis combien de temps les lecteurs n’ont pas vu chaque intrigue.",
   "feature.prompts.label": "Amorces d’écriture",
   "feature.prompts.desc": "Le bouton d’amorces d’écriture et d’idées dans la barre d’outils d’Écrire.",
   "feature.stream.label": "Fil des scènes",
