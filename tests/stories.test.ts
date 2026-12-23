@@ -93,10 +93,41 @@ describe("baseDraft", () => {
     expect(baseDraft({ title: "Solo", drafts: [solo] })).toBe(solo);
   });
 
-  it("falls back to the first draft when no folder is a common ancestor", () => {
+  it("falls back to the first by path when no folder is a common ancestor, whatever the listing order", () => {
     const a = project("one/A.md", "Novel", "A");
     const b = project("two/B.md", "Novel", "B");
     expect(baseDraft({ title: "Novel", drafts: [a, b] })).toBe(a);
+    expect(baseDraft({ title: "Novel", drafts: [b, a] })).toBe(a);
+    // Longform's sibling draft folders.
+    const d1 = project("Book/Draft 1/Index.md", "Book", "Draft 1");
+    const d2 = project("Book/Draft 2/Index.md", "Book", "Draft 2");
+    expect(baseDraft({ title: "Book", drafts: [d2, d1] })).toBe(d1);
+  });
+
+  it("an index beats every copy named after it in its folder, in any listing order (#25 #31)", () => {
+    const index = project("Book/Index.md", "Book");
+    const copies = [
+      "Book/Index (Conflicted copy Phone 202612221530).md",
+      "Book/Index 2.md",
+      "Book/Index (1).md",
+      "Book/Index - Copy.md",
+      "Book/Index.sync-conflict-20261222-153012-ABCDEFG.md",
+      "Book/Index (Sam's conflicted copy 2026-12-22).md",
+    ].map((p) => project(p, "Book"));
+    for (const copy of copies) {
+      expect(baseDraft({ title: "Book", drafts: [copy, index] })).toBe(index);
+      expect(baseDraft({ title: "Book", drafts: [index, copy] })).toBe(index);
+    }
+    expect(baseDraft({ title: "Book", drafts: [...copies, index] })).toBe(index);
+    // A copy of the base still loses to the base when real drafts sit below it.
+    const d2 = project("Book/Drafts/D2/Book — D2.md", "Book", "D2");
+    expect(baseDraft({ title: "Book", drafts: [d2, copies[0], index] })).toBe(index);
+  });
+
+  it("a copy sorts after its original folder by folder, too", () => {
+    const draft = project("Book/Draft/Index.md", "Book");
+    const copiedFolder = project("Book/Draft (1)/Index.md", "Book");
+    expect(baseDraft({ title: "Book", drafts: [copiedFolder, draft] })).toBe(draft);
   });
 
   it("treats a vault-root draft as an ancestor of nested siblings", () => {

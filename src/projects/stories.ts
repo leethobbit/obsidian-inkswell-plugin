@@ -65,18 +65,41 @@ export function isAncestorFolder(a: string, b: string): boolean {
 }
 
 /**
+ * Order two index paths folder by folder, ignoring `.md`, by plain code units —
+ * the same on every device and in every language (`localeCompare` isn't). A
+ * name sorts before any longer name that starts with it, so an index sorts
+ * before every copy a sync tool or file manager names after it: `Index` before
+ * `Index 2` (iCloud), `Index (Conflicted copy …)`, `Index.sync-conflict-…`
+ * (Syncthing) or `Index - Copy` — whatever the tool's naming, which no rule
+ * here has to guess (#25 #31).
+ */
+export function compareIndexPaths(a: string, b: string): number {
+  const sa = a.replace(/\.md$/i, "").split("/");
+  const sb = b.replace(/\.md$/i, "").split("/");
+  for (let i = 0; i < Math.min(sa.length, sb.length); i++) {
+    if (sa[i] !== sb[i]) return sa[i] < sb[i] ? -1 : 1;
+  }
+  return sa.length - sb.length;
+}
+
+/**
  * A story's *base draft* — the single source of truth for story-level metadata
  * (cover, overview, goals) that every draft should share. New drafts are copied
  * into a `Drafts/` subfolder of their source, so the original draft's folder is
- * an ancestor of every sibling; that draft is the base. Falls back to the first
- * draft when no single ancestor exists (e.g. drafts manually moved apart).
+ * an ancestor of every sibling; that draft is the base. Ties (several indexes in
+ * that folder: a sync conflict copy beside the index) and stories where no
+ * folder holds all the others (drafts moved apart, Longform's sibling draft
+ * folders) go to the first by {@link compareIndexPaths}: never to whichever
+ * note the vault happened to list first, which changes between restarts and
+ * devices (#31), and never to a copy named after the index (#25).
  */
 export function baseDraft(story: Story): Project {
-  for (const cand of story.drafts) {
+  const ranked = [...story.drafts].sort((a, b) => compareIndexPaths(a.vaultPath, b.vaultPath));
+  for (const cand of ranked) {
     const cf = projectFolder(cand);
     if (story.drafts.every((d) => isAncestorFolder(cf, projectFolder(d)))) return cand;
   }
-  return story.drafts[0];
+  return ranked[0];
 }
 
 /** The base draft of the story containing `project` (or `project` itself if ungrouped). */
