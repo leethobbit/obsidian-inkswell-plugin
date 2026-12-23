@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countWords } from "../src/lib/wordcount";
+import { readMarkdown } from "../src/import/md-read";
 import { detectRules, splitPlan } from "../src/import/split";
 import type { ImportPlan, ImportRun, ReadResult, SourcePara, SplitRules } from "../src/import/types";
 
@@ -118,6 +119,51 @@ describe("plan §6.8 examples", () => {
     // Page breaks are offered, never chosen; picking them works.
     const byPages = splitPlan(r, { ...rules, chapters: { by: "pageBreaks" } });
     expect(byPages.chapters.map((c) => c.title)).toEqual(["CHAPTER ONE", "CHAPTER TWO"]);
+  });
+
+  it("C. Google Docs Markdown download: parts → acts, data-URI image", () => {
+    const md = [
+      "# Book One",
+      "",
+      "## Chapter 1",
+      "",
+      "***",
+      "",
+      "She ran down to the docks before the bells began.",
+      "",
+      "![][image1]",
+      "",
+      "## Chapter 2",
+      "",
+      "The tide was out and the mud stank of salt.",
+      "",
+      "# Book Two",
+      "",
+      "## Chapter 3",
+      "",
+      "Nobody came back for the boats that winter.",
+      "",
+      "[image1]: <data:image/png;base64,iVBORw0KGgo=>",
+      "",
+    ].join("\n");
+    const r = readMarkdown(md);
+    const rules = novel(r);
+    expect(rules.acts).toEqual({ by: "heading", level: 1 });
+    expect(rules.chapters).toEqual({ by: "heading", level: 2 });
+    const p = splitPlan(r, rules);
+    expect(p.acts.map((a) => a.title)).toEqual(["Book One", "Book Two"]);
+    expect(p.chapters.map((c) => [c.title, c.act])).toEqual([
+      ["Chapter 1", 0],
+      ["Chapter 2", 0],
+      ["Chapter 3", 1],
+    ]);
+    // The break right under the heading is a chapter-edge break: dropped.
+    expect(p.chapters[0].scenes).toHaveLength(1);
+    const body = p.chapters[0].scenes[0].body.map((i) => r.paras[i]);
+    expect(body.map((x) => x.kind)).toEqual(["para", "image"]);
+    expect(body[1].runs).toEqual([{ image: "ref:image1" }]);
+    expect(r.images.get("ref:image1")?.name).toBe("image1.png");
+    for (const x of r.paras) expect(md.slice(x.src![0], x.src![1])).not.toContain("base64");
   });
 
   it("D. fanfic chapters pasted into one Doc", () => {
@@ -534,6 +580,13 @@ describe("titles and words", () => {
     const base = countWords("It was “dark” — and 3,000 ships’ bells rang") + countWords("A footnote here.");
     expect(plan(r).chapters[0].words).toBe(base + 1 + 3);
     expect(plan(r, { comments: "omit" }).chapters[0].words).toBe(base);
+  });
+
+  it("Markdown words count the exact source slice", () => {
+    const md = "# Chapter 1\n\nShe said *no* and [[left]] — `code` %%hidden%%.\n\n# Chapter 2\n\nMore here.\n";
+    const r = readMarkdown(md);
+    const p = plan(r);
+    expect(p.chapters[0].words).toBe(countWords("She said *no* and [[left]] — `code` %%hidden%%."));
   });
 
   it("firstLine is the first ~80 characters of prose", () => {
