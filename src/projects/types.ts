@@ -108,6 +108,9 @@ export interface ProjectOverview {
   planningNote?: string;
   /** Vault path of the cover image. Uploads copy into the project folder; picked images are referenced in place. */
   cover?: string;
+  /** Path of the cover file Inkswell itself CREATED by an upload: the only file
+   *  Remove / a later upload may trash. A file's name never makes it ours. */
+  coverUploaded?: string;
 }
 
 /** Series membership for a book (project). A series is the set of books sharing a `name`. */

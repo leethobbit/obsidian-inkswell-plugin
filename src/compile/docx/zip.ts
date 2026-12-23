@@ -168,6 +168,26 @@ export function zipComment(data: Uint8Array): string | null {
   return null;
 }
 
+/**
+ * `data` (a ZIP) with its archive comment set to `comment`, or null when it
+ * isn't a ZIP we can read. Used to mark pandoc's docx/epub output as ours.
+ */
+export function withZipComment(data: Uint8Array, comment: string): Uint8Array | null {
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const floor = Math.max(0, data.length - 22 - 0xffff);
+  for (let i = data.length - 22; i >= floor; i--) {
+    if (view.getUint32(i, true) !== 0x06054b50) continue;
+    if (i + 22 + view.getUint16(i + 20, true) !== data.length) continue;
+    const bytes = new TextEncoder().encode(comment);
+    const out = new Uint8Array(i + 22 + bytes.length);
+    out.set(data.subarray(0, i + 20));
+    new DataView(out.buffer).setUint16(i + 20, bytes.length, true);
+    out.set(bytes, i + 22);
+    return out;
+  }
+  return null;
+}
+
 /** True when `data` is a file a previous Inkswell compile wrote, unmodified. */
 export function isOwnCompile(data: Uint8Array): boolean {
   return zipComment(data) === ZIP_MARKER;

@@ -55,6 +55,7 @@ import { ProjectStore } from "../projects/project-store";
 import { Project, countedScenes, isMultiScene } from "../projects/types";
 import { sanitizeSegment } from "../settings/folders";
 import type InkswellPlugin from "../../main";
+import { freeFilePath } from "../lib/images";
 
 const SCENE_STEPS = BUILTIN_STEPS.filter((s) => s.kind === "scene");
 const MANUSCRIPT_STEPS = BUILTIN_STEPS.filter((s) => s.kind === "manuscript");
@@ -375,7 +376,9 @@ export class CompilePanel {
         const folder = project.vaultPath.includes("/")
           ? project.vaultPath.slice(0, project.vaultPath.lastIndexOf("/"))
           : "";
-        const rel = folder ? `${folder}/reference.docx` : "reference.docx";
+        // A FREE name (reference.docx, reference 1.docx…): the doc the writer
+        // styled in Word stays; the config just points at the new one.
+        const rel = freeFilePath(this.app, folder, "reference", "docx");
         await generateReferenceDoc(this.app, rel);
         this.update(project, (cfg) => {
           if (cfg.pandoc) {

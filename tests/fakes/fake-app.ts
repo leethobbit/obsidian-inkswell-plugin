@@ -239,6 +239,11 @@ export class FakeVault extends Emitter {
     this.trigger("modify", file);
   }
 
+  /** The vault's folder name (real API). */
+  getName(): string {
+    return "fake-vault";
+  }
+
   /** Real `process` runs on the adapter's serial queue: one read → fn → write at
    *  a time, so two calls from the same pre-state both land. */
   private processChain: Promise<unknown> = Promise.resolve();

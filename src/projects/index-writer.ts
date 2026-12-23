@@ -578,6 +578,36 @@ export async function persistOverview(
 }
 
 /**
+ * Point the story at a new cover (`cover` = "" removes it) and record whether
+ * Inkswell created that file (`uploaded`). Returns the cover Inkswell had
+ * created BEFORE this write, read from the CURRENT frontmatter (never a render
+ * snapshot): the only file a caller may trash, after this write landed.
+ */
+export async function persistCover(
+  app: App,
+  indexFile: TFile,
+  cover: string,
+  uploaded: boolean
+): Promise<string | null> {
+  let previous: string | null = null;
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
+    const inkswell = { ...asRecord(fm["inkswell"]) };
+    const overview = { ...asRecord(inkswell["overview"]) };
+    const cur = overview["cover"];
+    previous = typeof cur === "string" && cur && overview["coverUploaded"] === cur ? cur : null;
+    if (cover) overview["cover"] = cover;
+    else delete overview["cover"];
+    if (cover && uploaded) overview["coverUploaded"] = cover;
+    else delete overview["coverUploaded"];
+    if (Object.keys(overview).length === 0) delete inkswell["overview"];
+    else inkswell["overview"] = overview;
+    if (Object.keys(inkswell).length === 0) delete fm["inkswell"];
+    else fm["inkswell"] = inkswell;
+  });
+  return previous === cover ? null : previous;
+}
+
+/**
  * Transform the plotline config list against its CURRENT stored state (the
  * Plot Grid's pure ops — upsert/move/remove by stable id — compose here, so a
  * color change and a reorder issued from the same rendered grid both land).

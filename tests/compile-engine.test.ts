@@ -12,6 +12,10 @@ import { Project } from "../src/projects/types";
 import { TFile } from "./fakes/obsidian";
 import { FakeApp } from "./fakes/fake-app";
 
+/** Output with its fingerprint stamp put back to the bare marker (the stamp itself is tested below). */
+const unstamp = (text: string | undefined): string =>
+  (text ?? "").replace(/<!-- inkswell:compile fp=\S+ -->/, "<!-- inkswell:compile -->");
+
 const CONFIG: CompileConfig = { ...DEFAULT_COMPILE_CONFIG }; // md, strip-frontmatter etc.
 
 function seededApp(): FakeApp {
@@ -56,7 +60,7 @@ describe("runCompile (md)", () => {
     // Written through the vault API: the file is REGISTERED, not just bytes on disk.
     const out = app.vault.getAbstractFileByPath("Book/manuscript.md");
     expect(out).toBeInstanceOf(TFile);
-    const content = app.vault.raw("Book/manuscript.md") ?? "";
+    const content = unstamp(app.vault.raw("Book/manuscript.md") ?? "");
     // First line: the ownership marker that lets the next compile recognize its
     // own output; trim-blank-lines then collapses the join to one blank line.
     expect(content).toBe(
@@ -97,7 +101,7 @@ describe("runCompile (md)", () => {
 
     const second = app.vault.getAbstractFileByPath("Book/manuscript.md");
     expect(second).toBe(first); // modified, not recreated — the marker vouched for it
-    expect(app.vault.raw("Book/manuscript.md")).toBe(
+    expect(unstamp(app.vault.raw("Book/manuscript.md"))).toBe(
       "<!-- inkswell:compile -->\nRewritten prose.\n"
     );
   });
@@ -111,7 +115,7 @@ describe("runCompile (md)", () => {
     ]);
 
     const result = await runCompile(app.asApp(), p, CONFIG);
-    expect(app.vault.raw(result.outputPath)).toBe(
+    expect(unstamp(app.vault.raw(result.outputPath))).toBe(
       "<!-- inkswell:compile -->\nScene one prose.\n"
     );
   });
@@ -136,7 +140,7 @@ describe("runCompile (md)", () => {
 
     const result = await runCompile(app.asApp(), p, CONFIG);
     expect(result.outputPath).toBe("manuscript.md"); // index at vault root
-    expect(app.vault.raw("manuscript.md")).toBe(
+    expect(unstamp(app.vault.raw("manuscript.md"))).toBe(
       "<!-- inkswell:compile -->\nThe whole story.\n"
     );
   });
@@ -172,6 +176,27 @@ describe("runCompile (md)", () => {
     // The confirmed path replaces it (the panel backs it up first).
     await runCompile(app.asApp(), p, CONFIG, { allowOverwrite: true });
     expect(app.vault.raw("Book/manuscript.md")).toContain("Scene one prose.");
+  });
+
+  it("an output the writer EDITED is not replaced without asking (#11); an untouched one is", async () => {
+    const app = seededApp();
+    const p = project(app, [{ title: "One", path: "Book/Scenes/One.md" }]);
+    await runCompile(app.asApp(), p, CONFIG);
+    const out = app.file("Book/manuscript.md") as never;
+
+    // Untouched (line endings aside) → replaced silently.
+    await app.vault.modify(out, (app.vault.raw("Book/manuscript.md") ?? "").replace(/\n/g, "\r\n"));
+    await runCompile(app.asApp(), p, CONFIG);
+
+    // A polish pass in the compiled file → refused; the edit survives.
+    const edited = (app.vault.raw("Book/manuscript.md") ?? "") + "A line I fixed by hand.\n";
+    await app.vault.modify(out, edited);
+    await expect(runCompile(app.asApp(), p, CONFIG)).rejects.toThrow(OutputExistsError);
+    expect(app.vault.raw("Book/manuscript.md")).toBe(edited);
+
+    // The bare marker of 1.33.2 and before survives edits, so it proves nothing.
+    await app.vault.modify(out, "<!-- inkswell:compile -->\nOld output, maybe edited.\n");
+    await expect(runCompile(app.asApp(), p, CONFIG)).rejects.toThrow(OutputExistsError);
   });
 
   it("sanitizes a path-escaping output name instead of resolving a sibling path", async () => {

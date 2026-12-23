@@ -27,7 +27,7 @@ import {
 import { ZIP_MARKER, ZipEntry, zip } from "./zip";
 
 export { parseManuscript } from "./blocks";
-export { isOwnCompile, ZIP_MARKER } from "./zip";
+export { isOwnCompile, withZipComment, ZIP_MARKER } from "./zip";
 export type { ManuscriptOptions } from "./ooxml";
 
 /** The writer-level details (Settings → Manuscript). */

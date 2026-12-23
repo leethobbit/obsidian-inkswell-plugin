@@ -64,8 +64,12 @@ export async function executeProjectRename(
         titleInFrontmatter: true,
         ...(d.format === "scenes" && p.sceneTemplate ? { sceneTemplate: p.sceneTemplate } : {}),
       }));
-      if (p.planningNote || p.cover) {
-        await persistOverview(app, index, { planningNote: p.planningNote, cover: p.cover });
+      if (p.planningNote || p.cover || p.coverUploaded) {
+        await persistOverview(app, index, {
+          planningNote: p.planningNote,
+          cover: p.cover,
+          coverUploaded: p.coverUploaded,
+        });
       }
     }
     // Codex scope and pins are the index basename stored as a wikilink; Obsidian

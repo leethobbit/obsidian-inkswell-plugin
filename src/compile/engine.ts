@@ -23,7 +23,15 @@ import { readSceneMeta } from "../scenes/scene-meta";
 import { sanitizeSegment } from "../settings/folders";
 import { countWords } from "../lib/wordcount";
 import { assembleManuscript } from "./assemble";
-import { AuthorDetails, buildDocx, isOwnCompile, resolveManuscriptOptions } from "./docx";
+import {
+  AuthorDetails,
+  ZIP_MARKER,
+  buildDocx,
+  isOwnCompile,
+  resolveManuscriptOptions,
+  withZipComment,
+} from "./docx";
+import { COMPILE_MARKER, bytesFingerprint, isOwnText, stampText } from "./output-ownership";
 import { runPandoc } from "./pandoc";
 import { pandocMetadataArgs } from "./pandoc-meta";
 import { CompileConfig, CompileScene } from "./types";
@@ -39,20 +47,17 @@ export interface CompileResult {
 export { assembleManuscript };
 
 /**
- * Ownership marker stamped on the first line of md/html compile output, so a
- * later compile can distinguish "my previous output — replace it" from a
- * hand-written note that happens to share the configured name (which must
- * never be silently destroyed). Invisible in rendered Markdown and in browsers.
+ * Ownership marker on the first line of md/html compile output (stamped with a
+ * fingerprint: see output-ownership.ts), so a later compile can tell "my
+ * previous output, untouched — replace it" from a note the writer made or
+ * edited (never silently destroyed). Invisible in rendered Markdown and in browsers.
  */
-export const COMPILE_MARKER = "<!-- inkswell:compile -->";
+export { COMPILE_MARKER };
 
 /** The compile output would overwrite a note Inkswell didn't produce. */
 export class OutputExistsError extends Error {
   constructor(readonly path: string) {
-    super(
-      `"${path}" already exists and doesn't look like a previous Inkswell compile. ` +
-        `Rename the output (Publish → Compile → Output file name) or confirm the overwrite there.`
-    );
+    super(t("compile.error.outputExists", { path }));
   }
 }
 
@@ -90,14 +95,14 @@ export async function runCompile(
 
   if (config.format === "md") {
     const path = `${base}.md`;
-    await writeOutput(app, path, `${COMPILE_MARKER}\n${manuscript}`, opts);
+    await writeOutput(app, path, stampText(`${COMPILE_MARKER}\n${manuscript}`), opts);
     return { outputPath: path, wordCountSource: manuscript };
   }
 
   if (config.format === "html") {
     const html = await renderHtml(app, manuscript, project.vaultPath);
     const path = `${base}.html`;
-    await writeOutput(app, path, html, opts);
+    await writeOutput(app, path, stampText(html), opts);
     return { outputPath: path, wordCountSource: manuscript };
   }
 
@@ -121,10 +126,23 @@ export async function runCompile(
     };
   }
 
-  // pandoc — writes binary output itself (docx/pdf/epub, never .md), so the
-  // vault-note overwrite guard doesn't apply on this path.
+  // pandoc writes the file itself (Node fs). The same rule as the other formats
+  // holds: an existing output that isn't provably our untouched previous one
+  // throws OutputExistsError (the panel backs it up, then compiles again with
+  // allowOverwrite); afterwards the new file is marked as ours.
   if (!config.pandoc) {
     throw new Error("Pandoc output selected but no pandoc options configured.");
+  }
+  const pandocPath = `${base}.${config.pandoc.extension}`;
+  const existing = app.vault.getAbstractFileByPath(pandocPath);
+  if (existing && !(existing instanceof TFile)) {
+    throw new Error(t("compile.error.folderExists", { path: pandocPath }));
+  }
+  if (existing instanceof TFile && !opts.allowOverwrite) {
+    const current = new Uint8Array(await app.vault.readBinary(existing));
+    if (!isOwnCompile(current) && recordedOutput(app, pandocPath) !== bytesFingerprint(current)) {
+      throw new OutputExistsError(pandocPath);
+    }
   }
   // An EPUB needs the book's title and author, or readers list it as untitled.
   // The Word byline (a pen name, when set) is the author here too.
@@ -140,7 +158,40 @@ export async function runCompile(
     ...config.pandoc,
     extraArgs: [...meta, ...config.pandoc.extraArgs],
   });
+  await markPandocOutput(app, pandocPath);
   return { outputPath, wordCountSource: manuscript };
+}
+
+/** Per-device record of the bytes a pandoc compile wrote, for outputs that
+ *  can't carry a mark of their own (PDF). Device-local on purpose: the file
+ *  itself is the shared state, and an unknown record only means "ask once". */
+const outputKey = (app: App, path: string): string =>
+  `inkswell-compile-output:${app.vault.getName()}:${path}`;
+
+function recordedOutput(app: App, path: string): string | null {
+  try {
+    return window.localStorage.getItem(outputKey(app, path));
+  } catch {
+    return null;
+  }
+}
+
+/** Mark a fresh pandoc output as ours: a ZIP (docx, epub, odt) gets the archive
+ *  comment built-in Word uses; anything else gets this device's fingerprint record. */
+async function markPandocOutput(app: App, path: string): Promise<void> {
+  const adapter = app.vault.adapter;
+  const bytes = new Uint8Array(await adapter.readBinary(path));
+  const stamped = withZipComment(bytes, ZIP_MARKER);
+  if (stamped) {
+    const data = stamped.buffer.slice(stamped.byteOffset, stamped.byteOffset + stamped.byteLength) as ArrayBuffer;
+    await adapter.writeBinary(path, data);
+    return;
+  }
+  try {
+    window.localStorage.setItem(outputKey(app, path), bytesFingerprint(bytes));
+  } catch {
+    /* no record: the next compile asks once */
+  }
 }
 
 /**
@@ -158,9 +209,8 @@ async function writeOutput(
 ): Promise<TFile> {
   const existing = app.vault.getAbstractFileByPath(path);
   if (existing instanceof TFile) {
-    if (!opts.allowOverwrite) {
-      const head = (await app.vault.cachedRead(existing)).slice(0, 300);
-      if (!head.includes("inkswell:compile")) throw new OutputExistsError(path);
+    if (!opts.allowOverwrite && !isOwnText(await app.vault.read(existing))) {
+      throw new OutputExistsError(path);
     }
     await app.vault.modify(existing, content);
     return existing;
