@@ -27,7 +27,7 @@ import {
   getCodexEntities,
   resolveCodexTemplate,
 } from "../../codex/codex-store";
-import { ensureCodexTemplate, readTemplateBody, writeTemplateBody } from "../../codex/codex-template-io";
+import { ensureCodexTemplate } from "../../codex/codex-template-io";
 import {
   FIELDS_KEY,
   RESERVED_FIELD_KEYS,
@@ -221,8 +221,6 @@ function renderType(host: HTMLElement, ctx: SectionCtx, id: string): void {
         hint: t("customize.codex.starterHint"),
         // Known limitation: lowercasing the plural mid-sentence is an English-only trick.
         noneText: t("customize.codex.starterNone", { plural: lowerInSentence(categoryDisplayPlural(cat)) }),
-        read: (f) => readTemplateBody(app, f),
-        write: (f, body) => writeTemplateBody(app, f, body),
       });
     },
     CARD

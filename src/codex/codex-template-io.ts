@@ -14,6 +14,7 @@
 
 import { App, TFile, normalizePath } from "obsidian";
 import { replaceBody, stripFrontmatter, writeFrontmatter } from "../lib/frontmatter";
+import { sameText } from "../lib/line-endings";
 import { trackWrite } from "../lib/pending-writes";
 import { resolveTemplateFolder, sanitizeSegment } from "../settings/folders";
 import { CodexSettings, resolveCodexTemplate } from "./codex-store";
@@ -53,9 +54,34 @@ export async function readTemplateBody(app: App, file: TFile): Promise<string> {
   return stripFrontmatter(await app.vault.cachedRead(file));
 }
 
-/** Replace the template's body, keeping its frontmatter bytes untouched. */
-export async function writeTemplateBody(app: App, file: TFile, body: string): Promise<void> {
-  await trackWrite(app.vault.process(file, (text) => replaceBody(text, body)));
+/** What {@link writeTemplateBody} did: wrote the body, or found another one and wrote nothing. */
+export type TemplateBodyWrite = { written: true } | { written: false; found: string };
+
+/**
+ * Replace the template's body, keeping its frontmatter bytes untouched. Given
+ * `expected` (the body the new text was edited from), the swap happens only
+ * while the note still has that body, compared inside the write: a body changed
+ * since (in the note's own tab, or synced from another device) is left as it is
+ * and returned as `found`, never written over. Line endings don't count.
+ */
+export async function writeTemplateBody(
+  app: App,
+  file: TFile,
+  body: string,
+  expected: string | null = null
+): Promise<TemplateBodyWrite> {
+  let found = null as string | null;
+  await trackWrite(
+    app.vault.process(file, (text) => {
+      const current = stripFrontmatter(text);
+      if (expected !== null && !sameText(current, expected)) {
+        found = current;
+        return text;
+      }
+      return replaceBody(text, body);
+    })
+  );
+  return found === null ? { written: true } : { written: false, found };
 }
 
 /**

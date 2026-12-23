@@ -4,11 +4,20 @@
  * Shared by Customize → Codex types (a type's starter content) and Customize →
  * Scene template. Frontmatter bytes are never re-serialized (replaceBody), so
  * `codex-fields`, tags, and hand formatting survive exactly.
+ *
+ * The note stays the source of truth (data-safety review #42): the box saves
+ * only over the body it was loaded from. When the note changed since (edited in
+ * its own tab via "Open template note", or synced from another device), the
+ * note's version is kept, the box's text goes to the Inkswell conflicts folder,
+ * and the box shows the note. Coming back to an unedited box re-reads the note.
  */
 
-import { TFile } from "obsidian";
+import { Notice, TFile } from "obsidian";
+import { readTemplateBody, writeTemplateBody } from "../codex/codex-template-io";
 import { t } from "../i18n";
+import { writeConflictBackup } from "../lib/conflict-backup";
 import { autosizeTextarea } from "../lib/form-fields";
+import { sameText } from "../lib/line-endings";
 import { tryFileOp } from "../lib/notify";
 import { openScene } from "../scenes/scene-actions";
 import { taggedTextarea } from "../views/panel-kit";
@@ -25,10 +34,14 @@ export interface TemplateBodyEditorOptions {
   hint: string;
   /** What "none" means for this template, e.g. "New entries start with a heading only." */
   noneText: string;
-  /** Read / write the body (kept injectable so codex and scene share the widget). */
-  read(file: TFile): Promise<string>;
-  write(file: TFile, body: string): Promise<void>;
 }
+
+/**
+ * Per template note: the body the box's text is based on (read from the note,
+ * or last saved to it). Kept across re-renders, because the box's unsaved text
+ * is too (preserveFocus hands it to the rebuilt box).
+ */
+const loaded = new Map<string, string>();
 
 export function renderTemplateBodyEditor(
   host: HTMLElement,
@@ -55,17 +68,48 @@ export function renderTemplateBodyEditor(
   ta.spellcheck = true;
   ta.placeholder = t("customize.templateBody.loading");
   ta.disabled = true;
-  void opts.read(file).then((body) => {
+  /** Show `body` as the note's current text (the box holds nothing unsaved). */
+  const show = (body: string): void => {
+    ta.value = body;
+    loaded.set(file.path, body);
+    autosizeTextarea(ta);
+  };
+  void readTemplateBody(ctx.app, file).then((body) => {
     if (!ta.isConnected) return;
     ta.disabled = false;
     ta.placeholder = "";
-    // Don't clobber text the user began typing before the read resolved.
-    if (!ta.value) ta.value = body;
+    // Text a rebuild carried over stays, on the body it was typed against.
+    if (!ta.value) show(body);
+    else if (!loaded.has(file.path)) loaded.set(file.path, body);
     autosizeTextarea(ta);
   });
+
+  // Back from editing the note in its own tab: an unedited box catches up.
+  ta.addEventListener("focus", () => {
+    const base = loaded.get(file.path);
+    if (base === undefined || !sameText(ta.value, base)) return;
+    void readTemplateBody(ctx.app, file).then((body) => {
+      if (ta.isConnected && sameText(ta.value, base) && !sameText(body, base)) show(body);
+    });
+  });
+
   ta.onchange = () => {
+    const text = ta.value;
+    const base = loaded.get(file.path) ?? null;
     ctx.markSelfWrite(file.path);
-    void tryFileOp(() => opts.write(file, ta.value), t("customize.templateBody.saveFailed"));
+    void tryFileOp(async () => {
+      const result = await writeTemplateBody(ctx.app, file, text, base);
+      if (result.written) {
+        loaded.set(file.path, text);
+        return;
+      }
+      // Changed elsewhere since the box loaded: keep the note's version and the
+      // box's text both. Without a backup the box keeps the text (the throw
+      // reports the failure), so nothing is lost either way.
+      const backup = await writeConflictBackup(ctx.app, file.basename, "unsaved editor text", text);
+      if (ta.isConnected && ta.value === text) show(result.found);
+      new Notice(t("customize.templateBody.conflict", { name: file.basename, path: backup }));
+    }, t("customize.templateBody.saveFailed"));
   };
 
   wrap.createDiv({ cls: "inkswell-stats__muted inkswell-tplbody__hint", text: opts.hint });

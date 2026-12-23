@@ -325,6 +325,7 @@ export const settings = {
   "customize.templateBody.create": "Create template note",
   "customize.templateBody.loading": "Loading…",
   "customize.templateBody.saveFailed": "Couldn't save the template.",
+  "customize.templateBody.conflict": "\"{name}\" changed in its note since this box was loaded, so Inkswell kept the note's version. Your text was saved to \"{path}\".",
   "customize.templateBody.open": "Open template note",
   "customize.templateBody.openAria": "Open {path} in a tab (for frontmatter edits)",
 
