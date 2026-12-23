@@ -221,9 +221,11 @@ export async function persistOutline(
  * Persist a beat-scaffold's index changes — appended scenes, optional
  * acts/chapters config, and beat→scene links — in ONE transaction (previously
  * four sequential writes). Everything is checked against CURRENT state: scene
- * additions are dup-guarded by title, and a beat link is only applied where the
- * current assignment is empty (a note or link saved while the scaffold ran is
- * never overwritten). Returns how many scenes were actually appended.
+ * additions are dup-guarded by title, the acts/chapters are written only while
+ * the index has none (structure that arrived since the dry run is kept whole,
+ * #40), and a beat link is only applied where the current assignment is empty
+ * (a note or link saved while the scaffold ran is never overwritten). Returns
+ * how many scenes were actually appended, and whether the structure was written.
  */
 export async function persistScaffoldIndex(
   app: App,
@@ -237,8 +239,9 @@ export async function persistScaffoldIndex(
     /** Template id for a sheet created from scratch by the links. */
     templateId: string;
   }
-): Promise<{ addedScenes: number }> {
+): Promise<{ addedScenes: number; structureWritten: boolean }> {
   let addedScenes = 0;
+  let structureWritten = false;
   await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     if (draft && draft.format === "scenes") {
@@ -249,13 +252,13 @@ export async function persistScaffoldIndex(
     }
 
     const inkswell = { ...asRecord(fm["inkswell"]) };
-    if (patch.acts) {
-      if (patch.acts.length === 0) delete inkswell["acts"];
-      else inkswell["acts"] = patch.acts;
-    }
-    if (patch.chapters) {
-      if (patch.chapters.length === 0) delete inkswell["chapters"];
-      else inkswell["chapters"] = patch.chapters;
+    const hasStructure = [inkswell["acts"], inkswell["chapters"]].some((v) => Array.isArray(v) && v.length > 0);
+    if ((patch.acts || patch.chapters) && !hasStructure) {
+      structureWritten = true;
+      if (patch.acts?.length) inkswell["acts"] = patch.acts;
+      else if (patch.acts) delete inkswell["acts"];
+      if (patch.chapters?.length) inkswell["chapters"] = patch.chapters;
+      else if (patch.chapters) delete inkswell["chapters"];
     }
 
     const raw = inkswell["beats"];
@@ -277,7 +280,7 @@ export async function persistScaffoldIndex(
     if (Object.keys(inkswell).length === 0) delete fm["inkswell"];
     else fm["inkswell"] = inkswell;
   });
-  return { addedScenes };
+  return { addedScenes, structureWritten };
 }
 
 /**

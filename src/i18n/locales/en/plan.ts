@@ -217,8 +217,13 @@ export const plan = {
     "This project already has acts or chapters, so your outline won't be touched — only the missing placeholder scenes are created:",
   "structure.scaffold.row": "{chapter} — {scene}",
   "structure.scaffold.adopted": "file exists — adopted",
+  "structure.scaffold.notAScene": "Name taken by a note that isn't a scene — skipped",
   "structure.scaffold.skipped.one": "{count} scene already exists and will be skipped.",
   "structure.scaffold.skipped.other": "{count} scenes already exist and will be skipped.",
+  "structure.scaffold.notScenes.one":
+    "{count} beat gets no scene: a note with its name is a book's index or a note this book ignores.",
+  "structure.scaffold.notScenes.other":
+    "{count} beats get no scene: notes with their names are a book's index or notes this book ignores.",
   "structure.scaffold.summary.newScenes.one": "{count} new scene",
   "structure.scaffold.summary.newScenes.other": "{count} new scenes",
   "structure.scaffold.summary.chapters.one": "{count} chapter",

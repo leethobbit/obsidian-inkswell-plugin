@@ -16,6 +16,8 @@
  */
 
 import { App, TFile, normalizePath } from "obsidian";
+import { asRecord, parseNote } from "../lib/frontmatter";
+import { parseDraft } from "../projects/draft-serialization";
 import { persistScaffoldIndex } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project, isMultiScene } from "../projects/types";
@@ -26,7 +28,7 @@ import { BeatTemplateDef, resolveTemplate } from "./custom-templates";
 import { buildOutline } from "./outline";
 import { ScaffoldPlan, planScaffold } from "./scaffold-plan";
 import { createSceneFile } from "./create-scene";
-import { newStructureId } from "./structure";
+import { StructureGroup, newStructureId } from "./structure";
 
 /** One beat's slice of the dry run: the scene file it maps to and where it lands. */
 export interface ScaffoldItem {
@@ -36,6 +38,11 @@ export interface ScaffoldItem {
   path: string;
   /** File already present — will be skipped (or adopted, in structure mode). */
   exists: boolean;
+  /** The file at `path` isn't a scene this book may adopt: a book's index note
+   *  (this one's, with `sceneFolder: /`) or a note the book ignores
+   *  (`ignoredFiles`). The beat gets no scene and no link, and the note is
+   *  never touched (#23). */
+  blocked?: true;
   synopsis: string;
   /** Structure mode only. */
   chapterTitle?: string;
@@ -78,18 +85,20 @@ export function analyzeScaffold(
   // chapters count as structure (buildOutline surfaces them), so any existing
   // config or chapter-tagged scene routes to the scenes-only fallback.
   // Pre-existing chapterless scenes don't block.
-  const metas = project.scenes.map((s) => {
-    const f = s.path ? app.vault.getAbstractFileByPath(s.path) : null;
-    const m = f instanceof TFile ? readSceneMeta(app, f) : {};
-    return { title: s.title, path: s.path, indent: s.indent, chapter: m.chapter, act: m.act };
-  });
-  const tree = buildOutline(project.inkswell?.acts, project.inkswell?.chapters, metas);
-  const structured = tree.acts.length === 0 && tree.looseChapters.length === 0;
+  const structured = outlineEmpty(app, project.inkswell?.acts, project.inkswell?.chapters, project.scenes);
 
   // planScaffold emits one entry per beat, so plan.scenes[i] pairs with template[i].
   const plan: ScaffoldPlan | null = structured
     ? planScaffold(template, templateActs(templateId))
     : null;
+
+  // Notes a beat-named path may hold that are not this book's to adopt.
+  const indexes = new Set([
+    project.vaultPath,
+    ...store.getProjects().map((p) => p.vaultPath),
+    ...store.getUnreadable().map((u) => u.path),
+  ]);
+  const ignored = new Set(project.draft.ignoredFiles);
 
   const assignments = project.inkswell?.beats?.assignments ?? {};
   const items: ScaffoldItem[] = [];
@@ -101,21 +110,67 @@ export function analyzeScaffold(
     if (!title) continue;
     const path = normalizePath(folder === "/" ? `${title}.md` : `${folder}/${title}.md`);
     const exists = app.vault.getAbstractFileByPath(path) instanceof TFile;
+    const blocked = exists && (indexes.has(path) || ignored.has(title));
     const planScene = plan?.scenes[i];
     items.push({
       beatId: beat.id,
       title,
       path,
       exists,
+      ...(blocked ? { blocked: true as const } : {}),
       synopsis: beat.blurb,
       ...(planScene ? { chapterTitle: planScene.chapterTitle, actTitle: planScene.actTitle } : {}),
     });
+    if (blocked) continue;
     if (!exists) newScenes += 1;
     const cur = assignments[beat.id] as (BeatAssignment & { scene?: string }) | undefined;
     if (!cur?.scenes?.length && !cur?.scene) willLink += 1;
   }
 
   return { structured, plan, items, newScenes, willLink, folder };
+}
+
+/** A config array read leniently (frontmatter may hold anything). */
+function groups(raw: unknown): StructureGroup[] | undefined {
+  return Array.isArray(raw) ? (raw as StructureGroup[]) : undefined;
+}
+
+/**
+ * Is the outline empty: no acts or chapters configured and no scene tagged
+ * into a chapter? Scene tags are read off the metadata cache.
+ */
+function outlineEmpty(
+  app: App,
+  acts: StructureGroup[] | undefined,
+  chapters: StructureGroup[] | undefined,
+  scenes: ReadonlyArray<{ title: string; path: string | null; indent: number }>
+): boolean {
+  const metas = scenes.map((s) => {
+    const f = s.path ? app.vault.getAbstractFileByPath(s.path) : null;
+    const m = f instanceof TFile ? readSceneMeta(app, f) : {};
+    return { title: s.title, path: s.path, indent: s.indent, chapter: m.chapter, act: m.act };
+  });
+  const tree = buildOutline(acts, chapters, metas);
+  return tree.acts.length === 0 && tree.looseChapters.length === 0;
+}
+
+/**
+ * The same check against the index as it reads NOW, not the panel's render-time
+ * project: acts or chapters may have arrived while the confirm dialog was open
+ * (Sync, another pane, a chapter-checklist tick), and a scaffold must not lay
+ * its structure over them (#40).
+ */
+async function outlineStillEmpty(app: App, store: ProjectStore, indexFile: TFile): Promise<boolean> {
+  const data = parseNote(await app.vault.read(indexFile)).data;
+  const draft = parseDraft(data["longform"], indexFile.basename);
+  if (!draft || !isMultiScene(draft)) return false;
+  const ink = asRecord(data["inkswell"]);
+  const folder = store.resolveSceneFolder(indexFile, draft.sceneFolder);
+  const scenes = draft.scenes.map((s) => {
+    const path = normalizePath(folder === "/" ? `${s.title}.md` : `${folder}/${s.title}.md`);
+    return { ...s, path: app.vault.getAbstractFileByPath(path) instanceof TFile ? path : null };
+  });
+  return outlineEmpty(app, groups(ink["acts"]), groups(ink["chapters"]), scenes);
 }
 
 export interface ScaffoldResult {
@@ -147,7 +202,11 @@ export async function scaffoldFromTemplate(
   const indexFile = app.vault.getAbstractFileByPath(project.vaultPath);
   if (!(indexFile instanceof TFile)) return NOTHING;
 
-  const { folder, plan } = a;
+  const { folder } = a;
+  // The dialog's analysis came from the panel's render-time project: lay down
+  // structure only if the outline is STILL empty, else scaffold scenes only —
+  // never more than the dialog promised (#40).
+  const plan = a.structured && (await outlineStillEmpty(app, store, indexFile)) ? a.plan : null;
   if (folder && folder !== "/" && !app.vault.getAbstractFileByPath(folder)) {
     try {
       await app.vault.createFolder(folder);
@@ -156,9 +215,10 @@ export async function scaffoldFromTemplate(
     }
   }
 
+  const items = a.items.filter((it) => !it.blocked);
   const beatScene = new Map<string, string>(); // beat id → existing scene title
-  for (const item of a.items) {
-    const structurePatch = item.chapterTitle
+  for (const item of items) {
+    const structurePatch = plan && item.chapterTitle
       ? { chapter: item.chapterTitle, act: item.actTitle }
       : {};
     if (!item.exists) {
@@ -166,7 +226,7 @@ export async function scaffoldFromTemplate(
         synopsis: item.synopsis,
         ...structurePatch,
       });
-    } else if (item.chapterTitle) {
+    } else if (plan && item.chapterTitle) {
       // Adopt a pre-existing beat-named scene into its chapter. Safe: an empty
       // outline guarantees no scene carries a chapter string yet.
       const f = app.vault.getAbstractFileByPath(item.path);
@@ -176,11 +236,12 @@ export async function scaffoldFromTemplate(
   }
 
   // ONE index transaction: append the new scenes (dup-guarded against the
-  // CURRENT list), write the acts/chapters config (empty outline precondition
-  // makes whole arrays safe — nothing to merge with), and link each beat to its
-  // scene where the CURRENT assignment is empty — a beat note or link saved
-  // while the scaffold ran is never overwritten. Appending scenes in template
-  // order leaves the manuscript act→chapter→scene contiguous.
+  // CURRENT list), write the acts/chapters config (only while the CURRENT
+  // outline has none — structure that arrived during the create loop is kept),
+  // and link each beat to its scene where the CURRENT assignment is empty — a
+  // beat note or link saved while the scaffold ran is never overwritten.
+  // Appending scenes in template order leaves the manuscript
+  // act→chapter→scene contiguous.
   const actGroups = plan
     ? plan.acts.map((act) => ({ id: newStructureId(), title: act.title }))
     : undefined;
@@ -192,18 +253,19 @@ export async function scaffoldFromTemplate(
           actId: actGroups[c.actIndex].id,
         }))
       : undefined;
-  const { addedScenes } = await persistScaffoldIndex(app, indexFile, {
-    additions: a.items.map((it) => ({ title: it.title, indent: 0 })),
+  const { addedScenes, structureWritten } = await persistScaffoldIndex(app, indexFile, {
+    additions: items.map((it) => ({ title: it.title, indent: 0 })),
     acts: actGroups,
     chapters: chapterGroups,
     beatLinks: beatScene,
     templateId,
   });
+  const structured = plan !== null && structureWritten;
 
   return {
     scenes: addedScenes,
-    chapters: plan?.chapters.length ?? 0,
-    acts: plan?.acts.length ?? 0,
-    structured: a.structured,
+    chapters: structured ? plan.chapters.length : 0,
+    acts: structured ? plan.acts.length : 0,
+    structured,
   };
 }
