@@ -97,6 +97,9 @@ Short, single-line planning fields: `logline` · `theme` · `genre` · `audience
 ### `inkswell.draftCreated` — draft creation timestamp
 ISO 8601 string, stamped when a draft is created via **New draft** (a draft's own file ctime is unreliable). Absent on drafts that predate this field or were imported — treat absence as "unknown", not "day zero". Used for the draft-age column in the Track → Drafts comparison.
 
+### `inkswell.imported` — made by the manuscript importer
+`{from, source, at}`: `from` is `"docx"` or `"md"` (a .txt source counts as `"md"`); `source` is the imported file's name (a name only, never a path: a stored path goes stale, gotcha 14); `at` is when the run created its notes, local time with its UTC offset, `YYYY-MM-DDTHH:mm±HH:mm` (readers also accept a trailing `Z` or no offset, read as local time). Written once, in the index note's single `create` (the index is the import's last file, so its presence marks a finished import); never updated. Read by **Remove this import** (`src/import/remove-import.ts`): offered only while this key is present and parses (`from` and a valid `at`); it trashes the index, the scenes the index lists, `<book>/Images/` and `<book>/Import notes.md`, except that any of those whose mtime is later than `at` + 2 minutes counts as edited and is kept unless ticked (creation times are not read: sync tools rewrite them). Read leniently (`parseImported`, `src/import/imported.ts`). **Per draft** (New draft byte-copies it, like every `inkswell` key). Deleting the key turns Remove off for that book.
+
 ### `inkswell.nextUp` — Write's "Next up" breadcrumb
 Optional string: the note-to-next-session shown at the top of Write. Per draft (byte-copied into a new draft). Absent/empty = no note. Before 1.19 it lived device-locally in data.json (`writingLog.nextUp`); that value is still shown as a fallback until the first save, which moves it here. Source: `src/views/write-panel.ts`, writer `updateNextUp`.
 
