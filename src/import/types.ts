@@ -157,7 +157,13 @@ export type ChapterRule =
 
 export interface SplitRules {
   chapters: ChapterRule;
-  acts: { by: "none" } | { by: "heading"; level: number };
+  /**
+   * - `heading` above the chapter level: every heading at that level is an act.
+   * - `heading` AT the chapter level: only its "Part N"-style headings are acts
+   *   (parts and chapters both set as Heading 1); the rest stay chapters.
+   * - `lines`: "Part One"-style paragraphs (no heading style) are acts.
+   */
+  acts: { by: "none" } | { by: "heading"; level: number } | { by: "lines" };
   /** Default on for novels, off for serials (decision 2). */
   splitScenes: boolean;
   /** Also split at ≥ 2 consecutive empty paragraphs. Never on by default. */
@@ -209,8 +215,17 @@ export interface PlanScene {
 }
 
 export interface PlanChapter {
+  /**
+   * The chapter's heading/line paragraph. For a page-break chapter with no
+   * title line, its first prose paragraph (shared with its first scene: a
+   * `rename` on it renames the chapter). For a chapter made from the prose
+   * under an act heading, the act's start.
+   */
   start: number;
-  /** Full title, e.g. "Chapter 1: Salt" (heading + subtitle joined, plan §6.2). */
+  /**
+   * Full title, e.g. "Chapter 1: Salt" (heading + subtitle joined, plan §6.2).
+   * "" = chapterless (rule `none`): write the scenes with no chapter run.
+   */
   title: string;
   /** Index into `ImportPlan.acts`. */
   act?: number;
@@ -254,6 +269,12 @@ export interface ImportPlan {
   acts: PlanAct[];
   /** Kept front matter, as chapterless scenes before chapter 1. */
   opening: PlanScene[];
+  /**
+   * Every chapter to write, in order. Kept back matter is here too (and in
+   * `segments` with action "keep"); skipped back matter is only in `segments`.
+   * A chapter always has ≥ 1 scene: an empty one keeps a single empty scene
+   * (a placeholder) whose `start` is the chapter's.
+   */
   chapters: PlanChapter[];
   /** Every front/back-matter segment, kept or skipped (skipped ones go to Import notes verbatim). */
   segments: PlanSegment[];
