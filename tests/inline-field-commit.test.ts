@@ -177,6 +177,7 @@ function viewShell(): { view: InkswellView; container: HTMLElement; body: HTMLEl
     flushBeforeQuit: async () => {},
     flushPendingSave: async () => {},
   };
+  v.overview = { dispose: () => {} };
   return { view, container, body };
 }
 
