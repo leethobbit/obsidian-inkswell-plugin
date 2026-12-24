@@ -173,10 +173,17 @@ export interface PathInput {
  * scene does, so writing "what isn't covered" wrote kept back matter twice.
  * Prose the splitter left out of every scene lands in Import notes ("Not
  * placed in a scene"), never nowhere.
+ *
+ * A chapter titled "" is the splitter's "no chapters" (rule `none`, types.ts):
+ * its scenes are chapterless, so the book gets no chapter heading the source
+ * never had.
  */
 export function scenesInOrder(plan: ImportPlan): { scene: PlanScene; chapter?: number }[] {
   const out: { scene: PlanScene; chapter?: number }[] = plan.opening.map((scene) => ({ scene }));
-  plan.chapters.forEach((c, chapter) => c.scenes.forEach((scene) => out.push({ scene, chapter })));
+  plan.chapters.forEach((c, chapter) => {
+    const titled = collapseWhitespace(c.title) !== "";
+    c.scenes.forEach((scene) => out.push(titled ? { scene, chapter } : { scene }));
+  });
   return out;
 }
 
@@ -206,7 +213,7 @@ export function planImportPaths(input: PathInput): ImportPaths {
   // index and Import notes are in it too (claimed first, so a scene yields).
   const sceneNames = new NameClaims(sceneFolder === folder ? [`${name}.md`, `${IMPORT_NOTES_NAME}.md`] : []);
 
-  const chapterTitle = (i: number): string => collapseWhitespace(input.plan.chapters[i].title) || `Chapter ${i + 1}`;
+  const chapterTitle = (i: number): string => collapseWhitespace(input.plan.chapters[i].title);
   const acts = input.plan.acts.map((a, i) => collapseWhitespace(a.title) || `Part ${i + 1}`);
 
   const scenes: PlannedScene[] = [];

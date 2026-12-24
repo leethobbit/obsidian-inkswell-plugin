@@ -156,10 +156,32 @@ describe("planImportPaths", () => {
   });
 
   it("falls back to numbered names when a title leaves nothing", () => {
-    const { plan } = buildPlan({ chapters: [{ title: "", scenes: [{ title: "***", text: "Prose." }] }] });
+    const { plan } = buildPlan({ chapters: [{ title: "§", scenes: [{ title: "***", text: "Prose." }] }] });
     const p = planImportPaths({ plan, title: "Book", folder: "Book", sceneFolder: "Scenes" });
     expect(p.scenes[0].title).toBe("Scene 1");
-    expect(p.chapters[0].title).toBe("Chapter 1");
+    // A chapter title isn't a file name: it's kept as written.
+    expect(p.chapters[0].title).toBe("§");
+  });
+
+  it("writes an untitled chapter (rule none: \"Don't split\") as chapterless scenes", () => {
+    const { plan } = buildPlan({
+      chapters: [{ title: "", scenes: [{ title: "Book – 1", text: "One." }, { title: "Book – 2", text: "Two." }] }],
+    });
+    const p = planImportPaths({ plan, title: "Book", folder: "Book", sceneFolder: "Scenes" });
+    expect(p.chapters).toEqual([]);
+    expect(p.scenes.map((s) => s.chapter)).toEqual([undefined, undefined]);
+    expect(scenesInOrder(plan).map((s) => s.chapter)).toEqual([undefined, undefined]);
+  });
+
+  it("gives the real splitter's \"Don't split\" plan no chapter run", () => {
+    const read = readMarkdown("One long opening.\n\n***\n\nAnd then more.\n");
+    const plan = splitPlan(read, { ...detectRules(read, "novel"), chapters: { by: "none" } });
+    expect(plan.chapters).toHaveLength(1);
+    expect(plan.chapters[0].title).toBe("");
+    const p = planImportPaths({ plan, title: "Short", folder: "Short", sceneFolder: "/" });
+    expect(p.chapters).toEqual([]);
+    expect(p.scenes).toHaveLength(2);
+    expect(p.scenes.every((s) => s.chapter === undefined)).toBe(true);
   });
 
   it("dedupes image names case-insensitively and keeps their extension", () => {
