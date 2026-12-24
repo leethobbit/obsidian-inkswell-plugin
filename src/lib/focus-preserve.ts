@@ -132,7 +132,10 @@ export function preserveFocus(scope: HTMLElement, rebuild: () => void): void {
  * the modal DOM without a blur, silently dropping whatever was typed into the
  * still-focused field. The same goes for a view closing or the app quitting,
  * and for a panel region rebuilt to show something else (Write's side column):
- * removing the focused element fires no blur in Chromium. (Explicit-submit
+ * removing the focused element fired no blur in older Chromium, and WebKit is
+ * unverified. (Chromium 142, desktop Obsidian 1.12.7, fires change, blur and
+ * focusout on removal, measured 2026-12-24; don't drop this commit for that:
+ * phones and older builds still need it.) (Explicit-submit
  * dialogs where Escape means CANCEL must NOT call this.) An enclosing
  * {@link preserveFocus} doesn't hand focus back to a field committed here.
  */

@@ -877,9 +877,10 @@ export class InkswellView extends ItemView {
     // notify re-evaluates the editing check, so a stale flag can't wedge.
     if (this.isEditingInBody()) {
       this.pendingRender = true;
-      // Safety sweep: focus can vanish WITHOUT a focusout (Chrome doesn't fire
-      // one when the focused element is removed from the DOM), which would
-      // strand this deferral until the next notify. Poll cheaply while pending.
+      // Safety sweep: focus can vanish WITHOUT a focusout (older Chromium and
+      // possibly WebKit fire none when the focused element is removed from the
+      // DOM; Chromium 142 does), which would strand this deferral until the
+      // next notify. Poll cheaply while pending.
       this.schedulePendingSweep();
       return;
     }
