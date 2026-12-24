@@ -3920,6 +3920,220 @@ body.inkswell-phone .inkswell-project__right {
   background-color: var(--color-green);
 }
 
+/* ---- Import a book (src/import/import-modal.ts): pick → preview → create ---- */
+.inkswell-import {
+  width: min(1100px, 94vw);
+}
+.inkswell-import__muted {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+.inkswell-import__hint {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  margin: var(--size-4-1) 0 var(--size-4-2);
+}
+.inkswell-import__status {
+  min-height: 1.5em;
+  margin: var(--size-4-2) 0;
+  color: var(--text-muted);
+}
+.inkswell-import__status.is-error {
+  color: var(--text-error);
+}
+/* The picker's <input type="file">: attached to the document (iOS), never shown. */
+.inkswell-import__file {
+  display: none;
+}
+.inkswell-import__source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--size-4-1) var(--size-4-3);
+  margin-bottom: var(--size-4-2);
+}
+.inkswell-import__filename {
+  font-weight: var(--font-semibold);
+  overflow-wrap: anywhere;
+}
+button.inkswell-import__link {
+  background: none;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  height: auto;
+  color: var(--text-accent);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+}
+button.inkswell-import__link:hover {
+  text-decoration: underline;
+}
+.inkswell-import__titlefield {
+  border-top: none;
+}
+.inkswell-import__columns {
+  display: grid;
+  grid-template-columns: minmax(280px, 2fr) minmax(320px, 3fr);
+  gap: var(--size-4-4);
+  border-top: 1px solid var(--background-modifier-border);
+  padding-top: var(--size-4-2);
+}
+.inkswell-import__side,
+.inkswell-import__outline {
+  max-height: min(60vh, 640px);
+  overflow-y: auto;
+  min-width: 0;
+  padding-right: var(--size-4-1);
+}
+.inkswell-import__section + .inkswell-import__section {
+  margin-top: var(--size-4-3);
+}
+.inkswell-import__section h4,
+.inkswell-import__outlinehead h4 {
+  margin: var(--size-4-1) 0;
+}
+.inkswell-import__warn {
+  margin: var(--size-4-2) 0;
+  padding: var(--size-4-2) var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--text-warning, #b45309);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  font-size: var(--font-ui-small);
+}
+.inkswell-import__report {
+  margin: 0;
+  padding-left: var(--size-4-5);
+  font-size: var(--font-ui-small);
+}
+.inkswell-import__report li {
+  margin: var(--size-2-1) 0;
+}
+.inkswell-import__report li.is-warn {
+  color: var(--text-warning, #b45309);
+}
+.inkswell-import__outlinehead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-4-2);
+}
+.inkswell-import__toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+.inkswell-import__list {
+  display: flex;
+  flex-direction: column;
+}
+.inkswell-import__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-4-1);
+  padding: var(--size-4-1) 0;
+  border-top: 1px solid var(--background-modifier-border);
+  /* A 1,500-chapter outline: rows off screen skip layout. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 3.5em;
+}
+.inkswell-import__row.is-act {
+  background: var(--background-modifier-hover);
+  border-radius: var(--radius-s);
+}
+.inkswell-import__row.is-skipped .inkswell-import__title {
+  color: var(--text-muted);
+}
+.inkswell-import__scenes {
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--size-4-6);
+}
+.inkswell-import__lead {
+  flex: 0 0 var(--size-4-6);
+  display: flex;
+  justify-content: center;
+}
+.inkswell-import__row.is-scene .inkswell-import__lead {
+  flex-basis: var(--size-4-2);
+}
+.inkswell-import__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.inkswell-import__titleline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--size-4-1) var(--size-4-2);
+}
+.inkswell-import__title {
+  font-weight: var(--font-medium);
+  overflow-wrap: anywhere;
+}
+.inkswell-import__title.is-placeholder {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.inkswell-import__kind,
+.inkswell-import__flag {
+  font-size: var(--font-ui-smaller);
+  padding: 0 var(--size-4-1);
+  border-radius: var(--radius-s);
+  background: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+.inkswell-import__flag {
+  color: var(--text-warning, #b45309);
+}
+.inkswell-import__meta {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+.inkswell-import__first {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inkswell-import__rename {
+  width: 100%;
+}
+.inkswell-import__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--size-4-2);
+  margin-top: var(--size-4-3);
+}
+.inkswell-import__footline {
+  flex: 1 1 240px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+}
+.inkswell-import__footline.is-warn {
+  color: var(--text-warning, #b45309);
+}
+.inkswell-import__progress {
+  margin: var(--size-4-3) 0 var(--size-4-2);
+}
+@media (max-width: 760px) {
+  .inkswell-import__columns {
+    grid-template-columns: 1fr;
+  }
+  .inkswell-import__side,
+  .inkswell-import__outline {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
 /* Plan → Outline (Act › Chapter › Scene tree) */
 .inkswell-outline {
   padding: var(--size-4-3);
