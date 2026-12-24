@@ -81,6 +81,19 @@ export class Component {
   }
 }
 
+/** A view shell: `contentEl` is a plain detached div; nothing is ever attached. */
+export class ItemView extends Component {
+  app: unknown;
+  containerEl: HTMLElement;
+  contentEl: HTMLElement;
+  constructor(public leaf: { app?: unknown }) {
+    super();
+    this.app = leaf.app;
+    this.containerEl = document.createElement("div");
+    this.contentEl = this.containerEl.appendChild(document.createElement("div"));
+  }
+}
+
 // --- Notices (collected so tests can assert user-facing errors) -----------------
 
 export const capturedNotices: string[] = [];
@@ -235,6 +248,8 @@ export class Setting {
 }
 
 export function setIcon(_el: unknown, _icon: string): void {}
+
+export function setTooltip(_el: unknown, _tooltip: string): void {}
 
 /** Obsidian's platform modifier check, approximated (Ctrl or Cmd). */
 export class Keymap {

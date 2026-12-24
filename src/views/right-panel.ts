@@ -21,6 +21,10 @@ export interface RightPanel {
   label: string;
   /** Render this panel for the open scene file (null = no scene open). */
   render(host: HTMLElement, file: TFile | null): void;
+  /** Optional: bring what the last `render` drew into `host` up to date for
+   *  `file` (another scene, a save) in place, keeping its elements. Return
+   *  false when it can't, and `render` is called instead. */
+  update?(host: HTMLElement, file: TFile | null): boolean;
   /** A vault file was saved while this panel is showing; it decides whether it
    *  cares. Never called per keystroke (a scene is written on autosave/blur). */
   onVaultModify?(file: TFile): void;

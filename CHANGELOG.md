@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- **Switching scenes with the Revision log open was slow in long books.** Write's Revision log column and the Revision log companion drew the whole book's list again on every scene switch and every save, which froze Obsidian for about a tenth of a second each time on a 1,500-chapter serial. They now redraw only the scenes whose to-dos changed, so switching scenes with the log open is about as quick as without it. A save also no longer collapses the scenes you expanded in the list, or scrolls the companion back to the top.
+
 ## [1.33.4] - 2026-12-25
 
 Editing the outline no longer moves a prologue, or any other chapter outside the acts, to the end of the book. This release also fixes more ways an edit could be lost or undone, on one device or between two, and makes badges and chips readable under many community themes.
