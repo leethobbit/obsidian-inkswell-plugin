@@ -420,7 +420,7 @@ export const settings = {
   "customize.beats.renameModal.title": "Rename template",
   "customize.beats.renameModal.name": "Name",
   "customize.beats.renameModal.nameDesc":
-    "Display name only — the template id (and every project using it) is unchanged.",
+    "Display name only — the template ID (and every project using it) is unchanged.",
 
   // --- Customize → Scene template ----------------------------------------------
   "customize.sceneTemplate.using": "Using your template note",

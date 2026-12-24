@@ -114,7 +114,7 @@ export const help = {
   "help.customize.intro": "Customize changes the SHAPE of Inkswell — which codex types exist and what fields each shows, what a new entry or scene starts with, beat structures, scene statuses, writing prompts, the revision and publishing checklists, and which optional features are shown. Preferences (goals, editor behaviour, folders) stay in Settings.",
   "help.customize.tip.sections": "Pick a section on the left; edit on the right. Changes save as you go.",
   "help.customize.tip.templates": "Codex fields and starter content are stored in ordinary template notes under your base folder's Templates folder — editing here edits those notes, and you can still open them directly.",
-  "help.customize.tip.lossless": "Built-in items are never deleted: hiding is lossless, renames keep the stored id, and the lists and field sets have a reset back to Inkswell's defaults.",
+  "help.customize.tip.lossless": "Built-in items are never deleted: hiding is lossless, renames keep the stored ID, and the lists and field sets have a reset back to Inkswell's defaults.",
   "help.customize.tip.ownItems": "Your own items (a custom type, a checklist item, a prompt) live in the plugin's data.json and travel with your vault's configuration folder.",
 
   // --- Help index section: home ---

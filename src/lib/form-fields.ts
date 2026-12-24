@@ -20,7 +20,7 @@ export function autosizeTextarea(ta: HTMLTextAreaElement, maxViewportFraction = 
     if (!ta.isConnected) return;
     // Collapse first so scrollHeight reports the content's natural height
     // (otherwise it never shrinks when text is deleted).
-    ta.setCssProps({ height: "auto" });
+    ta.setCssProps({ height: "" });
     const natural = ta.scrollHeight;
     if (natural === 0) return; // not laid out yet — `rows` governs until it is
     const max = Math.round(ta.win.innerHeight * maxViewportFraction);

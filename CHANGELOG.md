@@ -32,6 +32,7 @@ time the version bump renames that section to the new version and date.
 - **Settings and Customize describe their options correctly.** The base folder also decides where your scene and codex templates are read from; the default compile format only applies to a book until you change its compile settings; the scene heading level is copied when you turn a heading step on; codex notes count toward goals wherever they live; milestone tags don't show in Stream or on phones; and the full-layout switch names every surface a phone holds back. A hidden companion now points to Customize → Features.
 - Track's deadline hint says "≈1 week suggested" instead of "≈1 weeks".
 - Write shows backslash-escaped characters as plain text, as reading view and compile do: `f\*\*\*ing` and `\*not italic\*` no longer turn italic or bold, and an escaped `` \` ``, `\_`, `\[[` or `\<b>` no longer starts code, emphasis, a link or a tag.
+- In a pop-out window, pressing Enter on the writing-prompt dialog's **New prompt** button no longer also uses the prompt shown.
 
 ## [1.33.3] - 2026-12-23
 

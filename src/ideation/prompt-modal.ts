@@ -105,7 +105,7 @@ export class PromptModal extends Modal {
     // Enter commits the shown prompt (house dialog behavior) — unless a button
     // has focus, where Enter is that button's own click.
     this.scope.register([], "Enter", (evt) => {
-      if (evt.target instanceof HTMLButtonElement) return;
+      if (evt.targetNode?.instanceOf(HTMLButtonElement)) return;
       evt.preventDefault();
       use();
       return false;
