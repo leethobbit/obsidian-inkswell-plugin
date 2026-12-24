@@ -69,10 +69,13 @@ const IMAGE_EXT: Record<string, string> = {
   "image/avif": "avif",
 };
 
-/** Key for a reference-style image (`[image1]: <data:…>`): the label, normalized like CommonMark. */
-const refKey = (label: string) => `ref:${label.trim().replace(/\s+/g, " ").toLowerCase()}`;
+/**
+ * Key for a reference-style image (`[image1]: <data:…>`): the label, normalized
+ * like CommonMark. The renderer looks images up by these keys (to-markdown).
+ */
+export const refImageKey = (label: string) => `ref:${label.trim().replace(/\s+/g, " ").toLowerCase()}`;
 /** Key for an inline data-URI image: its `!` offset in the source. */
-const inlineKey = (offset: number) => `data@${offset}`;
+export const inlineImageKey = (offset: number) => `data@${offset}`;
 
 function splitLines(src: string, from: number): Line[] {
   const out: Line[] = [];
@@ -226,7 +229,7 @@ export function readMarkdown(text: string): ReadResult {
     const def = dataDefinition(lines[k].text);
     if (!def) continue;
     skip.add(k);
-    const key = refKey(def.label);
+    const key = refImageKey(def.label);
     if (images.has(key)) continue;
     const decoded = parseDataUri(def.uri);
     if (decoded && IMAGE_EXT[decoded.mime]) {
@@ -532,7 +535,7 @@ class Reader {
   private imageKey(m: RegExpExecArray, offset: number): string | null {
     if (m[3] !== undefined) {
       if (offset < 0) return null;
-      const key = inlineKey(offset);
+      const key = inlineImageKey(offset);
       if (this.images.has(key)) return key;
       const decoded = parseDataUri(m[3]);
       if (!decoded || !IMAGE_EXT[decoded.mime]) {
@@ -544,7 +547,7 @@ class Reader {
       return key;
     }
     const label = m[2] !== undefined && m[2].trim() ? m[2] : m[1];
-    const key = refKey(label);
+    const key = refImageKey(label);
     return this.images.has(key) ? key : null;
   }
 }
@@ -602,11 +605,11 @@ export function rewriteMarkdownImages(
   embed: (key: string, alt: string) => string
 ): string {
   const slice = (read.source ?? "").slice(start, end);
-  const unsupportedRefs = new Set(read.omissions.unsupportedImages.map(refKey));
+  const unsupportedRefs = new Set(read.omissions.unsupportedImages.map(refImageKey));
   return slice.replace(
     IMAGE_RE,
     (whole: string, alt: string, ref: string | undefined, uri: string | undefined, at: number) => {
-      const key = uri !== undefined ? inlineKey(start + at) : refKey(ref !== undefined && ref.trim() ? ref : alt);
+      const key = uri !== undefined ? inlineImageKey(start + at) : refImageKey(ref !== undefined && ref.trim() ? ref : alt);
       if (read.images.has(key)) return embed(key, alt);
       return uri !== undefined || unsupportedRefs.has(key) ? "" : whole;
     }

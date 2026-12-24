@@ -15,7 +15,7 @@ import {
   trashUnfinishedImport,
 } from "../src/import/import-journal";
 import { FakeApp, flushAsync } from "./fakes/fake-app";
-import { buildPlan, readResult, sampleSpec } from "./fakes/import-plan";
+import { buildPlan, sampleSpec } from "./fakes/import-plan";
 
 const FOLDER = "Writing/The Glass Harbor";
 const SCENES = `${FOLDER}/Draft 1`;
@@ -53,13 +53,14 @@ function setup(seed: Record<string, string> = { "Writing/Other.md": "other\n" })
     now: () => clock.now,
     yieldToUi: async () => {},
   };
-  const { plan, render } = buildPlan(sampleSpec());
+  const { plan, read, render, renderNotes } = buildPlan(sampleSpec());
   const req: ImportRequest = {
     plan,
-    read: readResult(),
+    read,
     source: "Glass.docx",
     book: { title: "The Glass Harbor", baseFolder: "Writing", sceneFolder: "Draft 1" },
     renderScene: render,
+    renderNotes,
   };
   return { app, clock, storage, holds, deps, req };
 }

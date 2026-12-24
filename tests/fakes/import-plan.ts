@@ -1,17 +1,20 @@
 /**
  * ImportPlan fixtures for the importer's writer tests (import-io, Remove,
- * the journal): a plan built from a readable spec, one paragraph per scene,
- * plus a stand-in renderer (the real one is built in parallel) that turns a
- * scene's paragraphs into their text and `{img:key}` into an embed.
+ * the journal): a plan built from a readable spec, one paragraph per scene
+ * or segment, over a real ReadResult (`{img:key}` in a text is an image run),
+ * rendered by the real renderer (to-markdown), scenes and Import notes alike.
  */
-import type { RenderScene } from "../../src/import/import-io";
+import type { RenderNotes, RenderScene } from "../../src/import/import-io";
+import { renderImportNotes, renderScene } from "../../src/import/to-markdown";
 import type {
   ImportPlan,
+  ImportRun,
   PlanScene,
   ReadImage,
   ReadOmissions,
   ReadResult,
   SegmentKind,
+  SourcePara,
   SplitRules,
 } from "../../src/import/types";
 
@@ -64,10 +67,26 @@ export interface BuiltPlan {
   plan: ImportPlan;
   /** Paragraph index → its text. */
   texts: string[];
+  /** The ReadResult the plan was split from (pass it as the request's `read`). */
+  read: ReadResult;
   render: RenderScene;
+  renderNotes: RenderNotes;
 }
 
-export function buildPlan(spec: PlanSpec): BuiltPlan {
+/** A paragraph of `text`, `{img:key}` turned into an image run. */
+function textPara(text: string): SourcePara {
+  const runs: ImportRun[] = [];
+  let at = 0;
+  for (const m of text.matchAll(/\{img:([^}]+)\}/g)) {
+    if (m.index > at) runs.push({ text: text.slice(at, m.index) });
+    runs.push({ image: m[1] });
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) runs.push({ text: text.slice(at) });
+  return { kind: "para", runs, role: null, empty: !text.trim() };
+}
+
+export function buildPlan(spec: PlanSpec, images: Record<string, ReadImage> = {}): BuiltPlan {
   const texts: string[] = [];
   const para = (text: string): number => texts.push(text) - 1;
   const scene = (s: SceneSpec): PlanScene => {
@@ -102,18 +121,18 @@ export function buildPlan(spec: PlanSpec): BuiltPlan {
     droppedEmptyScenes: 0,
     words: [...opening, ...chapters.flatMap((c) => c.scenes)].reduce((n, s) => n + s.words, 0),
   };
-  const render: RenderScene = (body, options) => ({
-    markdown:
-      body
-        .map((i) => texts[i].replace(/\{img:([^}]+)\}/g, (_m, key: string) => `![[${options.imageLink(key)}]]`))
-        .join("\n\n") + "\n",
-    omittedComments: 0,
-  });
-  return { plan, texts, render };
-}
-
-export function readResult(images: Record<string, ReadImage> = {}): Pick<ReadResult, "from" | "images" | "omissions"> {
-  return { from: "docx", images: new Map(Object.entries(images)), omissions: NO_OMISSIONS };
+  const read: ReadResult = {
+    from: "docx",
+    paras: texts.map(textPara),
+    notes: new Map(),
+    comments: new Map(),
+    images: new Map(Object.entries(images)),
+    meta: {},
+    omissions: NO_OMISSIONS,
+  };
+  const render: RenderScene = (body, options) => renderScene(read, [...body], options);
+  const renderNotes: RenderNotes = (forPlan, info, options) => renderImportNotes(read, forPlan, info, options);
+  return { plan, texts, read, render, renderNotes };
 }
 
 /** A three-chapter novel in two parts; chapters 2 and 3 share a POV title (gotcha 21). */

@@ -22,7 +22,8 @@ import { WritingTracker } from "../src/tracking/writing-tracker";
 import { emptyLog } from "../src/tracking/types";
 import { parseYaml } from "./fakes/obsidian";
 import { FakeApp, flushAsync } from "./fakes/fake-app";
-import { buildPlan, readResult, sampleSpec } from "./fakes/import-plan";
+import type { ReadImage } from "../src/import/types";
+import { buildPlan, sampleSpec } from "./fakes/import-plan";
 
 const FOLDER = "Writing/The Glass Harbor";
 const INDEX = `${FOLDER}/The Glass Harbor.md`;
@@ -78,14 +79,19 @@ function harness(seed: Record<string, string> = { [NEIGHBOUR]: NEIGHBOUR_TEXT },
   return { app, deps, storage, holds, events };
 }
 
-function request(overrides: Partial<ImportRequest> = {}, spec = sampleSpec()): ImportRequest {
-  const { plan, render } = buildPlan(spec);
+function request(
+  overrides: Partial<ImportRequest> = {},
+  spec = sampleSpec(),
+  images: Record<string, ReadImage> = {}
+): ImportRequest {
+  const { plan, read, render, renderNotes } = buildPlan(spec, images);
   return {
     plan,
-    read: readResult(),
+    read,
     source: "The Glass Harbor.docx",
     book: { title: "The Glass Harbor", baseFolder: "Writing", sceneFolder: "Draft 1" },
     renderScene: render,
+    renderNotes,
     ...overrides,
   };
 }
@@ -206,12 +212,23 @@ describe("runImport: a new book, create-only, index last", () => {
     const h = harness();
     await runImport(h.deps, request());
     const notes = h.app.vault.raw(`${FOLDER}/Import notes.md`) ?? "";
-    expect(notes).toContain('Imported from "The Glass Harbor.docx"');
-    expect(notes).toContain("- Chapters from: Heading 1");
-    expect(notes).toContain("- 3 chapters");
-    expect(notes).toContain("- 5 scenes");
-    expect(notes).toMatch(/## Skipped: Contents \(table of contents, before the first chapter\)\n\nChapter 1 \.\.\. 3\n/);
-    expect(notes).toMatch(/## Skipped: Acknowledgments \(back matter, after the last chapter\)\n\nThanks to everyone\.\n/);
+    expect(notes).toMatch(/^# Import notes\n\nImported from The Glass Harbor\.docx on \d{4}-\d\d-\d\d \d\d:\d\d\./);
+    expect(notes).toContain("- Chapters: Heading 1");
+    expect(notes).toContain("- Chapters: 3");
+    expect(notes).toContain("- Scenes: 5");
+    expect(notes).toContain("## Skipped: Contents\n\nChapter 1 ... 3\n");
+    expect(notes).toContain("## Skipped: Acknowledgments\n\nThanks to everyone.\n");
+  });
+
+  it("copies an image only Import notes links (in skipped matter)", async () => {
+    const h = harness();
+    const spec = sampleSpec();
+    spec.segments![1].text = "Thanks to everyone. {img:rId8}";
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 8]);
+    const result = await runImport(h.deps, request({}, spec, { rId8: { name: "thanks.png", mime: "image/png", data: png } }));
+    expect(result).toMatchObject({ kind: "created", images: 1 });
+    expect(h.app.vault.binary(`${FOLDER}/Images/thanks.png`)).toEqual(png);
+    expect(h.app.vault.raw(`${FOLDER}/Import notes.md`)).toContain(`![[${FOLDER}/Images/thanks.png]]`);
   });
 
   it("copies the images the text links (createBinary, bytes intact), and no others", async () => {
@@ -221,15 +238,10 @@ describe("runImport: a new book, create-only, index last", () => {
     spec.chapters[0].scenes[0].text = "A map: {img:rId7}";
     const result = await runImport(
       h.deps,
-      request(
-        {
-          read: readResult({
-            rId7: { name: "image1.png", mime: "image/png", data: png },
-            rId9: { name: "ornament.png", mime: "image/png", data: new Uint8Array([9]) },
-          }),
-        },
-        spec
-      )
+      request({}, spec, {
+        rId7: { name: "image1.png", mime: "image/png", data: png },
+        rId9: { name: "ornament.png", mime: "image/png", data: new Uint8Array([9]) },
+      })
     );
     expect(result).toMatchObject({ kind: "created", images: 1 });
     expect(h.app.vault.binary(`${FOLDER}/Images/image1.png`)).toEqual(png);

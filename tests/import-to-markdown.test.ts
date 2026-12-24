@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import { parseInline, parseManuscript, type Run, type TextRun } from "../src/compile/docx/blocks";
 import { flattenLinkSyntax } from "../src/compile/steps";
+import { readMarkdown } from "../src/import/md-read";
 import { defaultIsBreak, renderScene, type SceneRenderOptions } from "../src/import/to-markdown";
 import type { ImportRun, ImportTextRun, ReadResult, SourcePara } from "../src/import/types";
 import { buildSyntaxIntents } from "../src/lib/markdown-syntax";
@@ -583,9 +584,20 @@ describe("Markdown sources are sliced, never re-serialized", () => {
       "Before ![a cat](data:image/png;base64,AAAA) after.\n\n![][image1]\n\nText.\n\n[image1]: <data:image/png;base64,BBBB>";
     const read = mdRead(source);
     const out = renderScene(read, [0, 1, 2, 3], OPTS).markdown;
-    expect(out).toBe("Before ![[Images/img1.png]] after.\n\n![[Images/img2.png]]\n\nText.");
+    expect(out).toBe("Before ![[Images/data@7.png]] after.\n\n![[Images/ref:image1.png]]\n\nText.");
     expect(out).not.toContain("base64");
     expectNoProseDropped(read, onePlan(read), OPTS);
+  });
+
+  it("gives each image its own embed when an image beside it couldn't be decoded (real reader)", () => {
+    const source =
+      "A ![bad](data:image/x-emf;base64,AAAA) B ![good](data:image/png;base64,AAAA) C.\n\n" +
+      "![r][def1] and ![s][def2]\n\n" +
+      "[def1]: <data:image/x-wmf;base64,AAAA>\n[def2]: <data:image/png;base64,AAAA>\n";
+    const read = readMarkdown(source);
+    expect([...read.images.keys()].sort()).toEqual(["data@41", "ref:def2"]);
+    expect(renderScene(read, [0], OPTS).markdown).toBe("A  B ![[Images/data@41.png]] C.");
+    expect(renderScene(read, [1], OPTS).markdown).toBe(" and ![[Images/ref:def2.png]]");
   });
 
   it("leaves an ordinary image reference alone", () => {

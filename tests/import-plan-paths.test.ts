@@ -14,6 +14,8 @@ import {
   planImportPaths,
   scenesInOrder,
 } from "../src/import/plan-paths";
+import { readMarkdown } from "../src/import/md-read";
+import { detectRules, splitPlan } from "../src/import/split";
 import { buildPlan, sampleSpec } from "./fakes/import-plan";
 
 describe("fileNameFor", () => {
@@ -187,20 +189,39 @@ describe("planImportPaths", () => {
 });
 
 describe("scenesInOrder", () => {
-  it("never drops a kept segment the splitter didn't turn into a scene", () => {
-    const { plan } = buildPlan({
-      chapters: [{ title: "One", scenes: [{ title: "One", text: "Body." }] }],
-      segments: [
-        { title: "Foreword", kind: "other", position: "front", text: "Kept but not in opening.", action: "keep" },
-        { title: "Afterword", kind: "back-matter", position: "back", text: "Kept at the end.", action: "keep" },
-        { title: "Contents", kind: "contents", position: "front", text: "Skipped.", action: "skip" },
-      ],
-    });
-    expect(scenesInOrder(plan).map((s) => [s.scene.title, s.chapter])).toEqual([
-      ["Foreword", undefined],
-      ["One", 0],
-      ["Afterword", undefined],
+  it("writes kept back matter once, as the chapter the splitter made of it (real reader + splitter)", () => {
+    const prose = (s: string) => `${s} ${"and the boats were painted and ready again for the long summer ".repeat(2)}`;
+    const read = readMarkdown(
+      `# Chapter 1\n\n${prose("She left.")}\n\n# Chapter 2\n\n${prose("She came back.")}\n\n# Acknowledgments\n\nThanks to everyone.\n`
+    );
+    const rules = detectRules(read, "novel");
+    const back = splitPlan(read, rules).segments.find((g) => g.position === "back");
+    expect(back?.title).toBe("Acknowledgments");
+    const plan = splitPlan(read, rules, { segment: { [back!.start]: "keep" } });
+    const order = scenesInOrder(plan);
+    expect(order.map((s) => [s.scene.title, s.chapter])).toEqual([
+      ["Chapter 1", 0],
+      ["Chapter 2", 1],
+      ["Acknowledgments", 2],
     ]);
+    // No paragraph is written into two scenes.
+    const written = order.flatMap((s) => s.scene.body);
+    expect(new Set(written).size).toBe(written.length);
+  });
+
+  it("writes a kept front-matter segment once, as the opening scene the splitter made of it", () => {
+    const read = readMarkdown(
+      `## Dedication\n\nFor Anna, who waited.\n\n# Chapter 1\n\n${"She left the harbor before dawn and did not look back. ".repeat(3)}\n`
+    );
+    const rules = detectRules(read, "novel");
+    const front = splitPlan(read, rules).segments.find((g) => g.position === "front");
+    expect(front).toBeDefined();
+    const plan = splitPlan(read, rules, { segment: { [front!.start]: "keep" } });
+    expect(plan.opening).toHaveLength(1);
+    const order = scenesInOrder(plan);
+    expect(order.filter((s) => s.chapter === undefined)).toHaveLength(1);
+    const written = order.flatMap((s) => s.scene.body);
+    expect(new Set(written).size).toBe(written.length);
   });
 
   it("doesn't repeat a kept segment that is already an opening scene", () => {

@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import { runImport } from "../src/import/import-io";
 import { ProjectStore } from "../src/projects/project-store";
 import { FakeApp, flushAsync } from "./fakes/fake-app";
-import { ChapterSpec, buildPlan, readResult } from "./fakes/import-plan";
+import { ChapterSpec, buildPlan } from "./fakes/import-plan";
 
 const PROSE = Array.from({ length: 220 }, (_, i) => `word${i}`).join(" ");
 
@@ -32,7 +32,7 @@ async function measure(scenes: number, held: boolean): Promise<{ ms: number; per
   const store = new ProjectStore(app.asApp());
   store.load();
   await flushAsync();
-  const { plan, render } = buildPlan(spec(scenes));
+  const { plan, read, render, renderNotes } = buildPlan(spec(scenes));
   const t0 = performance.now();
   const result = await runImport(
     {
@@ -44,10 +44,11 @@ async function measure(scenes: number, held: boolean): Promise<{ ms: number; per
     },
     {
       plan,
-      read: readResult(),
+      read,
       source: "Big.docx",
       book: { title: "Big Book", baseFolder: "Writing", sceneFolder: "Scenes" },
       renderScene: render,
+      renderNotes,
     }
   );
   await flushAsync();

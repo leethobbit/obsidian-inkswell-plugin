@@ -3,6 +3,7 @@
  * directly (no file parsing), so the renderer and the never-drops-prose check
  * can be tested on exactly the shapes the readers and the splitter produce.
  */
+import { inlineImageKey, refImageKey } from "../../src/import/md-read";
 import type {
   ImportPlan,
   ImportRun,
@@ -105,7 +106,8 @@ const DATA_DEF_RE = /^ {0,3}\[([^\]\n]+)\]:[ \t]*<?data:/gm;
  * each a paragraph with its source offsets; ATX headings carry their level
  * and, like the real reader's, runs without the `#`s;
  * data-URI images (inline, or by reference to a data definition) become
- * image runs keyed `img1`, `img2`… in source order, decoded into `images`.
+ * image runs keyed like the real reader's (`data@<offset>`, `ref:<label>`),
+ * decoded into `images` as `image-1.png`, `image-2.png`… in source order.
  */
 export function mdRead(source: string): ReadResult {
   const paras: SourcePara[] = [];
@@ -113,6 +115,9 @@ export function mdRead(source: string): ReadResult {
   const labels = new Set<string>();
   DATA_DEF_RE.lastIndex = 0;
   for (let m = DATA_DEF_RE.exec(source); m; m = DATA_DEF_RE.exec(source)) labels.add(m[1].toLowerCase());
+  const add = (key: string): void => {
+    if (!images.has(key)) images.set(key, image(`image-${images.size + 1}.png`));
+  };
   const re = /[^\n]+(?:\n(?![ \t\r]*(?:\n|$))[^\n]*)*/g;
   for (let m = re.exec(source); m; m = re.exec(source)) {
     let block = m[0];
@@ -124,17 +129,19 @@ export function mdRead(source: string): ReadResult {
     if (!block.trim()) continue;
     const heading = /^(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(block);
     const runs: ImportRun[] = [{ text: heading ? heading[2] : block }];
-    const found: number[] = [];
+    const found: { at: number; key: string }[] = [];
     DATA_INLINE_RE.lastIndex = 0;
-    for (let d = DATA_INLINE_RE.exec(block); d; d = DATA_INLINE_RE.exec(block)) found.push(d.index);
+    for (let d = DATA_INLINE_RE.exec(block); d; d = DATA_INLINE_RE.exec(block)) {
+      found.push({ at: d.index, key: inlineImageKey(m.index + d.index) });
+    }
     DATA_REF_RE.lastIndex = 0;
     for (let d = DATA_REF_RE.exec(block); d; d = DATA_REF_RE.exec(block)) {
-      if (labels.has((d[2] || d[1]).toLowerCase())) found.push(d.index);
+      const label = d[2] || d[1];
+      if (labels.has(label.toLowerCase())) found.push({ at: d.index, key: refImageKey(label) });
     }
-    for (const _ of found.sort((a, b) => a - b)) {
-      const key = `img${images.size + 1}`;
-      images.set(key, image(`image-${images.size + 1}.png`));
-      runs.push({ image: key });
+    for (const f of found.sort((a, b) => a.at - b.at)) {
+      add(f.key);
+      runs.push({ image: f.key });
     }
     paras.push({
       kind: "para",

@@ -165,24 +165,18 @@ export interface PathInput {
   images?: Iterable<{ key: string; name: string }>;
 }
 
-/** Scenes in manuscript order with the chapter each sits in (undefined = chapterless). */
+/**
+ * Scenes in manuscript order with the chapter each sits in (undefined =
+ * chapterless). The splitter has already placed every KEPT segment (front
+ * matter in `opening`, back matter in `chapters`; types.ts), so segments are
+ * never written from here: a kept segment's body holds its heading, which no
+ * scene does, so writing "what isn't covered" wrote kept back matter twice.
+ * Prose the splitter left out of every scene lands in Import notes ("Not
+ * placed in a scene"), never nowhere.
+ */
 export function scenesInOrder(plan: ImportPlan): { scene: PlanScene; chapter?: number }[] {
-  const out: { scene: PlanScene; chapter?: number }[] = [];
-  const covered = new Set<number>();
-  const cover = (s: PlanScene) => s.body.forEach((i) => covered.add(i));
-  for (const s of plan.opening) cover(s);
-  plan.chapters.forEach((c) => c.scenes.forEach(cover));
-
-  // A kept segment the splitter didn't turn into a scene would be lost (D7):
-  // it becomes a chapterless scene at its end of the book.
-  const kept = (position: "front" | "back") =>
-    plan.segments
-      .filter((g) => g.action === "keep" && g.position === position && g.body.some((i) => !covered.has(i)))
-      .map((g): PlanScene => ({ start: g.start, title: g.title, body: g.body, words: g.words, firstLine: "", flags: [] }));
-
-  for (const scene of [...kept("front"), ...plan.opening]) out.push({ scene });
+  const out: { scene: PlanScene; chapter?: number }[] = plan.opening.map((scene) => ({ scene }));
   plan.chapters.forEach((c, chapter) => c.scenes.forEach((scene) => out.push({ scene, chapter })));
-  for (const scene of kept("back")) out.push({ scene });
   return out;
 }
 

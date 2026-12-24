@@ -10,7 +10,7 @@ import { JournalStorage } from "../src/import/import-journal";
 import { canRemoveImport, planRemoveImport, removeImport } from "../src/import/remove-import";
 import { updateScenes } from "../src/projects/index-writer";
 import { FakeApp } from "./fakes/fake-app";
-import { buildPlan, readResult, sampleSpec } from "./fakes/import-plan";
+import { buildPlan, sampleSpec } from "./fakes/import-plan";
 
 const FOLDER = "Writing/The Glass Harbor";
 const INDEX = `${FOLDER}/The Glass Harbor.md`;
@@ -40,13 +40,16 @@ async function imported() {
   };
   const spec = sampleSpec();
   spec.chapters[0].scenes[0].text = "A map: {img:rId7}";
-  const { plan, render } = buildPlan(spec);
+  const { plan, read, render, renderNotes } = buildPlan(spec, {
+    rId7: { name: "image1.png", mime: "image/png", data: new Uint8Array([1, 2]) },
+  });
   const result = await runImport(deps, {
     plan,
-    read: readResult({ rId7: { name: "image1.png", mime: "image/png", data: new Uint8Array([1, 2]) } }),
+    read,
     source: "Glass.docx",
     book: { title: "The Glass Harbor", baseFolder: "Writing", sceneFolder: "Draft 1" },
     renderScene: render,
+    renderNotes,
   });
   expect(result.kind).toBe("created");
   const removeDeps = { app: app.asApp(), holdRefresh: deps.holdRefresh };

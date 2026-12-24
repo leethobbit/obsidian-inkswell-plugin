@@ -21,6 +21,7 @@
  * `![[…]]` embeds.
  */
 import { parseInline, type Run, type TextRun } from "../compile/docx/blocks";
+import { inlineImageKey, refImageKey } from "./md-read";
 import type {
   ImportPlan,
   ImportRun,
@@ -1069,34 +1070,34 @@ function trimBlankEdges(text: string): string {
 }
 
 /**
- * The paragraph's data-URI image references → `![[…]]`, paired in order with
- * the paragraph's image runs that the reader decoded (one per reference, in
- * source order). A reference with no decoded image is removed: its base64
- * never lands in a scene.
+ * The paragraph's data-URI image references → `![[…]]`, each looked up by the
+ * key the Markdown reader gave it (`data@<offset>` inline, `ref:<label>` by
+ * reference; md-read's `inlineImageKey`/`refImageKey`), never by position: an
+ * undecodable image emits no run, so pairing by order would hand its neighbour's
+ * embed to it. A reference with no decoded image is removed: its base64 never
+ * lands in a scene.
  */
 function imageEdits(ctx: Ctx, src: string, para: SourcePara, dataLabels: Set<string>): Edit[] {
   const [a, b] = para.src as [number, number];
   const text = src.slice(a, b);
-  const found: { from: number; to: number }[] = [];
+  const edits: Edit[] = [];
+  const embed = (from: number, to: number, key: string): void => {
+    edits.push({ from, to, text: ctx.read.images.has(key) ? `![[${ctx.opts.imageLink(key)}]]` : "" });
+  };
   DATA_IMAGE_INLINE_RE.lastIndex = 0;
   for (let m = DATA_IMAGE_INLINE_RE.exec(text); m; m = DATA_IMAGE_INLINE_RE.exec(text)) {
-    found.push({ from: a + m.index, to: a + m.index + m[0].length });
+    embed(a + m.index, a + m.index + m[0].length, inlineImageKey(a + m.index));
   }
   if (dataLabels.size) {
     IMAGE_REF_RE.lastIndex = 0;
     for (let m = IMAGE_REF_RE.exec(text); m; m = IMAGE_REF_RE.exec(text)) {
       if (text[m.index + m[0].length] === "(") continue; // an inline image, not a reference
-      const label = normalizeLabel(m[2] ? m[2] : m[1]);
-      if (dataLabels.has(label)) found.push({ from: a + m.index, to: a + m.index + m[0].length });
+      // The reader's choice of label: the reference, unless it's empty (`![alt][]`).
+      const label = m[2] !== undefined && m[2].trim() ? m[2] : m[1];
+      if (dataLabels.has(normalizeLabel(label))) embed(a + m.index, a + m.index + m[0].length, refImageKey(label));
     }
   }
-  if (!found.length) return [];
-  found.sort((x, y) => x.from - y.from);
-  const keys = para.runs.flatMap((r) => ("image" in r && ctx.read.images.has(r.image) ? [r.image] : []));
-  return found.map((f, i) => ({
-    ...f,
-    text: i < keys.length ? `![[${ctx.opts.imageLink(keys[i])}]]` : "",
-  }));
+  return edits;
 }
 
 // ---------------------------------------------------------------------------

@@ -44,8 +44,8 @@ import type { ListOverrideSettings } from "../settings/overridable-lists";
 import { parseNote } from "../lib/frontmatter";
 import { applyTemplateVars } from "../lib/template";
 import { JournalRecorder, JournalStorage, localJournalStorage } from "./import-journal";
-import { SkippedSegment, composeImportNotes } from "./import-notes";
 import { formatImportedAt, type ImportedInfo } from "./imported";
+import type { ImportNotesInfo } from "./to-markdown";
 import {
   IMPORT_NOTES_NAME,
   ImportPaths,
@@ -89,14 +89,24 @@ export interface ImportBook {
  */
 export type RenderScene = (body: readonly number[], options: RenderOptions) => RenderedScene | Promise<RenderedScene>;
 
+/**
+ * Renders the text of `Import notes.md` for `plan` (to-markdown's
+ * `renderImportNotes`, which the dialog binds to its `ReadResult` and the
+ * splitter's break rule). Called once, before any image is copied: the images
+ * it links through `options.imageLink` (on a heading that became a title, or
+ * in skipped matter) are copied like a scene's.
+ */
+export type RenderNotes = (plan: ImportPlan, info: ImportNotesInfo, options: RenderOptions) => string | Promise<string>;
+
 export interface ImportRequest {
   plan: ImportPlan;
   /** What the run needs from the reader's result. */
-  read: Pick<ReadResult, "from" | "images" | "omissions">;
+  read: Pick<ReadResult, "from" | "images">;
   /** The source file's name (D1: the file itself is never touched). */
   source: string;
   book: ImportBook;
   renderScene: RenderScene;
+  renderNotes: RenderNotes;
   /** Called after each file is created: `done` of `total` files. */
   onProgress?: (done: number, total: number) => void;
   /** Cancel: checked before every create. Once the index note exists the run is done. */
@@ -351,10 +361,12 @@ export function composeSceneNote(
     else delete fm[key];
   }
   if (meta.status) fm["status"] = meta.status;
-  if (Object.keys(fm).length > 0) return `---\n${stringifyYaml(fm)}---\n${prose}`;
+  // The renderer's Markdown has no final newline; a note's text ends with one.
+  const body = prose && !prose.endsWith("\n") ? `${prose}\n` : prose;
+  if (Object.keys(fm).length > 0) return `---\n${stringifyYaml(fm)}---\n${body}`;
   // No properties: a body that opens with a `---` divider gets an empty block
   // in front, so its first passage is never read as properties.
-  return /^---\r?\n/.test(prose) ? `---\n---\n${prose}` : prose;
+  return /^---\r?\n/.test(body) ? `---\n---\n${body}` : body;
 }
 
 export interface IndexNoteInput {
@@ -436,8 +448,9 @@ export function importStatus(chosen: SceneStatus | undefined, settings: Partial<
 }
 
 const pad = (n: number): string => String(n).padStart(2, "0");
+/** Local `YYYY-MM-DDTHH:mm` (Import notes shows it with a space). */
 const localStamp = (d: Date): string =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
 const toArrayBuffer = (data: Uint8Array): ArrayBuffer =>
   data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
@@ -538,12 +551,10 @@ export async function runImport(deps: ImportDeps, req: ImportRequest): Promise<I
       },
     };
 
-    let omittedComments = 0;
     let words = 0;
     for (const planned of paths.scenes) {
       checkCancel();
       const rendered = await req.renderScene(planned.scene.body, options);
-      omittedComments += rendered.omittedComments;
       words += planned.scene.words;
       const chapter = planned.chapter === undefined ? undefined : paths.chapters[planned.chapter];
       const act = chapter?.act === undefined ? undefined : paths.acts[chapter.act];
@@ -552,15 +563,12 @@ export async function runImport(deps: ImportDeps, req: ImportRequest): Promise<I
       await step();
     }
 
-    // Skipped front/back matter goes into Import notes verbatim (D7).
-    const skipped: SkippedSegment[] = [];
-    for (const seg of req.plan.segments) {
-      if (seg.action !== "skip") continue;
-      checkCancel();
-      const rendered = await req.renderScene(seg.body, options);
-      omittedComments += rendered.omittedComments;
-      skipped.push({ title: seg.title, kind: seg.kind, position: seg.position, markdown: rendered.markdown });
-    }
+    // Import notes (D7: skipped front/back matter verbatim, what hung on a
+    // title, the counts) is rendered before the images are copied, so an
+    // image only it links is copied too; it's written after them (D5 order).
+    const at = new Date(now());
+    checkCancel();
+    const notesText = await req.renderNotes(req.plan, { sourceName: req.source, at: localStamp(at) }, options);
 
     // Only images some text links are copied (an ornament used as a scene break isn't).
     let imageCount = 0;
@@ -575,24 +583,8 @@ export async function runImport(deps: ImportDeps, req: ImportRequest): Promise<I
       await step();
     }
 
-    const at = new Date(now());
     checkCancel();
-    await createNote(
-      paths.importNotes,
-      composeImportNotes({
-        source: req.source,
-        when: localStamp(at),
-        rules: req.plan.rules,
-        chapters: paths.chapters.length,
-        scenes: paths.scenes.length,
-        words,
-        images: imageCount,
-        droppedEmptyScenes: req.plan.droppedEmptyScenes,
-        omittedComments,
-        omissions: req.read.omissions,
-        skipped,
-      })
-    );
+    await createNote(paths.importNotes, notesText);
     await step();
 
     // The commit point (D5): the index, last, in one create.
