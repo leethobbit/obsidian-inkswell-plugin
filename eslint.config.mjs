@@ -62,6 +62,8 @@ const SENTENCE_CASE_OPTIONS = {
     "Royal Road", "Scribble Hub", "Wattpad", "Enable Clean Paste",
     // Where to support Inkswell (Settings → Help, Help tab).
     "Ko-fi", "GitHub Sponsors",
+    // The note an import writes beside the book (its fixed English name).
+    "Import notes",
   ],
   // ADDS to the plugin's built-in list (which has ID, URL, …) since 0.6.0. No
   // "END"/"PATH": loose mode keeps unlisted all-caps words ("THE END", "your

@@ -20,6 +20,7 @@ import { companions } from "./companions";
 import { help } from "./help";
 import { home } from "./home";
 import { ideation } from "./ideation";
+import { importBook } from "./import";
 import { plan } from "./plan";
 import { publish } from "./publish";
 import { revise } from "./revise";
@@ -44,6 +45,7 @@ export const EN_MODULES: Record<string, Record<string, string>> = {
   help,
   ideation,
   serial,
+  import: importBook,
 };
 
 export const en = {
@@ -61,6 +63,7 @@ export const en = {
   ...help,
   ...ideation,
   ...serial,
+  ...importBook,
 } as const;
 
 export type MessageKey = keyof typeof en;

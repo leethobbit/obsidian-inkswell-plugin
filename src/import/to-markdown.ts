@@ -1113,6 +1113,11 @@ export interface ImportNotesInfo {
 export interface ImportNotesSection {
   /** 2 = a top-level section; 3 = one entry under the previous level-2 section. */
   level: 2 | 3;
+  /**
+   * What the section holds, for the dialog's final report: a skipped segment,
+   * the "On headings" group and its entries, or prose no scene took.
+   */
+  kind: "skipped" | "on-headings" | "on-heading" | "unplaced";
   /** Heading text, already Markdown (written after the `##`). */
   heading: string;
   /** The section's content: source text as imported (verbatim for .md). */
@@ -1139,7 +1144,11 @@ export function renderImportNotes(
   info: ImportNotesInfo,
   opts?: Partial<SceneRenderOptions>,
 ): string {
-  const parts = importNotesParts(read, plan, info, opts);
+  return joinImportNotes(importNotesParts(read, plan, info, opts));
+}
+
+/** The text of `Import notes.md` from its parts (what {@link renderImportNotes} returns). */
+export function joinImportNotes(parts: ImportNotesParts): string {
   const out = [parts.header];
   for (const s of parts.sections) {
     out.push(`${"#".repeat(s.level)} ${s.heading}`);
@@ -1170,7 +1179,7 @@ export function importNotesParts(
     const ctx = newContext(read, full, notes);
     const md = joinWithNotes(renderBody(ctx, seg.body), renderNoteDefs(ctx));
     omitted += ctx.omittedComments;
-    sections.push({ level: 2, heading: `Skipped: ${escapeInline(segmentTitle(seg))}`, markdown: md });
+    sections.push({ level: 2, kind: "skipped", heading: `Skipped: ${escapeInline(segmentTitle(seg))}`, markdown: md });
   }
 
   const placed = placedParagraphs(plan);
@@ -1201,17 +1210,17 @@ export function importNotesParts(
     const label = brk ? `Scene break (paragraph ${index + 1})` : text ? "" : `Paragraph ${index + 1}`;
     const heading = (label || escapeInline(text, refs ? "[" : undefined)) + refs;
     if (!rest.length && !defs) return;
-    onHeadings.push({ level: 3, heading, markdown: joinWithNotes(rest.join("\n\n"), defs) });
+    onHeadings.push({ level: 3, kind: "on-heading", heading, markdown: joinWithNotes(rest.join("\n\n"), defs) });
   });
   if (onHeadings.length) {
-    sections.push({ level: 2, heading: "On headings", markdown: "" });
+    sections.push({ level: 2, kind: "on-headings", heading: "On headings", markdown: "" });
     sections.push(...onHeadings);
   }
   if (unplaced.length) {
     const ctx = newContext(read, full, notes);
     const md = joinWithNotes(renderBody(ctx, unplaced), renderNoteDefs(ctx));
     omitted += ctx.omittedComments;
-    if (md.trim()) sections.push({ level: 2, heading: "Not placed in a scene", markdown: md });
+    if (md.trim()) sections.push({ level: 2, kind: "unplaced", heading: "Not placed in a scene", markdown: md });
   }
 
   const sceneComments = plan.rules.comments === "omit" ? countSceneComments(read, plan) : 0;

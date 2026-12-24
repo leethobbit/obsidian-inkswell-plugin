@@ -73,6 +73,11 @@ const SEGMENT_TITLES: Record<SegmentKind, string> = {
 };
 const SKIPPED_BY_DEFAULT: ReadonlySet<SegmentKind> = new Set(["contents", "copyright", "title-page", "back-matter"]);
 
+/** A segment's keep/skip before any edit (plan §6.4): only "other" front matter is kept. */
+export function defaultSegmentAction(kind: SegmentKind): "keep" | "skip" {
+  return SKIPPED_BY_DEFAULT.has(kind) ? "skip" : "keep";
+}
+
 // ---------------------------------------------------------------------------
 // Per-source preparation (cached)
 
@@ -157,6 +162,24 @@ function isAllBold(p: SourcePara): boolean {
   return any;
 }
 
+function breakRule(p: SourcePara, raw: string, refs: boolean, code: boolean, blank: boolean): boolean {
+  return p.kind === "rule" || (p.kind === "para" && !refs && !code && !blank && isBreakText(raw));
+}
+
+/**
+ * The splitter's scene-break rule for one paragraph (plan §6.3): a `rule`
+ * paragraph, or a plain one whose text is break text. The dialog passes it to
+ * the renderer as `isBreak`, so a break left inside a scene (scenes not split)
+ * is written as `* * *` exactly where the splitter saw one.
+ */
+export function isBreakPara(p: SourcePara): boolean {
+  const raw = rawText(p);
+  const refs = hasRefs(p);
+  const code = isCode(p);
+  const blank = p.kind === "para" && !refs && !code && (p.empty || !normalizeLine(raw));
+  return breakRule(p, raw, refs, code, blank);
+}
+
 /**
  * Inkswell's own counter. Text with none of the characters `stripMarkdown`
  * acts on (code, comments, HTML, links, images) goes straight to its
@@ -206,7 +229,7 @@ function buildPrep(read: ReadResult): Prep {
 
     const code = isCode(p);
     blank[i] = p.kind === "para" && !refs && !code && (p.empty || !text[i]);
-    brk[i] = p.kind === "rule" || (p.kind === "para" && !refs && !code && !blank[i] && isBreakText(raw));
+    brk[i] = breakRule(p, raw, refs, code, blank[i]);
     if (p.level && p.kind === "para" && p.role !== "title" && p.role !== "toc" && !blank[i] && !brk[i]) {
       heading[i] = p.level;
     }

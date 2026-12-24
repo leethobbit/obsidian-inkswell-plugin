@@ -5,7 +5,7 @@
  * fixture also runs the never-drops-prose invariant over scenes + notes.
  */
 import { describe, expect, it } from "vitest";
-import { importNotesParts, renderImportNotes, type SceneRenderOptions } from "../src/import/to-markdown";
+import { importNotesParts, joinImportNotes, renderImportNotes, type SceneRenderOptions } from "../src/import/to-markdown";
 import type { ImportPlan, ImportRun, ReadResult } from "../src/import/types";
 import { findGaps } from "../src/lib/placeholders";
 import { expectNoProseDropped } from "./helpers/import-invariant";
@@ -133,8 +133,8 @@ describe("skipped front and back matter", () => {
     const parts = importNotesParts(read, plan, INFO, OPTS);
     expect(parts.header.startsWith("# Import notes\n\n")).toBe(true);
     expect(parts.sections).toEqual([
-      { level: 2, heading: "Skipped: Copyright", markdown: "Copyright © 2026 Anna Roe\n\nAll rights *reserved*." },
-      { level: 2, heading: "Skipped: About the author", markdown: "Anna lives by the sea." },
+      { level: 2, kind: "skipped", heading: "Skipped: Copyright", markdown: "Copyright © 2026 Anna Roe\n\nAll rights *reserved*." },
+      { level: 2, kind: "skipped", heading: "Skipped: About the author", markdown: "Anna lives by the sea." },
     ]);
   });
 
@@ -261,6 +261,27 @@ describe("text no scene holds", () => {
     const read = docxRead([para("Chapter One", { level: 1 }), para("Stray line the splitter left out."), para("Text.")]);
     const plan = planOf([chapter("Chapter One", 0, [scene([2])])]);
     expect(body(read, plan)).toBe("## Not placed in a scene\n\nStray line the splitter left out.\n");
+  });
+
+  it("tags each section with what it holds (the dialog's final report reads the kinds)", () => {
+    const read = docxRead([
+      para("© 2026 Anna Roe"),
+      para([t("Chapter One"), { comment: "c1" }], { level: 1 }),
+      para("Stray line the splitter left out."),
+      para("Text."),
+    ], { comments: new Map([["c1", { text: "Rename?" }]]) });
+    const plan = planOf([chapter("Chapter One", 1, [scene([3])])], {
+      segments: [segment([0], { kind: "copyright", title: "Copyright" })],
+    });
+    const parts = importNotesParts(read, plan, INFO, OPTS);
+    expect(parts.sections.map((s) => [s.kind, s.level])).toEqual([
+      ["skipped", 2],
+      ["on-headings", 2],
+      ["on-heading", 3],
+      ["unplaced", 2],
+    ]);
+    // The joined text is renderImportNotes' own.
+    expect(joinImportNotes(parts)).toBe(renderImportNotes(read, plan, INFO, OPTS));
   });
 
   it("matches a title however its footnote spaced it", () => {
