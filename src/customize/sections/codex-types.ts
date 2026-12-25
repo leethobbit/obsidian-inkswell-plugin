@@ -27,7 +27,7 @@ import {
   getCodexEntities,
   resolveCodexTemplate,
 } from "../../codex/codex-store";
-import { ensureCodexTemplate, readTemplateBody, writeTemplateBody } from "../../codex/codex-template-io";
+import { ensureCodexTemplate } from "../../codex/codex-template-io";
 import {
   FIELDS_KEY,
   RESERVED_FIELD_KEYS,
@@ -221,8 +221,6 @@ function renderType(host: HTMLElement, ctx: SectionCtx, id: string): void {
         hint: t("customize.codex.starterHint"),
         // Known limitation: lowercasing the plural mid-sentence is an English-only trick.
         noneText: t("customize.codex.starterNone", { plural: lowerInSentence(categoryDisplayPlural(cat)) }),
-        read: (f) => readTemplateBody(app, f),
-        write: (f, body) => writeTemplateBody(app, f, body),
       });
     },
     CARD
@@ -271,7 +269,7 @@ function renderDisplay(body: HTMLElement, ctx: SectionCtx, cat: CategoryDef): vo
 function renderFields(body: HTMLElement, ctx: SectionCtx, cat: CategoryDef): void {
   const { app, plugin } = ctx;
   const settings: CodexSettings = plugin.settings;
-  const { fields, template } = resolveProfileFields(app, settings, cat.id);
+  const { template } = resolveProfileFields(app, settings, cat.id);
 
   const src = body.createDiv({ cls: "inkswell-stats__muted inkswell-customize__fieldsrc" });
   if (template) {
@@ -294,7 +292,7 @@ function renderFields(body: HTMLElement, ctx: SectionCtx, cat: CategoryDef): voi
   renderFieldSpecEditor(body, ctx, {
     keyPrefix: `customize:fields:${cat.id}`,
     template,
-    fields,
+    fields: () => resolveProfileFields(app, settings, cat.id).fields,
     ensureTemplate: () => ensureCodexTemplate(app, settings, cat),
     specKey: FIELDS_KEY,
     reserved: RESERVED_FIELD_KEYS,

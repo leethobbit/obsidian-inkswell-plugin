@@ -50,7 +50,9 @@ class ScaffoldConfirmModal extends FormModal {
       }
       const row = box.createDiv({ cls: "inkswell-scaffold-preview__row" });
       row.createSpan({ text: t("structure.scaffold.row", { chapter: item.chapterTitle ?? "", scene: item.title }) });
-      if (item.exists) {
+      if (item.blocked) {
+        row.createSpan({ cls: "inkswell-scaffold-preview__note", text: t("structure.scaffold.notAScene") });
+      } else if (item.exists) {
         row.createSpan({ cls: "inkswell-scaffold-preview__note", text: t("structure.scaffold.adopted") });
       }
     }
@@ -58,7 +60,8 @@ class ScaffoldConfirmModal extends FormModal {
 
   /** Scenes-only mode: just the stubs that will be created. */
   private renderSceneList(box: HTMLElement): void {
-    const skipped = this.analysis.items.filter((i) => i.exists).length;
+    const skipped = this.analysis.items.filter((i) => i.exists && !i.blocked).length;
+    const blocked = this.analysis.items.filter((i) => i.blocked).length;
     for (const item of this.analysis.items) {
       if (item.exists) continue;
       box.createDiv({ cls: "inkswell-scaffold-preview__row", text: item.title });
@@ -67,6 +70,12 @@ class ScaffoldConfirmModal extends FormModal {
       box.createDiv({
         cls: "inkswell-scaffold-preview__note",
         text: tp("structure.scaffold.skipped", skipped),
+      });
+    }
+    if (blocked > 0) {
+      box.createDiv({
+        cls: "inkswell-scaffold-preview__note",
+        text: tp("structure.scaffold.notScenes", blocked),
       });
     }
   }

@@ -22,6 +22,8 @@ type RestoreMode = "text" | "value" | "focus";
 const SELECTABLE_TYPES = new Set(["text", "search", "url", "tel", "password"]);
 
 interface SavedField {
+  /** The focused element itself (the rebuild may remove it). */
+  el: HTMLElement;
   key: string;
   mode: RestoreMode;
   value: string;
@@ -62,6 +64,7 @@ function capture(scope: HTMLElement): SavedField | null {
   const mode = modeFor(ae);
   const text = asText(ae);
   return {
+    el: ae,
     key,
     mode,
     value: text ? text.value : "",
@@ -101,6 +104,10 @@ function restore(scope: HTMLElement, saved: SavedField): void {
   }
 }
 
+/** Each field {@link commitFocusedField} blurred, with that commit's number. */
+const committedAt = new WeakMap<HTMLElement, number>();
+let commits = 0;
+
 /**
  * Run `rebuild` (which may tear down and recreate everything under `scope`),
  * then hand focus, caret, and any un-committed text back to the field the
@@ -108,8 +115,13 @@ function restore(scope: HTMLElement, saved: SavedField): void {
  */
 export function preserveFocus(scope: HTMLElement, rebuild: () => void): void {
   const saved = capture(scope);
+  const before = commits;
   rebuild();
-  if (saved) restore(scope, saved);
+  // A rebuild that committed the field on purpose ({@link commitFocusedField}:
+  // it now shows another scene, or the field went away) leaves it committed.
+  // Restoring would carry its text into whatever field now has the same tag,
+  // e.g. one scene's synopsis into the next scene's.
+  if (saved && (committedAt.get(saved.el) ?? 0) <= before) restore(scope, saved);
 }
 
 /**
@@ -118,8 +130,14 @@ export function preserveFocus(scope: HTMLElement, rebuild: () => void): void {
  * fires its `change` event synchronously when the value differs. Needed for
  * autosave-on-change forms hosted in modals — Escape / backdrop-click empties
  * the modal DOM without a blur, silently dropping whatever was typed into the
- * still-focused field. (Explicit-submit dialogs where Escape means CANCEL must
- * NOT call this.)
+ * still-focused field. The same goes for a view closing or the app quitting,
+ * and for a panel region rebuilt to show something else (Write's side column):
+ * removing the focused element fired no blur in older Chromium, and WebKit is
+ * unverified. (Chromium 142, desktop Obsidian 1.12.7, fires change, blur and
+ * focusout on removal, measured 2026-12-24; don't drop this commit for that:
+ * phones and older builds still need it.) (Explicit-submit
+ * dialogs where Escape means CANCEL must NOT call this.) An enclosing
+ * {@link preserveFocus} doesn't hand focus back to a field committed here.
  */
 export function commitFocusedField(scope: HTMLElement): void {
   const ae = scope.doc.activeElement;
@@ -129,6 +147,7 @@ export function commitFocusedField(scope: HTMLElement): void {
     ae.instanceOf(HTMLTextAreaElement) ||
     ae.instanceOf(HTMLSelectElement)
   ) {
+    committedAt.set(ae, ++commits);
     ae.blur();
   }
 }

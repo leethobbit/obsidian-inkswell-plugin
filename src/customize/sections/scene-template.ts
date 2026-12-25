@@ -4,7 +4,6 @@
  * `longform.sceneTemplate` (if set) wins over this note; it's noted, not edited.
  */
 
-import { readTemplateBody, writeTemplateBody } from "../../codex/codex-template-io";
 import { t } from "../../i18n";
 import { resolveActive } from "../../projects/active-project";
 import {
@@ -52,8 +51,6 @@ export const sceneTemplateSection: CustomizeSection = {
           fieldKey: "customize:scene:body",
           hint: t("customize.sceneTemplate.hint"),
           noneText: t("customize.sceneTemplate.none", { path: sceneTemplatePath(plugin.settings) }),
-          read: (f) => readTemplateBody(app, f),
-          write: (f, text) => writeTemplateBody(app, f, text),
         });
       },
       { detailsCls: "inkswell-customize__card", bodyCls: "inkswell-customize__cardbody" }

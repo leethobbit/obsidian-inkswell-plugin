@@ -16,7 +16,8 @@ To promote a language, review it (below) and open a pull request that flips `rev
 1. In Obsidian, choose the language under **Settings → Interface language**, then use Inkswell normally. Fix whatever reads badly, is too long for its button, or is just wrong.
 2. Edit the file for that area, e.g. `locales/de/write.ts`. Each key matches the English key in `locales/en/write.ts`; read the English to understand the context.
 3. Keep the terms in that folder's `GLOSSARY.md` consistent. If you change a glossary term, change it everywhere (search the folder).
-4. Check: `node scripts/i18n-coverage.mjs <code>` (missing or stale keys) and `npx vitest run tests/i18n.test.ts` (placeholders and keys).
+4. Check: `node scripts/i18n-coverage.mjs <code>` (missing keys, and keys English no longer has) and `npx vitest run tests/i18n.test.ts` (placeholders and keys).
+5. Find outdated translations: `npm run i18n:stale` (or `node scripts/i18n-stale.mjs <code>` for the old and new English beside the translation) lists keys whose English changed after the language was last translated. "Last translated" is the last commit that touched that language's folder; if that commit updated only some keys, pass `--since=<commit of the last full update>`.
 
 ## Rules
 

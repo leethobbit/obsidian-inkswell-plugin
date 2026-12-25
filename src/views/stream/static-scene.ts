@@ -124,7 +124,7 @@ export function renderStaticScene(parent: HTMLElement, text: string, markers: Ma
     const base = node ? offsets.get(node) : undefined;
     if (base !== undefined) return base + off;
     // Beside the text (line padding, an empty line): that line's nearer end.
-    const el = node instanceof HTMLElement ? node : node?.parentElement ?? null;
+    const el = node?.instanceOf(HTMLElement) ? node : node?.parentElement ?? null;
     const line = el?.closest<HTMLElement>(".cm-line") ?? lineAt(y);
     if (!line || !editor.contains(line)) return null;
     const r = line.getBoundingClientRect();

@@ -53,6 +53,7 @@ function input(over: Partial<StoryBibleInput> = {}): StoryBibleInput {
     ],
     looseChapters: [{ id: "c3", title: "Interlude", scenes: [scene("Dream")] }],
     unassignedScenes: [scene("Stray")],
+    reading: [],
   };
   return {
     title: "Lamplight",
@@ -137,6 +138,7 @@ describe("assembleStoryBible", () => {
       acts: [],
       looseChapters: [{ id: "c1", title: "One", scenes: [scene("Arrival")] }],
       unassignedScenes: [],
+      reading: [],
     };
     const md = assembleStoryBible(input({ outline: { tree, scenes: {} } }), only("outline"));
     expect(md).toContain("## Outline\n\n### One\n\n- **Arrival**");

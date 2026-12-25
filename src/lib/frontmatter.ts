@@ -6,6 +6,7 @@
 
 import { parseYaml, stringifyYaml } from "obsidian";
 import type { App, DataWriteOptions, TFile } from "obsidian";
+import { trackWrite } from "./pending-writes";
 
 /** Narrow an unknown frontmatter value to a plain object (empty if not one). */
 export function asRecord(value: unknown): Record<string, unknown> {
@@ -158,7 +159,8 @@ export async function writeFrontmatter(
   options?: DataWriteOptions
 ): Promise<void> {
   if (file.extension !== "md") return;
-  await app.vault.process(file, (text) => applyFrontmatterEdit(text, edit), options);
+  // Tracked: an inline field's save is fire-and-forget, and quit waits for it.
+  await trackWrite(app.vault.process(file, (text) => applyFrontmatterEdit(text, edit), options));
 }
 
 /** The body of a note with any leading frontmatter block removed. */

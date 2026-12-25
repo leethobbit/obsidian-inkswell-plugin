@@ -184,6 +184,15 @@ Termos de quem posta capítulo a capítulo (web novels, fanfics em andamento). N
 | chapter run | sequência de capítulos | Capítulos seguidos depois do último postado |
 | Copy for posting | Copiar para postar | |
 | rich text / plain text | texto formatado / texto simples | Formatos de cópia |
+| Runway (aba de Planejar) | Rota | Feminino (“a rota”). Não “pista”, que soa como indício. “Posted so far” (linha) = “Postado até aqui”; “Buffer runs out here” = “A reserva acaba aqui”. *verify* |
+| thread (Planejar → Fios) | fio / Fios | Masculino, o fio narrativo; um fio é uma linha de enredo. Status concordam: Aberto / Resolvido / Abandonado; seção fechada = “Resolvidos e abandonados” |
+| planted (coluna) | introduzido | Onde o fio aparece pela primeira vez |
+| payoff / pays off | amarração / amarrar | Coluna “Amarração”; “Where it pays off…” = “Onde ele é amarrado…”. Separado de Resolvido (status) e Desfecho (Endgame) |
+| Nothing ahead | Nada pela frente | Aviso: nenhum capítulo por vir retoma o fio |
+| arc (arco do folhetim) | arco | Estados (masculino): Planejado / Em andamento / Concluído. “Plan an arc” = “Planejar um arco”; “Start a new arc here…” = “Começar um novo arco aqui…” |
+| arc start (anchor) | início do arco | “Remove this arc start” = “Remover o início deste arco” |
+| Endgame / Arc ideas | Desfecho / Ideias de arcos | Seções da Visão geral de um folhetim |
+| Ch. {n} | Cap. {n} | Abreviação de capítulo |
 
 ## Estruturas de beats
 

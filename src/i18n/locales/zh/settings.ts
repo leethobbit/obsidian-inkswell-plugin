@@ -154,6 +154,8 @@ export const settings: Catalog = {
   "feature.launch.desc": "预售时间线和上市追踪（发布 → 上市）。",
   "feature.release.label": "更新追踪",
   "feature.release.desc": "用于连载：更新列表和更新计划（发布 → 更新）、追踪中的存稿卡片，以及主页上的下次更新。",
+  "feature.threads.label": "线索",
+  "feature.threads.desc": "用于连载：未回收线索的列表（规划 → 线索），显示读者已有多久没看到每条情节线。",
   "feature.prompts.label": "写作提示",
   "feature.prompts.desc": "写作工具栏上的写作提示/构思按钮。",
   "feature.stream.label": "场景连读",

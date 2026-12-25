@@ -708,7 +708,9 @@ export class PlotGridPanel {
 
   /** Move a scene to the end of chapter `chapterId` (null = no chapter). */
   private async moveToChapter(path: string, chapterId: string | null): Promise<void> {
-    const project = this.project;
+    // The project as the store has it now, not as it was at render (#43): the
+    // acts/chapters config is written back whole from this tree.
+    const project = this.project ? this.store.getProject(this.project.vaultPath) ?? this.project : null;
     const indexFile = this.indexFile();
     const title = project?.scenes.find((s) => s.path === path)?.title;
     if (!project || !indexFile || !title) return;

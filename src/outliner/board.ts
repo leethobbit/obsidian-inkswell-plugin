@@ -14,7 +14,7 @@
 import { linkTarget } from "../codex/codex";
 import { MessageKey, t } from "../i18n";
 import { SceneStatus, StatusDef, sceneStatuses } from "../scenes/scene-meta";
-import { OutlineTree } from "./outline";
+import { OutlineTree, readingBlocks, topLevel } from "./outline";
 
 export type GroupField = "status" | "act" | "chapter" | "pov";
 
@@ -125,13 +125,11 @@ export function buildOutlineColumns(
 
   const cols: BoardColumn[] = [];
   if (field === "chapter") {
-    for (const a of tree.acts) {
-      for (const c of a.chapters) {
-        cols.push({ key: c.id, label: c.title, sub: a.title, items: cards(c.scenes) });
+    for (const part of topLevel(tree)) {
+      const sub = part.kind === "act" ? { sub: part.act.title } : {};
+      for (const c of part.kind === "act" ? part.act.chapters : part.chapters) {
+        cols.push({ key: c.id, label: c.title, ...sub, items: cards(c.scenes) });
       }
-    }
-    for (const c of tree.looseChapters) {
-      cols.push({ key: c.id, label: c.title, items: cards(c.scenes) });
     }
     cols.push({ key: "", label: t(NONE_LABEL.chapter), items: cards(tree.unassignedScenes) });
     return cols;
@@ -166,23 +164,18 @@ export function resolveActDrop(
   sceneTitle: string,
   targetActId: string
 ): ActDropResolution {
-  const targetIdx = tree.acts.findIndex((a) => a.id === targetActId);
-  if (targetIdx < 0) return { kind: "noop" };
-  const target = tree.acts[targetIdx];
+  const target = tree.acts.find((a) => a.id === targetActId);
+  if (!target) return { kind: "noop" };
   if (target.chapters.length === 0) return { kind: "empty-act" };
 
-  // The scene's current act index; loose/unassigned scenes sit after every act
-  // in manuscript order, so they count as "later than all acts".
-  let currentIdx = tree.acts.length;
-  for (let i = 0; i < tree.acts.length; i++) {
-    if (tree.acts[i].chapters.some((c) => c.scenes.some((s) => s.title === sceneTitle))) {
-      currentIdx = i;
-      break;
-    }
-  }
-  if (currentIdx === targetIdx) return { kind: "noop" };
-
-  const chapter =
-    currentIdx < targetIdx ? target.chapters[0] : target.chapters[target.chapters.length - 1];
+  // Whichever reads first: the scene (act-less and unassigned ones included),
+  // or the act.
+  const isIt = (s: { title: string }) => s.title === sceneTitle;
+  if (target.chapters.some((c) => c.scenes.some(isIt))) return { kind: "noop" };
+  const first = readingBlocks(tree).find((b) =>
+    b.kind === "scene" ? isIt(b.scene) : b.act === target || b.chapter.scenes.some(isIt)
+  );
+  const isBefore = first !== undefined && !(first.kind === "chapter" && first.act === target);
+  const chapter = isBefore ? target.chapters[0] : target.chapters[target.chapters.length - 1];
   return { kind: "move", chapterId: chapter.id };
 }

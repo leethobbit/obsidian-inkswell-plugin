@@ -83,7 +83,7 @@ export const sceneFieldsSection: CustomizeSection = {
       renderFieldSpecEditor(body, ctx, {
         keyPrefix: "customize:scene-fields",
         template,
-        fields: resolveSceneFields(app, plugin.settings),
+        fields: () => resolveSceneFields(app, plugin.settings),
         ensureTemplate: () => ensureSceneTemplate(app, plugin.settings),
         specKey: SCENE_FIELDS_KEY,
         reserved: SCENE_RESERVED_KEYS,

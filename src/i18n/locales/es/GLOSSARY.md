@@ -129,6 +129,15 @@ Neutral Spanish for Spain and Latin America. Machine-drafted; reviewers, keep th
 | planned chapters | capítulos previstos | |
 | ready / not ready / skipped / partly posted | Listo / Sin terminar / Saltado / Publicado en parte | Row badges |
 | site (AO3, Royal Road…) | sitio | Site names stay as they are |
+| Runway (Plan sub-tab) | Hoja de ruta | Fem. (*la hoja de ruta*). Not *pista*, which reads as "clue". "Posted so far" (marker line) = *Publicado hasta aquí*; "Buffer runs out here" = *Aquí se acaba el colchón*; "Goes up {date}" = *Sale el {date}* |
+| thread (Plan → Threads) | hilo / Hilos | Masc., a *hilo argumental*; a thread is a plotline (*trama*). Statuses agree: *Abierto / Resuelto / Abandonado*; closed section = *Resueltos y abandonados* |
+| planted (thread column) | planteado | Where the thread first appears; *sembrado* is the craft term but less clear |
+| payoff / pays off | cierre / cerrar | Column *Cierre*; "Where it pays off…" = *Dónde se cierra…*. Kept apart from *Resuelto* (status) and *Desenlace* (Endgame) |
+| Nothing ahead | Nada por delante | Warning: no chapter still to come picks the thread up |
+| arc (serial arc) | arco | States (masc.): *Previsto / En curso / Completo*. "Plan an arc" = *Planificar un arco*; "Start a new arc here…" = *Empezar un arco nuevo aquí…* |
+| arc start (anchor) | inicio del arco | "Remove this arc start" = *Quitar el inicio de este arco* |
+| Endgame / Arc ideas | Desenlace / Ideas de arcos | Overview sections for serials |
+| Ch. {n} | Cap. {n} | Chapter abbreviation |
 
 ## Data and app terms
 

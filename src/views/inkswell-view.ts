@@ -12,7 +12,7 @@
 import { ItemView, Menu, Notice, Platform, TFile, WorkspaceLeaf, setIcon } from "obsidian";
 import { isMobileApp, isPhone, renderPhoneRedirect } from "../lib/platform";
 import { attachColumnResize } from "./column-widths";
-import { preserveFocus } from "../lib/focus-preserve";
+import { commitFocusedField, preserveFocus } from "../lib/focus-preserve";
 import { preserveScroll, preserveUi, tagScroller } from "../lib/scroll-preserve";
 import { MarkKind } from "../lib/inline-format";
 import { KeyboardWatcher } from "./phone/keyboard-watch";
@@ -127,6 +127,8 @@ export class InkswellView extends ItemView {
   /** Phone bottom-bar chrome (built once, hidden on wider screens via CSS). */
   private phone = new PhoneShell();
   private inspectorEl: HTMLElement | null = null;
+  /** The scene the Home inspector last drew (null = none). */
+  private inspectorShows: string | null = null;
   /** Scene the Home inspector tracks. Driven by file-open (authoritative). */
   private activeFile: TFile | null = null;
   private unsubs: Array<() => void> = [];
@@ -530,8 +532,12 @@ export class InkswellView extends ItemView {
   }
 
   async onClose(): Promise<void> {
+    // A field still being typed in saves on blur, and closing the tab by
+    // keyboard (Ctrl/Cmd+W) blurs nothing: commit it before the DOM goes.
+    this.commitFields();
     this.unsubs.forEach((u) => u());
     this.unsubs = [];
+    this.overview.dispose();
     // Await the Write editor's final save — the vault API outlives the view, so
     // even a close-during-typing lands its last write instead of abandoning it.
     await this.write.dispose();
@@ -810,6 +816,14 @@ export class InkswellView extends ItemView {
     this.write.applyEditorPrefs();
   }
 
+  /** Save the field being typed in, anywhere in the view (Next up, Plan prose,
+   *  Codex, scene fields, beat and audit notes…): inline fields save on blur,
+   *  which neither a keyboard quit nor a closing tab fires. The save it starts
+   *  is tracked (`settleWrites`). */
+  commitFields(): void {
+    commitFocusedField(this.contentEl);
+  }
+
   /** Flush unsaved Write-editor text to disk (quit-time safety). The editor
    *  stays live — this only drains the pending save. */
   flushWrites(): Promise<void> {
@@ -863,9 +877,10 @@ export class InkswellView extends ItemView {
     // notify re-evaluates the editing check, so a stale flag can't wedge.
     if (this.isEditingInBody()) {
       this.pendingRender = true;
-      // Safety sweep: focus can vanish WITHOUT a focusout (Chrome doesn't fire
-      // one when the focused element is removed from the DOM), which would
-      // strand this deferral until the next notify. Poll cheaply while pending.
+      // Safety sweep: focus can vanish WITHOUT a focusout (older Chromium and
+      // possibly WebKit fire none when the focused element is removed from the
+      // DOM; Chromium 142 does), which would strand this deferral until the
+      // next notify. Poll cheaply while pending.
       this.schedulePendingSweep();
       return;
     }
@@ -1301,8 +1316,19 @@ export class InkswellView extends ItemView {
 
   /** Re-render the inspector for the active scene file (if the column is shown). */
   private updateInspector(): void {
-    if (!this.inspectorEl) return;
-    this.inspector.render(this.inspectorEl, this.activeFile);
+    const el = this.inspectorEl;
+    if (!el) return;
+    const shows = this.activeFile?.path ?? null;
+    if (shows !== this.inspectorShows) {
+      // Another scene: a field typed into for the one shown saves to it first
+      // (taking it off the page fires no blur).
+      commitFocusedField(el);
+      this.inspectorShows = shows;
+      this.inspector.render(el, this.activeFile);
+    } else {
+      // The same scene: the field being typed in keeps its caret and text.
+      preserveFocus(el, () => this.inspector.render(el, this.activeFile));
+    }
     // Keep the Home scene list highlight in sync with the Inspector.
     this.explorer.setActiveScene(this.activeFile?.path ?? null);
   }

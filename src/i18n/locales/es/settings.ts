@@ -154,6 +154,8 @@ export const settings: Catalog = {
   "feature.launch.desc": "El calendario de preventa y los seguimientos de lanzamiento (Publicar → Lanzamiento).",
   "feature.release.label": "Seguimiento de entregas",
   "feature.release.desc": "Para obras por entregas: la lista de entregas y el calendario (Publicar → Entregas), la tarjeta del colchón en Progreso y la próxima entrega en Inicio.",
+  "feature.threads.label": "Hilos",
+  "feature.threads.desc": "Para obras por entregas: la lista de hilos abiertos (Planificar → Hilos), con cuánto tiempo llevan los lectores sin ver cada trama.",
   "feature.prompts.label": "Propuestas de escritura",
   "feature.prompts.desc": "El botón de propuestas de escritura e ideas de la barra de herramientas de Escribir.",
   "feature.stream.label": "Flujo de escenas",

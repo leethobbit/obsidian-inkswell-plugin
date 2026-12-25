@@ -30,7 +30,7 @@ Machine-drafted glossary for reviewers. Change a term here and everywhere in thi
 | Search | 搜索 |
 | Help | 帮助 |
 
-Sub-tabs: Overview 概览 · Beats 节拍 · Structure 结构 (Tree 树状 / Board 卡片板 / Grid 网格) · Audit 检查 · Revision log 修订日志 · Analysis 分析 · Compile 编译 · Checklist 清单 · Launch 上市.
+Sub-tabs: Overview 概览 · Beats 节拍 · Structure 结构 (Tree 树状 / Board 卡片板 / Grid 网格) · Runway 排期 · Threads 线索 (serials only) · Audit 检查 · Revision log 修订日志 · Analysis 分析 · Compile 编译 · Checklist 清单 · Launch 上市.
 
 ## Writing terms
 
@@ -125,6 +125,27 @@ Follows Chinese web-novel (网文) usage: a serial is 连载, posting a chapter 
 | fanfiction / web novel | 同人文 / 网络小说 | |
 | AO3, Royal Road, Scribble Hub, Wattpad | kept as-is | site names |
 
+### Plan for serials (Runway, Threads, Arcs)
+
+| English | 中文 | Note |
+|---------|------|------|
+| Runway (Plan tab) | 排期 | upcoming chapters with projected post dates; verify — 跑道 reads too literal. Not 更新计划 (= schedule) |
+| Posted so far (marker line) | 已发布至此 | the "posted line" in help = “已发布”分界线 |
+| Buffer runs out here | 存稿到此用完 | |
+| Goes up {date} | 预计 {date} 发布 | |
+| Plan next chapter | 规划下一章 | placeholder chapter = 占位章节 |
+| thread (Plan tab, feature) | 线索 | a plotline seen from the reader's side; not 伏笔 (only foreshadowing) |
+| plant / planted | 埋下 | as in 埋下伏笔 / 埋下线索 |
+| payoff / pays off | 回收 | as in 回收伏笔 |
+| thread status Open / Resolved / Dropped | 未回收 / 已回收 / 已放弃 | "Resolved and dropped" = 已回收和已放弃 |
+| Nothing ahead | 后续未安排 | no upcoming chapter picks the thread up |
+| arc (serial story arc) | 卷 / 分卷 | 网文 volume-as-arc (第一卷); character arc stays 人物弧光. verify — alternative 故事弧 |
+| Plan an arc / New arc | 规划分卷 / 新建分卷 | Start a new arc here… = 从此章开始新的一卷… |
+| arc state Planned / In progress / Complete | 计划中 / 进行中 / 已完结 | |
+| Endgame (Overview section) | 终局 | |
+| Arc ideas (Overview section) | 分卷构想 | |
+| Ch. {n} | 第 {n} 章 | range Ch. {from}–{to} = 第 {from}–{to} 章 |
+
 ## Beat structures
 
 | English | 中文 |
@@ -163,4 +184,4 @@ Save the Cat beats use the 《救猫咪》 names: 开场画面, 主题呈现, �
 
 ## Inkswell UI strings quoted elsewhere
 
-Help text quotes these labels; keep them identical if you change one: 在侧边栏中打开 · 在侧边栏中打开侧栏面板… · 插入待办标记… · 在设定集中查找 · 在本书中置顶 · 在其中新建地点… · 按章节排序 · 按章节编号排序场景 · 记录决定 · 包括已归档 · 区分大小写 · 全词匹配 · 开始写作冲刺 · 设置写作挑战 · 从备份恢复设置 · 在系列中隐藏已归档的书 · 跨设备同步写作记录 · 哪些内容计入目标 · 使用说明 · 未归入幕的章节 · 未分配的场景 · 添加到设定集作为… · 将当前笔记添加到设定集 · 设置场景字数目标… · 移入日志 · 打开模板笔记 · 场景详情 · 目标字数 · 复制标题 · 作品形式 · 改为连载 · 更新追踪 · 存稿章节的最低状态 · 计划章节数 · 发布后已修改 · 下次更新.
+Help text quotes these labels; keep them identical if you change one: 在侧边栏中打开 · 在侧边栏中打开侧栏面板… · 插入待办标记… · 在设定集中查找 · 在本书中置顶 · 在其中新建地点… · 按章节排序 · 按章节编号排序场景 · 记录决定 · 包括已归档 · 区分大小写 · 全词匹配 · 开始写作冲刺 · 设置写作挑战 · 从备份恢复设置 · 在系列中隐藏已归档的书 · 跨设备同步写作记录 · 哪些内容计入目标 · 使用说明 · 未归入幕的章节 · 未分配的场景 · 添加到设定集作为… · 将当前笔记添加到设定集 · 设置场景字数目标… · 移入日志 · 打开模板笔记 · 场景详情 · 目标字数 · 复制标题 · 作品形式 · 改为连载 · 更新追踪 · 存稿章节的最低状态 · 计划章节数 · 发布后已修改 · 下次更新 · 线索 · 规划下一章 · 从此章开始新的一卷… · 规划分卷 · 终局 · 分卷构想 · 后续未安排 · 已回收 · 已放弃 · 构思.

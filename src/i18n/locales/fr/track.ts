@@ -117,7 +117,8 @@ export const track: Catalog = {
     "Dans les temps · il faut ~{rate} par jour d’écriture · {days} jours restants (moyenne {avg} par jour sur {window} jours)",
   "stats.targets.pace.behind":
     "En retard · il faut ~{rate} par jour d’écriture · {days} jours restants (moyenne {avg} par jour sur {window} jours)",
-  "stats.targets.suggestDeadline": "Fixez une échéance (≈ {weeks} semaines suggérées) pour suivre votre rythme.",
+  "stats.targets.suggestDeadline.one": "Fixez une échéance (≈ {count} semaine suggérée) pour suivre votre rythme.",
+  "stats.targets.suggestDeadline.other": "Fixez une échéance (≈ {count} semaines suggérées) pour suivre votre rythme.",
   "stats.targets.zone": "{pct} % · {label} — {note}",
   "stats.ring.percent": "{pct} %",
   "stats.ring.ofMax": "{value} / {max}",

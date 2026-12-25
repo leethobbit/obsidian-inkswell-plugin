@@ -370,3 +370,63 @@ describe("buildSyntaxIntents — HTML alignment line classes", () => {
     expect(froms).toEqual([...froms].sort((a, b) => a - b));
   });
 });
+
+describe("buildSyntaxIntents — backslash escapes", () => {
+  // Reading view and compile (`parseInline`) treat `\*` as a literal asterisk;
+  // Write must too, or imported prose like `f\*\*\*ing` shows as emphasis.
+  const inline = (doc: string) => buildSyntaxIntents(doc, []).filter((i) => i.type !== "line");
+
+  it("an escaped asterisk never opens or closes emphasis", () => {
+    expect(inline("f\\*\\*\\*ing")).toEqual([]);
+    expect(inline("\\*not italic\\*")).toEqual([]);
+    expect(inline("\\*\\*not bold\\*\\*")).toEqual([]);
+  });
+
+  it("escaped underscores, tildes and backticks stay literal", () => {
+    expect(inline("\\_x\\_")).toEqual([]);
+    expect(inline("\\~~x\\~~")).toEqual([]);
+    expect(inline("\\`not code\\`")).toEqual([]);
+  });
+
+  it("an escaped angle bracket or bracket is not a tag or a wikilink", () => {
+    expect(inline("\\<b>x\\</b>")).toEqual([]);
+    expect(inline("\\[\\[Anna]]")).toEqual([]);
+  });
+
+  it("emphasis around an escaped marker still styles, with the right span", () => {
+    // `*a\*b*`: one italic span whose content is `a\*b`.
+    const out = buildSyntaxIntents("*a\\*b*", []);
+    expect(styles(out, "cm-md-em")).toEqual([{ from: 1, to: 5, type: "style", cls: "cm-md-em" }]);
+  });
+
+  it("an escaped backslash doesn't escape what follows", () => {
+    // `\\*a*`: the backslash is literal, so `*a*` is italic.
+    expect(styles(buildSyntaxIntents("\\\\*a*", []), "cm-md-em")).toEqual([
+      { from: 3, to: 4, type: "style", cls: "cm-md-em" },
+    ]);
+  });
+
+  it("a backslash inside a code span is literal and doesn't break the span", () => {
+    const out = buildSyntaxIntents("`a\\` *b*", []);
+    expect(styles(out, "cm-md-code")).toEqual([{ from: 1, to: 3, type: "style", cls: "cm-md-code" }]);
+    expect(styles(out, "cm-md-em")).toHaveLength(1);
+  });
+
+  it("a backslash before a letter is not an escape", () => {
+    expect(styles(buildSyntaxIntents("C:\\Users *x*", []), "cm-md-em")).toHaveLength(1);
+  });
+
+  it("an escaped marker doesn't hide the to-do marker around it", () => {
+    // Markers are matched on the raw text (compile strips them the same way).
+    expect(styles(buildSyntaxIntents("[NOTE: a \\* b]", []), "cm-ph-note")).toHaveLength(1);
+  });
+});
+
+describe("buildSyntaxIntents — backslash escapes (underscore boundary)", () => {
+  it("an escaped underscore before `_x_` reads as punctuation, not a word character", () => {
+    // `\__x_`: a literal underscore, then italic x (CommonMark).
+    expect(styles(buildSyntaxIntents("\\__x_", []), "cm-md-em")).toEqual([
+      { from: 3, to: 4, type: "style", cls: "cm-md-em" },
+    ]);
+  });
+});

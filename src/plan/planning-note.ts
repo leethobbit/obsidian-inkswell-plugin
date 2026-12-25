@@ -8,7 +8,9 @@
  * full-body read/replace/write — safe here in a way it would never be on the index.
  */
 
-import { App, TFile, normalizePath } from "obsidian";
+import { App, TFile, TFolder, normalizePath } from "obsidian";
+import { trackWrite } from "../lib/pending-writes";
+import { mergeText } from "../lib/text-merge";
 import { Project } from "../projects/types";
 import { sanitizeSegment } from "../settings/folders";
 import type { StoryForm } from "../serial/form";
@@ -61,18 +63,50 @@ export function shownPlanSections(form: StoryForm, source: string | null): PlanS
   return [...own, ...extra];
 }
 
+/** The planning-note file name for a story title ("<Title> — Plan.md"). */
+function planFileName(title: string): string {
+  return `${sanitizeSegment(title) || "Project"} — Plan.md`;
+}
+
 /** Default planning-note path: sibling of the index note, "<Title> — Plan.md". */
 export function planningNotePath(project: Project): string {
   const indexBase = project.vaultPath.replace(/\.md$/i, "");
   const slash = indexBase.lastIndexOf("/");
   const folder = slash >= 0 ? indexBase.slice(0, slash) : "";
-  const name = sanitizeSegment(project.draft.title) || "Project";
-  const file = `${name} — Plan.md`;
+  const file = planFileName(project.draft.title);
   return normalizePath(folder ? `${folder}/${file}` : file);
 }
 
 function skeleton(sections: readonly PlanSection[]): string {
   return sections.map((h) => `## ${h}\n\n`).join("").trimEnd() + "\n";
+}
+
+/**
+ * The titles of the OTHER stories whose index note sits in `folder` (any note
+ * with a `longform` key whose title isn't `project`'s). Drafts of the same
+ * story share its title, so they never count. Read off the metadata cache.
+ */
+function otherStoriesIn(app: App, folder: TFolder | null, project: Project): string[] {
+  const titles: string[] = [];
+  for (const child of folder?.children ?? []) {
+    if (!(child instanceof TFile) || child.extension !== "md" || child.path === project.vaultPath) continue;
+    const longform: unknown = app.metadataCache.getFileCache(child)?.frontmatter?.["longform"];
+    if (!longform || typeof longform !== "object") continue;
+    const raw = (longform as Record<string, unknown>)["title"];
+    const title = typeof raw === "string" ? raw : child.basename;
+    if (title !== project.draft.title) titles.push(title);
+  }
+  return titles;
+}
+
+/**
+ * Whether `file` is another story's planning note: it carries the name another
+ * story beside it would give its own note. A note named for this story is
+ * always its own, so the folder is only read for a note with some other name.
+ */
+function ownedByOtherStory(app: App, file: TFile, project: Project): boolean {
+  if (file.name === planFileName(project.draft.title)) return false;
+  return otherStoriesIn(app, file.parent, project).some((title) => planFileName(title) === file.name);
 }
 
 /**
@@ -85,25 +119,26 @@ function skeleton(sections: readonly PlanSection[]): string {
  *   1. the stored pointer, if it still resolves;
  *   2. the default sibling path for the current title;
  *   3. a lone `* — Plan.md` sibling of the index (the note from before a rename).
- * Step 3 only fires when exactly one candidate exists — never guess between two.
+ * Step 3 only fires when exactly one candidate exists — never guess between two
+ * — and never when another story's index shares the folder (Longform-style
+ * short stories side by side): the lone note is then most likely THAT story's,
+ * and adopting it saved a pointer that made every Overview edit overwrite the
+ * other story's prose (data-safety #22). For the same reason a stored pointer
+ * to a note named for another story beside it (left by that bug) is ignored.
  */
 export function findPlanningNote(app: App, project: Project): TFile | null {
   const stored = project.inkswell?.overview?.planningNote;
-  const candidates = [
-    stored && stored.trim() ? normalizePath(stored) : null,
-    planningNotePath(project),
-  ];
-  for (const path of candidates) {
-    if (!path) continue;
-    const f = app.vault.getAbstractFileByPath(path);
-    if (f instanceof TFile) return f;
-  }
+  const pointed = stored && stored.trim() ? app.vault.getAbstractFileByPath(normalizePath(stored)) : null;
+  if (pointed instanceof TFile && !ownedByOtherStory(app, pointed, project)) return pointed;
+  const byDefault = app.vault.getAbstractFileByPath(planningNotePath(project));
+  if (byDefault instanceof TFile) return byDefault;
   const indexFile = app.vault.getAbstractFileByPath(project.vaultPath);
-  const siblings = indexFile instanceof TFile ? indexFile.parent?.children ?? [] : [];
-  const plans = siblings.filter(
+  if (!(indexFile instanceof TFile)) return null;
+  const plans = (indexFile.parent?.children ?? []).filter(
     (c): c is TFile => c instanceof TFile && / — Plan\.md$/.test(c.name)
   );
-  return plans.length === 1 ? plans[0] : null;
+  if (plans.length !== 1) return null;
+  return otherStoriesIn(app, indexFile.parent, project).length === 0 ? plans[0] : null;
 }
 
 /**
@@ -169,16 +204,58 @@ export function replaceSection(source: string, heading: string, text: string): s
   return next.replace(/\s*$/, "") + "\n";
 }
 
+/** What a section save left in the note. */
+export interface SectionWrite {
+  /** The section's text in the note now (what the Overview box should show). */
+  text: string;
+  /** The section had also changed elsewhere, on the same lines: both versions
+   *  are in it now (theirs first) and the writer should look. */
+  conflict: boolean;
+}
+
 /**
- * Replace (or append) a section and write the note back — atomically via
- * `vault.process`, because each Overview textarea saves independently on blur
- * and two sections blurring in quick succession must not race each other.
+ * Pure: apply the writer's edit of one section to the note's CURRENT text.
+ * `base` is the section text the edit started from (what the Overview box was
+ * filled with). While the note still holds `base` the edit simply replaces it;
+ * if the section changed since (another device, the note open in a tab), the
+ * two are merged line by line ({@link mergeText}) instead of the edit writing
+ * over what it never saw (data-safety #29/#36). Only this H2 section is
+ * rewritten; `source` comes back unchanged (no write) when nothing changes.
+ */
+export function applySectionEdit(
+  source: string,
+  heading: string,
+  text: string,
+  base: string
+): { source: string; result: SectionWrite } {
+  const mine = text.trim();
+  const current = readSection(source, heading);
+  const merged = current === base.trim() ? { text: mine, conflict: false } : mergeText(base.trim(), mine, current);
+  const section = merged.text.trim();
+  if (section === current) return { source, result: { text: current, conflict: merged.conflict } };
+  const next = replaceSection(source, heading, section);
+  return { source: next, result: { text: readSection(next, heading), conflict: merged.conflict } };
+}
+
+/**
+ * Save the writer's edit of a section ({@link applySectionEdit}) — atomically
+ * via `vault.process`, so the merge reads the note as it is at write time, and
+ * two sections blurring in quick succession can't race each other.
  */
 export async function writeSection(
   app: App,
   file: TFile,
   heading: string,
-  text: string
-): Promise<void> {
-  await app.vault.process(file, (source) => replaceSection(source, heading, text));
+  text: string,
+  base: string
+): Promise<SectionWrite> {
+  let result: SectionWrite = { text: text.trim(), conflict: false };
+  await trackWrite(
+    app.vault.process(file, (source) => {
+      const applied = applySectionEdit(source, heading, text, base);
+      result = applied.result;
+      return applied.source;
+    })
+  );
+  return result;
 }

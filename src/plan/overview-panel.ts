@@ -9,7 +9,7 @@
  * (inkswell-view renderActive) never rebuilds the body mid-keystroke.
  */
 
-import { App, Menu, TFile, setIcon } from "obsidian";
+import { App, EventRef, Menu, Notice, TFile, setIcon } from "obsidian";
 import { MessageKey, formatNumber, lowerInSentence, t } from "../i18n";
 import { preserveFocus, tagField } from "../lib/focus-preserve";
 import { tryFileOp } from "../lib/notify";
@@ -78,18 +78,61 @@ const SECTION_PROMPTS: Partial<Record<PlanSection, MessageKey>> = {
   "Arc ideas": "plan.overview.section.arcIdeas.placeholder",
 };
 
+/**
+ * One planning-note section box of the current render.
+ *  - `shown`: the text Inkswell last put in the box, or saved from it (null
+ *    until filled). A box whose value differs holds the writer's unsaved edit,
+ *    which a refresh never replaces.
+ *  - `line.base`: the note's section text the box's content derives from — the
+ *    base its save merges against, so an edit never writes over a change made
+ *    elsewhere since (data-safety #29/#36). An unfilled box derives from "".
+ *    The box being typed in survives a re-render with its text (preserveFocus),
+ *    so its successor shares the same `line` object, and a save still in flight
+ *    from the old box moves the new one's base too.
+ */
+interface SectionBox {
+  ta: HTMLTextAreaElement;
+  shown: string | null;
+  line: { base: string };
+}
+
+/** The prose part of the current render. */
+interface ProseView {
+  project: Project;
+  boxes: Map<PlanSection, SectionBox>;
+  /** Give sections that hold text but aren't shown yet a box (see renderProse). */
+  addFound: (source: string) => void;
+  /** A refresh skipped the box being typed in: refresh again when it's left. */
+  missed: boolean;
+}
+
 export class OverviewPanel {
   private app: App;
   private plugin: InkswellPlugin;
   private store: ProjectStore;
   private active: ActiveProject;
   private container: HTMLElement | null = null;
+  private prose: ProseView | null = null;
+  /** Section saves run one at a time, each against what the one before wrote. */
+  private saving: Promise<void> = Promise.resolve();
+  private modifyRef: EventRef;
 
   constructor(app: App, plugin: InkswellPlugin, store: ProjectStore, active: ActiveProject) {
     this.app = app;
     this.plugin = plugin;
     this.store = store;
     this.active = active;
+    // The planning note has no `longform` or `codex` key, so the store never
+    // re-renders Overview when it changes elsewhere (Sync, a markdown tab):
+    // watch the note itself.
+    this.modifyRef = app.vault.on("modify", (file) => {
+      if (file instanceof TFile) void this.noteModified(file);
+    });
+  }
+
+  /** Stop watching the vault (the host's onClose). */
+  dispose(): void {
+    this.app.vault.offref(this.modifyRef);
   }
 
   /** Re-render in place after a notify caused by our own field writes (marked
@@ -102,6 +145,11 @@ export class OverviewPanel {
   }
 
   render(container: HTMLElement): void {
+    // The section box being typed in, if any: its rebuilt successor keeps its
+    // text (preserveFocus) and so its base.
+    const typing = [...(this.prose?.boxes ?? [])].find(([, b]) => activeDocument.activeElement === b.ta);
+    const carried = typing ? { project: this.prose?.project.vaultPath, heading: typing[0], box: typing[1] } : null;
+    this.prose = null;
     this.container = container;
     container.empty();
     container.addClass("inkswell-overview");
@@ -121,7 +169,7 @@ export class OverviewPanel {
     this.renderFields(container, project);
     // A serial's arcs belong to the draft being looked at (per draft, like chapters).
     if (form === "serial") this.renderArcs(container, active);
-    this.renderProse(container, project, form);
+    this.renderProse(container, project, form, carried);
   }
 
   /** A serial's arcs, in story order, then the planned ones. */
@@ -196,7 +244,12 @@ export class OverviewPanel {
   }
 
   /** Long-form prose → the project's planning note, one textarea per H2 section. */
-  private renderProse(root: HTMLElement, project: Project, form: StoryForm): void {
+  private renderProse(
+    root: HTMLElement,
+    project: Project,
+    form: StoryForm,
+    carried: { project: string | undefined; heading: PlanSection; box: SectionBox } | null
+  ): void {
     const sections = planSectionsFor(form);
     const sec = root.createDiv({ cls: "inkswell-overview__prose" });
     const head = sec.createDiv({ cls: "inkswell-overview__prosehead" });
@@ -212,7 +265,8 @@ export class OverviewPanel {
       if (file) openScene(this.app, file);
     };
 
-    const editors = new Map<PlanSection, HTMLTextAreaElement>();
+    const boxes = new Map<PlanSection, SectionBox>();
+    const view: ProseView = { project, boxes, addFound: () => {}, missed: false };
     const addEditor = (heading: PlanSection) => {
       const block = sec.createDiv({ cls: "inkswell-overview__section" });
       const label = t(SECTION_LABELS[heading]);
@@ -222,8 +276,17 @@ export class OverviewPanel {
       ta.rows = heading === "Act I" || heading === "Act II" || heading === "Act III" ? 3 : 5;
       const prompt = SECTION_PROMPTS[heading];
       ta.placeholder = prompt ? t(prompt) : t("plan.overview.section.placeholder", { heading: label });
-      ta.onchange = () => void this.saveSection(project, heading, ta.value, sections);
-      editors.set(heading, ta);
+      const kept = carried && carried.project === project.vaultPath && carried.heading === heading ? carried.box : null;
+      const box: SectionBox = { ta, shown: kept ? kept.shown : null, line: kept ? kept.line : { base: "" } };
+      ta.onchange = () => this.saveSection(project, heading, box, ta.value, sections);
+      // The note changed while this box was being typed in: catch the other
+      // boxes up once it's left (its own change merges on save).
+      ta.onblur = () => {
+        if (!view.missed || this.prose !== view) return;
+        view.missed = false;
+        void this.reload(view);
+      };
+      boxes.set(heading, box);
     };
     for (const heading of sections) addEditor(heading);
 
@@ -231,41 +294,98 @@ export class OverviewPanel {
     // render. Sections the form doesn't show but that already hold text (a
     // serial planned with acts before serials had their own sections) get an
     // editor too, so nothing the writer wrote disappears from view.
-    void this.loadProse(project, editors, (source) => {
-      for (const h of shownPlanSections(form, source)) if (!editors.has(h)) addEditor(h);
-    });
+    view.addFound = (source) => {
+      for (const h of shownPlanSections(form, source)) if (!boxes.has(h)) addEditor(h);
+    };
+    this.prose = view;
+    void this.loadProse(view);
   }
 
-  private async loadProse(
-    project: Project,
-    editors: Map<PlanSection, HTMLTextAreaElement>,
-    addFound: (source: string) => void
-  ): Promise<void> {
-    const file = findPlanningNote(this.app, project);
+  private async loadProse(view: ProseView): Promise<void> {
+    const file = findPlanningNote(this.app, view.project);
     if (!file) return; // note not created yet — textareas stay empty
     // Found via fallback (stale pointer after a rename)? Heal the pointer now so
     // later saves and the tracker's classifier agree on which note this is.
-    await this.rememberNote(project, file);
+    await this.rememberNote(view.project, file);
+    await this.reload(view, file);
+  }
+
+  /** Re-read the planning note into the current render's boxes. */
+  private async reload(view: ProseView, file = findPlanningNote(this.app, view.project)): Promise<void> {
+    if (!file) return;
     const source = await this.app.vault.read(file);
-    addFound(source);
-    for (const [heading, ta] of editors) {
-      // Don't clobber a field the user is actively editing.
-      if (activeDocument.activeElement === ta) continue;
-      ta.value = readSection(source, heading);
+    if (this.prose !== view) return; // a newer render reads for itself
+    view.addFound(source);
+    for (const [heading, box] of view.boxes) {
+      // Never under the writer's caret, and never over an edit not saved yet:
+      // the box keeps its base, and its save merges with what's there now.
+      if (activeDocument.activeElement === box.ta) {
+        view.missed = true;
+        continue;
+      }
+      if (box.shown !== null && box.ta.value !== box.shown) continue;
+      // An unfilled box the writer typed into before the note was read (a slow
+      // read) keeps that text, based on "": its save adds to the section.
+      if (box.shown === null && box.ta.value !== "") continue;
+      const text = readSection(source, heading);
+      box.ta.value = text;
+      box.shown = text;
+      box.line.base = text;
     }
   }
 
-  private async saveSection(
+  /** The planning note changed (Sync, a markdown tab, our own save): catch up. */
+  private async noteModified(file: TFile): Promise<void> {
+    const view = this.prose;
+    if (!view || !this.container?.isConnected) return;
+    if (findPlanningNote(this.app, view.project)?.path !== file.path) return;
+    await this.reload(view, file);
+  }
+
+  /** Queue a section save of `text`, the box's value when it was left. */
+  private saveSection(
     project: Project,
     heading: PlanSection,
+    box: SectionBox,
+    text: string,
+    sections: readonly PlanSection[]
+  ): void {
+    this.saving = this.saving.then(() => this.writeSection(project, heading, box, text, sections));
+  }
+
+  private async writeSection(
+    project: Project,
+    heading: PlanSection,
+    box: SectionBox,
     text: string,
     sections: readonly PlanSection[]
   ): Promise<void> {
-    await tryFileOp(async () => {
+    // The base is read now, not when the box was left: a save of this box
+    // queued before this one moves it (its text was typed on top of that one).
+    const base = box.line.base;
+    const saved = await tryFileOp(async () => {
       const file = await ensurePlanningNote(this.app, project, sections);
       await this.rememberNote(project, file);
-      await writeSection(this.app, file, heading, text);
+      return writeSection(this.app, file, heading, text, base);
     }, t("plan.overview.saveFailed"));
+    if (!saved) return;
+    // The box (or its rebuilt successor, which shares `line`) now derives from
+    // what the note holds when its text is what was saved, or was typed on top
+    // of it. A merge shows in the box unless the writer is back in it, typing:
+    // then it keeps the old base and its next save merges again.
+    const current = this.prose?.boxes.get(heading);
+    const live = current && current.line === box.line ? current : box;
+    if (saved.text === text.trim()) {
+      box.line.base = saved.text;
+      if (live.ta.value === text) live.shown = text;
+    } else if (live.ta.value === text && activeDocument.activeElement !== live.ta) {
+      live.ta.value = saved.text;
+      live.shown = saved.text;
+      box.line.base = saved.text;
+    }
+    if (saved.conflict) {
+      new Notice(t("plan.overview.sectionConflict", { section: t(SECTION_LABELS[heading]) }));
+    }
   }
 
   /** Persist the planning-note path the first time we create/use it. */

@@ -181,8 +181,8 @@ describe("buildOutline with shared chapter names (#58)", () => {
     }
     expect(chaptersOf(state.tree).map((c) => [c.id, c.title, c.scenes.map((s) => s.title)])).toEqual([
       ["a1", "Alice", ["s1"]],
+      ["b", "Bob", ["s2"]], // kept its place between them while it was empty (#102)
       ["a2", "Alice", ["s3"]],
-      ["b", "Bob", ["s2"]],
     ]);
   });
 

@@ -9,13 +9,13 @@
 export const help = {
   // --- Topic: write ---
   "help.write.title": "How drafting & to-do markers work",
-  "help.write.columns": "Write is a focused editor: pick a scene on the left, draft in the centre, and keep what you need in the column on the right. That column has four tabs — Scene (details of the scene you're on), Codex (who and what is in it), Plan (this chapter's scenes, beats and your planning note) and Revision log (this project's outstanding to-do markers and logged revision decisions, current scene first — click a marker to jump to it). Edits save on blur and when you switch scenes — never mid-keystroke.",
+  "help.write.columns": "Write is a focused editor: pick a scene on the left, draft in the centre, and keep what you need in the column on the right. That column has four tabs — Scene (details of the scene you're on), Codex (who and what is in it), Plan (this chapter's scenes, beats and your planning note) and Revision log (this project's outstanding to-do markers and logged revision decisions, current scene first — click a marker to jump to it). Edits save a couple of seconds after you stop typing, and again when you click away or switch scenes.",
   "help.write.room": "Make room for the page: the buttons at either end of the toolbar hide the scene list and the right column, and you can drag the line beside the column to resize it. Focus (the arrows button) hides everything but the editor and the toolbar; press it again to bring it all back. Fold the “Next up” note away with the arrow at its end. Right-click in the text for formatting, Codex look-up, splitting a scene and logging a revision decision.",
   "help.write.stream": "Switch Scene to Stream (top of Write, not on phones) to see the whole book as one page, in order. Click anywhere to edit that scene right there; the arrow keys carry on into the next scene. Jump between chapters from the menu at the top or the chapter names on the left, and narrow the page to one chapter, POV, plotline, character or status. Each scene still saves to its own note.",
   "help.write.markers": "Don't stop to research or perfect a hard bit. Drop a bracketed marker and keep moving — they're highlighted in the editor and swept up later in Revise → Revision log. The keyword is case-insensitive and the “: text” is optional. Once you've dealt with one, its ✓ in the revision log (Move to log) takes it out of the scene and keeps it in the log, ticked as done, so you have a record of what you resolved.",
   "help.write.markerPicker": "Run “Insert a to-do marker…” for a picker that drops one at the cursor.",
   "help.write.peek": "Check a detail without leaving the page: hold Ctrl (Cmd on a Mac) and point at a character's or place's name in the text to see its Codex card. Hover or tap a name in the Scene column for the same card, or run “Look up in Codex” (also in the right-click menu). Esc closes it and your cursor stays where it was.",
-  "help.write.companions": "Keep things beside you while you write: right-click Codex, Plan, Track or Home on the left rail and choose “Open in sidebar”, or run “Open a companion in the sidebar…”. Companions follow the scene you're writing: Codex lists who and what is in it, Plan shows this chapter's scenes, synopses and beats plus your planning note, Scenes is the whole outline, and Revision log lists what's left in this scene. Drag them anywhere; Obsidian remembers. Clicking a scene there opens it in Write, or in a regular tab if you choose that in Settings.",
+  "help.write.companions": "Keep things beside you while you write: right-click Codex, Plan, Revise, Track or Home on the left rail and choose “Open in sidebar”, or run “Open a companion in the sidebar…”. Companions follow the scene you're writing: Codex lists who and what is in it, Plan shows this chapter's scenes, synopses and beats plus your planning note, Scenes is the whole outline, and Revision log lists what's left in the book, this scene first. Drag them anywhere; Obsidian remembers. Clicking a scene there opens it in Write, or in a regular tab if you choose that in Settings.",
   "help.write.customMarkers": "Want your own word, like [CHECK: ] or [TK: ]? Add it under Customize → To-do markers, where you can also hide the built-in ones.",
 
   // --- Topic: track/sync ---
@@ -24,7 +24,7 @@ export const help = {
 
   // --- Topic: plan/beats ---
   "help.beats.title": "How the beat sheet works",
-  "help.beats.intro": "A structural outline for the active project, built from a beat template you pick from the Template dropdown. Eight are included:",
+  "help.beats.intro": "A structural outline for the active project, built from a beat template you pick from the dropdown at the top. Eight are included:",
   "help.beats.template.saveTheCat": "Save the Cat (15 beats)",
   "help.beats.template.threeAct": "Three-Act (7)",
   "help.beats.template.herosJourney": "Hero's Journey (12)",
@@ -34,15 +34,15 @@ export const help = {
   "help.beats.template.twentySevenChapter": "27-Chapter (27)",
   "help.beats.template.tenPoint": "Ten-Point Outline (10) — list the ten things that must happen in your story",
   "help.beats.custom": "You can also add your own structures under Customize → Beat templates — they appear in the dropdown next to the built-ins.",
-  "help.beats.perBeat": "Each beat carries its purpose, a planning note, an optional linked scene, and a done toggle; the bar across the top tracks how many are complete. Switch templates anytime — each keeps its own notes and links, so nothing is lost if you switch back.",
+  "help.beats.perBeat": "Each beat carries its purpose, a planning note, the scenes you link to it, and a done toggle; the bar across the top tracks how many are complete. Switch templates anytime — your notes and links are kept, so nothing is lost if you switch back. A beat that appears in more than one template, like the midpoint, shares its note and links between them.",
   "help.beats.tip.inline": "Type directly into a beat's planning note — it's inline, not a separate file.",
   "help.beats.tip.link": "Link a beat to the scene that delivers it so Plan and Write stay in sync.",
-  "help.beats.tip.scaffold": "Scaffold generates scene stubs for any unlinked beats in one step.",
+  "help.beats.tip.scaffold": "Scaffold structure creates a placeholder scene named after each beat (skipping any that already exist) and links every beat that has no scene yet. In an empty outline it also sets up the acts and chapters.",
 
   // --- Topic: plan/board ---
   "help.board.title": "How the board works",
   "help.board.groupBy": "A Kanban view of your scenes. Use the Group by selector to organise columns by Status, Act, Chapter, or POV.",
-  "help.board.drag": "Drag a card to another column to change that scene's value (e.g. move it from Draft to Revised). Click a card to open the scene; right-click (or the ⋯ button) for rename, edit, and delete. Card colour comes from the scene's colour field.",
+  "help.board.drag": "Drag a card to another column to change that scene's value (e.g. move it from Draft to Revised). Click a card to edit the scene's details (Open in Write is there too), or Ctrl/Cmd-click it to open the note in a new tab; right-click (or the ⋯ button) for rename, edit, and delete. Card colour comes from the scene's colour field.",
 
   // --- Topic: plan/grid ---
   "help.grid.title": "How the plot grid works",
@@ -62,15 +62,15 @@ export const help = {
 
   // --- Topic: codex ---
   "help.codex.title": "How the codex works",
-  "help.codex.intro": "Your story bible: characters, locations, factions, items, events, and concepts, each with a structured profile that auto-saves to the note's frontmatter.",
-  "help.codex.existing": "Already keep notes on your characters or places? Leave them where they are: right-click a note (long-press on mobile) and choose “Add to Codex as…”, or run “Add current note to Codex”. Inkswell only adds the codex property. Creating an entry with a name you already have a note for asks whether to use that note instead of making a second one.",
+  "help.codex.intro": "Your story bible: characters, worlds, locations, factions, items, events, and concepts (plus any types you add), each with a structured profile that auto-saves to the note's frontmatter.",
+  "help.codex.existing": "Already keep notes on your characters or places? Leave them where they are: right-click a note (long-press on mobile) and choose “Add to Codex as…”, or run “Add current note to Codex”. Inkswell adds the codex property and the open book's scope (or its series'), and leaves the rest of the note as it is. Creating an entry with a name you already have a note for asks whether to use that note instead of making a second one.",
   "help.codex.scopeIntro": "Every entry has a scope that controls where it shows up:",
-  "help.codex.scope.global": "Global (default) — available in every project.",
+  "help.codex.scope.global": "Global — available in every project. New entries start scoped to the open book, or to its series; with no book open they're global.",
   "help.codex.scope.project": "Project — set codex-project on the note; only that book sees it. Under Scope, click Change…, choose Books and tick the books to share an entry between some books of a series without making it series-wide.",
   "help.codex.scope.series": "Series — set codex-series; shared across the books in a series.",
   "help.codex.pins": "Pin your main cast: right-click an entry (or tap ⋯) and choose Pin in this book. Pinned entries list first in their group, with a pin mark, and come first when you type [[ in Write. Pins belong to the open book, so a series character can be pinned in one book and not the next. The search box also matches a character's Role and a place's or item's Type: type “antag” to find your antagonists.",
   "help.codex.appearsIn": "Each entry's “Appears in” list updates itself: it shows every scene whose text mentions the entry by name or alias, plus any scene that links it in its metadata (Characters, Location, POV), for every category — so a new entry finds its scenes with no tagging step. Filled chips are linked scenes (the writer put the entry there); outlined chips are text-only mentions (someone talks about them). The per-book line counts both, plus POV scenes.",
-  "help.codex.places": "Places nest: set a location's Inside to a world or to another location, and the Locations list shows them as a tree (World › Region › City). On a world or a location, “New place inside…” creates one already in place, sharing its scope.",
+  "help.codex.places": "Places nest: set a location's Inside to a world or to another location. The Locations list shows places inside places as a tree (Region › City), and an entry's page shows the whole path (World › Region › City). On a world or a location, “New place inside…” creates one already in place, sharing its scope.",
   "help.codex.links": "Links lead somewhere: click a name in a link field (Relationships, Allies…) to open that entry, or the arrow beside a single pick such as Owner. Ctrl/Cmd-click opens the note in a new tab instead. “Linked files” lists what the entry's note links to outside the Codex (a mood-board canvas, a PDF, a research note), plus any canvas that holds the entry's card. Add a link such as [[Moodboard.canvas]] to the note's text or to a property; a link to a canvas or PDF needs its extension.",
   "help.codex.portraits": "An image you upload as an entry's portrait is saved where Obsidian puts new attachments (Settings → Files and links → Default location for new attachments). Choose “In subfolder under current folder” to keep each entry's images in a folder beside it.",
 
@@ -99,8 +99,8 @@ export const help = {
   // --- Topic: publish/compile ---
   "help.compile.title": "How compile works",
   "help.compile.formats": "Assemble the active project's scenes into one manuscript file. Pick a format — Markdown, HTML, Word, or PDF/EPUB via Pandoc — set the output name, and compile.",
-  "help.compile.docx": "Word (.docx) is built in and works on every device. It writes a standard manuscript: double-spaced, indented, chapters on a new page, a title page with your name and the word count, and a running header. Add your name and contact details under Settings → Inkswell → Manuscript; set a pen name and the header surname per book under the format.",
-  "help.compile.steps": "The pipeline runs in steps you can toggle: per-scene steps (strip to-do markers, your own included, filter metadata) and manuscript-level steps (headings, page breaks, tidy blank lines). Your choices are remembered per project.",
+  "help.compile.docx": "Word (.docx) is built in and works on every device. It writes a standard manuscript: double-spaced, indented, chapters on a new page, a title page with your name and the word count, and a running header. Add your name and contact details under Settings → Inkswell → Manuscript; set a byline (your pen name) and the header surname per book under the format.",
+  "help.compile.steps": "The pipeline runs in steps you can toggle: scene steps (strip frontmatter, comments and to-do markers — your own included — flatten links, add a heading per scene or per chapter) and a manuscript step that tidies blank lines. Your choices are remembered per project.",
 
   // --- Topic: publish/release ---
   "help.release.title": "How the release list works",
@@ -114,7 +114,7 @@ export const help = {
   "help.customize.intro": "Customize changes the SHAPE of Inkswell — which codex types exist and what fields each shows, what a new entry or scene starts with, beat structures, scene statuses, writing prompts, the revision and publishing checklists, and which optional features are shown. Preferences (goals, editor behaviour, folders) stay in Settings.",
   "help.customize.tip.sections": "Pick a section on the left; edit on the right. Changes save as you go.",
   "help.customize.tip.templates": "Codex fields and starter content are stored in ordinary template notes under your base folder's Templates folder — editing here edits those notes, and you can still open them directly.",
-  "help.customize.tip.lossless": "Built-in items are never deleted: hiding is lossless, renames keep the stored id, and every section has a reset back to Inkswell's defaults.",
+  "help.customize.tip.lossless": "Built-in items are never deleted: hiding is lossless, renames keep the stored ID, and the lists and field sets have a reset back to Inkswell's defaults.",
   "help.customize.tip.ownItems": "Your own items (a custom type, a checklist item, a prompt) live in the plugin's data.json and travel with your vault's configuration folder.",
 
   // --- Help index section: home ---
@@ -127,7 +127,7 @@ export const help = {
   "help.home.focused": "A focused book shows the hero card (cover, logline, theme, target), a strip of the other covers in its series (click one to switch), and its scene tree; drag scene rows to reorder, or use the ⋯ menu to move, rename, or delete. The Inspector on the right edits the selected scene's metadata.",
   "help.home.ideas": "Capture story ideas in the inbox below the shelves without leaving the page — press Enter to save. Click an idea to edit it in place; its ⋯ / right-click menu copies it, saves it as a note under your base folder's Ideas folder (and clears it from the inbox), pins it to the top, or deletes it. Click the Ideas header to collapse the section.",
   "help.home.seriesHeading": "Series",
-  "help.home.seriesAdd": "A series is a set of books sharing a name — no extra note, just a tag on each book. Add a book to one from its ⋯ / right-click menu (Series…) or the series line under the title on its hero card: pick an existing series or start a new one, and set the book number (it defaults to the next free slot). New project has the same fields, so a book can be created straight into a series.",
+  "help.home.seriesAdd": "A series is a set of books sharing a name — no extra note, just a property on each book's index note. Add a book to one from its ⋯ / right-click menu (Series…) or the series line under the title on its hero card: pick an existing series or start a new one, and set the book number (it defaults to the next free slot). New project has the same fields, so a book can be created straight into a series.",
   "help.home.seriesManage": "The series header's ⋯ / right-click menu manages the whole set: New book in this series, Add existing project, Rename series (every book and every series-scoped codex entry follow), and Reorder books (drag, then Save renumbers 1, 2, 3…).",
 
   // --- Help index section: plan ---
@@ -153,7 +153,7 @@ export const help = {
   "help.section.track.summary": "Word counts, streaks, pace, sprints, and structure.",
   "help.track.dashboard": "A dashboard of your writing: daily/weekly/monthly counts, streaks, a 26-week heatmap, sprint history, and a scene-structure breakdown. The status bar at the bottom mirrors today's progress and any running sprint — click it to open Track.",
   "help.track.goals": "Only project writing counts toward goals — manuscript scenes by default. Settings → What counts toward goals can also include planning notes, codex notes, or other project notes; the rest of your vault never counts.",
-  "help.track.sprint": "Start a timed sprint from the rail (or the “Start a writing sprint” command) to write against a clock and a word goal.",
+  "help.track.sprint": "Start a timed sprint with Start sprint on Write's toolbar (or the “Start a writing sprint” command) to write against a clock and a word goal.",
   "help.track.challenge": "A writing challenge (“Set up writing challenge”, or the link in the Goals card) is a date range and a word target — say 50,000 words in November. It counts every goal-counted word you write in that range, in any project, and shows where you should be by today, how far ahead or behind you are, and what you need to write today. Click the total to copy it for an event's website. Writing on more than one device? Turn on history sync so the count includes all of them.",
 
   // --- Help index section: revise ---
@@ -181,7 +181,9 @@ export const help = {
   "help.threads.list": "Threads are your plotlines, the same ones the Grid in Structure shows, listed by how many posted chapters have gone by since readers last saw each one. A thread marked “Nothing ahead” is open, readers have seen it, and no chapter still to come picks it up.",
   "help.threads.status": "Mark a thread Resolved once it pays off, or Dropped if you've let it go, and note where you mean to pay it off. Tag chapters with a thread from the runway, the Inspector, or the Grid.",
   "help.serial.copyHeading": "Copying a chapter to post",
-  "help.serial.copy": "The copy button beside each chapter in the release list (the Next release card has one for the chapter that goes up next), or “Copy for posting…” in any chapter's menu, puts the chapter on the clipboard, ready to paste: as rich text for a site's editor, as HTML for AO3's HTML editor, or as plain text. To-do markers, %% comments %%, images and the heading at the top are left out (Copy title copies the title on its own), links become plain text, and a line break inside a paragraph stays a line break. If the chapter still has to-do markers, the dialog lists them first. Your format is remembered on each device, and after copying the notice offers “Mark as posted today”. Inkswell never connects to any site: you paste the chapter yourself.",
+  "help.serial.copy": "The copy button beside each chapter in the release list (the Next release card has one for the chapter that goes up next), or “Copy for posting…” in any chapter's menu, puts the chapter on the clipboard, ready to paste: as rich text for a site's editor, as HTML for AO3's HTML editor or Royal Road's source code view, or as plain text. To-do markers, %% comments %%, images and the heading at the top are left out (Copy title copies the title on its own), links become plain text, and a line break inside a paragraph stays a line break. If the chapter still has to-do markers, the dialog lists them first. Your format is remembered on each device, and after copying the notice offers “Mark as posted today”. Inkswell never connects to any site: you paste the chapter yourself.",
+  "help.serial.copySites":
+    "On Royal Road, leave “Enable Clean Paste” off when you paste: it drops italics, and Inkswell's copy has nothing for it to clean. The HTML format works only on AO3 (its HTML editor) and Royal Road (the <> source code button); on other sites, paste rich text.",
   "help.serial.target": "To give every new chapter a word goal, open Customize → Scene template, choose “Open template note” and add targetWords: 3000 (or your own number) to its properties. Write then shows the chapter's words against the goal, and so does the release list. Only scenes created after that get it. For the chapters you already have, choose “Set scene word targets…” in the project's menu, or give one chapter a goal under Target words in the Inspector (Scene details in Write).",
   "help.serial.phones": "On a phone, Publish needs a larger screen, but every chapter menu has the posting actions, and the project card on Home and the Release card on Track show the next release and your buffer. To hide the release list, the Track card and the Home line, turn off Customize → Features → Release tracking.",
 
@@ -192,13 +194,13 @@ export const help = {
   // --- Help index section: data ---
   "help.section.data.phase": "Your data & backups",
   "help.section.data.summary": "Where everything is stored, and how to recover it.",
-  "help.data.storage": "Everything Inkswell stores is plain text. Scene prose is ordinary notes in your project's scene folder. Plan data — beats, outline structure, goals, the revision log, audit checklists, compile and publishing settings — lives in the frontmatter of your PROJECT INDEX NOTE: the note named after your project, next to your scenes. Codex entries are ordinary notes with a codex key. Plugin settings, writing history, sprints, and the ideas inbox live in the plugin's data.json.",
+  "help.data.storage": "Everything Inkswell stores is plain text. Scene prose is ordinary notes in your project's scene folder, and a scene's details (status, synopsis, POV, chapter, plotlines, its audit checklist, the posted date) are properties on its note. Plan data — beats, outline structure, goals, the revision log, the story, chapter and prose checklists, compile and publishing settings — lives in the frontmatter of your PROJECT INDEX NOTE: the note named after your project, at the top of the project's folder (new projects keep their scenes one folder down). The Overview's synopsis and plot notes are in a planning note beside it, and scene snapshots in a Snapshots folder beside it. Codex entries are ordinary notes with a codex key. Plugin settings, writing history, sprints, and the ideas inbox live in the plugin's data.json.",
   "help.data.history": "Writing history counts the words you type in Obsidian — in its editors and in the Write panel. A file that changes outside Obsidian, or that arrives from another device via sync, only resets that file's starting point; those words are never logged as written on this device.",
   "help.data.sync": "To see every device's history together, turn on “Sync writing history across devices” in Settings. Each device then keeps one small, machine-written log note (an inkswell-log key in its frontmatter) under your base folder's “Writing log” folder, and Track merges them. Rename a device via that note's device property; if a device is gone, delete its note.",
   "help.data.recoveryHeading": "If something goes wrong",
-  "help.data.fileRecovery": "Obsidian's File Recovery (Settings → File Recovery → View) keeps periodic snapshots of every note that changes, including ones Inkswell writes. Its search matches FILE NAMES: for plan data, search for your project's name and open the index note's snapshots; for prose, search the scene's name.",
+  "help.data.fileRecovery": "Obsidian's File Recovery (Settings → File Recovery → View) keeps periodic snapshots of every note that changes, including ones Inkswell writes. Its search matches FILE NAMES: for plan data, search for your project's name and open the index note's snapshots; for prose or a scene's details, search the scene's name.",
   "help.data.conflicts": "Whenever Inkswell must displace a version of your text — resolving an editor-vs-disk conflict, leaving a scene before you've resolved one, or overwriting a file during compile at your request — the displaced version is saved to the “Inkswell conflicts” folder first. Nothing is silently discarded.",
-  "help.data.backups": "Inkswell also keeps a daily backup of data.json (the last 7 days) in a backups folder next to it — inside the plugin's own folder under your vault's configuration directory. To bring back just your settings (custom codex types, renamed types, Customize changes, the rail), run the command “Restore settings from a backup” and pick a day; your writing history stays as it is. To restore everything: disable Inkswell, copy the backup over data.json, and re-enable. If data.json can't be read when Obsidian starts, Inkswell loads the newest backup by itself and tells you.",
+  "help.data.backups": "Inkswell also keeps a backup of data.json for each of the last 7 days you opened Obsidian, in a backups folder next to it — inside the plugin's own folder under your vault's configuration directory. To bring back just your settings (custom codex types, renamed types, the rail, and Customize lists such as beat templates, statuses and markers), run the command “Restore settings from a backup” and pick a day; your writing history stays as it is. Codex fields and the scene template are notes in your vault, so File Recovery covers those. To restore everything: disable Inkswell, copy the backup over data.json, and re-enable. If data.json can't be read when Obsidian starts, Inkswell loads the newest backup by itself and tells you.",
 
   // --- Help panel ---
   "help.panel.title": "How Inkswell works",
@@ -218,13 +220,13 @@ export const help = {
 
   // --- Welcome ---
   "welcome.title": "Welcome to Inkswell",
-  "welcome.intro": "A complete workbench for novels, serials and fanfiction — one tab, organised by the phase you're in. Switch phases from the icon rail on the left:",
+  "welcome.intro": "A complete workbench for novels, serials and fanfiction — one tab, organised by the phase you're in. Switch phases from the icon rail on the left (on a phone, the bar at the bottom):",
   "welcome.phase.plan.name": "Plan",
   "welcome.phase.plan.blurb": "Overview, beat sheet, and story structure.",
   "welcome.phase.write.name": "Write",
   "welcome.phase.write.blurb": "Focused editor with to-do markers.",
   "welcome.phase.revise.name": "Revise",
-  "welcome.phase.revise.blurb": "Audit, decision log, and sweeps.",
+  "welcome.phase.revise.blurb": "Audit, revision log, and analysis.",
   "welcome.phase.publish.name": "Publish",
   "welcome.phase.publish.blurb": "Compile and launch your book.",
   "welcome.phase.codex.name": "Codex",

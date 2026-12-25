@@ -153,6 +153,9 @@ export const home = {
   "project.draft.delete.trashed.other": "Its index note and {count} scene files move to trash (recoverable).",
   "project.draft.delete.kept.one": "{count} other scene file stays: another draft uses it too.",
   "project.draft.delete.kept.other": "{count} other scene files stay: another draft uses them too.",
+  "project.draft.delete.withHandover": "{message} {handover}",
+  "project.draft.delete.handover":
+    "This draft holds the book's overview, goals, cover and publishing details: they move to \"{draft}\", and Codex entries for the book stay with it.",
   "project.draft.onlyDraft": "This is the story's only draft — delete the project from the file explorer instead.",
   "project.draft.deleteFailed": "Couldn't delete draft \"{label}\".",
   "project.draft.positional": "Draft {number}",

@@ -51,14 +51,22 @@ const localPlugin = {
 // string keeps the same verdict when it moves from a call site into en.ts.
 const SENTENCE_CASE_OPTIONS = {
   brands: [
-    "Inkswell", "Obsidian", "Codex", "Vault", "Scene Inspector", "Inspector",
-    "Word", "Times New Roman", "Courier New", "LaTeX", "MiKTeX", "TeX Live",
-    // Serial posting sites named in Copy for posting and Help.
-    "Royal Road", "Scribble Hub", "Wattpad",
+    // Not "Vault" or "Word": as brands they forced capitals on the common words
+    // ("choose from vault", "set word target"). Microsoft Word is ignoreRegex below.
+    "Inkswell", "Obsidian", "Codex", "Scene Inspector", "Inspector",
+    "Times New Roman", "Courier New", "LaTeX", "MiKTeX", "TeX Live",
+    // The paper size's proper name (Compile → Word options).
+    "US Letter",
+    // Serial posting sites named in Copy for posting and Help, and Royal Road's
+    // "Enable Clean Paste" checkbox (Help names it as the site spells it).
+    "Royal Road", "Scribble Hub", "Wattpad", "Enable Clean Paste",
     // Where to support Inkswell (Settings → Help, Help tab).
     "Ko-fi", "GitHub Sponsors",
   ],
-  acronyms: ["HTML", "PDF", "EPUB", "DOCX", "POV", "TODO", "DKB", "YAML", "PATH", "END", "AO3"],
+  // ADDS to the plugin's built-in list (which has ID, URL, …) since 0.6.0. No
+  // "END"/"PATH": loose mode keeps unlisted all-caps words ("THE END", "your
+  // PATH") as written, and listing them flagged "end"/"path" as plain words.
+  acronyms: ["HTML", "PDF", "EPUB", "DOCX", "POV", "TODO", "DKB", "YAML", "AO3"],
   // "pandoc" is the tool's own lower-case spelling, used mid-sentence throughout the UI.
   ignoreWords: ["e.g.", "i.e.", "E.g.", "I.e.", "pandoc"],
   ignoreRegex: [
@@ -68,15 +76,18 @@ const SENTENCE_CASE_OPTIONS = {
     "\\b\\d+[KMB]\\b", // abbreviated counts: 12K, 0M
     "(?:Settings|Publish|Customize) → [^.,;]+", // UI paths: Settings → Inkswell → Manuscript
     "\\{\\w+\\}", // i18n placeholders: {count}, {path}
+    "\\bWord\\b", // Microsoft Word (case-sensitive: "word count" is still checked)
   ],
 };
 
 // Flat config (ESLint 9). We run eslint-plugin-obsidianmd's **recommended** set —
 // this is the published encoding of the community-store automated review (all the
 // obsidianmd/* rules plus the type-aware @typescript-eslint rules that the review
-// bot reports: no-unsupported-api, no-deprecated, no-misused-promises,
+// bot reports: no-unsupported-api, no-deprecated, obsidianmd/no-misused-promises,
 // prefer-window-timers, etc.). Run `npm run lint` BEFORE every release so the
 // review never surprises us — errors here are the things the bot blocks on.
+// Since 0.6.0 the plugin brings no obsidian or typescript of its own, so
+// no-unsupported-api and no-deprecated read the project's `obsidian` typings.
 //
 // Type-aware rules need type info, so we give the src files a projectService.
 export default tseslint.config(
@@ -118,6 +129,10 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
   {
+    // Scoped to the TypeScript sources: unscoped, these @typescript-eslint rules
+    // also hit the JSON/text files `recommended` lints (manifest.json, LICENSE)
+    // and abort there with "could not find plugin".
+    files: ["src/**/*.ts", "main.ts"],
     rules: {
       // --- House preferences (carried over) ---
       "no-unused-vars": "off",

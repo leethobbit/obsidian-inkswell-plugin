@@ -37,6 +37,11 @@ export function currentOutline(app: App, project: Project): OutlineTree {
  * written, so the host view can soft-refresh the structure panel in place
  * instead of tearing down the whole body — which resets scroll to the top on
  * every drag, the "move a scene, scroll back down, repeat" jank.
+ *
+ * `project` and `tree` must be current (`store.getProject` + `currentOutline`
+ * at the moment of the edit, the edit applied to that): the scene strings and
+ * the acts/chapters arrays are written as this tree has them. Resolves `false`
+ * when the write failed (the writer was told).
  */
 export async function applyOutline(
   app: App,
@@ -44,9 +49,9 @@ export async function applyOutline(
   project: Project,
   tree: OutlineTree,
   mark: (path: string) => void = () => {}
-): Promise<void> {
+): Promise<boolean> {
   const { order, sceneChapter, sceneAct, acts, chapters } = serializeOutline(tree);
-  await tryFileOp(async () => {
+  const done = await tryFileOp(async () => {
     // 1. Denormalize scene strings — only for scenes whose value actually changed
     //    (empty string clears the key). Avoids rewriting every scene on each edit.
     for (const s of project.scenes) {
@@ -69,5 +74,7 @@ export async function applyOutline(
     //    drag applied from a stale tree can't drop a concurrently-created scene.
     mark(indexFile.path);
     await persistOutline(app, indexFile, { order, acts, chapters });
+    return true;
   }, t("outline.updateFailed"));
+  return done === true;
 }

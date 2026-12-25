@@ -6,9 +6,11 @@ export const settings = {
     "Codex types and fields, starter templates, beat structures, scene statuses, writing prompts, checklists, and which features are shown — all edited inside Inkswell.",
   "settings.customize.button": "Open customize",
   "settings.defaultCompileFormat.name": "Default compile format",
-  "settings.defaultCompileFormat.desc": "Format pre-selected when you open the compile dialog.",
+  "settings.defaultCompileFormat.desc":
+    "The format a book starts with in Publish → Compile. Once you change any of a book's compile settings, it keeps its own format.",
   "settings.showWordCounts.name": "Show word counts",
-  "settings.showWordCounts.desc": "Display per-scene and per-project word counts in the explorer.",
+  "settings.showWordCounts.desc":
+    "Show book and scene word counts on Home, and for serials the chapter and buffer word counts in Runway, Release and Track.",
   "settings.hideArchived.name": "Hide archived books from their series",
   "settings.hideArchived.desc":
     "An archived book leaves its series shelf and the series covers on Home, and waits under its series name in the Archived section — handy for short stories you archive once they're out. When off, archived books stay on the series shelf, dimmed.",
@@ -16,7 +18,8 @@ export const settings = {
   "settings.syncHistory.desc":
     "Words are counted on the device where you type them. Turn this on to keep a small log note per device under your base folder's “Writing log” folder and merge them on Track, so streaks and totals include every device. Your vault's own sync (Obsidian Sync, iCloud, …) carries the notes.",
   "settings.sceneHeadingLevel.name": "Scene heading level",
-  "settings.sceneHeadingLevel.desc": "Heading level (1–6) for the optional 'prepend title' compile step.",
+  "settings.sceneHeadingLevel.desc":
+    "Heading level (1–6) for scene titles or chapter headings in a compile. It's applied when you turn on the step that prepends the scene title or the one that groups scenes into chapters; a step that's already on keeps its level.",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "Manuscript",
@@ -61,7 +64,7 @@ export const settings = {
   "settings.smartEllipsis.desc": "Three periods typed in the Write editor become an ellipsis (…).",
   "settings.milestoneWords.name": "Milestone tags every…",
   "settings.milestoneWords.desc":
-    "Put a small tag in the Write editor's margin on the line where the scene's running word count passes each multiple of this number (e.g. 500 → tags at 500, 1k, 1.5k…). 0 = off; minimum 100.",
+    "Put a small tag in the Write editor's margin on the line where the scene's running word count passes each multiple of this number (e.g. 500 → tags at 500, 1k, 1.5k…). 0 = off; minimum 100. Not shown in Stream or in the phone layout.",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "Goals & sprints",
@@ -89,7 +92,7 @@ export const settings = {
   // --- Settings → What counts toward goals -----------------------------------
   "settings.counts.heading": "What counts toward goals",
   "settings.counts.intro":
-    "Goals, streaks, and sprints only ever count writing in project notes — notes elsewhere in the vault never count. Choose which kinds count. Changing a toggle also re-counts words already written since this option was introduced; older history always counts.",
+    "Goals, streaks, and sprints only ever count writing in project notes and codex notes — other notes in the vault never count. Choose which kinds count. Changing a toggle also re-counts words already written since this option was introduced; older history always counts.",
   "settings.counts.scene.name": "Manuscript scenes",
   "settings.counts.scene.desc": "Scene files and single-note projects — the manuscript itself.",
   "settings.counts.planning.name": "Planning notes",
@@ -103,7 +106,7 @@ export const settings = {
   "settings.folders.heading": "Folders",
   "settings.baseFolder.name": "Base folder",
   "settings.baseFolder.desc":
-    "Folder new projects and the shared codex scaffold under. Blank = vault root. This only sets where new content is created — existing projects and codex anywhere in the vault still work.",
+    "Folder new projects, the shared codex, the Templates folder, and the Writing log and Ideas notes go under. Blank = vault root. Existing projects and codex entries work anywhere in the vault, but your scene and codex templates are read from this folder's Templates subfolder: move it along if you change this.",
   "settings.baseFolder.placeholder": "(vault root)",
   "settings.codexFolder.name": "Codex folder name",
   "settings.codexFolder.desc": "Subfolder name used for codex notes (shared and per-project).",
@@ -115,7 +118,7 @@ export const settings = {
   "settings.layout.heading": "Layout",
   "settings.forceTablet.name": "Use the full layout on this device",
   "settings.forceTablet.desc":
-    "Obsidian classifies this screen as phone-sized, so Inkswell shows its phone layout and keeps Plan and Publish behind a “needs a larger screen” notice. Turn this on if you're on a tablet.",
+    "Obsidian classifies this screen as phone-sized, so Inkswell shows its phone layout and keeps Plan, Publish, Customize, and Revise's Audit and Analysis behind a “needs a larger screen” notice. Turn this on if you're on a tablet.",
 
   // --- Settings → Help -------------------------------------------------------
   "settings.help.heading": "Help",
@@ -322,6 +325,7 @@ export const settings = {
   "customize.templateBody.create": "Create template note",
   "customize.templateBody.loading": "Loading…",
   "customize.templateBody.saveFailed": "Couldn't save the template.",
+  "customize.templateBody.conflict": "\"{name}\" changed in its note since this box was loaded, so Inkswell kept the note's version. Your text was saved to \"{path}\".",
   "customize.templateBody.open": "Open template note",
   "customize.templateBody.openAria": "Open {path} in a tab (for frontmatter edits)",
 
@@ -392,7 +396,7 @@ export const settings = {
   "customize.beats.idLine": "template: {id}",
   "customize.beats.rename": "Rename…",
   "customize.beats.pageIntro":
-    "Beats in book order. \"At %\" is where the beat sits in the manuscript. A beat's name is its key: renaming one starts its saved notes fresh (rename it back to recover them); reordering and rewording the purpose are always safe.",
+    "Beats in book order. The % box is where the beat sits in the manuscript. A beat's name is its key: renaming one starts its saved notes fresh (rename it back to recover them); reordering and rewording the purpose are always safe.",
   "customize.beats.noBeats": "No beats yet.",
   "customize.beats.namePlaceholder": "Beat name",
   "customize.beats.nameAria": "Beat name",
@@ -416,10 +420,10 @@ export const settings = {
   "customize.beats.renameModal.title": "Rename template",
   "customize.beats.renameModal.name": "Name",
   "customize.beats.renameModal.nameDesc":
-    "Display name only — the template id (and every project using it) is unchanged.",
+    "Display name only — the template ID (and every project using it) is unchanged.",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Using Templates/Scene.md",
+  "customize.sceneTemplate.using": "Using your template note",
   "customize.sceneTemplate.default": "Default (empty scene)",
   "customize.sceneTemplate.intro":
     "Every scene Inkswell creates starts from this note: its frontmatter and body are copied in and {{title}} becomes the scene's name. Without one, new scenes start empty.",

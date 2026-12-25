@@ -13,7 +13,7 @@ import { linkAlias, linkTarget } from "../codex/codex";
 import { ProfileFieldType, ProfileValue, isEmptyValue } from "../codex/profile-schema";
 import type { MergedBeat } from "../outliner/beats";
 import type { MessageKey } from "../i18n";
-import type { ChapterNode, OutlineTree, SceneRef } from "../outliner/outline";
+import { ChapterNode, OutlineTree, SceneRef, topLevel } from "../outliner/outline";
 
 /** Marks a note as generated (and safe to replace on the next run). */
 export const STORY_BIBLE_MARKER = "<!-- inkswell:story-bible -->";
@@ -153,17 +153,13 @@ function outlineSection(o: NonNullable<StoryBibleInput["outline"]>): string | nu
   const { tree } = o;
   const hasActs = tree.acts.length > 0;
   const blocks: string[] = [];
-  for (const act of tree.acts) {
-    const chapters = act.chapters
-      .map((c) => chapterBlock(c, "####"))
+  for (const part of topLevel(tree)) {
+    const chapters = (part.kind === "act" ? part.act.chapters : part.chapters)
+      .map((c) => chapterBlock(c, hasActs ? "####" : "###"))
       .filter((x): x is string => !!x);
-    if (chapters.length) blocks.push(`### ${act.title}\n\n${chapters.join("\n\n")}`);
-  }
-  const loose = tree.looseChapters
-    .map((c) => chapterBlock(c, hasActs ? "####" : "###"))
-    .filter((x): x is string => !!x);
-  if (loose.length) {
-    blocks.push(hasActs ? `### Chapters with no act\n\n${loose.join("\n\n")}` : loose.join("\n\n"));
+    if (!chapters.length) continue;
+    const heading = part.kind === "act" ? part.act.title : hasActs ? "Chapters with no act" : null;
+    blocks.push(`${heading === null ? "" : `### ${heading}\n\n`}${chapters.join("\n\n")}`);
   }
   const unassigned = sceneLines(tree.unassignedScenes);
   if (unassigned.length) {

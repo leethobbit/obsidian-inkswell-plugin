@@ -12,7 +12,7 @@ export const companions = {
   "companion.command.pick": "Open a companion in the sidebar…",
   "companion.command.open": "Open {name} in the sidebar",
   "companion.noProject": "No book open. Open one in Inkswell and it shows here.",
-  "companion.featureOff": "This part of Inkswell is turned off under Settings → Features.",
+  "companion.featureOff": "This part of Inkswell is turned off under Customize → Features.",
   "companion.notice.title": "Inkswell's main view needs the main area",
   "companion.notice.body":
     "In a sidebar, use a companion instead: a narrow view of one part of Inkswell that follows the scene you're writing.",

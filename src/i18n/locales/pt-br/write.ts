@@ -112,6 +112,8 @@ export const write: Catalog = {
   "nav.tab.overview": "Visão geral",
   "nav.tab.beats": "Beats",
   "nav.tab.structure": "Estrutura",
+  "nav.tab.runway": "Rota",
+  "nav.tab.threads": "Fios",
   "nav.write": "Escrever",
   "nav.revise": "Revisar",
   "nav.tab.audit": "Auditoria",

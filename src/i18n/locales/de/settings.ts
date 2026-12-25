@@ -154,6 +154,8 @@ export const settings: Catalog = {
   "feature.launch.desc": "Der Vorbestellungs-Zeitplan und die Launch-Tracker (Publizieren → Launch).",
   "feature.release.label": "Upload-Tracking",
   "feature.release.desc": "Für Fortsetzungsgeschichten: die Upload-Liste und der Zeitplan (Publizieren → Upload), die Puffer-Karte in Fortschritt und der nächste Upload auf Start.",
+  "feature.threads.label": "Fäden",
+  "feature.threads.desc": "Für Fortsetzungsgeschichten: die Liste offener Fäden (Planen → Fäden), die zeigt, wie lange deine Leser jeden Handlungsstrang schon nicht mehr gesehen haben.",
   "feature.prompts.label": "Schreibimpulse",
   "feature.prompts.desc": "Die Schaltfläche für Schreibimpulse und Ideenfindung in der Werkzeugleiste von Schreiben.",
   "feature.stream.label": "Szenenfluss",

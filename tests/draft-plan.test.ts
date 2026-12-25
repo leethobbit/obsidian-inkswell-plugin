@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planDraftCopy, planDraftDelete } from "../src/projects/draft-plan";
+import { planBaseHandover, planDraftCopy, planDraftDelete } from "../src/projects/draft-plan";
 import { MultipleSceneDraft, Project, SingleSceneDraft } from "../src/projects/types";
 
 function multiScene(over: Partial<MultipleSceneDraft> = {}): Project {
@@ -193,5 +193,42 @@ describe("planDraftDelete", () => {
     const p = atPath("A/Mine.md", ["One", "One"]);
     p.scenes.push({ title: "Gone", indent: 0, path: null });
     expect(planDraftDelete(p, [p])).toEqual({ trash: [`${SCENES}/One.md`], kept: [] });
+  });
+});
+
+describe("planBaseHandover (#30)", () => {
+  const at = (vaultPath: string, draftTitle: string | null, title = "My Novel"): Project => {
+    const p = multiScene({ draftTitle, title });
+    return { ...p, vaultPath };
+  };
+
+  it("deleting the base hands over to the next base and re-keys the book's codex keys", () => {
+    const base = at("Books/Novel/Novel.md", "Draft 1");
+    const d2 = at("Books/Novel/Drafts/D2/Novel — D2.md", "D2");
+    const d3 = at("Books/Novel/Drafts/D3/Novel — D3.md", "D3");
+    const plan = planBaseHandover(base, [d3, base, d2]);
+    expect(plan?.heir).toBe(d2);
+    expect([...(plan?.bookKeys ?? [])]).toEqual([
+      ["Books/Novel/Novel", "Novel — D2"],
+      ["Novel", "Novel — D2"],
+    ]);
+  });
+
+  it("nothing to hand over for a non-base draft or a lone draft", () => {
+    const base = at("Books/Novel/Novel.md", "Draft 1");
+    const d2 = at("Books/Novel/Drafts/D2/Novel — D2.md", "D2");
+    expect(planBaseHandover(d2, [base, d2])).toBeNull();
+    expect(planBaseHandover(base, [base])).toBeNull();
+    // Another story's index doesn't count as a draft of this one.
+    expect(planBaseHandover(base, [base, at("Other/Other.md", null, "Other")])).toBeNull();
+  });
+
+  it("a bare name another index still answers to is never moved", () => {
+    // Longform's sibling draft folders: `[[Index]]` still names Draft 2.
+    const d1 = at("Book/Draft 1/Index.md", "Draft 1");
+    const d2 = at("Book/Draft 2/Index.md", "Draft 2");
+    const plan = planBaseHandover(d1, [d1, d2]);
+    expect(plan?.heir).toBe(d2);
+    expect([...(plan?.bookKeys.keys() ?? [])]).toEqual(["Book/Draft 1/Index"]);
   });
 });

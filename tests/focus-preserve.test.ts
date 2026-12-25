@@ -256,4 +256,40 @@ describe("commitFocusedField", () => {
     commitFocusedField(host);
     expect(document.activeElement).toBe(btn); // buttons have no pending change
   });
+
+  it("a field committed inside a preserveFocus rebuild isn't handed back to its replacement (#18)", () => {
+    // Write's side column switching scenes: the box for scene A is committed
+    // (saved to A); carrying its text into B's box would save it to B later.
+    const host = scope();
+    const field = input(host, "scene:synopsis", "A's unsaved synopsis");
+    field.focus();
+
+    preserveFocus(host, () => {
+      commitFocusedField(host);
+      host.innerHTML = "";
+      input(host, "scene:synopsis", "B's synopsis");
+    });
+
+    const rebuilt = host.querySelector("input") as HTMLInputElement;
+    expect(rebuilt.value).toBe("B's synopsis");
+    expect(document.activeElement).not.toBe(rebuilt);
+  });
+
+  it("a field committed once is restored by a later rebuild that doesn't commit it", () => {
+    const host = scope();
+    const field = input(host, "panel:name", "first");
+    field.focus();
+    commitFocusedField(host); // e.g. an earlier commit that left the field on the page
+    field.focus();
+    field.value = "typed after";
+
+    preserveFocus(host, () => {
+      host.innerHTML = "";
+      input(host, "panel:name", "stale");
+    });
+
+    const rebuilt = host.querySelector("input") as HTMLInputElement;
+    expect(document.activeElement).toBe(rebuilt);
+    expect(rebuilt.value).toBe("typed after");
+  });
 });

@@ -77,7 +77,7 @@
 
 .inkswell-rail__item.is-active {
   color: var(--text-normal);
-  background-color: var(--background-modifier-active-hover);
+  background-color: var(--background-modifier-hover);
 }
 
 .inkswell-rail__icon {
@@ -120,7 +120,7 @@
 
 /* Drafts (⋯) menu button in the header — always visible (unlike row menus, which
    are desktop-hidden in favor of right-click). */
-.inkswell-host__draftsmenu {
+button.inkswell-host__draftsmenu {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -149,7 +149,7 @@
   flex-shrink: 0;
 }
 
-.inkswell-subtab {
+button.inkswell-subtab {
   padding: var(--size-4-1) var(--size-4-2);
   background: transparent;
   border: none;
@@ -165,7 +165,7 @@
 
 .inkswell-subtab.is-active {
   color: var(--text-normal);
-  background-color: var(--background-modifier-active-hover);
+  background-color: var(--background-modifier-hover);
   font-weight: var(--font-semibold);
 }
 
@@ -183,10 +183,10 @@
   padding: var(--size-2-1);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-primary);
 }
 
-.inkswell-viewswitch__btn {
+button.inkswell-viewswitch__btn {
   padding: var(--size-4-1) var(--size-4-3);
   background: transparent;
   border: none;
@@ -202,8 +202,9 @@
 
 .inkswell-viewswitch__btn.is-active {
   color: var(--text-normal);
-  background-color: var(--background-modifier-active-hover);
+  background-color: var(--background-modifier-hover);
   font-weight: var(--font-semibold);
+  box-shadow: inset 0 -2px 0 var(--interactive-accent);
 }
 
 .inkswell-main {
@@ -310,7 +311,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
   color: var(--text-muted);
 }
 
@@ -321,7 +322,7 @@
   border: 1px solid var(--background-modifier-border);
   border-left: 3px solid var(--text-warning, #b45309);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-primary);
 }
 .inkswell-reconcile__head {
   font-weight: var(--font-semibold);
@@ -352,7 +353,7 @@
   border: 1px solid var(--background-modifier-border);
   border-left: 3px solid var(--text-warning, #b45309);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-primary);
 }
 .inkswell-unreadable__head {
   font-weight: var(--font-semibold);
@@ -387,7 +388,7 @@
   font-size: var(--font-ui-smaller);
   padding: 0 6px;
   border-radius: var(--radius-s);
-  background: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -423,7 +424,7 @@
 .inkswell-status--revised,
 .inkswell-status--final {
   background: rgba(var(--inkswell-status-rgb), 0.18);
-  color: rgb(var(--inkswell-status-rgb));
+  color: var(--text-normal);
 }
 
 /* --- Codex --- */
@@ -479,7 +480,7 @@
   font-size: var(--font-ui-smaller);
 }
 .inkswell-codex__row.is-selected {
-  background-color: var(--background-modifier-active-hover);
+  background-color: var(--background-modifier-hover);
 }
 /* Nested places (#66): indent by depth; a fixed-width chevron slot keeps names
    aligned whether or not a place has anything inside it. */
@@ -519,7 +520,7 @@
 .inkswell-codex__placecount {
   padding: 0 6px;
   border-radius: var(--radius-s);
-  background-color: var(--background-modifier-border);
+  background-color: var(--background-modifier-hover);
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
 }
@@ -581,7 +582,7 @@
   border-radius: var(--radius-m);
   overflow: hidden;
   cursor: pointer;
-  background: var(--background-secondary);
+  background: var(--background-primary);
 }
 .inkswell-codex__portrait.is-empty {
   display: flex;
@@ -750,7 +751,7 @@ body.inkswell-phone .inkswell-codex__portrait {
 .inkswell-archived__count {
   padding: 0 6px;
   border-radius: var(--radius-s);
-  background-color: var(--background-modifier-border);
+  background-color: var(--background-modifier-hover);
   font-weight: normal;
   font-size: var(--font-ui-smaller);
   letter-spacing: 0;
@@ -768,7 +769,7 @@ body.inkswell-phone .inkswell-codex__portrait {
   font-size: var(--font-ui-small);
 }
 .inkswell-idea:hover {
-  background-color: var(--background-secondary);
+  background-color: var(--background-modifier-hover);
 }
 .inkswell-idea__pin {
   cursor: pointer;
@@ -868,7 +869,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 /* Decision-type chips read differently from marker-kind chips. */
 .inkswell-revwork__chip--decision {
   border: 1px solid var(--background-modifier-border);
-  background: var(--background-secondary);
+  background: var(--background-primary);
 }
 .inkswell-revwork__chip--decision.is-active {
   background: var(--interactive-accent);
@@ -984,7 +985,8 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 .inkswell-search__confirm {
   margin: var(--size-4-2) 0;
   padding: var(--size-4-2);
-  background: var(--background-secondary);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-s);
   font-family: var(--font-monospace);
   font-size: var(--font-ui-smaller);
@@ -1032,7 +1034,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   border-radius: 3px;
   padding: 0 var(--size-4-1);
   white-space: nowrap;
-  background: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
   color: var(--text-muted);
 }
 .inkswell-search__badge--synopsis {
@@ -1111,7 +1113,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   font-family: var(--font-monospace);
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
-  background: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
   border-radius: 3px;
   padding: 0 var(--size-4-1);
 }
@@ -1146,7 +1148,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   font-size: var(--font-ui-smaller);
   border-radius: 3px;
   padding: 0 var(--size-4-1);
-  background: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
 }
 .inkswell-audit__opening--dialogue {
   background: hsla(210, 80%, 55%, 0.18);
@@ -1314,7 +1316,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   margin-left: -1px;
   background-color: var(--text-normal);
 }
-.inkswell-challenge__total {
+button.inkswell-challenge__total {
   font-weight: var(--font-semibold);
   font-variant-numeric: tabular-nums;
   padding: 0 var(--size-4-1);
@@ -1363,7 +1365,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   gap: var(--size-4-2);
   padding: var(--size-4-1) var(--size-4-2);
   margin: 0 auto var(--size-4-2);
-  max-width: 90ch;
+  max-width: var(--file-line-width, 700px);
   width: 100%;
   border: 1px dashed var(--background-modifier-border);
   border-radius: var(--radius-s);
@@ -1639,7 +1641,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 .inkswell-publish__finding {
   padding: var(--size-4-2);
   border-left: 2px solid var(--color-orange, var(--interactive-accent));
-  background: var(--background-secondary);
+  background: var(--background-primary);
   border-radius: var(--radius-s);
 }
 .inkswell-publish__finding-scenes {
@@ -1682,7 +1684,8 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 
 .inkswell-board__col {
   flex: 0 0 220px;
-  background: var(--background-secondary);
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
   padding: var(--size-4-2);
 }
@@ -1856,11 +1859,12 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 }
 
 .inkswell-plotgrid__rowlabel.is-act {
-  background: var(--background-secondary);
+  background: var(--background-modifier-hover);
   text-transform: uppercase;
   font-size: var(--font-ui-smaller);
   letter-spacing: 0.04em;
-  color: var(--text-muted);
+  /* Normal, not muted, text: several themes' muted colour fails on any tint. */
+  color: var(--text-normal);
 }
 
 .inkswell-plotgrid__rowlabel.is-planned {
@@ -1895,7 +1899,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 }
 
 .inkswell-plotgrid__rowcount {
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-weight: var(--font-normal);
   font-size: var(--font-ui-smaller);
 }
@@ -1946,7 +1950,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 }
 
 .inkswell-plotgrid__colcount {
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-weight: var(--font-normal);
 }
 
@@ -1962,7 +1966,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 }
 
 .inkswell-plotgrid__cell.is-act {
-  background: var(--background-secondary);
+  background: var(--background-modifier-hover);
   flex-direction: row;
   align-items: center;
 }
@@ -2024,9 +2028,12 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   font-size: var(--font-ui-smaller);
   margin-left: var(--size-4-1);
 }
+.inkswell-plotgrid__cell.is-act .inkswell-plotgrid__aggcount {
+  color: var(--text-normal);
+}
 
 .inkswell-plotgrid__add,
-.inkswell-plotgrid__toggle {
+button.inkswell-plotgrid__toggle {
   border: 1px dashed var(--background-modifier-border);
   background: transparent;
   color: var(--text-faint);
@@ -2177,7 +2184,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   cursor: pointer;
 }
 /* "+ New scene" at the foot of the Write navigator — quiet until hovered. */
-.inkswell-write__addscene {
+button.inkswell-write__addscene {
   display: block;
   width: 100%;
   margin-top: var(--size-4-2);
@@ -2195,7 +2202,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   background-color: var(--background-modifier-hover);
 }
 .inkswell-write__scene.is-active {
-  background-color: var(--background-modifier-active-hover);
+  background-color: var(--background-modifier-hover);
 }
 .inkswell-write__editor {
   flex: 1;
@@ -2246,7 +2253,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   flex: 1;
   min-height: 0;
   width: 100%;
-  max-width: 90ch;
+  max-width: var(--file-line-width, 700px);
   margin: 0 auto;
   background: transparent;
 }
@@ -2304,7 +2311,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   padding-bottom: 50vh;
 }
 .inkswell-stream__top {
-  max-width: 90ch;
+  max-width: var(--file-line-width, 700px);
   margin: 0 auto;
   padding: 0 var(--size-4-2);
 }
@@ -2347,7 +2354,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   color: var(--text-normal);
 }
 .inkswell-stream__section.is-live .inkswell-stream__title {
-  color: var(--text-accent);
+  color: var(--text-normal);
 }
 /* An archived scene stays on the page, dimmed and labelled (#83); the one
    you're working in is full strength. */
@@ -2882,7 +2889,7 @@ body.inkswell-phone .inkswell-write__count {
   margin-bottom: var(--size-4-3);
   padding: var(--size-4-2) var(--size-4-3);
   border-left: 3px solid var(--text-warning, #b45309);
-  background: var(--background-secondary);
+  background: var(--background-primary);
   border-radius: var(--radius-s);
   font-size: var(--font-ui-small);
 }
@@ -3016,7 +3023,7 @@ body.inkswell-phone .inkswell-write__count {
   border-radius: var(--radius-m);
   overflow: hidden;
   cursor: pointer;
-  background-color: var(--background-secondary);
+  background-color: var(--background-primary);
 }
 .inkswell-hero__cover.is-empty {
   display: flex;
@@ -3184,7 +3191,7 @@ body.inkswell-phone .inkswell-write__count {
 .inkswell-card:hover,
 .inkswell-card:focus-visible {
   border-color: var(--interactive-accent);
-  background-color: var(--background-secondary);
+  background-color: var(--background-primary);
   outline: none;
 }
 .inkswell-card__cover {
@@ -3192,7 +3199,7 @@ body.inkswell-phone .inkswell-write__count {
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-s);
   overflow: hidden;
-  background-color: var(--background-secondary);
+  background-color: var(--background-primary);
 }
 .inkswell-card__img {
   width: 100%;
@@ -3347,7 +3354,7 @@ body.is-mobile .inkswell-card .inkswell-rowmenu {
   border-radius: var(--radius-s);
   overflow: hidden;
   cursor: pointer;
-  background-color: var(--background-secondary);
+  background-color: var(--background-primary);
 }
 .inkswell-seriesstrip__thumb:hover,
 .inkswell-seriesstrip__thumb:focus-visible {
@@ -3423,7 +3430,7 @@ body.inkswell-phone .inkswell-project__right {
 .inkswell-project__drafts {
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
-  background: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
   border-radius: var(--radius-s);
   padding: 1px 6px;
 }
@@ -3453,7 +3460,14 @@ body.inkswell-phone .inkswell-project__right {
 }
 
 .inkswell-scene.is-active {
-  background-color: var(--background-modifier-active-hover);
+  background-color: var(--background-modifier-hover);
+}
+/* The open scene shares hover's fill, so its title also goes bold. Write's left
+   accent bar is taken: in Stream it marks the scene at the top of the page. */
+.inkswell-scene.is-active .inkswell-scene__title,
+.inkswell-write__scene.is-active .inkswell-scene__title,
+.inkswell-companion__scenerow.is-current .inkswell-companion__scenetitle {
+  font-weight: var(--font-semibold);
 }
 
 .inkswell-scene.is-dragging {
@@ -3483,7 +3497,7 @@ body.inkswell-phone .inkswell-project__right {
 }
 
 .inkswell-scene__count {
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-size: var(--font-ui-smaller);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -3504,7 +3518,7 @@ body.inkswell-phone .inkswell-project__right {
   padding: var(--size-4-3) var(--size-4-4);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-primary);
   min-width: 0; /* let the chart/heatmap shrink inside the grid track */
 }
 /* Collapsed cards shrink to just their header so they don't leave a tall gap. */
@@ -3624,7 +3638,7 @@ body.inkswell-phone .inkswell-project__right {
   font-size: var(--font-ui-small);
 }
 .inkswell-stats__rangetoggle button.is-active {
-  color: var(--text-accent);
+  color: var(--text-normal);
   box-shadow: inset 0 -2px 0 var(--interactive-accent);
 }
 .inkswell-chart__caption {
@@ -3915,8 +3929,16 @@ body.inkswell-phone .inkswell-project__right {
   gap: var(--size-4-2);
   margin-bottom: var(--size-4-3);
 }
-.inkswell-outline__act {
-  margin-bottom: var(--size-4-3);
+/* The space around the acts, which also takes a chapter dropped outside them. */
+.inkswell-outline__gap {
+  height: var(--size-4-3);
+  border-radius: var(--radius-s);
+}
+.inkswell-outline__bar + .inkswell-outline__gap {
+  margin-top: calc(-1 * var(--size-4-3));
+}
+.inkswell-outline__gap + .inkswell-outline__bucket > .inkswell-outline__subhead {
+  margin-top: 0;
 }
 .inkswell-outline__children {
   margin-left: var(--size-4-4);
@@ -3932,7 +3954,7 @@ body.inkswell-phone .inkswell-project__right {
 }
 .inkswell-outline__row.is-act {
   font-weight: var(--font-semibold);
-  background-color: var(--background-secondary);
+  background-color: var(--background-modifier-hover);
 }
 .inkswell-outline__row.is-chapter {
   font-weight: var(--font-medium);
@@ -3941,6 +3963,7 @@ body.inkswell-phone .inkswell-project__right {
   opacity: 0.4;
 }
 .inkswell-outline__row.is-drop-target,
+.inkswell-outline__gap.is-drop-target,
 .inkswell-outline__children.is-drop-target {
   outline: 2px solid var(--interactive-accent);
   outline-offset: -2px;
@@ -4050,7 +4073,7 @@ body.inkswell-phone .inkswell-project__right {
   border: 1px solid var(--background-modifier-border);
   border-left: 3px solid var(--text-warning, #b45309);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-primary);
   font-size: var(--font-ui-small);
 }
 
@@ -4117,7 +4140,7 @@ body.inkswell-phone .inkswell-project__right {
   gap: 4px;
   padding: 1px 8px;
   border-radius: var(--radius-s);
-  background: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
   font-size: var(--font-ui-smaller);
 }
 
@@ -4344,7 +4367,7 @@ body.is-mobile .inkswell-scope-modal__row {
   font-size: var(--font-ui-smaller);
   padding: 0 6px;
   border-radius: var(--radius-s);
-  background: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
   color: var(--text-muted);
 }
 .inkswell-runway__arcstate.is-current {
@@ -4645,7 +4668,7 @@ body.is-mobile .inkswell-runway__main .inkswell-rowmenu {
 .inkswell-revision__type {
   border-radius: 3px;
   padding: 0 var(--size-4-1);
-  background: var(--background-modifier-border);
+  background: var(--background-modifier-hover);
   color: var(--text-muted);
 }
 .inkswell-revision__pri {
@@ -4672,7 +4695,7 @@ body.is-mobile .inkswell-runway__main .inkswell-rowmenu {
 .inkswell-codex__list h4,
 .inkswell-stats__section h4,
 .inkswell-revision__list h4 {
-  color: var(--text-accent);
+  color: var(--text-normal);
   border-left: 2px solid var(--interactive-accent);
   padding-left: var(--size-4-2);
 }
@@ -4680,7 +4703,7 @@ body.is-mobile .inkswell-runway__main .inkswell-rowmenu {
 /* Shelf name + the persistent header label read as accented headings. */
 .inkswell-shelf__name,
 .inkswell-host__headerlabel {
-  color: var(--text-accent);
+  color: var(--text-normal);
 }
 
 /* Board column headers get a thin accent underline (a colored divider). */
@@ -4691,7 +4714,7 @@ body.is-mobile .inkswell-runway__main .inkswell-rowmenu {
 
 /* Active destination + sub-tab carry an accent edge. */
 .inkswell-rail__item.is-active {
-  color: var(--text-accent);
+  color: var(--text-normal);
   box-shadow: inset 2px 0 0 var(--interactive-accent);
 }
 .inkswell-subtab.is-active {
@@ -4758,7 +4781,7 @@ body.is-mobile .inkswell-chip {
 /* --- Touch row-action affordance ("⋯"): a visible button that opens the same
        Obsidian Menu used by right-click on desktop. Hidden on desktop (hover +
        right-click suffice); shown as a 44px tap target on touch builds. --- */
-.inkswell-rowmenu {
+button.inkswell-rowmenu {
   display: none;
   flex: 0 0 auto;
   align-items: center;
@@ -5082,7 +5105,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   border: 1px solid var(--background-modifier-border);
   border-left: 3px solid var(--interactive-accent);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-primary);
 }
 
 .inkswell-hint__summary {
@@ -5109,7 +5132,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   min-width: 0;
 }
 
-.inkswell-hint__dismiss {
+button.inkswell-hint__dismiss {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5192,7 +5215,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   background-color: var(--background-modifier-hover);
 }
 .inkswell-customize__row.is-selected {
-  background-color: var(--background-modifier-active-hover);
+  background-color: var(--background-modifier-hover);
   box-shadow: inset 2px 0 0 var(--interactive-accent);
 }
 .inkswell-customize__icon {
@@ -5369,7 +5392,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   padding: var(--size-4-2) var(--size-4-4);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-primary);
 }
 .inkswell-customize__card > summary {
   cursor: pointer;
@@ -5439,7 +5462,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   gap: var(--size-4-2);
   padding: var(--size-4-1) var(--size-4-2);
   border-radius: var(--radius-s);
-  background: var(--background-secondary);
+  background: var(--background-primary);
   border: 1px solid var(--background-modifier-border);
 }
 .inkswell-listedit__row.is-dragging {
@@ -5485,7 +5508,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   gap: var(--size-4-2);
   margin-top: var(--size-4-2);
 }
-.inkswell-listedit__reset {
+button.inkswell-listedit__reset {
   margin-left: auto;
   background: none;
   box-shadow: none;
@@ -5565,7 +5588,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   padding: var(--size-4-2);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-primary);
 }
 .inkswell-welcome__icon {
   display: inline-flex;
@@ -5856,7 +5879,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
 }
 .inkswell-companion__scenerow.is-current,
 .inkswell-companion__scene.is-current {
-  background: var(--background-modifier-active-hover);
+  background: var(--background-modifier-hover);
 }
 .inkswell-companion__scenerow.is-missing {
   color: var(--text-faint);
@@ -5981,7 +6004,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   border: 1px solid var(--background-modifier-border);
   border-left: 3px solid var(--text-warning, #b45309);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
+  background: var(--background-primary);
   font-size: var(--font-ui-small);
 }
 .inkswell-copy-post__warning p {

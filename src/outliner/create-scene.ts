@@ -26,8 +26,9 @@ export interface CreateSceneOptions {
   title: string;
   /** Scene folder; defaults to the project's resolved scene folder. */
   folder?: string;
-  /** Insert after this index entry (inheriting its indent); else append at root. */
-  afterTitle?: string;
+  /** Insert after this index entry (inheriting its indent), or first (null);
+   *  else append at root. */
+  afterTitle?: string | null;
   /** Seeds the new scene's frontmatter (status defaults to "idea"). */
   meta?: Partial<SceneMeta>;
   /** Indent for the new entry when not derived from afterTitle. */
@@ -155,6 +156,7 @@ export async function createScene(
       indexFile,
       (scenes) => {
         if (scenes.some((s) => s.title === title)) return scenes;
+        if (opts.afterTitle === null) return [{ title, indent: opts.indent ?? 0 }, ...scenes];
         if (opts.afterTitle) {
           const at = scenes.findIndex((s) => s.title === opts.afterTitle);
           if (at >= 0) {
@@ -174,8 +176,8 @@ export async function createScene(
 }
 
 export interface NewSceneOptions {
-  /** Insert after this index entry (inheriting its indent); else append at root. */
-  afterTitle?: string;
+  /** Insert after this index entry, or first (null); else append (see CreateSceneOptions). */
+  afterTitle?: string | null;
   /** Seeds the new scene's frontmatter. */
   meta?: Partial<SceneMeta>;
   /** Id of an empty chapter the new scene opens (see CreateSceneOptions). */

@@ -5,9 +5,11 @@
  *
  * A FIXED pipeline, deliberately not the compile config: posted text is public
  * and stays up, so it must come out the same whatever the writer has done to
- * their compile steps. Per scene: `%% comments %%` out, to-do markers out (the
- * vault's whole set, hidden ones included; gotcha 22), links flattened to what
- * a reader sees, images out (a vault path means nothing on a site). The scenes
+ * their compile steps. Per scene: `%% comments %%` and HTML comments out, to-do
+ * markers out (the vault's whole set, hidden ones included; gotcha 22), links
+ * flattened to what a reader sees, embeds and images out (a vault path means
+ * nothing on a site). Each cut closes the gap it leaves (`cut`), so the text
+ * reads as if the marker had never been typed. The scenes
  * join with a scene break, and the markdown becomes the Word writer's blocks
  * (`parseManuscript`, with a single newline kept as a line break, as Obsidian
  * shows it), rendered as a small HTML allowlist or as plain text. Never
@@ -19,8 +21,8 @@
  */
 
 import { Block, Run, parseManuscript } from "../compile/docx/blocks";
-import { flattenLinkSyntax } from "../compile/steps";
-import { MarkerSet, findUnknownMarkers, scanPlaceholders, stripPlaceholders } from "../lib/placeholders";
+import { EMBED_RE, flattenLinkSyntax, isImageEmbedTarget } from "../compile/steps";
+import { MarkerSet, findUnknownMarkers, scanPlaceholders } from "../lib/placeholders";
 import { countWords } from "../lib/wordcount";
 import { postedFingerprint } from "./posted";
 
@@ -62,10 +64,77 @@ export interface PreparedPost {
 }
 
 const COMMENT_RE = /%%[\s\S]*?%%/g;
-// A markdown image, stand-alone or inline: what `flattenLinkSyntax` makes of an
-// image embed, or one the writer typed.
+const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g;
+// A markdown image the writer typed, stand-alone or inline (embeds are cut
+// before links are flattened, so none is made from an `![[…]]`).
 const IMAGE_RE = /!\[[^\]]*\]\(\s*(?:<[^>]*>|[^\s)]+)(?:\s+"[^"]*")?\s*\)/g;
 const SCENE_BREAK = "* * *";
+
+const SPACE_RE = /[ \t]/;
+const LINE_END_RE = /^[\r\n]?$/;
+/** Emphasis delimiters a cut can sit against (`*in [TODO: x]*`). */
+const EMPHASIS_RE = /[*_~]/;
+/** Punctuation that closes onto the word before it, in any language. */
+const CLOSING_RE = /[.,;:!?…)\]}”’]/;
+
+/**
+ * Every match of the global `re` taken out of `text`, closing the gap each
+ * leaves so the sentence reads as if it had never been typed: "in [TODO: x]
+ * the" → "in the", "the room [TODO: x]." → "the room.", and an emphasis
+ * delimiter keeps hugging its word ("*in [TODO: x]*" → "*in*"; a space inside
+ * one would make the asterisks show), and a line the cut leaves empty inside
+ * a paragraph goes too. Only a space or line break touching the cut goes:
+ * spacing the writer typed anywhere else is copied as typed.
+ */
+function cut(text: string, re: RegExp, onCut?: (m: RegExpExecArray) => void): string {
+  let out = "";
+  let from = 0;
+  re.lastIndex = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (!m[0]) {
+      re.lastIndex++;
+      continue;
+    }
+    onCut?.(m);
+    out += text.slice(from, m.index);
+    from = m.index + m[0].length;
+    // A cut that empties a line between two lines of text takes the line out
+    // with it: left blank, it would split the paragraph in two.
+    const lineStart = out.lastIndexOf("\n") + 1;
+    if (lineStart > 0 && !out.slice(lineStart).trim()) {
+      let k = from;
+      while (k < text.length && SPACE_RE.test(text[k])) k++;
+      const nl = text.startsWith("\r\n", k) ? 2 : text[k] === "\n" ? 1 : 0;
+      if (nl) {
+        const prevLine = out.slice(out.lastIndexOf("\n", lineStart - 2) + 1, lineStart - 1);
+        const nextEnd = text.indexOf("\n", k + nl);
+        const nextLine = text.slice(k + nl, nextEnd < 0 ? text.length : nextEnd);
+        if (prevLine.trim() && nextLine.trim()) {
+          out = out.slice(0, lineStart);
+          from = k + nl;
+          continue;
+        }
+      }
+    }
+    const prev = out.charAt(out.length - 1);
+    if (SPACE_RE.test(prev)) {
+      let j = from;
+      while (j < text.length && EMPHASIS_RE.test(text[j])) j++;
+      const next = text.charAt(j);
+      // "in [x] the": the space after goes.
+      if (j === from && SPACE_RE.test(next)) from++;
+      // "room [x].", "*in [x]* the", "end [x]⏎": the space before goes.
+      else if (LINE_END_RE.test(next) || SPACE_RE.test(next) || CLOSING_RE.test(next)) out = out.slice(0, -1);
+    } else if (EMPHASIS_RE.test(prev) && SPACE_RE.test(text.charAt(from))) {
+      // "a *[x] word*": the opening delimiter keeps hugging its word.
+      let i = out.length;
+      while (i > 0 && EMPHASIS_RE.test(out[i - 1])) i--;
+      const before = out.charAt(i - 1);
+      if (LINE_END_RE.test(before) || SPACE_RE.test(before)) from++;
+    }
+  }
+  return out + text.slice(from);
+}
 
 /** Build the copy of one release unit from its scenes, in manuscript order. */
 export function preparePost(scenes: readonly PostingScene[], markers: MarkerSet): PreparedPost {
@@ -77,13 +146,14 @@ export function preparePost(scenes: readonly PostingScene[], markers: MarkerSet)
 
   for (const scene of scenes) {
     hashes.set(scene.path, postedFingerprint(scene.body));
-    const prose = scene.body.replace(COMMENT_RE, "");
+    const prose = cut(scene.body, COMMENT_RE);
     for (const m of scanPlaceholders(prose, markers)) todos.push(prose.slice(m.from, m.to));
     for (const k of findUnknownMarkers(prose, markers)) unknown.add(k);
-    const md = flattenLinkSyntax(stripPlaceholders(prose, markers)).replace(IMAGE_RE, () => {
-      images++;
-      return "";
+    let md = cut(cut(prose, HTML_COMMENT_RE), markers.re);
+    md = cut(md, EMBED_RE, (m) => {
+      if (isImageEmbedTarget(m[1])) images++;
     });
+    md = cut(flattenLinkSyntax(md), IMAGE_RE, () => images++);
     if (md.trim()) parts.push(md.trim());
   }
 
