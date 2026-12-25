@@ -42,6 +42,7 @@ import { type StoryForm, storedForm } from "../serial/form";
 import type { FolderSettings } from "../settings/folders";
 import type { ListOverrideSettings } from "../settings/overridable-lists";
 import { parseNote } from "../lib/frontmatter";
+import { onDisk } from "../lib/owned-removal-io";
 import { applyTemplateVars } from "../lib/template";
 import { JournalRecorder, JournalStorage, localJournalStorage } from "./import-journal";
 import { formatImportedAt, type ImportedInfo } from "./imported";
@@ -428,7 +429,8 @@ export function composeIndexNote(input: IndexNoteInput): string {
       firstScene: c.firstScene,
     }));
   }
-  inkswell["imported"] = { from: input.imported.from, source: input.imported.source, at: input.imported.at };
+  const { from, source, started, at } = input.imported;
+  inkswell["imported"] = { from, source, started, at };
   fm["inkswell"] = inkswell;
   return `---\n${stringifyYaml(fm)}---\n`;
 }
@@ -480,6 +482,7 @@ export async function runImport(deps: ImportDeps, req: ImportRequest): Promise<I
   const status = importStatus(req.book.status, deps.settings);
   const template = await readSceneTemplate(deps);
 
+  const startedAt = now();
   const storage = deps.journal ?? localJournalStorage(app.vault.getName());
   const rel = (p: string): string => p.slice(paths.folder.length + 1);
   const journal = new JournalRecorder(
@@ -490,7 +493,7 @@ export async function runImport(deps: ImportDeps, req: ImportRequest): Promise<I
       folders: [...ancestors, ...paths.folders],
       files: paths.files.map(rel),
       index: rel(paths.index),
-      startedAt: now(),
+      startedAt,
     },
     now
   );
@@ -535,10 +538,16 @@ export async function runImport(deps: ImportDeps, req: ImportRequest): Promise<I
   const release = deps.holdRefresh();
   let result: ImportResult | null = null;
   try {
-    for (const path of [...ancestors, ...paths.folders]) {
+    const createFolder = async (path: string): Promise<void> => {
       checkCancel();
       await app.vault.createFolder(path);
       created.push(path);
+    };
+    // The Images folder is made with the first image copied: often none is (an
+    // ornament used as a scene break). Unless the writer put the scenes in it.
+    const lateImages = `${paths.sceneFolder}/`.startsWith(`${paths.imagesFolder}/`) ? null : paths.imagesFolder;
+    for (const path of [...ancestors, ...paths.folders]) {
+      if (path !== lateImages) await createFolder(path);
     }
 
     const imageByKey = new Map(paths.images.map((i) => [i.key, i.path]));
@@ -575,6 +584,7 @@ export async function runImport(deps: ImportDeps, req: ImportRequest): Promise<I
     for (const image of paths.images) {
       const data = req.read.images.get(image.key)?.data;
       if (linked.has(image.key) && data) {
+        if (imageCount === 0 && lateImages) await createFolder(lateImages);
         checkCancel();
         await app.vault.createBinary(image.path, toArrayBuffer(data));
         created.push(image.path);
@@ -593,7 +603,12 @@ export async function runImport(deps: ImportDeps, req: ImportRequest): Promise<I
       paths,
       form: req.book.form,
       series: req.book.series,
-      imported: { from: req.read.from, source: req.source, at: formatImportedAt(at) },
+      imported: {
+        from: req.read.from,
+        source: req.source,
+        started: formatImportedAt(new Date(startedAt)),
+        at: formatImportedAt(at),
+      },
     });
     markCreatedHere(paths.index);
     await createNote(paths.index, indexText);
@@ -660,7 +675,7 @@ async function trashCreated(app: App, created: readonly string[]): Promise<{ tra
     const dir = app.vault.getAbstractFileByPath(path);
     if (!(dir instanceof TFolder)) continue;
     const held = await onDisk(app, path);
-    if (!held?.every((p) => made.has(p))) continue;
+    if (!held || ![...held.files, ...held.folders].every((p) => made.has(p))) continue;
     try {
       await app.fileManager.trashFile(dir);
     } catch {
@@ -675,9 +690,12 @@ async function trashCreated(app: App, created: readonly string[]): Promise<{ tra
     }
     const f = app.vault.getAbstractFileByPath(path);
     if (!f) continue;
-    if (f instanceof TFolder && (f.children.length > 0 || (await onDisk(app, path))?.length !== 0)) {
-      left.push(path);
-      continue;
+    if (f instanceof TFolder) {
+      const held = f.children.length > 0 ? null : await onDisk(app, path);
+      if (!held || held.files.length > 0 || held.folders.length > 0) {
+        left.push(path);
+        continue;
+      }
     }
     try {
       await app.fileManager.trashFile(f);
@@ -687,24 +705,4 @@ async function trashCreated(app: App, created: readonly string[]): Promise<{ tra
     }
   }
   return { trashed, left };
-}
-
-/**
- * Everything under `folder` on disk, folders included; null when it can't be
- * listed. Read from the disk, not the vault's own list: a file sync has just
- * delivered isn't in that list yet, and must not go to the trash with ours.
- */
-async function onDisk(app: App, folder: string): Promise<string[] | null> {
-  try {
-    const { files, folders } = await app.vault.adapter.list(folder);
-    const out = [...files, ...folders];
-    for (const sub of folders) {
-      const inside = await onDisk(app, sub);
-      if (!inside) return null;
-      out.push(...inside);
-    }
-    return out;
-  } catch {
-    return null;
-  }
 }

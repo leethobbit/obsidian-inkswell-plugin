@@ -62,6 +62,28 @@ describe("planOwnedRemoval", () => {
     expect(plan.folders).toEqual(["Book/S/Deep", "Book/Images", "Book/S"]);
   });
 
+  it("a file older than the run isn't ours, even at an owned path (slack on both ends)", () => {
+    const at = (path: string, mtime: number) => ({ path, mtime });
+    const files = [
+      at("Book/Old.md", T0 - 3 * MIN),
+      at("Book/Just before.md", T0 - 2 * MIN),
+      at("Book/During.md", T0 + 5 * MIN),
+      at("Book/Just after.md", T0 + 12 * MIN),
+      at("Book/Later.md", T0 + 12 * MIN + 1),
+    ];
+    const plan = planOwnedRemoval({
+      root: "Book",
+      owned: new Set(files.map((f) => f.path)),
+      files,
+      folders: [],
+      from: T0,
+      since: T0 + 10 * MIN,
+    });
+    expect(plan.files).toEqual(["Book/During.md", "Book/Just after.md", "Book/Just before.md"]);
+    expect(plan.edited).toEqual(["Book/Later.md", "Book/Old.md"]);
+    expect(plan.trashRoot).toBe(false);
+  });
+
   it("without `since` there is no edit check: the sample project's rule (R3)", () => {
     // Same answers as src/sample/removal.ts planRemoval on feature/sample-project.
     const generated = new Set(["S/Book/Book.md", "S/Book/Scenes/One.md", "S/Codex/Anna.md"]);
@@ -104,15 +126,19 @@ describe("inkswell.imported", () => {
     expect(parseImportedAt("2026-13-01T00:00")).toBeNull();
   });
 
-  it("parseImported needs from + a readable at; source is lenient", () => {
-    expect(parseImported({ from: "docx", source: "Book.docx", at: "2026-12-23T14:00+00:00" })).toEqual({
+  it("parseImported needs from + a readable start and end; source is lenient", () => {
+    const started = "2026-12-23T13:58+00:00";
+    const at = "2026-12-23T14:00+00:00";
+    expect(parseImported({ from: "docx", source: "Book.docx", started, at })).toEqual({
       from: "docx",
       source: "Book.docx",
-      at: "2026-12-23T14:00+00:00",
+      started,
+      at,
     });
-    expect(parseImported({ from: "md", at: "2026-12-23T14:00" })?.source).toBe("");
-    expect(parseImported({ from: "rtf", at: "2026-12-23T14:00" })).toBeNull();
-    expect(parseImported({ from: "md", at: 5 })).toBeNull();
+    expect(parseImported({ from: "md", started, at: "2026-12-23T14:00" })?.source).toBe("");
+    expect(parseImported({ from: "rtf", started, at })).toBeNull();
+    expect(parseImported({ from: "md", started, at: 5 })).toBeNull();
+    expect(parseImported({ from: "md", at })).toBeNull(); // no start: an older note couldn't be told apart
     expect(parseImported(undefined)).toBeNull();
     expect(parseImported(["md"])).toBeNull();
   });

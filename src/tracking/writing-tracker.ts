@@ -97,6 +97,12 @@ export class WritingTracker extends Component {
     this.registerEvent(
       this.app.vault.on("create", (file) => this.handleFile(file))
     );
+    // A deleted note's baseline goes with it: they're saved in data.json, and a
+    // removed 3,000-scene import left all of its behind for good. If the note
+    // comes back (undo, sync), its "create" baselines it again.
+    this.registerEvent(
+      this.app.vault.on("delete", (file) => this.forgetBaselines(file.path))
+    );
     // Typing in Obsidian's own editors (the in-plugin Write panel reports
     // separately via noteLiveContent) — the ONLY paths that attribute words.
     // Funnels through the same baseline, so the later disk save is a no-op.
@@ -202,8 +208,18 @@ export class WritingTracker extends Component {
   private async handleFile(file: TAbstractFile): Promise<void> {
     if (!(file instanceof TFile) || file.extension !== "md") return;
     const contents = await this.app.vault.cachedRead(file);
+    if (this.app.vault.getAbstractFileByPath(file.path) === null) return; // deleted meanwhile
     const count = this.countFor(contents, this.classify(file.path));
     if (noteBaseline(this.log, file.path, count)) this.save();
+  }
+
+  /** Drop the baseline of a deleted file, or of everything in a deleted folder. */
+  private forgetBaselines(path: string): void {
+    const { baselines } = this.log;
+    const gone = path in baselines ? [path] : Object.keys(baselines).filter((p) => p.startsWith(`${path}/`));
+    if (gone.length === 0) return;
+    for (const p of gone) delete baselines[p];
+    this.save();
   }
 
   /**

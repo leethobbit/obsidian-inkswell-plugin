@@ -404,6 +404,14 @@ export async function persistDraftCreated(
 }
 
 /**
+ * Take the importer's mark off a New draft's copy of the index: its scenes were
+ * copied, not imported, and Remove this import would take them as its own.
+ */
+export async function dropImportedMark(app: App, indexFile: TFile): Promise<void> {
+  await updateInkswellKey(app, indexFile, "imported", () => undefined);
+}
+
+/**
  * Make this index hold the given `inkswell` keys exactly as `from` (another
  * index's CURRENT `inkswell` block) has them — a key `from` lacks is removed —
  * and leave every other key alone. The hand-over when the base draft is

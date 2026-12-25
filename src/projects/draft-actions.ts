@@ -25,6 +25,7 @@ import {
 } from "./draft-plan";
 import { parseDraft } from "./draft-serialization";
 import {
+  dropImportedMark,
   adoptInkswellKeys,
   persistDraft,
   persistDraftCreated,
@@ -124,6 +125,7 @@ export async function createDraft(
     // The copy inherited the source's `inkswell` block (byte copy above), so overwrite
     // draftCreated with *now* — otherwise the new draft would carry the source's stamp.
     await persistDraftCreated(app, index, new Date().toISOString());
+    if (current.inkswell?.imported !== undefined) await dropImportedMark(app, index);
 
     // Copy each scene file (prose + scene frontmatter preserved verbatim).
     for (const c of plan.sceneCopies) {

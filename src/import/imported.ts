@@ -13,6 +13,8 @@ export interface ImportedInfo {
   from: "docx" | "md";
   /** The source file's name (never a path). */
   source: string;
+  /** When the run started, same form as `at`. A file older than this was never the import's. */
+  started: string;
   /**
    * When the import was committed: local time `YYYY-MM-DDTHH:mm` followed by
    * the UTC offset (`+01:00`), so a later comparison with file times holds on
@@ -61,8 +63,10 @@ export function parseImported(raw: unknown): ImportedInfo | null {
   const rec = asRecord(raw);
   const from = rec["from"];
   const source = rec["source"];
+  const started = rec["started"];
   const at = rec["at"];
   if (from !== "docx" && from !== "md") return null;
+  if (typeof started !== "string" || parseImportedAt(started) === null) return null;
   if (typeof at !== "string" || parseImportedAt(at) === null) return null;
-  return { from, source: typeof source === "string" ? source : "", at };
+  return { from, source: typeof source === "string" ? source : "", started, at };
 }

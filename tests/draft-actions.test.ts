@@ -214,3 +214,22 @@ describe("Delete draft on the base hands the book's details over (#30)", () => {
     expect(vi.mocked(confirmDelete).mock.calls.at(-1)?.[1]).not.toContain("they move to");
   });
 });
+
+describe("New draft of an imported book", () => {
+  it("leaves the importer's mark on the original only", async () => {
+    const INDEX = "Book/Book.md";
+    const mark = '  imported:\n    from: docx\n    source: Book.docx\n    started: "2026-12-23T13:59+00:00"\n    at: "2026-12-23T14:00+00:00"\n';
+    const app = new FakeApp({
+      [INDEX]: `---\nlongform:\n  format: scenes\n  title: Book\n  sceneFolder: Scenes\n  scenes:\n    - One\ninkswell:\n  form: serial\n${mark}---\n`,
+      "Book/Scenes/One.md": "One prose.\n",
+    });
+    const store = await startStore(app);
+    const source = store.getProject(INDEX)!;
+    const copy = await createDraft(app.asApp(), source, source, "Second", "First");
+    await flushAsync();
+    const inkswellOf = (path: string) => store.getProject(path)?.inkswell;
+    expect(inkswellOf(copy!.path)).toMatchObject({ form: "serial" });
+    expect(inkswellOf(copy!.path)).not.toHaveProperty("imported");
+    expect(inkswellOf(INDEX)?.imported).toMatchObject({ from: "docx", source: "Book.docx" });
+  });
+});

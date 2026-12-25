@@ -101,3 +101,41 @@ describe("noteMovedContent (Split scene, #54)", () => {
     expect(log.daily[TODAY]).toBe(25);
   });
 });
+
+describe("WritingTracker drops a deleted note's baseline", () => {
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+
+  it("one note, or everything in a deleted folder, and nothing beside it", async () => {
+    const { app, log, tracker, deltas } = setup({
+      "Book/One.md": words(10),
+      "Book/Scenes/Two.md": words(20),
+      "Book/Scenes/Deep/Three.md": words(30),
+      "Book/Scenes 2/Four.md": words(40),
+    });
+    await tracker.warmBaselines(app.vault.getMarkdownFiles().map((f) => f.path));
+    await app.vault.delete(app.file("Book/One.md"));
+    await app.vault.delete(app.vault.getAbstractFileByPath("Book/Scenes")!);
+    expect(log.baselines).toEqual({ "Book/Scenes 2/Four.md": 40 });
+    expect(log.daily).toEqual({});
+    expect(deltas).toEqual([]);
+  });
+
+  it("a note that comes back is baselined again, so its words don't count as written", async () => {
+    const { app, log, tracker } = setup({ "Book/One.md": words(10) });
+    await tracker.warmBaselines(["Book/One.md"]);
+    await app.vault.delete(app.file("Book/One.md"));
+    await app.vault.create("Book/One.md", words(500));
+    await settle();
+    expect(log.baselines).toEqual({ "Book/One.md": 500 });
+    tracker.noteLiveContent("Book/One.md", words(503));
+    expect(log.daily[TODAY]).toBe(3);
+  });
+
+  it("a note deleted while it's still being read leaves none behind (a cancelled import)", async () => {
+    const { app, log } = setup({});
+    await app.vault.create("Book/One.md", words(10)); // its read is under way
+    await app.vault.delete(app.file("Book/One.md"));
+    await settle();
+    expect(log.baselines).toEqual({});
+  });
+});

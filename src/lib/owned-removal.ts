@@ -12,6 +12,9 @@
  *   added to the imported book): offered, never trashed unasked. Creation
  *   times are deliberately not read: sync tools rewrite them, which would
  *   silently keep a whole book on a second device while its index went.
+ * - A file at an owned path that is OLDER than the run (`from`) isn't ours
+ *   either: an old note the writer moved into the book and added as a scene
+ *   keeps its old mtime. It's listed with the edited ones.
  * - A file Inkswell didn't make is never touched, and neither is a folder
  *   holding one.
  * - A folder goes only once it's empty, deepest first.
@@ -32,9 +35,11 @@ export interface OwnedRemovalInput {
   files: readonly PresentFile[];
   /** Every folder now under `root` (not `root` itself). */
   folders: readonly string[];
+  /** When Inkswell started making them, epoch ms. Absent = no check for older files. */
+  from?: number;
   /** When Inkswell finished making them, epoch ms. Absent = no edit check (everything owned goes). */
   since?: number;
-  /** Slack on `since` (default 2 minutes): sync bumps mtimes, so this errs toward keeping. */
+  /** Slack on `from` and `since` (default 2 minutes): sync shifts mtimes a little. */
   slackMs?: number;
   /** Owned paths that go even when edited (an import's index note: it IS the book). */
   always?: ReadonlySet<string>;
@@ -46,7 +51,7 @@ export interface OwnedRemovalPlan {
   trashRoot: boolean;
   /** Owned, untouched: trashed. */
   files: string[];
-  /** Owned but modified since: offered unticked, kept unless ticked. */
+  /** Owned but modified since, or older than the run: offered unticked, kept unless ticked. */
   edited: string[];
   /** The `always` paths among `files`: they go even if modified (no re-check at execution). */
   always: string[];
@@ -54,7 +59,17 @@ export interface OwnedRemovalPlan {
   keep: string[];
   /** Folders under `root` to remove if empty at the end, deepest first. */
   folders: string[];
+  /** When an untouched file of ours was last modified: outside this, it isn't one. */
+  made: MadeWindow;
 }
+
+/** Epoch ms, inclusive, slack included. */
+export interface MadeWindow {
+  from: number;
+  to: number;
+}
+
+export const madeWithin = (mtime: number, made: MadeWindow): boolean => mtime >= made.from && mtime <= made.to;
 
 export const DEFAULT_SLACK_MS = 2 * 60 * 1000;
 
@@ -65,7 +80,10 @@ const depth = (p: string): number => p.split("/").length;
 /** What to trash, offer and keep. Deterministic: every list is sorted. */
 export function planOwnedRemoval(input: OwnedRemovalInput): OwnedRemovalPlan {
   const slack = input.slackMs ?? DEFAULT_SLACK_MS;
-  const limit = input.since === undefined ? Infinity : input.since + slack;
+  const made: MadeWindow = {
+    from: input.from === undefined ? -Infinity : input.from - slack,
+    to: input.since === undefined ? Infinity : input.since + slack,
+  };
   const files: string[] = [];
   const edited: string[] = [];
   const keep: string[] = [];
@@ -76,7 +94,7 @@ export function planOwnedRemoval(input: OwnedRemovalInput): OwnedRemovalPlan {
       files.push(f.path);
       always.push(f.path);
     }
-    else if (f.mtime > limit) edited.push(f.path);
+    else if (!madeWithin(f.mtime, made)) edited.push(f.path);
     else files.push(f.path);
   }
   files.sort();
@@ -91,6 +109,7 @@ export function planOwnedRemoval(input: OwnedRemovalInput): OwnedRemovalPlan {
     edited,
     always: always.sort(),
     keep,
+    made,
     folders: input.folders
       .filter((d) => isUnder(d, input.root) && !holdsKept(d))
       .sort((a, b) => depth(b) - depth(a) || a.localeCompare(b)),

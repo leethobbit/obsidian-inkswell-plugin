@@ -9,7 +9,8 @@
  * - A scene (or image, or Import notes) modified after `imported.at` (2-minute
  *   slack) is EDITED: listed unticked, kept unless ticked. Sync can bump an
  *   mtime, which errs toward keeping. A scene the writer added to the index
- *   later counts as edited too.
+ *   later counts as edited too, also when the note is OLDER than the import
+ *   (`imported.started`): moving a note keeps its mtime.
  * - A note the index doesn't list (a compiled manuscript, the plan note,
  *   snapshots, another draft's files) is the writer's: never touched, never
  *   offered.
@@ -30,8 +31,6 @@ import { IMAGES_FOLDER, IMPORT_NOTES_NAME } from "./plan-paths";
 export interface RemoveImportPlan extends OwnedRemovalPlan {
   indexPath: string;
   imported: ImportedInfo;
-  /** A file planned for the trash that is modified after this (epoch ms) is kept unless ticked. */
-  editedAfter: number;
 }
 
 /** Whether a book's index data carries the import mark (Remove is offered only then). */
@@ -57,8 +56,9 @@ export async function planRemoveImport(app: App, index: TFile): Promise<RemoveIm
   const { data } = parseNote(await app.vault.read(index));
   const inkswell = data["inkswell"];
   const imported = parseImported(inkswell && typeof inkswell === "object" ? (inkswell as Record<string, unknown>)["imported"] : undefined);
+  const from = imported ? parseImportedAt(imported.started) : null;
   const since = imported ? parseImportedAt(imported.at) : null;
-  if (!imported || since === null) return null;
+  if (!imported || from === null || since === null) return null;
 
   const root = index.parent && !index.parent.isRoot() ? index.parent.path : "";
   const owned = new Set<string>([index.path]);
@@ -90,11 +90,12 @@ export async function planRemoveImport(app: App, index: TFile): Promise<RemoveIm
     owned,
     files: files.map(presentFile),
     folders: present.folders,
+    from,
     since,
     slackMs: EDIT_SLACK_MS,
     always: new Set([index.path]),
   });
-  return { ...plan, indexPath: index.path, imported, editedAfter: since + EDIT_SLACK_MS };
+  return { ...plan, indexPath: index.path, imported };
 }
 
 export interface RemoveImportDeps {
@@ -115,10 +116,7 @@ export async function removeImport(
 ): Promise<OwnedRemovalResult> {
   const release = deps.holdRefresh();
   try {
-    return await executeOwnedRemoval(deps.app, plan, {
-      ticked,
-      editedAfter: plan.editedAfter,
-    });
+    return await executeOwnedRemoval(deps.app, plan, { ticked });
   } finally {
     release();
   }

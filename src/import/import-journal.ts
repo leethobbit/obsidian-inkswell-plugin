@@ -8,8 +8,8 @@
  *   the journal doesn't know. Only journal paths that still exist are offered.
  * - Refreshed while the run goes (time-batched): `updatedAt` is the last
  *   moment the run was known alive. A journal file modified later than that
- *   (+ the D10 slack) was touched after the run died: it's kept unless ticked,
- *   and one CREATED later is the writer's and never offered.
+ *   (+ the D10 slack) was touched after the run died, and one older than
+ *   `startedAt` was never the run's: both are kept unless ticked.
  * - Cleared at the commit point (the index note exists), or once a failed or
  *   cancelled run has trashed everything it made.
  *
@@ -19,7 +19,7 @@
  */
 
 import { App, TFile, TFolder } from "obsidian";
-import { DEFAULT_SLACK_MS, OwnedRemovalPlan, planOwnedRemoval } from "../lib/owned-removal";
+import { OwnedRemovalPlan, planOwnedRemoval } from "../lib/owned-removal";
 import { OwnedRemovalResult, executeOwnedRemoval, presentFile, walkFolder } from "../lib/owned-removal-io";
 
 export interface ImportJournal {
@@ -160,8 +160,6 @@ export interface UnfinishedImport {
   journal: ImportJournal;
   /** What the cleanup would take: `files` go, `edited` are offered unticked, `keep` stay. */
   plan: OwnedRemovalPlan;
-  /** `updatedAt` + slack: a planned file changed after this is kept unless ticked. */
-  editedAfter: number;
 }
 
 const joinRel = (folder: string, rel: string): string => (folder ? `${folder}/${rel}` : rel);
@@ -187,15 +185,14 @@ export function findUnfinishedImport(app: App, storage: JournalStorage): Unfinis
     const top = root instanceof TFolder ? root : folder;
     const present = walkFolder(top);
     const owned = new Set(journal.files.map((rel) => joinRel(journal.folder, rel)));
-    const editedAfter = journal.updatedAt + DEFAULT_SLACK_MS;
     found = {
       journal,
-      editedAfter,
       plan: planOwnedRemoval({
         root: top.path,
         owned,
         files: present.files.map(presentFile),
         folders: present.folders.filter((d) => journal.folders.includes(d)),
+        from: journal.startedAt,
         since: journal.updatedAt,
       }),
     };
@@ -224,7 +221,7 @@ export async function trashUnfinishedImport(
 ): Promise<OwnedRemovalResult> {
   const release = deps.holdRefresh();
   try {
-    const result = await executeOwnedRemoval(deps.app, found.plan, { ticked, editedAfter: found.editedAfter });
+    const result = await executeOwnedRemoval(deps.app, found.plan, { ticked });
     if (result.failed.length === 0) forgetJournal(deps.storage, found.journal.folder);
     return result;
   } finally {

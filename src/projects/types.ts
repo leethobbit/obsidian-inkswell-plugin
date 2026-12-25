@@ -165,6 +165,8 @@ export interface InkswellProjectData {
   /** A serial's settings (status, schedule, buffer status, planned total).
    *  Story-level like `form`. Read with `parseSerial`; write with `updateSerial`. */
   serial?: SerialSettings;
+  /** The mark of a book made by the importer (`parseImported`, src/import/imported.ts). On that index only: New draft drops it from the copy. */
+  imported?: unknown;
 }
 
 export function isMultiScene(draft: Draft): draft is MultipleSceneDraft {

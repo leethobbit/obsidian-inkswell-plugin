@@ -252,6 +252,20 @@ describe("runImport: a new book, create-only, index last", () => {
     expect(creates.indexOf(`${FOLDER}/Images/image1.png`)).toBe(creates.indexOf(`${FOLDER}/Import notes.md`) - 1);
   });
 
+  it("makes no Images folder when no image is copied; an Images scene folder is still made first", async () => {
+    const ornament = { rId9: { name: "ornament.png", mime: "image/png", data: new Uint8Array([9]) } };
+    const h = harness();
+    expect(await runImport(h.deps, request({}, sampleSpec(), ornament))).toMatchObject({ kind: "created", images: 0 });
+    expect(h.app.vault.getAbstractFileByPath(`${FOLDER}/Images`)).toBeNull();
+
+    const inImages = harness();
+    const book = { title: "The Glass Harbor", baseFolder: "Writing", sceneFolder: "Images" };
+    const result = await runImport(inImages.deps, request({ book }, sampleSpec(), ornament));
+    if (result.kind !== "created") throw new Error(result.kind);
+    expect(result.created.indexOf(`${FOLDER}/Images`)).toBe(1); // before its scenes
+    expect(result.created[2]).toBe(`${FOLDER}/Images/Opening.md`);
+  });
+
   it("leaves a neighbouring note byte-identical (and its mtime unchanged)", async () => {
     const h = harness();
     const mtime = h.app.file(NEIGHBOUR).stat.mtime;

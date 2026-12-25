@@ -63,7 +63,7 @@ describe("planRemoveImport", () => {
     });
     expect(await planRemoveImport(app.asApp(), app.file("Book/Book.md"))).toBeNull();
     expect(canRemoveImport(null)).toBe(false);
-    expect(canRemoveImport({ imported: { from: "md", at: "2026-12-23T14:00+00:00" } })).toBe(true);
+    expect(canRemoveImport({ imported: { from: "md", started: "2026-12-23T13:59+00:00", at: "2026-12-23T14:00+00:00" } })).toBe(true);
   });
 
   it("right after the import: everything it made, and nothing else", async () => {
@@ -85,6 +85,74 @@ describe("planRemoveImport", () => {
     expect(plan.keep).toEqual([]);
     expect(plan.trashRoot).toBe(true);
     expect(plan.imported).toMatchObject({ from: "docx", source: "Glass.docx" });
+  });
+});
+
+describe("the writer's older files (moving a note keeps its mtime)", () => {
+  it("an old note added as a scene and an old picture in Images are kept unless ticked", async () => {
+    const { app, clock, removeDeps } = await imported();
+    clock.now = T0 + 30 * MIN;
+    const old = `${SCENES}/The chapter I wrote in spring.md`;
+    const picture = `${FOLDER}/Images/map.png`;
+    (await app.vault.create(old, "Months of work.\n")).stat.mtime = T0 - 200 * 24 * 60 * MIN;
+    (await app.vault.createBinary(picture, new Uint8Array([7]).buffer)).stat.mtime = T0 - 90 * 24 * 60 * MIN;
+    await updateScenes(app.asApp(), app.file(INDEX), (scenes) => [
+      ...scenes,
+      { title: "The chapter I wrote in spring", indent: 0 },
+    ]);
+
+    const plan = (await planRemoveImport(app.asApp(), app.file(INDEX)))!;
+    expect(plan.edited).toEqual([old, picture].sort());
+    const result = await removeImport(removeDeps, plan);
+    expect(result.kept).toEqual([old, picture].sort());
+    expect(app.vault.raw(old)).toBe("Months of work.\n");
+    expect(app.vault.binary(picture)).toEqual(new Uint8Array([7]));
+    expect(app.vault.getAbstractFileByPath(INDEX)).toBeNull();
+  });
+});
+
+describe("removeImport moves whole folders when it can", () => {
+  it("a compiled manuscript keeps the book folder; the scenes still go in one move, the index last", async () => {
+    const { app, removeDeps } = await imported();
+    await app.vault.create(`${FOLDER}/Manuscript.md`, "compiled\n");
+    const plan = (await planRemoveImport(app.asApp(), app.file(INDEX)))!;
+    const result = await removeImport(removeDeps, plan);
+    expect(app.fileManager.trashed).toEqual([`${FOLDER}/Images`, SCENES, `${FOLDER}/Import notes.md`, INDEX]);
+    expect(result.trashed).toEqual(plan.files);
+    expect(result.kept).toEqual([`${FOLDER}/Manuscript.md`]);
+    expect(result.rootRemoved).toBe(false);
+  });
+
+  it("a folder holding something only the disk knows (a .git folder, a file just synced) stays", async () => {
+    const { app, removeDeps } = await imported();
+    const { adapter } = app.vault;
+    const list = adapter.list;
+    adapter.list = async (path) => {
+      if (path === `${FOLDER}/.git`) return { files: [`${FOLDER}/.git/HEAD`], folders: [] };
+      const res = await list(path);
+      if (path === FOLDER) return { ...res, folders: [...res.folders, `${FOLDER}/.git`] };
+      return path === SCENES ? { ...res, files: [...res.files, `${SCENES}/Arriving.md`] } : res;
+    };
+    const plan = (await planRemoveImport(app.asApp(), app.file(INDEX)))!;
+    const result = await removeImport(removeDeps, plan);
+    expect(result.trashed).toEqual(plan.files); // every file of ours went...
+    expect(app.fileManager.trashed).toContain(`${SCENES}/Opening.md`); // ...one by one
+    expect(app.fileManager.trashed).not.toContain(SCENES);
+    expect(app.fileManager.trashed).not.toContain(FOLDER);
+    expect(result).toMatchObject({ failed: [], rootRemoved: false });
+  });
+
+  it("a folder move that fails falls back to file by file; a file that can't go is listed", async () => {
+    const { app, removeDeps } = await imported();
+    const fm = app.fileManager;
+    const trash = fm.trashFile.bind(fm);
+    fm.trashFile = (f) =>
+      f.path === FOLDER || f.path === SCENES || f.path === `${SCENES}/Anna.md` ? Promise.reject(new Error("locked")) : trash(f);
+    const plan = (await planRemoveImport(app.asApp(), app.file(INDEX)))!;
+    const result = await removeImport(removeDeps, plan);
+    expect(result.failed).toEqual([`${SCENES}/Anna.md`]);
+    expect(result.trashed).toHaveLength(plan.files.length - 1);
+    expect(app.vault.raw(`${SCENES}/Anna.md`)).toBeDefined();
   });
 });
 
