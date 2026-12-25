@@ -246,6 +246,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     summaryKey: "help.section.home.summary",
     body: (el) => {
       p(el, "help.home.hub");
+      p(el, "help.home.import");
       p(el, "help.home.archive");
       p(el, "help.home.archiveScene");
       p(el, "help.home.focused");

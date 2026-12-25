@@ -6,13 +6,17 @@
  */
 export const importBook = {
   "import.command": "Import a book from Word, Markdown or text…",
-  "import.phone": "Importing a book needs a larger screen for now. Use Inkswell on a computer or tablet.",
   "import.title": "Import a book",
+  "import.button": "Import…",
+  "import.intoSeries": "Import a book into this series…",
+  "import.fromNewProject": "Already have a manuscript in Word, Google Docs or Markdown? Import it instead",
+  "import.fileMenu": "Import as a new Inkswell book…",
 
   // --- Step 1: pick a file ---
   "import.pick.intro":
     "Pick a Word (.docx), Markdown (.md) or text (.txt) file. Inkswell reads it and shows how it will split it into chapters and scenes. Nothing is written until you create the book.",
   "import.pick.googleDocs": "From Google Docs: File → Download → Microsoft Word (.docx).",
+  "import.pick.googleDocsPhone": "From the Google Docs app: Share & export → Save as Word (.docx).",
   "import.pick.newBook": "The import always makes a new book in a new folder. Your file is never changed.",
   "import.pick.choose": "Choose a file…",
   "import.pick.another": "Choose another file…",
@@ -147,6 +151,7 @@ export const importBook = {
   "import.run.heading": "Creating \"{title}\"…",
   "import.run.progress": "{done} of {total} files",
   "import.run.keepOpen": "Keep Obsidian open until it finishes.",
+  "import.run.keepOpenPhone": "Keep Obsidian open and the screen on until it finishes.",
   "import.run.cancelling": "Cancelling. The files made so far go to the trash…",
 
   // --- Step 4: the result ---
@@ -166,6 +171,40 @@ export const importBook = {
   "import.done.onHeadings.one": "Footnotes, comments or images from {count} heading are in Import notes.",
   "import.done.onHeadings.other": "Footnotes, comments or images from {count} headings are in Import notes.",
   "import.done.unplaced": "Some text didn't fit any scene. It's kept at the end of Import notes.",
+  "import.done.remove": "Not split the way you wanted? Remove import… in the book's ⋯ menu takes it back out, so you can try again.",
   "import.done.openNotes": "Open Import notes",
   "import.done.backToPreview": "Back to the preview",
+
+  // --- Remove import… (an imported book's menu) ---
+  "import.remove.menu": "Remove import…",
+  "import.remove.heading": "Remove \"{title}\"?",
+  "import.remove.intro":
+    "This takes back the import of {source} ({date}): the book, its scenes, its Images folder and Import notes. The file you imported isn't touched.",
+  "import.remove.edited.one": "{count} file was changed or added since the import. It stays unless you tick it:",
+  "import.remove.edited.other": "{count} files were changed or added since the import. They stay unless you tick them:",
+  "import.remove.tickAll": "All of them",
+  "import.remove.others.one": "{count} other file in the folder isn't part of the import and stays: {names}.",
+  "import.remove.others.other": "{count} other files in the folder aren't part of the import and stay: {names}.",
+  "import.remove.andMore": "{names} and {count} more",
+  "import.remove.whatStays": "Whatever stays is no longer a book in Inkswell. The files are still in {folder}.",
+  "import.remove.trash": "Removed files go where Obsidian's \"Deleted files\" setting sends them.",
+  "import.remove.cta.one": "Remove {count} file",
+  "import.remove.cta.other": "Remove {count} files",
+  "import.remove.working": "Removing…",
+  "import.remove.done.one": "Removed \"{title}\" ({count} file).",
+  "import.remove.done.other": "Removed \"{title}\" ({count} files).",
+  "import.remove.kept.one": "{count} file stays in {folder}.",
+  "import.remove.kept.other": "{count} files stay in {folder}.",
+  "import.remove.failed.one": "{count} item couldn't be removed: {names}.",
+  "import.remove.failed.other": "{count} items couldn't be removed: {names}.",
+  "import.remove.notImported": "This book wasn't made by an import, so there's nothing to take back.",
+
+  // --- An import that never finished (asked before the next one) ---
+  "import.unfinished.heading": "An import didn't finish",
+  "import.unfinished.intro.one":
+    "An earlier import of \"{title}\" ({date}) stopped before the book was complete. {count} file is left in {folder}.",
+  "import.unfinished.intro.other":
+    "An earlier import of \"{title}\" ({date}) stopped before the book was complete. {count} files are left in {folder}.",
+  "import.unfinished.keep": "Keep the files",
+  "import.unfinished.later": "Decide later",
 } as const;

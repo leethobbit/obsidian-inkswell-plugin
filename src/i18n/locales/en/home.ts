@@ -4,6 +4,7 @@ export const home = {
   "home.newProject": "New project",
   "home.empty":
     'No writing projects yet. Click "New project" above to create one (or add a `longform` key to a note\'s frontmatter).',
+  "home.empty.import": 'Already have a manuscript? Click "Import…" to turn a Word, Google Docs or Markdown file into a book.',
   "home.allProjects": "← All projects",
   "home.allArchived": "Every project is archived. Open Archived below to bring one back.",
   "home.archived.heading": "Archived",

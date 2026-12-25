@@ -43,6 +43,7 @@ import {
   shelfMetaText,
 } from "../../series/series";
 import { ReorderSeriesModal } from "../../series/series-actions";
+import { offersRemoveImport, removeImportedBook, startImport } from "../../import/import-actions";
 import { promptNewScene } from "../../outliner/create-scene";
 import { sortProjectByChapter } from "../../outliner/sort-actions";
 import { openSceneTargets } from "../../scenes/word-target-bulk";
@@ -98,6 +99,9 @@ export class ExplorerPanel {
       sortByChapter: (p) => void sortProjectByChapter(app, plugin, p),
       setSceneTargets: (p) => openSceneTargets(plugin, p),
       newProject: (preset) => plugin.newProject(preset),
+      importBook: (preset) => void startImport(plugin, { preset }),
+      canRemoveImport: (p) => offersRemoveImport(p, store.getProjects()),
+      removeImport: (p) => void removeImportedBook(plugin, p),
       activePath: () => plugin.activeProject.get(),
       markSelfWrite: (p) => plugin.selfWrites.mark(p),
       reorderShelves: () => this.reorderShelves(),
@@ -143,6 +147,9 @@ export class ExplorerPanel {
     const toolbar = container.createDiv({ cls: "inkswell-explorer__toolbar" });
     const newBtn = toolbar.createEl("button", { cls: "mod-cta", text: t("home.newProject") });
     newBtn.onclick = () => this.plugin.newProject();
+    const importBtn = toolbar.createEl("button", { text: t("import.button") });
+    importBtn.setAttribute("aria-label", t("import.title"));
+    importBtn.onclick = () => void startImport(this.plugin);
 
     const projects = this.store.getProjects();
     const unreadable = this.store.getUnreadable();
@@ -152,10 +159,9 @@ export class ExplorerPanel {
       renderUnreadableNotice(container, this.app, unreadable);
       renderIdeas(container, this.plugin);
       if (unreadable.length === 0) {
-        container.createDiv({
-          cls: "inkswell-explorer__empty",
-          text: t("home.empty"),
-        });
+        const empty = container.createDiv({ cls: "inkswell-explorer__empty" });
+        empty.createEl("p", { text: t("home.empty") });
+        empty.createEl("p", { text: t("home.empty.import") });
       }
       return;
     }

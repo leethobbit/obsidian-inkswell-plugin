@@ -146,7 +146,7 @@ describe("after a crash: findUnfinishedImport / trashUnfinishedImport", () => {
     await s.app.vault.create(`${SCENES}/Mine.md`, "mine\n");
     await s.app.vault.create(`${SCENES}/Anna 2.md`, "a journal path, but the writer made it\n");
 
-    const found = findUnfinishedImport(s.app.asApp(), s.storage);
+    const found = await findUnfinishedImport(s.app.asApp(), s.storage);
     const openBefore = s.holds.open; // the crashed run's hold never came back
     expect(found?.journal.folder).toBe(FOLDER);
     expect(found?.plan.files).toEqual([
@@ -174,7 +174,7 @@ describe("after a crash: findUnfinishedImport / trashUnfinishedImport", () => {
     await crashAfter(s, 2);
     s.clock.now = T0 + 10 * MIN;
     await s.app.vault.modify(s.app.file(`${SCENES}/Opening.md`), "touched\n");
-    const found = findUnfinishedImport(s.app.asApp(), s.storage)!;
+    const found = (await findUnfinishedImport(s.app.asApp(), s.storage))!;
     const result = await trashUnfinishedImport(
       { app: s.app.asApp(), storage: s.storage, holdRefresh: s.deps.holdRefresh },
       found,
@@ -189,7 +189,7 @@ describe("after a crash: findUnfinishedImport / trashUnfinishedImport", () => {
     const s = setup({});
     s.req.book = { ...s.req.book, baseFolder: "Books" };
     await crashAfter(s, 3);
-    const found = findUnfinishedImport(s.app.asApp(), s.storage)!;
+    const found = (await findUnfinishedImport(s.app.asApp(), s.storage))!;
     expect(found.journal.root).toBe("Books");
     const result = await trashUnfinishedImport({ app: s.app.asApp(), storage: s.storage, holdRefresh: s.deps.holdRefresh }, found);
     expect(result.rootRemoved).toBe(true);
@@ -202,7 +202,7 @@ describe("after a crash: findUnfinishedImport / trashUnfinishedImport", () => {
     await crashAfter(s, 2);
     s.clock.now += 90 * 1000; // sync touching it a moment later
     await s.app.vault.modify(s.app.file(`${SCENES}/Opening.md`), "Same words, new mtime.\n");
-    expect(findUnfinishedImport(s.app.asApp(), s.storage)?.plan.edited).toEqual([]);
+    expect((await findUnfinishedImport(s.app.asApp(), s.storage))?.plan.edited).toEqual([]);
   });
 
   it("forgets journals that are done with: the index exists, or the folder is gone", async () => {
@@ -211,7 +211,7 @@ describe("after a crash: findUnfinishedImport / trashUnfinishedImport", () => {
       { v: 1, folder: "Writing/Gone", root: "Writing/Gone", folders: ["Writing/Gone"], files: ["a.md"], index: "Gone.md", startedAt: 1 },
       { v: 1, folder: "Writing", root: "Writing", folders: [], files: ["Other.md"], index: "Other.md", startedAt: 1 },
     ]);
-    expect(findUnfinishedImport(s.app.asApp(), s.storage)).toBeNull();
+    expect(await findUnfinishedImport(s.app.asApp(), s.storage)).toBeNull();
     expect(s.storage.text).toBeNull();
   });
 

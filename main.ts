@@ -55,7 +55,8 @@ import { tryFileOp } from "./src/lib/notify";
 import { joinPath, sanitizeSegment } from "./src/settings/folders";
 import { ActiveProject, resolveActive } from "./src/projects/active-project";
 import { NewProjectModal, NewProjectPreset } from "./src/projects/new-project-modal";
-import { openImportDialog } from "./src/import/import-modal";
+import { canImportFile, importVaultFile, startImport } from "./src/import/import-actions";
+import type { ImportPreset } from "./src/import/import-modal";
 import { seriesForPicker } from "./src/series/series-modal";
 import { executeProjectRename } from "./src/projects/rename-project";
 import { RenameProjectModal } from "./src/views/rename-project-modal";
@@ -311,6 +312,20 @@ export default class InkswellPlugin extends Plugin {
       })
     );
 
+    // "Import as a new Inkswell book…" on a manuscript already in the vault.
+    // The surest way in on iOS, where the system picker can be awkward.
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file) => {
+        if (!(file instanceof TFile) || !canImportFile(this, file)) return;
+        menu.addItem((item) =>
+          item
+            .setTitle(t("import.fileMenu"))
+            .setIcon("file-input")
+            .onClick(() => void importVaultFile(this, file))
+        );
+      })
+    );
+
     this.registerSnapshots();
 
     this.registerView(
@@ -420,7 +435,7 @@ export default class InkswellPlugin extends Plugin {
     this.addCommand({
       id: "import-book",
       name: t("import.command"),
-      callback: () => this.importBook(),
+      callback: () => void startImport(this),
     });
     this.addCommand({
       id: "rename-project",
@@ -1713,33 +1728,12 @@ export default class InkswellPlugin extends Plugin {
    *  land on Plan to start outlining. */
   newProject(preset?: NewProjectPreset): void {
     const series = seriesForPicker(this.store.getProjects(), this.activeProject.get());
-    new NewProjectModal(this.app, { folders: this.settings, series, preset }, (file) => {
+    const onImport = (filled: ImportPreset): void => void startImport(this, { preset: filled });
+    new NewProjectModal(this.app, { folders: this.settings, series, preset, onImport }, (file) => {
       this.activeProject.set(file.path);
       this.refreshExplorer();
       void this.openInkswell("plan");
     }).open();
-  }
-
-  /**
-   * Import a Word, Markdown or text file as a new book (src/import), then land
-   * on Home with it in focus. Desktop and tablets for now: the dialog's phone
-   * layout isn't built yet.
-   */
-  importBook(): void {
-    if (isPhone()) {
-      new Notice(t("import.phone"));
-      return;
-    }
-    openImportDialog(this.app, {
-      settings: this.settings,
-      series: seriesForPicker(this.store.getProjects(), this.activeProject.get()),
-      holdRefresh: () => this.store.holdRefresh(),
-      onCreated: (index) => {
-        this.activeProject.set(index);
-        this.refreshExplorer();
-        void this.openInkswell("home");
-      },
-    });
   }
 
   /**

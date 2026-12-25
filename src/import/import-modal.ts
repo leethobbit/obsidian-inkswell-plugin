@@ -1,5 +1,5 @@
 /**
- * Import a book (plan §8.2, desktop): pick a .docx/.md/.txt file → preview
+ * Import a book (plan §8.2): pick a .docx/.md/.txt file → preview
  * (split rules, outline with fixes, book fields, what isn't prose) → Create
  * book with progress and Cancel → the result.
  *
@@ -12,10 +12,15 @@
  * book create-only and trashes exactly what it made on Cancel or failure.
  * Closing the dialog while it runs cancels the run (the dialog stays to show
  * the cleanup).
+ *
+ * On a phone the same steps are one column: the rules and the book's fields
+ * fold away under their headings (the detected rule is on the heading), the
+ * outline is last, and the footer sticks to the bottom.
  */
 import { App, Menu, Modal, Notice, Setting, TFile, setIcon } from "obsidian";
 import { formatNumber, t, tp } from "../i18n";
 import { markerSet } from "../lib/placeholders";
+import { isPhone } from "../lib/platform";
 import type { SeriesInfo } from "../projects/types";
 import { openScene } from "../scenes/scene-actions";
 import { type SceneStatus, sceneStatuses, statusLabel } from "../scenes/scene-meta";
@@ -50,6 +55,22 @@ import { detectRules } from "./split";
 import type { ImportNotesParts } from "./to-markdown";
 import type { ImportPlan, ReadResult } from "./types";
 
+/** A file to read: the picker's `File`, or one in the vault. Only read, never written (D1). */
+export interface SourceFile {
+  name: string;
+  size: number;
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+
+/** Book fields filled in before the import opened. */
+export interface ImportPreset {
+  title?: string;
+  baseFolder?: string;
+  sceneFolder?: string;
+  form?: StoryForm;
+  series?: SeriesInfo | null;
+}
+
 export interface ImportModalOptions {
   /** Folder defaults, scene template, hidden statuses, to-do markers. */
   settings: FolderSettings & ListOverrideSettings;
@@ -61,6 +82,9 @@ export interface ImportModalOptions {
   onCreated: (indexPath: string) => void;
   /** Open a note (Import notes); default: in a new tab, or its open one. */
   openNote?: (path: string) => void;
+  /** Read this file straight away instead of asking for one. */
+  source?: SourceFile;
+  preset?: ImportPreset;
 }
 
 type Step = "pick" | "preview" | "running" | "done";
@@ -120,15 +144,17 @@ export class ImportModal extends Modal {
   // Book fields: kept across re-renders and a return from a cancelled run.
   private title = "";
   private baseFolder: string;
-  private sceneFolder = DEFAULT_SCENE_FOLDER;
-  private form: StoryForm = "novel";
+  private sceneFolder: string;
+  private form: StoryForm;
   private status: SceneStatus | undefined;
-  private series: SeriesInfo | null = null;
+  private series: SeriesInfo | null;
   private seriesFields: SeriesFieldsHandle | null = null;
 
   private els: PreviewEls | null = null;
   /** Chapters whose scenes are shown, by start paragraph. */
   private expanded = new Set<number>();
+  /** Phone: which folded sections the writer opened (kept across re-renders). */
+  private unfolded = new Set<string>();
   private outlineGen = 0;
   private refreshTimer: number | null = null;
   private preflightTimer: number | null = null;
@@ -150,7 +176,11 @@ export class ImportModal extends Modal {
     private opts: ImportModalOptions
   ) {
     super(app);
-    this.baseFolder = opts.settings.baseFolder;
+    const preset = opts.preset ?? {};
+    this.baseFolder = preset.baseFolder ?? opts.settings.baseFolder;
+    this.sceneFolder = preset.sceneFolder ?? DEFAULT_SCENE_FOLDER;
+    this.form = preset.form ?? "novel";
+    this.series = preset.series ?? null;
     const statuses = sceneStatuses(opts.settings.listOverrides["scene.status"]).filter((s) => !s.hidden);
     // Decision 4: draft by default (the run never writes a hidden status).
     this.status = statuses.find((s) => s.id === "draft")?.id ?? statuses[0]?.id;
@@ -158,16 +188,19 @@ export class ImportModal extends Modal {
 
   onOpen(): void {
     this.modalEl.addClass("inkswell-import");
+    this.modalEl.toggleClass("is-phone-layout", isPhone());
     // House dialog rule: Enter in a single-line book field creates the book
     // (rename fields and menus handle their own Enter).
     this.scope.register([], "Enter", (evt) => {
       const target = evt.targetNode;
-      if (!target?.instanceOf(HTMLInputElement) || !target.hasClass(FIELD_CLASS)) return;
+      if (!target?.instanceOf(HTMLInputElement) || target.type === "checkbox") return;
+      if (!target.hasClass(FIELD_CLASS) && !target.closest(".inkswell-import__book")) return;
       evt.preventDefault();
       void this.create();
       return false;
     });
-    this.renderPick();
+    if (this.opts.source) void this.readFile(this.opts.source);
+    else this.renderPick();
   }
 
   /**
@@ -189,6 +222,7 @@ export class ImportModal extends Modal {
 
   onClose(): void {
     this.closed = true;
+    if (openDialog === this) openDialog = null;
     this.clearTimers();
     this.fileInput?.remove();
     this.fileInput = null;
@@ -219,7 +253,10 @@ export class ImportModal extends Modal {
     el.empty();
     el.createEl("h3", { text: t("import.title") });
     el.createEl("p", { text: t("import.pick.intro") });
-    el.createEl("p", { cls: "inkswell-import__muted", text: t("import.pick.googleDocs") });
+    el.createEl("p", {
+      cls: "inkswell-import__muted",
+      text: t(isPhone() ? "import.pick.googleDocsPhone" : "import.pick.googleDocs"),
+    });
     el.createEl("p", { cls: "inkswell-import__muted", text: t("import.pick.newBook") });
     const status = el.createDiv({ cls: "inkswell-import__status", attr: { role: "status", "aria-live": "polite" } });
     if (busy) status.setText(busy);
@@ -263,7 +300,7 @@ export class ImportModal extends Modal {
     }
   }
 
-  private async readFile(file: File): Promise<void> {
+  private async readFile(file: SourceFile): Promise<void> {
     const gen = ++this.readGen;
     const kind = sourceKindOf(file.name);
     // Pickers don't always honour `accept`, and a huge file is refused before it's loaded (D11).
@@ -289,10 +326,12 @@ export class ImportModal extends Modal {
 
   private startPreview(name: string, read: ReadResult): void {
     this.source = { name, read };
+    if (this.seriesFields) this.series = this.seriesFields.peek(); // another file: keep the book's fields
     this.state = initialState(detectRules(read, this.form));
     this.expanded.clear();
     this.plan = planFor(read, this.state);
-    this.title = this.plan.suggestedTitle ?? titleFromFileName(name);
+    // A title the writer typed before coming here (New project) wins.
+    this.title = this.opts.preset?.title?.trim() || (this.plan.suggestedTitle ?? titleFromFileName(name));
     this.problem = null;
     this.preflight = null;
     this.renderPreview();
@@ -331,8 +370,9 @@ export class ImportModal extends Modal {
 
     const cols = el.createDiv({ cls: "inkswell-import__columns" });
     const side = cols.createDiv({ cls: "inkswell-import__side" });
-    const rules = side.createDiv({ cls: "inkswell-import__section" });
-    const book = side.createDiv({ cls: "inkswell-import__section" });
+    const rules = this.section(side, "rules", t("import.rules.heading"));
+    const book = this.section(side, "book", t("import.book.heading"));
+    book.addClass("inkswell-import__book");
     const report = side.createDiv({ cls: "inkswell-import__section" });
     const outline = cols.createDiv({ cls: "inkswell-import__outline" });
 
@@ -346,12 +386,41 @@ export class ImportModal extends Modal {
     this.renderBook(book);
     this.refreshViews();
     this.schedulePreflight(0);
+    // On a phone, focusing the title would cover the preview with the keyboard.
+    if (isPhone()) return;
     window.setTimeout(() => {
       const input = titleInput;
       if (!input || this.step !== "preview") return;
       input.focus();
       input.select();
     }, 0);
+  }
+
+  /**
+   * A settings section: its heading above it, or on a phone a heading that
+   * folds it away (closed until opened). Returns the element to fill.
+   */
+  private section(parent: HTMLElement, id: string, heading: string): HTMLElement {
+    if (!isPhone()) {
+      const plain = parent.createDiv({ cls: "inkswell-import__section" });
+      plain.createEl("h4", { text: heading });
+      return plain.createDiv();
+    }
+    const fold = parent.createEl("details", { cls: "inkswell-import__section inkswell-import__fold" });
+    fold.open = this.unfolded.has(id);
+    fold.addEventListener("toggle", () => {
+      if (fold.open) this.unfolded.add(id);
+      else this.unfolded.delete(id);
+    });
+    const summary = fold.createEl("summary");
+    summary.createSpan({ cls: "inkswell-import__foldtitle", text: heading });
+    summary.createSpan({ cls: "inkswell-import__muted inkswell-import__foldnote", attr: { "data-fold": id } });
+    return fold.createDiv();
+  }
+
+  /** What a folded section holds, on its heading (phones). */
+  private foldNote(id: string, text: string): void {
+    this.contentEl.querySelector(`[data-fold="${id}"]`)?.setText(text);
   }
 
   /** Apply a new state; the re-split follows after a short pause. */
@@ -407,11 +476,12 @@ export class ImportModal extends Modal {
     const el = this.els.rules;
     const focus = this.focusedKey(el);
     el.empty();
-    el.createEl("h4", { text: t("import.rules.heading") });
     const d = this.plan.detected;
     const r = this.state.rules;
 
     const chapters = chapterRuleChoices(d, r.chapters);
+    const current = chapters.find((c) => c.value === chapterRuleValue(r.chapters));
+    if (current) this.foldNote("rules", t(current.label, current.vars && this.numbers(current.vars)));
     new Setting(el).setName(t("import.rules.chapters")).addDropdown((dd) => {
       for (const c of chapters) dd.addOption(c.value, t(c.label, c.vars && this.numbers(c.vars)));
       dd.setValue(chapterRuleValue(r.chapters));
@@ -480,7 +550,6 @@ export class ImportModal extends Modal {
   }
 
   private renderBook(el: HTMLElement): void {
-    el.createEl("h4", { text: t("import.book.heading") });
     new Setting(el)
       .setName(t("project.new.baseFolder"))
       .setDesc(t("project.new.baseFolderDesc"))
@@ -518,7 +587,7 @@ export class ImportModal extends Modal {
             this.update(changeForm(this.state, this.form));
           })
       );
-    this.seriesFields = renderSeriesFields(el, { series: this.opts.series, preset: this.series });
+    this.seriesFields = renderSeriesFields(el, { series: this.opts.series, current: this.series });
 
     const statuses = sceneStatuses(this.opts.settings.listOverrides["scene.status"]).filter((s) => !s.hidden);
     if (statuses.length > 0) {
@@ -563,7 +632,8 @@ export class ImportModal extends Modal {
     const el = this.els.outline;
     const focus = this.focusedKey(el);
     // A fix re-renders the outline: keep the writer's place in a long one.
-    const scroll = el.scrollTop;
+    const scroller = this.scrollerOf(el);
+    const scroll = scroller.scrollTop;
     const gen = ++this.outlineGen;
     this.renaming?.();
     el.empty();
@@ -603,8 +673,8 @@ export class ImportModal extends Modal {
     };
     do {
       build();
-    } while (scroll > 0 && next < rows.length && el.scrollHeight < scroll + el.clientHeight);
-    if (scroll > 0) el.scrollTop = scroll;
+    } while (scroll > 0 && next < rows.length && scroller.scrollHeight < scroll + scroller.clientHeight);
+    if (scroll > 0) scroller.scrollTop = scroll;
     const batch = (): void => {
       if (gen !== this.outlineGen || this.closed) return;
       build();
@@ -613,6 +683,16 @@ export class ImportModal extends Modal {
     };
     if (next < rows.length) window.setTimeout(batch, 0);
     else this.restoreFocus(el, focus);
+  }
+
+  /** What scrolls the outline: its own column, or in one column the dialog. */
+  private scrollerOf(outline: HTMLElement): HTMLElement {
+    let el: HTMLElement | null = outline;
+    while (el && el !== this.containerEl) {
+      if (/auto|scroll/.test(el.win.getComputedStyle(el).overflowY)) return el;
+      el = el.parentElement;
+    }
+    return outline;
   }
 
   private renderRow(list: HTMLElement, row: OutlineRow): void {
@@ -854,7 +934,11 @@ export class ImportModal extends Modal {
     const plan = this.plan;
     if (!plan) return;
     const series = this.seriesFields?.read();
-    if (series === false) return; // the series fields showed why
+    if (series === false) {
+      // The series fields said why; on a phone they may be folded away.
+      this.contentEl.querySelector(".inkswell-import__book")?.closest("details")?.setAttribute("open", "");
+      return;
+    }
     this.series = series ?? null;
 
     this.creating = true;
@@ -919,7 +1003,7 @@ export class ImportModal extends Modal {
       cls: "inkswell-import__muted",
       text: t("import.run.progress", { done: formatNumber(0), total: formatNumber(total) }),
     });
-    el.createEl("p", { cls: "inkswell-import__muted", text: t("import.run.keepOpen") });
+    el.createEl("p", { cls: "inkswell-import__muted", text: t(isPhone() ? "import.run.keepOpenPhone" : "import.run.keepOpen") });
     const footer = el.createDiv({ cls: "inkswell-import__footer" });
     const cancel = footer.createEl("button", { text: t("common.cancel") });
     cancel.addEventListener("click", () => this.cancelRun());
@@ -970,6 +1054,7 @@ export class ImportModal extends Modal {
       const lines = finalReport(result, read, plan, notes);
       if (lines.length) this.renderLines(el, lines);
     }
+    if (result.kind === "created") el.createEl("p", { cls: "inkswell-import__muted", text: t("import.done.remove") });
 
     const footer = el.createDiv({ cls: "inkswell-import__footer" });
     let focus: HTMLButtonElement;
@@ -994,7 +1079,15 @@ export class ImportModal extends Modal {
   }
 }
 
-/** Open the import dialog (the `import-book` command). */
+/** The dialog now open, if any: one import at a time. */
+let openDialog: ImportModal | null = null;
+
+export function importDialogOpen(): boolean {
+  return openDialog !== null;
+}
+
+/** Open the import dialog (`startImport` in import-actions.ts settles an unfinished import first). */
 export function openImportDialog(app: App, opts: ImportModalOptions): void {
-  new ImportModal(app, opts).open();
+  openDialog = new ImportModal(app, opts);
+  openDialog.open();
 }

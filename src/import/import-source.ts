@@ -1,8 +1,8 @@
 /**
  * The import dialog's first step: which reader a picked file needs, reading
  * it, and the message for each way that can fail. PURE (the inflate is
- * injected), so the same code serves the file picker today and a vault file
- * (`readBinary`, plan §8.1's file menu) later.
+ * injected), so the same code serves the file picker and a vault file
+ * (`readBinary`, the file menu).
  *
  * D1: only the bytes the caller already took out of the file are read here;
  * the file itself is never touched.
@@ -60,6 +60,19 @@ export function sourceKindOf(name: string): SourceKind | UnsupportedKind {
     default:
       return "other";
   }
+}
+
+/**
+ * A Markdown note at least this long may be a manuscript (about 3,500 English
+ * words). Shorter ones don't get an import item in their menu: every note in
+ * the vault would.
+ */
+export const MANUSCRIPT_NOTE_BYTES = 20_000;
+
+/** Whether a file in the vault is worth offering to the importer, by its name and size. */
+export function offersBookImport(name: string, size: number): boolean {
+  if (sourceKindOf(name) === "other" || sourceKindOf(name) === "legacy-word") return false;
+  return extensionOf(name) !== "md" || size >= MANUSCRIPT_NOTE_BYTES;
 }
 
 /** The file name without its extension: the last-resort book title. */

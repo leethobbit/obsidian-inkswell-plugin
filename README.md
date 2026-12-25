@@ -27,7 +27,7 @@ Five pipeline phases — **Home · Plan · Write · Revise · Publish** — plus
 
 ### Home — organize the whole world
 
-All projects is a set of **shelves** — one per series, in book order, plus your standalone books — of cover cards showing the book number, scenes and words, progress toward the target, and when you last wrote. Start a book straight into a series from **New project**, or pick a series (or start one) from any book's menu; a shelf's menu renames the series, reorders its books, or adds another. Click a card to focus on that book: a **hero card** with cover art, logline, theme, and a progress bar, a strip of the series' other covers, and the nestable scene tree. An ideas inbox with quick capture sits below the shelves — click an idea to edit it, or promote it to a note in your `Ideas/` folder from its menu. A story can hold **multiple drafts** (a first draft, an editor pass…), switchable from the header, each a full independent copy of the manuscript and its planning.
+All projects is a set of **shelves** — one per series, in book order, plus your standalone books — of cover cards showing the book number, scenes and words, progress toward the target, and when you last wrote. Start a book straight into a series from **New project**, or pick a series (or start one) from any book's menu; a shelf's menu renames the series, reorders its books, or adds another. **Import…** turns a manuscript you already have (Word, Google Docs or Markdown) into a book. Click a card to focus on that book: a **hero card** with cover art, logline, theme, and a progress bar, a strip of the series' other covers, and the nestable scene tree. An ideas inbox with quick capture sits below the shelves — click an idea to edit it, or promote it to a note in your `Ideas/` folder from its menu. A story can hold **multiple drafts** (a first draft, an editor pass…), switchable from the header, each a full independent copy of the manuscript and its planning.
 
 ![Home: a book's cover card with logline, theme, and target progress, its series strip, and the scene tree with one scene's details open](assets/home.png)
 
@@ -145,22 +145,28 @@ Good to know:
 
 ### From Scrivener, Word, or Google Docs
 
-Inkswell can't open these files directly, so first turn your manuscript into Markdown:
+Inkswell turns a manuscript file into a new book, split into chapters and scenes. It reads Word (`.docx`), Markdown (`.md`) and plain text (`.txt`) files, on desktop and mobile.
 
-- **Scrivener**: compile to MultiMarkdown (*File → Compile*).
-- **Word**: convert it with [pandoc](https://pandoc.org): `pandoc book.docx -o book.md`.
-- **Google Docs**: *File → Download → Markdown (.md)*.
+1. Get your manuscript into one file:
+   - **Word**: use the `.docx` as it is. If yours is an older `.doc`, save it as `.docx` first.
+   - **Google Docs**: *File → Download → Microsoft Word (.docx)*.
+   - **Scrivener**: compile to Word (`.docx`) or MultiMarkdown (*File → Compile*).
+2. Click **Import…** on Home and choose the file.
+3. Check the preview. It lists the chapters and scenes Inkswell found, and what won't become part of the text, such as a title page or a table of contents. If the chapters are wrong, pick another rule under **How to split**. To fix a single chapter or scene, use its ⋯ menu to rename, merge or skip it.
+4. Click **Create book**.
 
-If you end up with one file per chapter, put them in a folder in your vault and follow the steps above. If you have one big file:
+Good to know:
 
-1. Create a **New project**, open **Write**, and click **New scene**.
-2. Paste your whole manuscript into it.
-3. Put the cursor at the start of chapter two and choose **Split scene here…** from the **Insert** menu (or run *Split scene at cursor*). Name the new scene. Everything from the cursor on moves into it, and it opens.
-4. Repeat at the start of each chapter until you reach the end.
+- An import always makes a new book in a new folder. Your file is never changed, and nothing is written until you click **Create book**.
+- Italics, bold, footnotes and images come along. Comments become `[NOTE: …]` markers (or leave them out), and tracked changes are imported as if you had accepted them. Whatever was skipped is kept in a note called **Import notes** in the book's folder.
+- Didn't come out right? **Remove import…** in the book's ⋯ menu takes the book out again, so you can try other settings. Notes you've changed or added since the import stay unless you tick them.
+- The imported words don't count as words written today.
+- One Word file per chapter? Put them together in one document first, because each import makes its own book. If your chapters are Markdown files, follow the steps above for a folder of chapter notes.
+- On an iPhone or iPad, Word files need iOS 16.4 or later. On an older version, import on a computer or use a Markdown file.
 
 ### A serial you're already posting
 
-1. Bring the chapters in as above, then choose **Change form to serial** from the book's ⋯ menu on Home.
+1. Bring the chapters in as above. When you import a file, set **Form** to *Serial*; for a book that's already in Inkswell, choose **Change form to serial** from its ⋯ menu on Home.
 2. On the latest chapter you've posted, open its ⋯ menu and choose **Mark everything up to here as posted…**, then pick the date. Every chapter up to it is marked in one step; you can correct a chapter's `posted` date later in its properties. This writes a `posted` property to each of those notes, so sync and git see each one as changed.
 3. In **Publish → Release**, set your release days and the story's status.
 

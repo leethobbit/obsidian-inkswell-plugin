@@ -118,7 +118,16 @@ export class FakeVault extends Emitter {
         folders: dir.children.filter((c) => c instanceof TFolder).map((c) => c.path),
       };
     },
+    /** The disk's own time; `diskTime` sets one Obsidian hasn't noticed. */
+    stat: async (path: string): Promise<{ type: "file" | "folder"; mtime: number; ctime: number; size: number } | null> => {
+      const node = this.nodes.get(path);
+      if (!node) return null;
+      if (!(node instanceof TFile)) return { type: "folder", mtime: 0, ctime: 0, size: 0 };
+      return { type: "file", ...node.stat, mtime: this.diskTime.get(path) ?? node.stat.mtime };
+    },
   };
+  /** Files another app wrote behind Obsidian's back (path → mtime on disk). */
+  diskTime = new Map<string, number>();
 
   constructor() {
     super();

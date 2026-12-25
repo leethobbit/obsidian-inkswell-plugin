@@ -33,6 +33,8 @@ export interface SeriesFieldsContext {
 export interface SeriesFieldsHandle {
   /** The chosen membership: `null` = no series; `false` = invalid (a Notice was shown). */
   read(): SeriesInfo | null | false;
+  /** The choice so far, for carrying it elsewhere: an unnamed new series is `null`, and nothing is said. */
+  peek(): SeriesInfo | null;
 }
 
 const NEW = "__new__";
@@ -113,33 +115,41 @@ export function renderSeriesFields(
   };
   sync();
 
+  const value = (): SeriesInfo | null | "no-name" => {
+    if (selected === "") return null;
+    let name: string;
+    let books: readonly Project[] | null = null;
+    if (selected === NEW) {
+      name = nameInput.value.trim();
+      if (!name) return "no-name";
+      // Typing an existing series' name under "New series…" (any casing)
+      // simply joins it, adopting the existing spelling.
+      const i = indexOf(name);
+      if (i >= 0) {
+        books = ctx.series[i].books;
+        name = ctx.series[i].name;
+      }
+    } else {
+      name = ctx.series[Number(selected)].name;
+    }
+    const raw = orderInput.value.trim();
+    const n = Number(raw);
+    let order = raw && Number.isFinite(n) && n >= 0 ? n : undefined;
+    if (books && !orderTouched) order = nextBookOrder(books);
+    return { name, order };
+  };
+
   return {
     read() {
-      if (selected === "") return null;
-      let name: string;
-      let books: readonly Project[] | null = null;
-      if (selected === NEW) {
-        name = nameInput.value.trim();
-        if (!name) {
-          new Notice(t("series.field.nameRequired"));
-          nameInput.focus();
-          return false;
-        }
-        // Typing an existing series' name under "New series…" (any casing)
-        // simply joins it, adopting the existing spelling.
-        const i = indexOf(name);
-        if (i >= 0) {
-          books = ctx.series[i].books;
-          name = ctx.series[i].name;
-        }
-      } else {
-        name = ctx.series[Number(selected)].name;
-      }
-      const raw = orderInput.value.trim();
-      const n = Number(raw);
-      let order = raw && Number.isFinite(n) && n >= 0 ? n : undefined;
-      if (books && !orderTouched) order = nextBookOrder(books);
-      return { name, order };
+      const v = value();
+      if (v !== "no-name") return v;
+      new Notice(t("series.field.nameRequired"));
+      nameInput.focus();
+      return false;
+    },
+    peek() {
+      const v = value();
+      return v === "no-name" ? null : v;
     },
   };
 }

@@ -18,6 +18,7 @@ import { tryFileOp } from "../lib/notify";
 import { Series } from "../series/series";
 import { SeriesFieldsHandle, renderSeriesFields } from "../series/series-modal";
 import type { StoryForm } from "../serial/form";
+import type { ImportPreset } from "../import/import-modal";
 
 export interface NewProjectOptions {
   title: string;
@@ -43,6 +44,8 @@ export interface NewProjectModalOptions {
   /** Existing series, for the picker. */
   series: Series[];
   preset?: NewProjectPreset;
+  /** "Import it instead": the dialog closes and the importer opens with what was filled in. */
+  onImport: (filled: ImportPreset) => void;
 }
 
 const trimSlashes = (s: string): string => s.trim().replace(/^\/+|\/+$/g, "");
@@ -136,6 +139,9 @@ export class NewProjectModal extends FormModal {
 
   protected renderForm(contentEl: HTMLElement): void {
     contentEl.createEl("h3", { text: t("project.new.heading") });
+    const toImport = contentEl.createEl("button", { cls: "inkswell-import__link is-lead", text: t("import.fromNewProject") });
+    toImport.type = "button";
+    toImport.onclick = () => this.importInstead();
 
     // FormModal autofocuses this first input and submits on Enter.
     new Setting(contentEl).setName(t("project.new.title")).addText((text) => {
@@ -171,6 +177,19 @@ export class NewProjectModal extends FormModal {
     this.seriesFields = renderSeriesFields(contentEl, {
       series: this.opts.series,
       preset: this.opts.preset?.series ?? null,
+    });
+  }
+
+  private importInstead(): void {
+    // A half-filled series (a new one without a name) isn't an error here: it's dropped.
+    const series = this.seriesFields.peek();
+    this.close();
+    this.opts.onImport({
+      title: this.title,
+      baseFolder: this.baseFolder,
+      sceneFolder: this.sceneFolder,
+      form: this.form,
+      series,
     });
   }
 

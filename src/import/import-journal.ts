@@ -20,7 +20,7 @@
 
 import { App, TFile, TFolder } from "obsidian";
 import { OwnedRemovalPlan, planOwnedRemoval } from "../lib/owned-removal";
-import { OwnedRemovalResult, executeOwnedRemoval, presentFile, walkFolder } from "../lib/owned-removal-io";
+import { OwnedRemovalResult, executeOwnedRemoval, presentFiles, walkFolder } from "../lib/owned-removal-io";
 
 export interface ImportJournal {
   v: 1;
@@ -169,10 +169,10 @@ const joinRel = (folder: string, rel: string): string => (folder ? `${folder}/${
  * left something behind, or null. Journals that are done with (the index
  * exists, or the folder is gone) are forgotten on the way.
  */
-export function findUnfinishedImport(app: App, storage: JournalStorage): UnfinishedImport | null {
+export async function findUnfinishedImport(app: App, storage: JournalStorage): Promise<UnfinishedImport | null> {
   const list = readJournals(storage);
   const stale: string[] = [];
-  let found: UnfinishedImport | null = null;
+  let found: { journal: ImportJournal; top: TFolder } | null = null;
   for (const journal of list) {
     const folder = app.vault.getAbstractFileByPath(journal.folder);
     const committed = app.vault.getAbstractFileByPath(joinRel(journal.folder, journal.index)) instanceof TFile;
@@ -182,23 +182,24 @@ export function findUnfinishedImport(app: App, storage: JournalStorage): Unfinis
     }
     if (found) continue;
     const root = app.vault.getAbstractFileByPath(journal.root);
-    const top = root instanceof TFolder ? root : folder;
-    const present = walkFolder(top);
-    const owned = new Set(journal.files.map((rel) => joinRel(journal.folder, rel)));
-    found = {
-      journal,
-      plan: planOwnedRemoval({
-        root: top.path,
-        owned,
-        files: present.files.map(presentFile),
-        folders: present.folders.filter((d) => journal.folders.includes(d)),
-        from: journal.startedAt,
-        since: journal.updatedAt,
-      }),
-    };
+    found = { journal, top: root instanceof TFolder ? root : folder };
   }
   if (stale.length) writeJournals(storage, list.filter((j) => !stale.includes(j.folder)));
-  return found;
+  if (!found) return null;
+  const { journal, top } = found;
+  const present = walkFolder(top);
+  const owned = new Set(journal.files.map((rel) => joinRel(journal.folder, rel)));
+  return {
+    journal,
+    plan: planOwnedRemoval({
+      root: top.path,
+      owned,
+      files: await presentFiles(app, present.files, owned),
+      folders: present.folders.filter((d) => journal.folders.includes(d)),
+      from: journal.startedAt,
+      since: journal.updatedAt,
+    }),
+  };
 }
 
 export interface CleanupDeps {

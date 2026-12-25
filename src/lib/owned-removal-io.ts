@@ -26,7 +26,32 @@ export function walkFolder(folder: TFolder): { files: TFile[]; folders: string[]
   return { files, folders };
 }
 
-export const presentFile = (f: TFile): PresentFile => ({ path: f.path, mtime: f.stat.mtime });
+/** Files asked for their time at once. */
+const STAT_BATCH = 50;
+
+/**
+ * Each file's modified time as the disk has it now. Obsidian's own
+ * (`TFile.stat`) lags when another app wrote the file: a sync app on a phone
+ * is only noticed later, and an edit missed here is an edit in the trash.
+ */
+async function diskTimes(app: App, files: readonly TFile[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  for (let i = 0; i < files.length; i += STAT_BATCH) {
+    await Promise.all(
+      files.slice(i, i + STAT_BATCH).map(async (f) => {
+        const stat = await app.vault.adapter.stat(f.path).catch(() => null);
+        out.set(f.path, stat?.mtime ?? f.stat.mtime);
+      })
+    );
+  }
+  return out;
+}
+
+/** `files` as the planner wants them; only the `owned` ones' times matter. */
+export async function presentFiles(app: App, files: readonly TFile[], owned: ReadonlySet<string>): Promise<PresentFile[]> {
+  const times = await diskTimes(app, files.filter((f) => owned.has(f.path)));
+  return files.map((f) => ({ path: f.path, mtime: times.get(f.path) ?? f.stat.mtime }));
+}
 
 /**
  * Everything under `folder` on disk, folders included; null when it can't be
@@ -85,13 +110,15 @@ export async function executeOwnedRemoval(
   const ticked = options.ticked ?? new Set<string>();
   const always = new Set(plan.always);
   const kept = [...plan.keep, ...plan.edited.filter((p) => !ticked.has(p))];
+  const planned = [...plan.files, ...plan.edited.filter((p) => ticked.has(p))]
+    .map((path) => app.vault.getAbstractFileByPath(path))
+    .filter((f): f is TFile => f instanceof TFile); // the rest is already gone
+  const times = await diskTimes(app, planned);
   const going: TFile[] = [];
-  for (const path of [...plan.files, ...plan.edited.filter((p) => ticked.has(p))]) {
-    const f = app.vault.getAbstractFileByPath(path);
-    if (!(f instanceof TFile)) continue; // already gone
-    const untickedEdit = !ticked.has(path) && !always.has(path) && !madeWithin(f.stat.mtime, plan.made);
-    if (untickedEdit) kept.push(path);
-    else going.push(f);
+  for (const f of planned) {
+    const sure = ticked.has(f.path) || always.has(f.path);
+    if (sure || madeWithin(times.get(f.path) ?? f.stat.mtime, plan.made)) going.push(f);
+    else kept.push(f.path);
   }
   // The index note last: if the app dies halfway, the book is still on Home
   // and Remove can be run again.

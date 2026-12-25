@@ -5,9 +5,11 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  MANUSCRIPT_NOTE_BYTES,
   SOURCE_PROBLEM_KEYS,
   decodeText,
   extensionOf,
+  offersBookImport,
   readSource,
   sourceKindOf,
   titleFromFileName,
@@ -147,5 +149,16 @@ describe("readSource: a ReadResult or a worded problem, never a throw", () => {
 
   it("every problem has an English message", () => {
     for (const key of Object.values(SOURCE_PROBLEM_KEYS)) expect(en[key]).toBeTruthy();
+  });
+});
+
+describe("offersBookImport (a file already in the vault)", () => {
+  it("any Word or text file; a Markdown note only when it's manuscript-sized; nothing the reader refuses", () => {
+    expect(offersBookImport("Draft.docx", 900)).toBe(true);
+    expect(offersBookImport("Draft.txt", 10)).toBe(true);
+    expect(offersBookImport("Draft.markdown", 10)).toBe(true);
+    expect(offersBookImport("Draft.md", MANUSCRIPT_NOTE_BYTES)).toBe(true);
+    expect(offersBookImport("Draft.md", MANUSCRIPT_NOTE_BYTES - 1)).toBe(false);
+    for (const name of ["Old.doc", "Scan.pdf", "map.png", "Board.canvas"]) expect(offersBookImport(name, 90_000)).toBe(false);
   });
 });

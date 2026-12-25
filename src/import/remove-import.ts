@@ -22,7 +22,7 @@
 import { App, TFile, TFolder, normalizePath } from "obsidian";
 import { parseNote } from "../lib/frontmatter";
 import { OwnedRemovalPlan, planOwnedRemoval } from "../lib/owned-removal";
-import { OwnedRemovalResult, executeOwnedRemoval, presentFile, walkFolder } from "../lib/owned-removal-io";
+import { OwnedRemovalResult, executeOwnedRemoval, presentFiles, walkFolder } from "../lib/owned-removal-io";
 import { parseDraft } from "../projects/draft-serialization";
 import { isMultiScene } from "../projects/types";
 import { EDIT_SLACK_MS, ImportedInfo, parseImported, parseImportedAt } from "./imported";
@@ -50,9 +50,14 @@ const join = (folder: string, name: string): string => (folder ? `${folder}/${na
 
 /**
  * What Remove would take, read from the index note as it is NOW (not a
- * panel's snapshot). Null when the note isn't an imported book.
+ * panel's snapshot). Null when the note isn't an imported book. Files other
+ * books use (`inUse`) are theirs, whatever this index lists.
  */
-export async function planRemoveImport(app: App, index: TFile): Promise<RemoveImportPlan | null> {
+export async function planRemoveImport(
+  app: App,
+  index: TFile,
+  inUse: ReadonlySet<string> = new Set()
+): Promise<RemoveImportPlan | null> {
   const { data } = parseNote(await app.vault.read(index));
   const inkswell = data["inkswell"];
   const imported = parseImported(inkswell && typeof inkswell === "object" ? (inkswell as Record<string, unknown>)["imported"] : undefined);
@@ -78,6 +83,8 @@ export async function planRemoveImport(app: App, index: TFile): Promise<RemoveIm
   const notes = app.vault.getAbstractFileByPath(join(root, `${IMPORT_NOTES_NAME}.md`));
   if (notes instanceof TFile) owned.add(notes.path);
 
+  for (const path of inUse) owned.delete(path);
+
   // Every file in the book folder is looked at, so the writer's own notes are
   // known to be there (and keep their folders). A book at the vault root
   // only considers what it owns.
@@ -88,7 +95,7 @@ export async function planRemoveImport(app: App, index: TFile): Promise<RemoveIm
   const plan = planOwnedRemoval({
     root,
     owned,
-    files: files.map(presentFile),
+    files: await presentFiles(app, files, owned),
     folders: present.folders,
     from,
     since,

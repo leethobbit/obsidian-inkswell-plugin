@@ -30,6 +30,11 @@ export interface SeriesMenuCallbacks {
   setSceneTargets(project: Project): void;
   /** Open the New project dialog, optionally preset to a series. */
   newProject(preset?: { series?: SeriesInfo | null }): void;
+  /** Open the importer, optionally preset to a series. */
+  importBook(preset?: { series?: SeriesInfo | null }): void;
+  /** Is this an imported book Remove import… can take back? */
+  canRemoveImport(project: Project): boolean;
+  removeImport(project: Project): void;
   /** The current Home selection (drives which draft represents each story). */
   activePath(): string | null;
   /** Mark an index path as our own write (softens the resulting refresh). */
@@ -126,6 +131,15 @@ export class SeriesMenu {
     // Cover art is story-level too — same base draft.
     menu.addSeparator();
     addCoverMenuItems(menu, this.app, project, (p) => this.cb.markSelfWrite(p));
+    if (this.cb.canRemoveImport(project)) {
+      menu.addSeparator();
+      menu.addItem((i) =>
+        i
+          .setTitle(t("import.remove.menu"))
+          .setIcon("undo-2")
+          .onClick(() => this.cb.removeImport(project))
+      );
+    }
     return menu;
   }
 
@@ -181,6 +195,12 @@ export class SeriesMenu {
         .setIcon("book-plus")
         .onClick(() => this.cb.newProject())
     );
+    menu.addItem((i) =>
+      i
+        .setTitle(t("import.title"))
+        .setIcon("file-input")
+        .onClick(() => this.cb.importBook())
+    );
     if (this.cb.canReorderShelves()) this.addReorderShelves(menu);
     return menu;
   }
@@ -215,6 +235,12 @@ export class SeriesMenu {
         .setTitle(t("home.menu.addExisting"))
         .setIcon("book-copy")
         .onClick(() => addExistingToSeries(this.app, projects, this.cb.activePath(), series))
+    );
+    menu.addItem((i) =>
+      i
+        .setTitle(t("import.intoSeries"))
+        .setIcon("file-input")
+        .onClick(() => this.cb.importBook({ series: { name: series.name, order: nextBookOrder(series.books) } }))
     );
   }
 

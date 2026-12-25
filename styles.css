@@ -706,6 +706,7 @@ body.inkswell-phone .inkswell-codex__portrait {
 .inkswell-explorer__toolbar {
   display: flex;
   justify-content: flex-end;
+  gap: var(--size-4-2);
   margin-top: var(--size-4-3);
   margin-bottom: var(--size-4-3);
 }
@@ -3966,6 +3967,13 @@ button.inkswell-import__link {
   font-size: var(--font-ui-small);
   cursor: pointer;
 }
+button.inkswell-import__link.is-lead {
+  /* New project's "Import it instead": a line of its own that may wrap. */
+  display: block;
+  margin-bottom: var(--size-4-4);
+  text-align: start;
+  white-space: normal;
+}
 button.inkswell-import__link:hover {
   text-decoration: underline;
 }
@@ -4132,6 +4140,103 @@ button.inkswell-import__link:hover {
     max-height: none;
     overflow-y: visible;
   }
+}
+
+/* On a phone: one column in one scroll. The rules and the book's fields fold
+   away under their headings, and Create stays in reach at the bottom. */
+.inkswell-import.is-phone-layout .inkswell-import__columns {
+  display: block;
+  border-top: none;
+  padding-top: 0;
+}
+.inkswell-import.is-phone-layout .inkswell-import__side,
+.inkswell-import.is-phone-layout .inkswell-import__outline {
+  max-height: none;
+  overflow-y: visible;
+  padding-right: 0;
+}
+.inkswell-import.is-phone-layout .inkswell-import__outline {
+  margin-top: var(--size-4-4);
+}
+.inkswell-import__fold {
+  border-top: 1px solid var(--background-modifier-border);
+}
+.inkswell-import__section + .inkswell-import__fold {
+  margin-top: 0;
+}
+.inkswell-import__fold summary {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+.inkswell-import__fold summary::before {
+  content: "›";
+  flex: 0 0 auto;
+  color: var(--text-muted);
+}
+.inkswell-import__fold[open] summary::before {
+  transform: rotate(90deg);
+}
+.inkswell-import__foldtitle {
+  flex: 0 0 auto;
+  font-weight: var(--font-semibold);
+}
+.inkswell-import__foldnote {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inkswell-import.is-phone-layout .inkswell-import__footer {
+  position: sticky;
+  bottom: 0;
+  padding: var(--size-4-2) 0;
+  background: var(--modal-background, var(--background-primary));
+  /* Covers the dialog's own padding below, where the outline would show through. */
+  box-shadow: 0 var(--size-4-8) 0 var(--modal-background, var(--background-primary));
+  border-top: 1px solid var(--background-modifier-border);
+}
+.inkswell-import.is-phone-layout .inkswell-import__footline {
+  flex-basis: 100%;
+}
+body.is-mobile button.inkswell-import__link,
+body.is-mobile .inkswell-import__more,
+body.is-mobile .inkswell-import__twisty {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* ---- Remove import… and the unfinished-import question (src/import/removal-modals.ts) ---- */
+.inkswell-removal__list {
+  /* The dialog is a flex column on phones: without this the list shrinks to nothing. */
+  flex-shrink: 0;
+  max-height: min(40vh, 320px);
+  overflow-y: auto;
+  margin-bottom: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.inkswell-removal__row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) var(--size-4-3);
+  overflow-wrap: anywhere;
+}
+.inkswell-removal__list .inkswell-removal__row {
+  /* Every scene of a long book can be listed: rows off screen skip layout. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2em;
+}
+body.is-mobile .inkswell-removal__row {
+  min-height: 44px;
+}
+.inkswell-removal__row.is-all {
+  font-weight: var(--font-medium);
 }
 
 /* Plan → Outline (Act › Chapter › Scene tree) */

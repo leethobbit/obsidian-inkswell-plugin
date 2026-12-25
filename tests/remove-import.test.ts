@@ -142,6 +142,28 @@ describe("removeImport moves whole folders when it can", () => {
     expect(result).toMatchObject({ failed: [], rootRemoved: false });
   });
 
+  it("a scene another book uses is that book's: named as staying, never offered", async () => {
+    const { app, removeDeps } = await imported();
+    const shared = `${SCENES}/Anna.md`;
+    const plan = (await planRemoveImport(app.asApp(), app.file(INDEX), new Set([shared])))!;
+    expect(plan.keep).toEqual([shared]);
+    expect([...plan.files, ...plan.edited]).not.toContain(shared);
+    const result = await removeImport(removeDeps, plan);
+    expect(result.kept).toEqual([shared]);
+    expect(app.vault.raw(shared)).toBeDefined();
+  });
+
+  it("an edit only the disk knows about yet (another app wrote it) is listed, or kept if it lands after the plan", async () => {
+    const { app, removeDeps } = await imported();
+    app.vault.diskTime.set(`${SCENES}/Anna.md`, T0 + 30 * MIN);
+    const plan = (await planRemoveImport(app.asApp(), app.file(INDEX)))!;
+    expect(plan.edited).toEqual([`${SCENES}/Anna.md`]);
+    app.vault.diskTime.set(`${SCENES}/Opening.md`, T0 + 31 * MIN);
+    const result = await removeImport(removeDeps, plan);
+    expect(result.kept).toEqual([`${SCENES}/Anna.md`, `${SCENES}/Opening.md`]);
+    expect(app.vault.raw(`${SCENES}/Opening.md`)).toBeDefined();
+  });
+
   it("a folder move that fails falls back to file by file; a file that can't go is listed", async () => {
     const { app, removeDeps } = await imported();
     const fm = app.fileManager;
