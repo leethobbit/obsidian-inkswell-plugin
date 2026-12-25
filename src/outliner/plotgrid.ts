@@ -15,7 +15,7 @@
 
 import { t } from "../i18n";
 import type { SceneStatus } from "../scenes/scene-meta";
-import { buildOutline, sceneSlotForChapter } from "./outline";
+import { buildOutline, readingBlocks, sceneSlotForChapter, topLevel } from "./outline";
 import { StructureGroup, distinctInOrder } from "./structure";
 
 export interface Plotline {
@@ -188,7 +188,7 @@ export interface PlotGridRow {
   chapterId?: string | null;
   /** Where a new scene for this row goes in the manuscript (after this title;
    *  undefined = append). */
-  slotAfter?: string;
+  slotAfter?: string | null;
   /** All scenes in this row, manuscript order (drives expanded per-scene sub-rows). */
   scenes: PlotGridScene[];
   /** Aligned to `grid.columns`: this row's scenes tagged with each column's title. */
@@ -264,6 +264,7 @@ export function buildPlotGrid(
     }));
     groups.push({ key: "", title: "", rows, counts: countCells(rows, columns.length) });
   } else {
+    const blocks = readingBlocks(tree);
     const chapterRow = (id: string, title: string, refs: Array<{ title: string }>): PlotGridRow => {
       const rowScenes = refs
         .map((r) => byTitle.get(r.title))
@@ -274,17 +275,26 @@ export function buildPlotGrid(
         kind: rowScenes.length ? "chapter" : "planned",
         chapterTitle: title,
         chapterId: id,
-        slotAfter: sceneSlotForChapter(tree, id),
+        slotAfter: sceneSlotForChapter(tree, id, blocks),
         scenes: rowScenes,
         cells: cellsFor(rowScenes),
       };
     };
-    for (const act of tree.acts) {
-      if (act.chapters.length === 0) continue; // config-only act with no chapters: nothing to show
-      const rows = act.chapters.map((c) => chapterRow(c.id, c.title, c.scenes));
-      groups.push({ key: act.id, title: act.title, rows, counts: countCells(rows, columns.length) });
+    const pushGroup = (key: string, title: string, rows: PlotGridRow[]) =>
+      groups.push({ key, title, rows, counts: countCells(rows, columns.length) });
+    // Act-less chapters show where they read; the ones after the last act share
+    // the closing group with the unassigned scenes.
+    let looseRows: PlotGridRow[] = [];
+    for (const part of topLevel(tree)) {
+      if (part.kind === "chapters") {
+        looseRows = part.chapters.map((c) => chapterRow(c.id, c.title, c.scenes));
+        continue;
+      }
+      if (part.act.chapters.length === 0) continue; // config-only act with no chapters: nothing to show
+      if (looseRows.length > 0) pushGroup("", "", looseRows);
+      looseRows = [];
+      pushGroup(part.act.id, part.act.title, part.act.chapters.map((c) => chapterRow(c.id, c.title, c.scenes)));
     }
-    const looseRows = tree.looseChapters.map((c) => chapterRow(c.id, c.title, c.scenes));
     if (tree.unassignedScenes.length > 0) {
       const rowScenes = tree.unassignedScenes
         .map((r) => byTitle.get(r.title))
@@ -299,9 +309,7 @@ export function buildPlotGrid(
         cells: cellsFor(rowScenes),
       });
     }
-    if (looseRows.length > 0) {
-      groups.push({ key: "", title: "", rows: looseRows, counts: countCells(looseRows, columns.length) });
-    }
+    if (looseRows.length > 0) pushGroup("", "", looseRows);
   }
 
   const totals = columns.map((_, i) =>

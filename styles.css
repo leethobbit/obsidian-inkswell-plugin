@@ -3929,8 +3929,16 @@ body.inkswell-phone .inkswell-project__right {
   gap: var(--size-4-2);
   margin-bottom: var(--size-4-3);
 }
-.inkswell-outline__act {
-  margin-bottom: var(--size-4-3);
+/* The space around the acts, which also takes a chapter dropped outside them. */
+.inkswell-outline__gap {
+  height: var(--size-4-3);
+  border-radius: var(--radius-s);
+}
+.inkswell-outline__bar + .inkswell-outline__gap {
+  margin-top: calc(-1 * var(--size-4-3));
+}
+.inkswell-outline__gap + .inkswell-outline__bucket > .inkswell-outline__subhead {
+  margin-top: 0;
 }
 .inkswell-outline__children {
   margin-left: var(--size-4-4);
@@ -3955,6 +3963,7 @@ body.inkswell-phone .inkswell-project__right {
   opacity: 0.4;
 }
 .inkswell-outline__row.is-drop-target,
+.inkswell-outline__gap.is-drop-target,
 .inkswell-outline__children.is-drop-target {
   outline: 2px solid var(--interactive-accent);
   outline-offset: -2px;

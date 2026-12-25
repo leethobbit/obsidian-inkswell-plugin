@@ -15,7 +15,17 @@
  * tree (and returns the tree itself when its target is gone).
  */
 
-import { ActNode, ChapterNode, OutlineTree, moveAct, moveChapter, moveScene } from "./outline";
+import {
+  ActNode,
+  ChapterNode,
+  OutlineTree,
+  dissolveChapter,
+  moveAct,
+  moveChapter,
+  moveChapterOutside,
+  moveScene,
+  serializeOutline,
+} from "./outline";
 
 export type OutlineOp = (tree: OutlineTree) => OutlineTree;
 
@@ -23,14 +33,12 @@ function allChapters(tree: OutlineTree): ChapterNode[] {
   return [...tree.acts.flatMap((a) => a.chapters), ...tree.looseChapters];
 }
 
-/** What a tree persists, in a canonical form (key order can't differ). */
+/** What a tree persists: exactly what would be written, manuscript order
+ *  included. (A position that can't be written, like an empty chapter's between
+ *  two unassigned scenes, must not count, or its edit would never look landed.) */
 function signature(tree: OutlineTree): string {
-  const chapter = (c: ChapterNode) => [c.id, c.title, c.targetWords ?? 0, c.scenes.map((s) => [s.title, s.indent])];
-  return JSON.stringify([
-    tree.acts.map((a) => [a.id, a.title, a.chapters.map(chapter)]),
-    tree.looseChapters.map(chapter),
-    tree.unassignedScenes.map((s) => [s.title, s.indent]),
-  ]);
+  const w = serializeOutline(tree);
+  return JSON.stringify([w.acts, w.chapters, w.order, [...w.sceneChapter], [...w.sceneAct]]);
 }
 
 /** Whether two trees would write the same outline. */
@@ -63,9 +71,15 @@ export function opMoveScene(title: string, chapterId: string | null, anchor: str
   return (tree) => moveScene(tree, title, chapterId, anchor, after);
 }
 
-/** Move a chapter into an act (null = no act), before/after an anchor chapter or last. */
+/** Move a chapter into an act (null = no act), before/after an anchor chapter;
+ *  without one, last in the act, or (null) out of its act without moving it. */
 export function opMoveChapter(id: string, actId: string | null, anchor: string | null = null, after = false): OutlineOp {
   return (tree) => moveChapter(tree, id, actId, anchor, after);
+}
+
+/** Put a chapter outside the acts, before the act `beforeActId` or (null) after every chapter. */
+export function opMoveChapterOutside(id: string, beforeActId: string | null): OutlineOp {
+  return (tree) => moveChapterOutside(tree, id, beforeActId);
 }
 
 /** Move an act before (or after) an anchor act, or last. */
@@ -77,9 +91,9 @@ function mapChapter(tree: OutlineTree, id: string, fn: (c: ChapterNode) => Chapt
   if (!allChapters(tree).some((c) => c.id === id)) return tree;
   const map = (c: ChapterNode) => (c.id === id ? fn(c) : c);
   return {
+    ...tree,
     acts: tree.acts.map((a) => ({ ...a, chapters: a.chapters.map(map) })),
     looseChapters: tree.looseChapters.map(map),
-    unassignedScenes: tree.unassignedScenes,
   };
 }
 
@@ -110,8 +124,8 @@ export function opAddAct(node: ActNode): OutlineOp {
   return (tree) => (tree.acts.some((a) => a.id === node.id) ? tree : { ...tree, acts: [...tree.acts, node] });
 }
 
-/** Add a new (empty) chapter at the end of an act, or of the act-less chapters
- *  (also when the act is gone by now), once. */
+/** Add a new (empty) chapter at the end of an act, or outside the acts after
+ *  every other chapter (also when the act is gone by now), once. */
 export function opAddChapter(node: ChapterNode, actId: string | null): OutlineOp {
   return (tree) => {
     if (allChapters(tree).some((c) => c.id === node.id)) return tree;
@@ -122,20 +136,12 @@ export function opAddChapter(node: ChapterNode, actId: string | null): OutlineOp
   };
 }
 
-/** Drop a chapter; the scenes it has NOW become unassigned. */
+/** Drop a chapter; the scenes it has NOW become unassigned, where they are. */
 export function opDeleteChapter(id: string): OutlineOp {
-  return (tree) => {
-    const node = allChapters(tree).find((c) => c.id === id);
-    if (!node) return tree;
-    return {
-      acts: tree.acts.map((a) => ({ ...a, chapters: a.chapters.filter((c) => c.id !== id) })),
-      looseChapters: tree.looseChapters.filter((c) => c.id !== id),
-      unassignedScenes: [...tree.unassignedScenes, ...node.scenes],
-    };
-  };
+  return (tree) => dissolveChapter(tree, id);
 }
 
-/** Drop an act; the chapters it has NOW lose their act. */
+/** Drop an act; the chapters it has NOW lose their act and stay where they are. */
 export function opDeleteAct(id: string): OutlineOp {
   return (tree) => {
     const act = tree.acts.find((a) => a.id === id);

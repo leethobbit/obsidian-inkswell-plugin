@@ -20,6 +20,7 @@ function tree(): OutlineTree {
       { id: "c2", title: "Chapter 2", scenes: [scene("Three")] },
     ],
     unassignedScenes: [],
+    reading: [],
   };
 }
 

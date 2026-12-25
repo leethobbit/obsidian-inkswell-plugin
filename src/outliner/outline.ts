@@ -13,6 +13,11 @@
  * title, so chapters may share a name (#58; see `chapterRuns`). Nesting is
  * optional — a chapter may be act-less (loose) and a scene may be chapter-less
  * (unassigned); those live in dedicated buckets.
+ *
+ * The buckets say what belongs where, not where it reads: `reading` holds the
+ * manuscript position of every chapter and unassigned scene, whatever bucket
+ * it's in. An edit repositions only what it moves, so a prologue outside the
+ * acts stays first when some other chapter is renamed (#102).
  */
 
 import { IndentedScene } from "../projects/types";
@@ -40,7 +45,23 @@ export interface OutlineTree {
   looseChapters: ChapterNode[];
   /** Scenes not assigned to any chapter. */
   unassignedScenes: SceneRef[];
+  /**
+   * The manuscript, front to back: a {@link chapterKey} per chapter and a
+   * {@link sceneKey} per unassigned scene. Carry it along when copying a tree.
+   * Read it through {@link readingBlocks}, which skips keys whose node is gone
+   * and places nodes it doesn't name (`[]` = acts, then act-less chapters, then
+   * unassigned scenes), so a node is never lost for want of a key.
+   */
+  reading: string[];
 }
+
+/** A piece of the manuscript: a chapter (maybe empty) or an unassigned scene. */
+export type ReadingBlock =
+  | { kind: "chapter"; chapter: ChapterNode; act: ActNode | null }
+  | { kind: "scene"; scene: SceneRef };
+
+const chapterKey = (id: string): string => `chapter:${id}`;
+const sceneKey = (title: string): string => `scene:${title}`;
 
 /** A chapter as it occurs in the manuscript: a run of consecutive scenes. */
 export interface ChapterRun {
@@ -207,9 +228,9 @@ export function isDerivedDuplicateId(id: string): boolean {
  * once the user drags or edits, `applyOutline` persists everything explicitly.
  * Deterministic (no random), so it's unit-testable.
  *
- * Ordering: chapters by manuscript position (planned ones last, in config
- * order); acts by config order, then derived acts by first appearance. A scene
- * with no chapter is unassigned.
+ * Ordering: chapters by manuscript position, planned ones where the config
+ * array has them ({@link readingOf}); acts by config order, then derived acts
+ * by first appearance. A scene with no chapter is unassigned.
  */
 export function buildOutline(
   acts: StructureGroup[] | undefined,
@@ -225,14 +246,14 @@ export function buildOutline(
   // 1. Each chapter's node + its act id (config wins; else inferred from the
   //    run's scenes' act strings, first non-blank).
   const derivedActId = (title: string) => `a:${title}`;
-  const resolved: Array<{ node: ChapterNode; actId: string | null }> = [];
+  const resolved = new Map<string, { node: ChapterNode; actId: string | null }>();
   for (const run of runs) {
     const cfg = run.cfg;
     const actGuess = run.indices.map((i) => (scenes[i].act ?? "").trim()).find((a) => a);
     let actId: string | null = null;
     if (cfg?.actId && actCfgById.has(cfg.actId)) actId = cfg.actId;
     else if (actGuess) actId = actCfgByTitle.get(actGuess)?.id ?? derivedActId(actGuess);
-    resolved.push({
+    resolved.set(run.id, {
       node: {
         id: run.id,
         title: run.title,
@@ -243,14 +264,16 @@ export function buildOutline(
     });
   }
   for (const { id, cfg } of planned) {
-    resolved.push({
+    resolved.set(id, {
       node: { id, title: cfg.title, ...(cfg.targetWords ? { targetWords: cfg.targetWords } : {}), scenes: [] },
       actId: cfg.actId && actCfgById.has(cfg.actId) ? cfg.actId : null,
     });
   }
 
   // 2. Build the act list: configured acts (array order) + derived acts (by first
-  //    appearance among chapters), then attach chapters. Chapters with no act are loose.
+  //    appearance among chapters), then attach chapters in reading order.
+  //    Chapters with no act are loose.
+  const { chapterIds, reading } = readingOrder(scenes, runs, planned, unassigned, chapters);
   const actNodeById = new Map<string, ActNode>();
   const actOrder: ActNode[] = [];
   const ensureAct = (id: string, title: string) => {
@@ -264,7 +287,8 @@ export function buildOutline(
   };
   for (const a of actCfg) ensureAct(a.id, a.title); // configured acts first, in array order
   const looseChapters: ChapterNode[] = [];
-  for (const { node, actId } of resolved) {
+  for (const id of chapterIds) {
+    const { node, actId } = resolved.get(id)!;
     if (!actId) {
       looseChapters.push(node);
       continue;
@@ -273,7 +297,179 @@ export function buildOutline(
     ensureAct(actId, actTitle).chapters.push(node);
   }
 
-  return { acts: actOrder, looseChapters, unassignedScenes: unassigned.map((i) => refs[i]) };
+  return { acts: actOrder, looseChapters, unassignedScenes: unassigned.map((i) => refs[i]), reading };
+}
+
+/**
+ * The manuscript as chapters and unassigned scenes. Populated chapters and
+ * scenes sit where the scene list has them. A planned (empty) chapter has no
+ * scene to say where it goes, so the config array does: after the populated
+ * chapters listed before it and ahead of the ones listed after it. Chapters the
+ * config doesn't list come first where that leaves a choice, so a planned
+ * chapter at the end of the list stays last. With no populated chapter listed
+ * at all, planned ones follow the last chapter (and come before the unassigned
+ * scenes when there is none).
+ */
+function readingOrder(
+  scenes: ReadonlyArray<{ title: string }>,
+  runs: readonly ChapterRun[],
+  planned: ChapterRunsResult["planned"],
+  unassigned: readonly number[],
+  chapters: StructureGroup[] | undefined
+): { chapterIds: string[]; reading: string[] } {
+  const chapterAt = new Map(runs.map((r) => [r.indices[0], r.id] as const));
+  const looseAt = new Set(unassigned);
+  const startOf = new Map<StructureGroup, number>();
+  for (const r of runs) if (r.cfg) startOf.set(r.cfg, r.indices[0]);
+  const plannedId = new Map(planned.map((p) => [p.cfg, p.id] as const));
+
+  // Planned chapters by the start of the chapter they follow (-1 = none), or,
+  // when they're listed ahead of every populated chapter, before the first one.
+  const listed = [...startOf.values()].sort((a, b) => a - b);
+  const lead = listed.length > 0 ? listed[0] : -1;
+  const leading: string[] = [];
+  const after = new Map<number, string[]>();
+  let latest = -1;
+  for (const cfg of chapters ?? []) {
+    latest = Math.max(latest, startOf.get(cfg) ?? -1);
+    const id = plannedId.get(cfg);
+    if (id === undefined) continue;
+    if (latest < 0 && lead >= 0) {
+      leading.push(id);
+      continue;
+    }
+    const end = listed.find((start) => start > latest) ?? scenes.length;
+    const follows = runs.reduce((at, r) => (r.indices[0] < end ? r.indices[0] : at), -1);
+    const list = after.get(follows);
+    if (list) list.push(id);
+    else after.set(follows, [id]);
+  }
+
+  const chapterIds: string[] = [];
+  const reading: string[] = [];
+  const put = (id: string) => {
+    chapterIds.push(id);
+    reading.push(chapterKey(id));
+  };
+  after.get(-1)?.forEach(put);
+  scenes.forEach((s, i) => {
+    if (looseAt.has(i)) reading.push(sceneKey(s.title));
+    const id = chapterAt.get(i);
+    if (id === undefined) return;
+    if (i === lead) leading.forEach(put);
+    put(id);
+    after.get(i)?.forEach(put);
+  });
+  return { chapterIds, reading };
+}
+
+// --- Reading order ----------------------------------------------------------
+
+/** Where an empty act's chapter belongs: before the next act that has chapters,
+ *  else after the last one that has; -1/-1 when no act has any. */
+function actWindow(tree: OutlineTree, reading: readonly string[], actIndex: number): { from: number; to: number } {
+  const at = (a: ActNode): number[] =>
+    a.chapters.map((c) => reading.indexOf(chapterKey(c.id))).filter((i) => i >= 0);
+  let from = -1;
+  let to = -1;
+  for (let i = actIndex - 1; i >= 0 && from < 0; i--) from = Math.max(-1, ...at(tree.acts[i]));
+  for (let i = actIndex + 1; i < tree.acts.length && to < 0; i++) {
+    const starts = at(tree.acts[i]);
+    if (starts.length > 0) to = Math.min(...starts);
+  }
+  return { from, to };
+}
+
+/** The slot after the last chapter; the front when there is none. */
+function afterLastChapter(reading: readonly string[]): number {
+  for (let i = reading.length - 1; i >= 0; i--) if (reading[i].startsWith("chapter:")) return i + 1;
+  return 0;
+}
+
+/** The slot for a chapter new to `act`: after the act's last chapter; in an
+ *  empty act, where the act itself reads. */
+function slotInAct(tree: OutlineTree, reading: readonly string[], actIndex: number): number {
+  const own = tree.acts[actIndex].chapters.map((c) => reading.indexOf(chapterKey(c.id)));
+  const last = Math.max(-1, ...own);
+  if (last >= 0) return last + 1;
+  const { from, to } = actWindow(tree, reading, actIndex);
+  if (to >= 0) return to;
+  if (from >= 0) return from + 1;
+  const first = reading.findIndex((k) => k.startsWith("chapter:"));
+  return Math.max(0, first);
+}
+
+/** `tree.reading` with exactly one key per node: keys of vanished nodes are
+ *  dropped, nodes without one get the place a new node of their kind takes. */
+function readingOf(tree: OutlineTree): string[] {
+  const missing = new Map<string, number>();
+  const expect = (key: string) => missing.set(key, (missing.get(key) ?? 0) + 1);
+  for (const c of allChapters(tree)) expect(chapterKey(c.id));
+  for (const s of tree.unassignedScenes) expect(sceneKey(s.title));
+  const claim = (key: string): boolean => {
+    const n = missing.get(key) ?? 0;
+    if (n > 0) missing.set(key, n - 1);
+    return n > 0;
+  };
+  const reading = tree.reading.filter(claim);
+  tree.acts.forEach((a, i) =>
+    a.chapters.forEach((c, k) => {
+      if (!claim(chapterKey(c.id))) return;
+      const prev = k > 0 ? reading.indexOf(chapterKey(a.chapters[k - 1].id)) : -1;
+      reading.splice(prev >= 0 ? prev + 1 : slotInAct(tree, reading, i), 0, chapterKey(c.id));
+    })
+  );
+  for (const c of tree.looseChapters) {
+    if (claim(chapterKey(c.id))) reading.splice(afterLastChapter(reading), 0, chapterKey(c.id));
+  }
+  for (const s of tree.unassignedScenes) if (claim(sceneKey(s.title))) reading.push(sceneKey(s.title));
+  return reading;
+}
+
+/** The whole outline front to back, as the manuscript has it. */
+export function readingBlocks(tree: OutlineTree): ReadingBlock[] {
+  const blocks = new Map<string, ReadingBlock[]>();
+  const add = (key: string, block: ReadingBlock) => {
+    const list = blocks.get(key);
+    if (list) list.push(block);
+    else blocks.set(key, [block]);
+  };
+  for (const act of tree.acts) for (const chapter of act.chapters) add(chapterKey(chapter.id), { kind: "chapter", chapter, act });
+  for (const chapter of tree.looseChapters) add(chapterKey(chapter.id), { kind: "chapter", chapter, act: null });
+  for (const s of tree.unassignedScenes) add(sceneKey(s.title), { kind: "scene", scene: s });
+  return readingOf(tree).map((key) => blocks.get(key)!.shift()!);
+}
+
+/** The outline's top level: an act, or neighbouring chapters outside any act. */
+export type TopLevelPart = { kind: "act"; act: ActNode } | { kind: "chapters"; chapters: ChapterNode[] };
+
+/**
+ * Acts in their own order, with each act-less chapter where it reads: ahead of
+ * the first act that starts after it. (One in the middle of an act can't be
+ * drawn there, so it follows that act.) An empty act sits with the next act
+ * that has chapters; with none after it, before the act-less chapters.
+ */
+export function topLevel(tree: OutlineTree): TopLevelPart[] {
+  const startOf = new Map<ActNode, number>();
+  const loose: Array<{ at: number; chapter: ChapterNode }> = [];
+  readingBlocks(tree).forEach((b, at) => {
+    if (b.kind !== "chapter") return;
+    if (!b.act) loose.push({ at, chapter: b.chapter });
+    else if (!startOf.has(b.act)) startOf.set(b.act, at);
+  });
+  const parts: TopLevelPart[] = [];
+  const takeBefore = (end: number) => {
+    const chapters: ChapterNode[] = [];
+    while (loose.length > 0 && loose[0].at < end) chapters.push(loose.shift()!.chapter);
+    if (chapters.length > 0) parts.push({ kind: "chapters", chapters });
+  };
+  tree.acts.forEach((act, i) => {
+    const next = tree.acts.slice(i).find((a) => startOf.has(a));
+    if (next) takeBefore(startOf.get(next)!);
+    parts.push({ kind: "act", act });
+  });
+  takeBefore(Infinity);
+  return parts;
 }
 
 export interface OutlineWrites {
@@ -285,14 +481,15 @@ export interface OutlineWrites {
   sceneAct: Map<string, string>;
   /** Rebuilt acts config array (order preserved). */
   acts: StructureGroup[];
-  /** Rebuilt chapters config array (order = acts' chapters then loose; actId set). */
+  /** Rebuilt chapters config array (reading order, which is what places an
+   *  empty chapter on the next build; actId set). */
   chapters: StructureGroup[];
 }
 
 /**
- * Flatten the tree back into the derived writes. Manuscript order is
- * act→chapter→scene, then loose chapters' scenes, then unassigned scenes. Each
- * scene keeps its own `indent`. Scene strings are denormalized: a scene's
+ * Flatten the tree back into the derived writes. Manuscript order is the tree's
+ * reading order, so a tree nobody moved anything in writes back the order it
+ * was built from (#102). Each scene keeps its own `indent`. Scene strings are denormalized: a scene's
  * `chapter` = its chapter title, its `act` = that chapter's act title (blank when
  * loose/unassigned). Each populated chapter records its `firstScene`, which is
  * what keeps two same-named chapters apart on the next build.
@@ -322,15 +519,15 @@ export function serializeOutline(tree: OutlineTree): OutlineWrites {
     }
   };
 
-  for (const a of tree.acts) {
-    acts.push({ id: a.id, title: a.title });
-    for (const c of a.chapters) emitChapter(c, a.title, a.id);
-  }
-  for (const c of tree.looseChapters) emitChapter(c, "", undefined);
-  for (const s of tree.unassignedScenes) {
-    order.push({ title: s.title, indent: s.indent });
-    sceneChapter.set(s.title, "");
-    sceneAct.set(s.title, "");
+  for (const a of tree.acts) acts.push({ id: a.id, title: a.title });
+  for (const b of readingBlocks(tree)) {
+    if (b.kind === "chapter") {
+      emitChapter(b.chapter, b.act?.title ?? "", b.act?.id);
+      continue;
+    }
+    order.push({ title: b.scene.title, indent: b.scene.indent });
+    sceneChapter.set(b.scene.title, "");
+    sceneAct.set(b.scene.title, "");
   }
 
   return { order, sceneChapter, sceneAct, acts, chapters };
@@ -338,40 +535,58 @@ export function serializeOutline(tree: OutlineTree): OutlineWrites {
 
 // --- Tree transforms (pure; each returns a new tree) ------------------------
 
-/** All chapter nodes across acts + loose, in display order. */
+/** All chapter nodes across acts + loose, by bucket. */
 function allChapters(tree: OutlineTree): ChapterNode[] {
   return [...tree.acts.flatMap((a) => a.chapters), ...tree.looseChapters];
 }
 
-/** Deep-ish clone so callers can treat transforms as immutable. */
+/** Deep-ish clone, with a complete `reading`, so callers can treat transforms as immutable. */
 function clone(tree: OutlineTree): OutlineTree {
   return {
     acts: tree.acts.map((a) => ({ ...a, chapters: a.chapters.map((c) => ({ ...c, scenes: [...c.scenes] })) })),
     looseChapters: tree.looseChapters.map((c) => ({ ...c, scenes: [...c.scenes] })),
     unassignedScenes: [...tree.unassignedScenes],
+    reading: readingOf(tree),
   };
 }
 
-/** Remove a scene from wherever it lives; returns [tree, removedRef|null]. */
-function detachScene(tree: OutlineTree, title: string): SceneRef | null {
-  let found: SceneRef | null = null;
-  const pull = (list: SceneRef[]) => {
-    const i = list.findIndex((s) => s.title === title);
-    if (i >= 0) {
-      found = list[i];
-      list.splice(i, 1);
+/** Put every bucket in the order its members read. */
+function arranged(tree: OutlineTree): OutlineTree {
+  const chapters = new Map<ActNode | null, ChapterNode[]>();
+  const unassignedScenes: SceneRef[] = [];
+  for (const b of readingBlocks(tree)) {
+    if (b.kind === "scene") {
+      unassignedScenes.push(b.scene);
+      continue;
     }
+    const list = chapters.get(b.act);
+    if (list) list.push(b.chapter);
+    else chapters.set(b.act, [b.chapter]);
+  }
+  return {
+    acts: tree.acts.map((a) => ({ ...a, chapters: chapters.get(a) ?? [] })),
+    looseChapters: chapters.get(null) ?? [],
+    unassignedScenes,
+    reading: tree.reading,
   };
-  for (const a of tree.acts) for (const c of a.chapters) pull(c.scenes);
-  for (const c of tree.looseChapters) pull(c.scenes);
-  pull(tree.unassignedScenes);
-  return found;
+}
+
+/** Remove a scene from wherever it lives (its reading key too, if it had one). */
+function detachScene(tree: OutlineTree, title: string): SceneRef | null {
+  for (const list of [...allChapters(tree).map((c) => c.scenes), tree.unassignedScenes]) {
+    const i = list.findIndex((s) => s.title === title);
+    if (i < 0) continue;
+    if (list === tree.unassignedScenes) tree.reading.splice(tree.reading.indexOf(sceneKey(title)), 1);
+    return list.splice(i, 1)[0];
+  }
+  return null;
 }
 
 /**
  * Move a scene into a chapter (`targetChapterId`) or the unassigned bucket
  * (null), placing it relative to `anchorTitle` — before it, or after it when
- * `after` is true. Appended when the anchor is null/absent.
+ * `after` is true. Without an anchor it goes last: in the chapter, or, when
+ * unassigned, in the manuscript.
  */
 export function moveScene(
   tree: OutlineTree,
@@ -380,19 +595,53 @@ export function moveScene(
   anchorTitle: string | null = null,
   after = false
 ): OutlineTree {
+  if (sceneTitle === anchorTitle) return tree; // dropped on itself
   const next = clone(tree);
   const ref = detachScene(next, sceneTitle);
   if (!ref) return tree;
-  const dest =
-    targetChapterId === null
-      ? next.unassignedScenes
-      : allChapters(next).find((c) => c.id === targetChapterId)?.scenes;
+  if (targetChapterId === null) {
+    next.unassignedScenes.push(ref);
+    insertRelative(next.reading, sceneKey(sceneTitle), (k) => anchorTitle !== null && k === sceneKey(anchorTitle), after);
+    return arranged(next);
+  }
+  const dest = allChapters(next).find((c) => c.id === targetChapterId)?.scenes;
   if (!dest) return tree;
   insertRelative(dest, ref, (s) => s.title === anchorTitle, after);
   return next;
 }
 
-/** Move a chapter into an act (`targetActId`) or the loose bucket (null). */
+/**
+ * Finish a chapter or act move. Unassigned scenes aren't drawn between the
+ * chapters, so a move that leaves the chapters in the order they had (`was`)
+ * must not slip one past such a scene: the manuscript stays as it is. It's also
+ * what makes a move that has landed recognizable, since an empty chapter's
+ * place among unassigned scenes isn't saved.
+ */
+function settled(tree: OutlineTree, was: string[]): OutlineTree {
+  const chapters = (reading: string[]) => reading.filter((k) => k.startsWith("chapter:"));
+  const now = chapters(tree.reading);
+  const same = chapters(was).every((k, i) => k === now[i]);
+  return arranged(same ? { ...tree, reading: was } : tree);
+}
+
+/** Remove a chapter from its bucket and from `reading`; `at` = where it read. */
+function detachChapter(tree: OutlineTree, id: string): { node: ChapterNode; at: number } | null {
+  for (const list of [...tree.acts.map((a) => a.chapters), tree.looseChapters]) {
+    const i = list.findIndex((c) => c.id === id);
+    if (i < 0) continue;
+    const at = tree.reading.indexOf(chapterKey(id));
+    tree.reading.splice(at, 1);
+    return { node: list.splice(i, 1)[0], at };
+  }
+  return null;
+}
+
+/**
+ * Move a chapter into an act (`targetActId`) or out of every act (null), before
+ * or after an anchor chapter. Without an anchor: into an act, after its last
+ * chapter; into an empty act, or out of its act, it keeps its place in the
+ * manuscript (as far as the order of the acts allows).
+ */
 export function moveChapter(
   tree: OutlineTree,
   chapterId: string,
@@ -400,38 +649,97 @@ export function moveChapter(
   anchorChapterId: string | null = null,
   after = false
 ): OutlineTree {
+  if (chapterId === anchorChapterId) return tree; // dropped on itself
   const next = clone(tree);
-  let moved: ChapterNode | null = null;
-  const pull = (list: ChapterNode[]) => {
-    const i = list.findIndex((c) => c.id === chapterId);
-    if (i >= 0) {
-      moved = list[i];
-      list.splice(i, 1);
-    }
-  };
-  for (const a of next.acts) pull(a.chapters);
-  pull(next.looseChapters);
+  const was = [...next.reading];
+  const moved = detachChapter(next, chapterId);
   if (!moved) return tree;
-  const dest =
-    targetActId === null ? next.looseChapters : next.acts.find((a) => a.id === targetActId)?.chapters;
-  if (!dest) return tree;
-  insertRelative(dest, moved, (c) => c.id === anchorChapterId, after);
-  return next;
+  const actIndex = next.acts.findIndex((a) => a.id === targetActId);
+  if (targetActId !== null && actIndex < 0) return tree;
+  const dest = targetActId === null ? next.looseChapters : next.acts[actIndex].chapters;
+
+  let slot = moved.at;
+  if (anchorChapterId !== null && dest.some((c) => c.id === anchorChapterId)) {
+    slot = next.reading.indexOf(chapterKey(anchorChapterId)) + (after ? 1 : 0);
+  } else if (targetActId !== null && dest.length > 0) {
+    slot = slotInAct(next, next.reading, actIndex);
+  } else if (targetActId !== null) {
+    const { from, to } = actWindow(next, next.reading, actIndex);
+    slot = Math.max(slot, from + 1);
+    if (to >= 0) slot = Math.min(slot, to);
+  }
+  dest.push(moved.node);
+  next.reading.splice(slot, 0, chapterKey(chapterId));
+  return settled(next, was);
 }
 
-/** Reorder an act relative to `anchorActId` (before, or after when `after`). */
+/**
+ * Put a chapter outside the acts, just before the act `beforeActId` starts, or
+ * (null) after every other chapter. An empty act starts where {@link topLevel}
+ * draws it: at the next act that has chapters.
+ */
+export function moveChapterOutside(tree: OutlineTree, chapterId: string, beforeActId: string | null): OutlineTree {
+  const next = clone(tree);
+  const was = [...next.reading];
+  const moved = detachChapter(next, chapterId);
+  if (!moved) return tree;
+  let slot = afterLastChapter(next.reading);
+  if (beforeActId !== null) {
+    const actIndex = next.acts.findIndex((a) => a.id === beforeActId);
+    if (actIndex < 0) return tree;
+    const own = next.acts[actIndex].chapters.map((c) => next.reading.indexOf(chapterKey(c.id)));
+    slot = own.length > 0 ? Math.min(...own) : slotInAct(next, next.reading, actIndex);
+  }
+  next.looseChapters.push(moved.node);
+  next.reading.splice(slot, 0, chapterKey(chapterId));
+  return settled(next, was);
+}
+
+/**
+ * Drop a chapter; the scenes it has become unassigned, right where they read.
+ */
+export function dissolveChapter(tree: OutlineTree, chapterId: string): OutlineTree {
+  const next = clone(tree);
+  const gone = detachChapter(next, chapterId);
+  if (!gone) return tree;
+  next.unassignedScenes.push(...gone.node.scenes);
+  next.reading.splice(gone.at, 0, ...gone.node.scenes.map((s) => sceneKey(s.title)));
+  return arranged(next);
+}
+
+/**
+ * Reorder an act relative to `anchorActId` (before, or after when `after`; null
+ * = last). Its chapters move with it, and so does anything act-less that reads
+ * between them.
+ */
 export function moveAct(
   tree: OutlineTree,
   actId: string,
   anchorActId: string | null = null,
   after = false
 ): OutlineTree {
+  if (actId === anchorActId) return tree; // dropped on itself
   const next = clone(tree);
   const i = next.acts.findIndex((a) => a.id === actId);
   if (i < 0) return tree;
-  const [moved] = next.acts.splice(i, 1);
-  insertRelative(next.acts, moved, (a) => a.id === anchorActId, after);
-  return next;
+  const [act] = next.acts.splice(i, 1);
+  insertRelative(next.acts, act, (a) => a.id === anchorActId, after);
+
+  const own = new Set(act.chapters.map((c) => chapterKey(c.id)));
+  if (own.size === 0) return next;
+  const others = new Set(next.acts.flatMap((a) => (a === act ? [] : a.chapters.map((c) => chapterKey(c.id)))));
+  const first = next.reading.findIndex((k) => own.has(k));
+  const last = next.reading.reduce((at, k, j) => (own.has(k) ? j : at), first);
+  const travels = (k: string, j: number) => j >= first && j <= last && !others.has(k);
+  const block = next.reading.filter(travels);
+  const rest = next.reading.filter((k, j) => !travels(k, j));
+
+  const { from, to } = actWindow(next, rest, next.acts.indexOf(act));
+  // No other act has a chapter: the acts' order says nothing about the manuscript.
+  if (from < 0 && to < 0) return next;
+  const follow = to < 0 || (from >= 0 && (after || anchorActId === null));
+  rest.splice(follow ? from + 1 : to, 0, ...block);
+  return settled({ ...next, reading: rest }, next.reading);
 }
 
 /** Insert `item` before (or after) the first anchor match; append if no match. */
@@ -464,17 +772,28 @@ export function rebaseSceneOrder(
 
 /**
  * Where a new scene for chapter `chapterId` belongs in the manuscript: after
- * the chapter's own last scene, else after the last scene of any chapter shown
- * before it (the order `serializeOutline` writes). `undefined` = nothing comes
- * before it, so the caller appends. Pair with an anchor write when the chapter
- * is empty — its first scene then can't fold into a same-named chapter just
- * before it.
+ * the chapter's own last scene, else after the last scene that reads before the
+ * chapter (the order `serializeOutline` writes). `null` = in front of every
+ * scene (an empty prologue); `undefined` = there's nothing to place it by, so
+ * the caller appends. Pair with an anchor write when the chapter is empty — its
+ * first scene then can't fold into a same-named chapter just before it. Asking
+ * for many chapters of one tree? Pass its `blocks` along.
  */
-export function sceneSlotForChapter(tree: OutlineTree, chapterId: string): string | undefined {
+export function sceneSlotForChapter(
+  tree: OutlineTree,
+  chapterId: string,
+  blocks: readonly ReadingBlock[] = readingBlocks(tree)
+): string | null | undefined {
   let last: string | undefined;
-  for (const c of allChapters(tree)) {
-    if (c.scenes.length > 0) last = c.scenes[c.scenes.length - 1].title;
-    if (c.id === chapterId) return last;
+  for (const b of blocks) {
+    if (b.kind === "scene") {
+      last = b.scene.title;
+      continue;
+    }
+    if (b.chapter.scenes.length > 0) last = b.chapter.scenes[b.chapter.scenes.length - 1].title;
+    if (b.chapter.id !== chapterId) continue;
+    if (last !== undefined) return last;
+    return blocks.some((x) => x.kind === "chapter" && x.chapter.scenes.length > 0) ? null : undefined;
   }
   return undefined;
 }

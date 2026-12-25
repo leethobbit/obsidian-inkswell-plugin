@@ -9,7 +9,7 @@
 import { Menu, TFile, WorkspaceLeaf } from "obsidian";
 import type InkswellPlugin from "../../main";
 import { t, tp } from "../i18n";
-import { ChapterNode, SceneRef, buildOutline } from "../outliner/outline";
+import { ChapterNode, SceneRef, buildOutline, topLevel } from "../outliner/outline";
 import { Project } from "../projects/types";
 import { addSceneMenuItems } from "../scenes/scene-actions";
 import { readSceneMeta, statusLabel } from "../scenes/scene-meta";
@@ -43,13 +43,17 @@ export class ScenesCompanionView extends CompanionView {
     const tree = buildOutline(project.inkswell?.acts, project.inkswell?.chapters, scenes);
     const current = this.plugin.currentScene.get();
 
-    for (const act of tree.acts) {
+    for (const part of topLevel(tree)) {
+      if (part.kind === "chapters") {
+        for (const ch of part.chapters) this.renderChapter(body, project, ch, current);
+        continue;
+      }
+      const { act } = part;
       if (act.chapters.length === 0) continue;
       this.section(body, `act:${act.id}`, act.title, (host) => {
         for (const ch of act.chapters) this.renderChapter(host, project, ch, current);
       });
     }
-    for (const ch of tree.looseChapters) this.renderChapter(body, project, ch, current);
     if (tree.unassignedScenes.length > 0) {
       if (tree.acts.length > 0 || tree.looseChapters.length > 0) {
         body.createDiv({ cls: "inkswell-companion__group", text: t("companion.scenes.unassigned") });
