@@ -791,6 +791,8 @@ export class ImportModal extends Modal {
     if (this.preflightTimer !== null) window.clearTimeout(this.preflightTimer);
     const gen = ++this.preflightGen;
     this.problem = null;
+    // The last answer was for the old fields: "Checking…" until the new one is in.
+    this.preflight = null;
     this.updateFootline();
     this.updateCta();
     this.preflightTimer = window.setTimeout(() => {
