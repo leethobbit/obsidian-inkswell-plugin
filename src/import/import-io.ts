@@ -644,16 +644,38 @@ async function waitForIndexing(
 }
 
 /**
- * D6: move to the trash exactly what this run created, newest first; a folder
- * only once it's empty (something else may have landed in it meanwhile).
+ * D6: move to the trash exactly what this run created. A folder it made that
+ * holds nothing else goes in one move: file by file, a long book cancelled
+ * late took minutes and left thousands of items in the system trash. With
+ * anything else in it, its files go one by one, newest first, and it stays.
  */
 async function trashCreated(app: App, created: readonly string[]): Promise<{ trashed: string[]; left: string[] }> {
   const trashed: string[] = [];
   const left: string[] = [];
+  const gone = new Set<string>();
+  const made = new Set(created);
+  // Parents come before what's in them, so the topmost folder is tried first.
+  for (const path of created) {
+    if (gone.has(path)) continue;
+    const dir = app.vault.getAbstractFileByPath(path);
+    if (!(dir instanceof TFolder)) continue;
+    const held = await onDisk(app, path);
+    if (!held?.every((p) => made.has(p))) continue;
+    try {
+      await app.fileManager.trashFile(dir);
+    } catch {
+      continue; // file by file below
+    }
+    for (const p of created) if (p === path || p.startsWith(`${path}/`)) gone.add(p);
+  }
   for (const path of [...created].reverse()) {
+    if (gone.has(path)) {
+      trashed.push(path);
+      continue;
+    }
     const f = app.vault.getAbstractFileByPath(path);
     if (!f) continue;
-    if (f instanceof TFolder && f.children.length > 0) {
+    if (f instanceof TFolder && (f.children.length > 0 || (await onDisk(app, path))?.length !== 0)) {
       left.push(path);
       continue;
     }
@@ -665,4 +687,24 @@ async function trashCreated(app: App, created: readonly string[]): Promise<{ tra
     }
   }
   return { trashed, left };
+}
+
+/**
+ * Everything under `folder` on disk, folders included; null when it can't be
+ * listed. Read from the disk, not the vault's own list: a file sync has just
+ * delivered isn't in that list yet, and must not go to the trash with ours.
+ */
+async function onDisk(app: App, folder: string): Promise<string[] | null> {
+  try {
+    const { files, folders } = await app.vault.adapter.list(folder);
+    const out = [...files, ...folders];
+    for (const sub of folders) {
+      const inside = await onDisk(app, sub);
+      if (!inside) return null;
+      out.push(...inside);
+    }
+    return out;
+  } catch {
+    return null;
+  }
 }

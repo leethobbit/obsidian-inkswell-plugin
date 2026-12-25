@@ -384,9 +384,9 @@ describe("runImport: cancel and failure trash only what the run created (D6)", (
     const created = h.events.filter((e) => e.startsWith("create")).map((e) => e.slice(7));
     expect(created).toHaveLength(3);
     expect(result.left).toEqual([]);
-    // Scenes newest first, then the folders the run made.
+    // Scenes newest first, then the folders the run made: in one move.
     expect(result.trashed).toEqual([...created.reverse(), SCENES, FOLDER]);
-    expect(h.app.fileManager.trashed).toEqual(result.trashed);
+    expect(h.app.fileManager.trashed).toEqual([FOLDER]);
     expect(h.app.vault.getAbstractFileByPath(FOLDER)).toBeNull();
     expect(h.app.vault.raw(NEIGHBOUR)).toBe(NEIGHBOUR_TEXT);
     expect(h.app.vault.raw("Writing/Keep.md")).toBe("keep\n");
@@ -441,9 +441,63 @@ describe("runImport: cancel and failure trash only what the run created (D6)", (
       },
     });
     expect(result).toMatchObject({ kind: "cancelled", left: [FOLDER] });
+    // The scene folder held only ours, so it still goes in one move.
+    expect(h.app.fileManager.trashed).toEqual([SCENES]);
     expect(h.app.vault.raw(`${FOLDER}/Synced.md`)).toBe("arrived meanwhile\n");
     // Something of ours is still there: the journal stays for the next import to offer.
     expect(readJournals(h.storage)).toHaveLength(1);
+  });
+});
+
+describe("runImport: cleaning up, in detail (D6)", () => {
+  /** Cancel after two scenes, with `before` run just ahead of the cancel. */
+  const cancelled = async (h: ReturnType<typeof harness>, before: () => void = () => {}) => {
+    const ctrl = new AbortController();
+    const result = await runImport(h.deps, {
+      ...request(),
+      signal: ctrl.signal,
+      onProgress: (done) => {
+        if (done !== 2) return;
+        before();
+        ctrl.abort();
+      },
+    });
+    if (result.kind !== "cancelled") throw new Error(result.kind);
+    return result;
+  };
+
+  it("a file on disk the vault doesn't know yet (sync just wrote it) keeps its folder", async () => {
+    const h = harness();
+    const { adapter } = h.app.vault;
+    const list = adapter.list;
+    adapter.list = async (path) => {
+      const res = await list(path);
+      return path === SCENES ? { ...res, files: [...res.files, `${SCENES}/Arriving.md`] } : res;
+    };
+    const result = await cancelled(h);
+    expect(result.left).toEqual([SCENES, FOLDER]);
+    expect(result.trashed).toHaveLength(2);
+    expect(h.app.fileManager.trashed).toEqual(result.trashed); // our two scenes, never a folder
+  });
+
+  it("a folder that can't be listed is never moved whole", async () => {
+    const h = harness();
+    h.app.vault.adapter.list = () => Promise.reject(new Error("EPERM"));
+    const result = await cancelled(h);
+    expect(result.left).toEqual([SCENES, FOLDER]);
+    expect(h.app.fileManager.trashed).toHaveLength(2);
+  });
+
+  it("a folder move that fails falls back to file by file", async () => {
+    const h = harness();
+    const fm = h.app.fileManager;
+    const trash = fm.trashFile.bind(fm);
+    let refused = 0;
+    fm.trashFile = (f) => (f.path === FOLDER && refused++ === 0 ? Promise.reject(new Error("busy")) : trash(f));
+    const result = await cancelled(h);
+    expect(result.left).toEqual([]);
+    expect(result.trashed.slice(-2)).toEqual([SCENES, FOLDER]);
+    expect(h.app.vault.getAbstractFileByPath(FOLDER)).toBeNull();
   });
 });
 

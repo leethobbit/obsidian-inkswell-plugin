@@ -109,6 +109,15 @@ export class FakeVault extends Emitter {
       for (const p of this.nodes.keys()) if (p.toLowerCase() === key) return true;
       return false;
     },
+    /** One folder's direct children, by full path (the real `DataAdapter.list`). */
+    list: async (path: string): Promise<{ files: string[]; folders: string[] }> => {
+      const dir = this.nodes.get(path);
+      if (!(dir instanceof TFolder)) throw new Error(`ENOENT: no such folder: ${path}`);
+      return {
+        files: dir.children.filter((c) => !(c instanceof TFolder)).map((c) => c.path),
+        folders: dir.children.filter((c) => c instanceof TFolder).map((c) => c.path),
+      };
+    },
   };
 
   constructor() {
