@@ -10,6 +10,10 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.33.4] - 2026-12-25
+
+Editing the outline no longer moves a prologue, or any other chapter outside the acts, to the end of the book. This release also fixes more ways an edit could be lost or undone, on one device or between two, and makes badges and chips readable under many community themes.
+
 ### Changed
 - **Help on pasting a chapter into Royal Road.** Help's Copy for posting section now says to leave Royal Road's "Enable Clean Paste" off (it drops italics) and that the HTML format only works on AO3 and Royal Road, the two sites with a place to paste HTML. The HTML option in the copy dialog names Royal Road's source code view too.
 - **The six draft languages cover Plan for serials.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 now translate Runway, Threads and Arcs and their help instead of falling back to English. They're still machine-drafted, so corrections from fluent speakers are very welcome ([Translating Inkswell](https://github.com/leethobbit/obsidian-inkswell-plugin/blob/main/src/i18n/TRANSLATING.md)).
@@ -695,7 +699,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.3...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.4...HEAD
+[1.33.4]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.3...1.33.4
 [1.33.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.2...1.33.3
 [1.33.2]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.1...1.33.2
 [1.33.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.0...1.33.1
