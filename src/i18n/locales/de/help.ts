@@ -15,7 +15,7 @@ export const help: Catalog = {
 
   // --- Topic: track/sync ---
   "help.sync.title": "Du schreibst auf mehr als einem Gerät?",
-  "help.sync.body": "Wörter werden auf dem Gerät gezählt, auf dem du sie tippst, daher kennt dieses Dashboard nur dieses Gerät. Damit Serien und Summen alle Geräte einschließen, schalte unter Einstellungen → Inkswell „Schreibverlauf zwischen Geräten synchronisieren“ ein. Inkswell führt dann pro Gerät eine kleine Protokollnotiz im Ordner „Writing log“ deines Basisordners und führt sie hier zusammen – die Synchronisierung deines Tresors (Obsidian Sync, iCloud, …) überträgt die Notizen.",
+  "help.sync.body": "Wörter werden auf dem Gerät gezählt, auf dem du sie tippst, daher kennt dieses Dashboard nur dieses Gerät. Damit Serien und Summen alle Geräte einschließen, schalte unter Einstellungen → Inkswell „Schreibverlauf zwischen Geräten synchronisieren“ ein. Inkswell führt dann pro Gerät eine kleine Protokollnotiz im Ordner „Writing log“ deines Basisordners und führt sie hier zusammen – die Synchronisierung deines Vaults (Obsidian Sync, iCloud, …) überträgt die Notizen.",
 
   // --- Topic: plan/beats ---
   "help.beats.title": "So funktioniert das Beat Sheet",
@@ -88,7 +88,7 @@ export const help: Catalog = {
 
   // --- Topic: search ---
   "help.search.title": "So funktioniert die Suche",
-  "help.search.scope": "Volltextsuche im Text deiner Szenen und in ihren Synopsen. Wähle einen Bereich – diese Fassung, die ganze Geschichte, die Reihe oder den ganzen Tresor – und grenze mit den Metadatenfiltern ein (Status, POV, Kapitel, Handlungsstrang, Figur).",
+  "help.search.scope": "Volltextsuche im Text deiner Szenen und in ihren Synopsen. Wähle einen Bereich – diese Fassung, die ganze Geschichte, die Reihe oder den ganzen Vault – und grenze mit den Metadatenfiltern ein (Status, POV, Kapitel, Handlungsstrang, Figur).",
   "help.search.results": "Die Ergebnisse sind nach Szenen gruppiert. Klicke auf einen Treffer, um in Schreiben direkt dorthin zu springen; er blinkt kurz auf, damit du ihn schnell findest. Ein Treffer in der Synopsis öffnet die Szene ohne Aufblinken (die Synopsis gehört nicht zum bearbeitbaren Text). Setze nur einen Filter ohne Suchbegriff, um alle passenden Szenen aufzulisten – ein schneller, strukturierter Finder.",
   "help.search.matching": "Die Suche ist wörtlich (keine Platzhalter oder regulären Ausdrücke), optional mit den Schaltern „Groß-/Kleinschreibung“ und „Ganzes Wort“; archivierte Szenen werden nur einbezogen, wenn du „Archivierte einbeziehen“ anhakst.",
 
@@ -112,7 +112,7 @@ export const help: Catalog = {
   "help.customize.tip.sections": "Wähle links einen Abschnitt und bearbeite ihn rechts. Änderungen werden sofort gespeichert.",
   "help.customize.tip.templates": "Codex-Felder und Startinhalte stehen in gewöhnlichen Vorlagennotizen im Ordner „Templates“ deines Basisordners – wenn du hier etwas bearbeitest, bearbeitest du diese Notizen, und du kannst sie weiterhin direkt öffnen.",
   "help.customize.tip.lossless": "Integrierte Elemente werden nie gelöscht: Ausblenden geht ohne Verlust, Umbenennen behält die gespeicherte ID, und die Listen und Felder lassen sich auf den Inkswell-Standard zurücksetzen.",
-  "help.customize.tip.ownItems": "Deine eigenen Elemente (ein eigener Typ, ein Checklistenpunkt, ein Impuls) stehen in der data.json des Plugins und wandern mit dem Konfigurationsordner deines Tresors mit.",
+  "help.customize.tip.ownItems": "Deine eigenen Elemente (ein eigener Typ, ein Checklistenpunkt, ein Impuls) stehen in der data.json des Plugins und wandern mit dem Konfigurationsordner deines Vaults mit.",
 
   // --- Help index section: home ---
   "help.section.home.phase": "Start",
@@ -148,7 +148,7 @@ export const help: Catalog = {
   "help.section.track.phase": "Fortschritt",
   "help.section.track.summary": "Wortzahlen, Serien, Tempo, Sprints und Struktur.",
   "help.track.dashboard": "Ein Dashboard deines Schreibens: tägliche, wöchentliche und monatliche Wortzahlen, Serien, eine Heatmap über 26 Wochen, der Sprint-Verlauf und eine Aufschlüsselung der Szenenstruktur. Die Statusleiste unten zeigt den heutigen Fortschritt und einen laufenden Sprint – ein Klick darauf öffnet Fortschritt.",
-  "help.track.goals": "Für Ziele zählt nur, was du in Projekten schreibst – standardmäßig Manuskriptszenen. Unter Einstellungen → Was für Ziele zählt kannst du auch Planungsnotizen, Codex-Notizen oder andere Projektnotizen einbeziehen; der Rest deines Tresors zählt nie.",
+  "help.track.goals": "Für Ziele zählt nur, was du in Projekten schreibst – standardmäßig Manuskriptszenen. Unter Einstellungen → Was für Ziele zählt kannst du auch Planungsnotizen, Codex-Notizen oder andere Projektnotizen einbeziehen; der Rest deines Vaults zählt nie.",
   "help.track.sprint": "Starte einen Sprint mit Zeitlimit über „Sprint starten“ in der Werkzeugleiste von Schreiben (oder den Befehl „Schreibsprint starten“), um gegen die Uhr und auf ein Wortziel hin zu schreiben.",
   "help.track.challenge": "Eine Schreib-Challenge („Schreib-Challenge einrichten“ oder der Link in der Karte „Ziele“) ist ein Zeitraum mit einem Wortziel – etwa 50.000 Wörter im November. Sie zählt jedes Wort, das für Ziele zählt und das du in diesem Zeitraum schreibst, in jedem Projekt, und zeigt, wo du heute stehen solltest, wie weit du voraus oder im Rückstand bist und was du heute noch schreiben musst. Klicke auf die Summe, um sie für die Website einer Aktion zu kopieren. Du schreibst auf mehr als einem Gerät? Schalte die Verlaufssynchronisierung ein, damit alle mitgezählt werden.",
 
@@ -195,7 +195,7 @@ export const help: Catalog = {
   "help.data.recoveryHeading": "Wenn etwas schiefgeht",
   "help.data.fileRecovery": "Obsidians Datenwiederherstellung (Einstellungen → Datenwiederherstellung → Anzeigen) erstellt regelmäßig Schnappschüsse jeder Notiz, die sich ändert, auch der Notizen, die Inkswell schreibt. Die Suche dort findet DATEINAMEN: Für Planungsdaten suchst du nach dem Namen deines Projekts und öffnest die Schnappschüsse der Indexnotiz; für Text oder die Details einer Szene suchst du nach dem Namen der Szene.",
   "help.data.conflicts": "Wann immer Inkswell eine Version deines Textes verdrängen muss – beim Lösen eines Konflikts zwischen Editor und Festplatte, wenn du eine Szene verlässt, bevor du einen Konflikt gelöst hast, oder wenn beim Kompilieren auf deinen Wunsch eine Datei überschrieben wird –, wird die verdrängte Version zuerst im Ordner „Inkswell conflicts“ gespeichert. Nichts wird stillschweigend verworfen.",
-  "help.data.backups": "Inkswell bewahrt außerdem für jeden der letzten 7 Tage, an denen du Obsidian geöffnet hast, eine Sicherung der data.json auf, in einem Ordner „backups“ daneben – im Ordner des Plugins innerhalb des Konfigurationsverzeichnisses deines Tresors. Um nur deine Einstellungen zurückzuholen (eigene Codex-Typen, umbenannte Typen, die Leiste und Listen unter Anpassen wie Beat-Vorlagen, Status und Markierungen), führe den Befehl „Einstellungen aus einer Sicherung wiederherstellen“ aus und wähle einen Tag; dein Schreibverlauf bleibt, wie er ist. Codex-Felder und die Szenenvorlage sind Notizen in deinem Tresor, für sie ist also die Datenwiederherstellung zuständig. Um alles wiederherzustellen: Deaktiviere Inkswell, kopiere die Sicherung über die data.json und aktiviere das Plugin wieder. Kann die data.json beim Start von Obsidian nicht gelesen werden, lädt Inkswell selbstständig die neueste Sicherung und sagt dir Bescheid.",
+  "help.data.backups": "Inkswell bewahrt außerdem für jeden der letzten 7 Tage, an denen du Obsidian geöffnet hast, eine Sicherung der data.json auf, in einem Ordner „backups“ daneben – im Ordner des Plugins innerhalb des Konfigurationsverzeichnisses deines Vaults. Um nur deine Einstellungen zurückzuholen (eigene Codex-Typen, umbenannte Typen, die Leiste und Listen unter Anpassen wie Beat-Vorlagen, Status und Markierungen), führe den Befehl „Einstellungen aus einer Sicherung wiederherstellen“ aus und wähle einen Tag; dein Schreibverlauf bleibt, wie er ist. Codex-Felder und die Szenenvorlage sind Notizen in deinem Vault, für sie ist also die Datenwiederherstellung zuständig. Um alles wiederherzustellen: Deaktiviere Inkswell, kopiere die Sicherung über die data.json und aktiviere das Plugin wieder. Kann die data.json beim Start von Obsidian nicht gelesen werden, lädt Inkswell selbstständig die neueste Sicherung und sagt dir Bescheid.",
 
   // --- Help panel ---
   "help.panel.title": "So funktioniert Inkswell",

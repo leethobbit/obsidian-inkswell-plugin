@@ -170,7 +170,7 @@ export const write: Catalog = {
   "search.scope.draft": "Diese Fassung",
   "search.scope.story": "Ganze Geschichte",
   "search.scope.series": "Ganze Reihe",
-  "search.scope.vault": "Ganzer Tresor",
+  "search.scope.vault": "Ganzer Vault",
   "search.empty.noProject": "Noch kein Projekt mit mehreren Szenen zum Durchsuchen.",
   "search.query.placeholder.one": "{count} Szene durchsuchen …",
   "search.query.placeholder.other": "{count} Szenen durchsuchen …",
@@ -217,9 +217,9 @@ export const write: Catalog = {
   "search.confirm.replaceDelete": "Ersetzen: (löschen)",
   "search.confirm.scopeNote": "Gilt nur für den Szenentext (nie für das Frontmatter). Dateiübergreifend lässt sich das nicht rückgängig machen.",
   "search.confirm.ack.series": "Mir ist klar, dass dies {count} Szenen in der ganzen Reihe ändert.",
-  "search.confirm.ack.vault": "Mir ist klar, dass dies {count} Szenen im ganzen Tresor ändert.",
+  "search.confirm.ack.vault": "Mir ist klar, dass dies {count} Szenen im ganzen Vault ändert.",
   "search.confirm.tick.series": "Setze das Bestätigungshäkchen, um in der ganzen Reihe zu ersetzen.",
-  "search.confirm.tick.vault": "Setze das Bestätigungshäkchen, um im ganzen Tresor zu ersetzen.",
+  "search.confirm.tick.vault": "Setze das Bestätigungshäkchen, um im ganzen Vault zu ersetzen.",
 
   // --- Write: saving a scene (scene session) -------------------------------------
   "write.save.failedInEditor": "Inkswell konnte „{name}“ nicht speichern. Dein Text ist noch im Editor – kopiere ihn heraus, falls das wieder passiert.",

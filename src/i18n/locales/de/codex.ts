@@ -144,7 +144,7 @@ export const codex: Catalog = {
   "codex.image.notFound": "Bild nicht gefunden",
   "codex.image.addPlaceholder": "+ Bild hinzufügen",
   "codex.image.saveFailed": "Das Bild konnte nicht gespeichert werden.",
-  "codex.image.choose": "Aus dem Tresor wählen …",
+  "codex.image.choose": "Aus dem Vault wählen …",
   "codex.image.choosePrompt": "Bild für {name} wählen …",
   "codex.image.upload": "Hochladen …",
   "codex.image.remove": "Bild entfernen",

@@ -16,7 +16,7 @@ export const settings: Catalog = {
     "Ein archiviertes Buch verschwindet aus dem Regal seiner Reihe und von den Reihen-Covern auf Start und wartet unter dem Namen der Reihe im Bereich „Archiviert“ – praktisch für Kurzgeschichten, die du archivierst, sobald sie erschienen sind. Ist die Option aus, bleiben archivierte Bücher abgeblendet im Regal der Reihe.",
   "settings.syncHistory.name": "Schreibverlauf zwischen Geräten synchronisieren",
   "settings.syncHistory.desc":
-    "Wörter werden auf dem Gerät gezählt, auf dem du sie tippst. Schalte dies ein, um pro Gerät eine kleine Protokollnotiz im Ordner „Writing log“ deines Basisordners zu führen und sie unter Fortschritt zusammenzuführen – so enthalten Serien und Summen alle Geräte. Die Synchronisierung deines Tresors (Obsidian Sync, iCloud, …) überträgt die Notizen.",
+    "Wörter werden auf dem Gerät gezählt, auf dem du sie tippst. Schalte dies ein, um pro Gerät eine kleine Protokollnotiz im Ordner „Writing log“ deines Basisordners zu führen und sie unter Fortschritt zusammenzuführen – so enthalten Serien und Summen alle Geräte. Die Synchronisierung deines Vaults (Obsidian Sync, iCloud, …) überträgt die Notizen.",
   "settings.sceneHeadingLevel.name": "Überschriftenebene für Szenen",
   "settings.sceneHeadingLevel.desc": "Überschriftenebene (1–6) für Szenentitel oder Kapitelüberschriften beim Kompilieren. Sie wird übernommen, wenn du den Schritt einschaltest, der den Szenentitel voranstellt, oder den, der Szenen zu Kapiteln gruppiert; ein Schritt, der schon eingeschaltet ist, behält seine Ebene.",
 
@@ -89,7 +89,7 @@ export const settings: Catalog = {
 
   // --- Settings → What counts toward goals -----------------------------------
   "settings.counts.heading": "Was für Ziele zählt",
-  "settings.counts.intro": "Ziele, Serien und Sprints zählen nur, was du in Projektnotizen und Codex-Notizen schreibst – andere Notizen im Tresor zählen nie. Wähle, welche Arten zählen. Wenn du einen Schalter änderst, werden auch die Wörter neu gezählt, die seit Einführung dieser Option geschrieben wurden; älterer Verlauf zählt immer.",
+  "settings.counts.intro": "Ziele, Serien und Sprints zählen nur, was du in Projektnotizen und Codex-Notizen schreibst – andere Notizen im Vault zählen nie. Wähle, welche Arten zählen. Wenn du einen Schalter änderst, werden auch die Wörter neu gezählt, die seit Einführung dieser Option geschrieben wurden; älterer Verlauf zählt immer.",
   "settings.counts.scene.name": "Manuskriptszenen",
   "settings.counts.scene.desc": "Szenendateien und Ein-Notiz-Projekte – das Manuskript selbst.",
   "settings.counts.planning.name": "Planungsnotizen",
@@ -102,8 +102,8 @@ export const settings: Catalog = {
   // --- Settings → Folders ----------------------------------------------------
   "settings.folders.heading": "Ordner",
   "settings.baseFolder.name": "Basisordner",
-  "settings.baseFolder.desc": "Ordner, unter dem neue Projekte, der gemeinsame Codex, der Ordner „Templates“ und die Notizen in „Writing log“ und „Ideas“ angelegt werden. Leer = Stammverzeichnis des Tresors. Bestehende Projekte und Codex-Einträge funktionieren überall im Tresor, aber deine Szenen- und Codex-Vorlagen werden aus dem Unterordner „Templates“ dieses Ordners gelesen: Verschiebe ihn mit, wenn du hier etwas änderst.",
-  "settings.baseFolder.placeholder": "(Stammverzeichnis des Tresors)",
+  "settings.baseFolder.desc": "Ordner, unter dem neue Projekte, der gemeinsame Codex, der Ordner „Templates“ und die Notizen in „Writing log“ und „Ideas“ angelegt werden. Leer = Stammverzeichnis des Vaults. Bestehende Projekte und Codex-Einträge funktionieren überall im Vault, aber deine Szenen- und Codex-Vorlagen werden aus dem Unterordner „Templates“ dieses Ordners gelesen: Verschiebe ihn mit, wenn du hier etwas änderst.",
+  "settings.baseFolder.placeholder": "(Stammverzeichnis des Vaults)",
   "settings.codexFolder.name": "Name des Codex-Ordners",
   "settings.codexFolder.desc": "Name des Unterordners für Codex-Notizen (gemeinsam und pro Projekt).",
   "settings.coLocateCodex.name": "Codex bei den Projekten ablegen",
@@ -176,7 +176,7 @@ export const settings: Catalog = {
     "Öffne dieses Projekt auf einem Tablet oder Computer, um diese Ansicht zu nutzen. Schreiben und deine Szenenliste funktionieren hier auf dem Smartphone.",
   "lib.phoneRedirect.useFullLayout": "Kein Smartphone? Volles Layout verwenden",
   "lib.rowMenu.more": "Weitere Aktionen",
-  "lib.images.pickPlaceholder": "Bild aus dem Tresor wählen …",
+  "lib.images.pickPlaceholder": "Bild aus dem Vault wählen …",
   "lib.relativeTime.justNow": "gerade eben",
   "lib.relativeTime.minutes.one": "vor {count} Min.",
   "lib.relativeTime.minutes.other": "vor {count} Min.",
@@ -341,7 +341,7 @@ export const settings: Catalog = {
   "customize.codex.generate": "Alle Startvorlagen erzeugen",
   "customize.codex.generateAria":
     "Eine Vorlagennotiz für jeden Typ ohne Vorlage erstellen (plus Scene.md und eine README)",
-  "customize.codex.vaultRoot": "(Stammverzeichnis des Tresors)",
+  "customize.codex.vaultRoot": "(Stammverzeichnis des Vaults)",
   "customize.codex.generateFailed": "Die Startvorlagen konnten nicht erzeugt werden.",
   "customize.codex.generated.one": "{count} Vorlage in „{folder}“ erstellt.",
   "customize.codex.generated.other": "{count} Vorlagen in „{folder}“ erstellt.",

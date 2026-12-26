@@ -132,12 +132,12 @@ export const home: Catalog = {
   // --- Projects → cover (cover-actions.ts, cover.ts) --------------------------
   "project.cover.uploadInline": "Hochladen …",
   "project.cover.upload": "Cover hochladen …",
-  "project.cover.chooseInline": "Aus dem Tresor wählen …",
-  "project.cover.choose": "Cover aus dem Tresor wählen …",
+  "project.cover.chooseInline": "Aus dem Vault wählen …",
+  "project.cover.choose": "Cover aus dem Vault wählen …",
   "project.cover.remove": "Cover entfernen",
   "project.cover.setFailed": "Das Coverbild konnte nicht festgelegt werden.",
   "project.cover.removeFailed": "Das Coverbild konnte nicht entfernt werden.",
-  "project.cover.pickPlaceholder": "Coverbild aus dem Tresor wählen …",
+  "project.cover.pickPlaceholder": "Coverbild aus dem Vault wählen …",
 
   // --- Projects → drafts (draft-actions.ts, stories.ts) -----------------------
   "project.draft.exists": "Unter „{path}“ gibt es bereits eine Fassungsnotiz.",
@@ -169,8 +169,8 @@ export const home: Catalog = {
   "project.new.title": "Titel",
   "project.new.titlePlaceholder": "Mein Roman",
   "project.new.baseFolder": "Basisordner",
-  "project.new.baseFolderDesc": "Das Projekt erhält hier einen eigenen Unterordner. Leer = Stammverzeichnis des Tresors.",
-  "project.new.baseFolderPlaceholder": "(Stammverzeichnis des Tresors)",
+  "project.new.baseFolderDesc": "Das Projekt erhält hier einen eigenen Unterordner. Leer = Stammverzeichnis des Vaults.",
+  "project.new.baseFolderPlaceholder": "(Stammverzeichnis des Vaults)",
   "project.new.sceneFolder": "Szenenordner",
   "project.new.sceneFolderDesc": "Wo die Szenendateien liegen, relativ zum Projektordner. „/“ = der Projektordner selbst.",
 
