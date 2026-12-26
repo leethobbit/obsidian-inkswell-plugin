@@ -8,9 +8,10 @@
 
 import { t } from "../i18n";
 import { htmlTagRe } from "../lib/html-tags";
-import { DEFAULT_MARKERS, MarkerSet, findUnknownMarkers, scanPlaceholders } from "../lib/placeholders";
+import { DEFAULT_MARKERS, MarkerSet, findUnknownMarkers, scanPlaceholders, stripPlaceholders } from "../lib/placeholders";
 import { stripFrontmatter } from "../lib/frontmatter";
-import { isImageEmbedTarget } from "./steps";
+import { countLines, isLinePerParagraph, paragraphsRunTogether } from "./line-paragraphs";
+import { LINE_PARAGRAPHS_STEP, isImageEmbedTarget } from "./steps";
 
 const OBSIDIAN_COMMENT_RE = /%%[\s\S]*?%%/g;
 // Embeds whose target is NOT an image: note/heading/PDF transclusions. The
@@ -42,6 +43,8 @@ export interface PreflightFinding {
   scenes: string[];
   /** Optional extra context (e.g. the distinct scene-break styles found). */
   detail?: string;
+  /** A scene step that fixes it, which the panel offers to turn on. */
+  fixStep?: string;
 }
 
 /** Strip frontmatter + comments to get the prose that will be compiled. */
@@ -67,8 +70,38 @@ const RAW_HTML_RE = htmlTagRe();
 const PAGEBREAK_RE = /\f|<!--\s*page\s*break\s*-->|\\newpage|\\pagebreak/gi;
 const DOUBLE_SPACE_RE = /\S {2,}/g; // a non-space then 2+ spaces (e.g. double space after a period)
 
-/** Run all checks. Returns one finding per triggered rule (empty = clean). */
-export function preflight(scenes: SceneText[], markers: MarkerSet = DEFAULT_MARKERS): PreflightFinding[] {
+/** Prose without its to-do markers: a marker on a line of its own isn't a paragraph. */
+const lineCounts = (raw: string, markers: MarkerSet) => countLines(stripPlaceholders(prose(raw), markers));
+
+/** Fewer than this across the book is a verse or a letter, not how the writer types paragraphs. */
+const RUN_TOGETHER_MIN = 10;
+
+/**
+ * Paragraphs a Word, PDF or EPUB compile runs together because the book's
+ * scenes are typed with one Enter between them (#104), or 0 when that isn't how
+ * they're typed. Counts only the scenes written that way, so a poem or a letter
+ * in an ordinary book doesn't bring the notice up on every compile; the
+ * pre-export check still lists those.
+ */
+export function paragraphsLostToJoining(texts: readonly string[], markers: MarkerSet = DEFAULT_MARKERS): number {
+  let total = 0;
+  for (const text of texts) {
+    const counts = lineCounts(text, markers);
+    if (isLinePerParagraph(counts)) total += paragraphsRunTogether(counts);
+  }
+  return total >= RUN_TOGETHER_MIN ? total : 0;
+}
+
+/**
+ * Run all checks. Returns one finding per triggered rule (empty = clean).
+ * `steps` = the ids of the scene steps the compile runs: a problem one of them
+ * already takes care of isn't reported.
+ */
+export function preflight(
+  scenes: SceneText[],
+  markers: MarkerSet = DEFAULT_MARKERS,
+  steps: readonly string[] = []
+): PreflightFinding[] {
   const tabs = new Map<string, number>();
   const doubleSpace = new Map<string, number>();
   const html = new Map<string, number>();
@@ -77,6 +110,7 @@ export function preflight(scenes: SceneText[], markers: MarkerSet = DEFAULT_MARK
   const unknownMarkers = new Map<string, number>();
   const unknownKeywords = new Set<string>();
   const embeds = new Map<string, number>();
+  const joined = new Map<string, number>();
   const empty: string[] = [];
   const styles = new Set<string>();
 
@@ -100,6 +134,9 @@ export function preflight(scenes: SceneText[], markers: MarkerSet = DEFAULT_MARK
       for (const k of unknown) unknownKeywords.add(k);
     }
     if ((n = countNoteEmbeds(text))) embeds.set(s.title, n);
+    if (!steps.includes(LINE_PARAGRAPHS_STEP) && (n = paragraphsRunTogether(lineCounts(s.text, markers)))) {
+      joined.set(s.title, n);
+    }
     for (const line of text.split("\n")) {
       const style = breakStyle(line);
       if (style) styles.add(style);
@@ -116,6 +153,9 @@ export function preflight(scenes: SceneText[], markers: MarkerSet = DEFAULT_MARK
 
   // Labels are UI (shown in the Compile panel only, never written to a note).
   // Marker syntax and step ids are placeholders: they stay verbatim in every language.
+  fromMap("joined-lines", t("compile.preflight.rule.joinedLines"), joined);
+  const joinedFinding = findings.find((f) => f.rule === "joined-lines");
+  if (joinedFinding) joinedFinding.fixStep = LINE_PARAGRAPHS_STEP;
   fromMap("tabs", t("compile.preflight.rule.tabs"), tabs);
   fromMap("double-space", t("compile.preflight.rule.doubleSpace"), doubleSpace);
   fromMap("html", t("compile.preflight.rule.html"), html);

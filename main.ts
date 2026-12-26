@@ -27,6 +27,8 @@ import { setSeriesArchived, setStoryArchived } from "./src/projects/archive-acti
 import type { StoryForm } from "./src/serial/form";
 import { setStoryForm } from "./src/serial/story-actions";
 import { resolveCompileConfig } from "./src/compile/config";
+import type { CompileConfig } from "./src/compile/types";
+import { offerLineParagraphs } from "./src/views/compile-line-paragraphs";
 import { TargetModal } from "./src/goals/target-modal";
 import { Idea, newIdeaId } from "./src/ideation/types";
 import { baseDraftFor } from "./src/projects/stories";
@@ -1664,14 +1666,18 @@ export default class InkswellPlugin extends Plugin {
       new Notice(t("app.compile.noProject"));
       return;
     }
+    await this.compileProject(project, resolveCompileConfig(project, this.settings.defaultCompileFormat));
+  }
+
+  private async compileProject(project: Project, config: CompileConfig): Promise<void> {
     try {
-      const config = resolveCompileConfig(project, this.settings.defaultCompileFormat);
       const result = await runCompile(this.app, project, config, {
         markers: markerSet(this.settings.listOverrides.markers),
         author: { name: this.settings.authorName, contact: this.settings.authorContact },
       });
       const words = countWords(result.wordCountSource);
       new Notice(tp("compile.done", words, { path: result.outputPath }));
+      offerLineParagraphs(this, project, result, (p, c) => this.compileProject(p, c));
     } catch (e) {
       new Notice(t("compile.failed", { error: (e as Error).message }), 8000);
     }

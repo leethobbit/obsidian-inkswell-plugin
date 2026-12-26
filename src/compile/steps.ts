@@ -5,10 +5,11 @@
  * see AGENTS.md "Adding a compile step".
  */
 
-import { stripFrontmatter as stripLeadingFrontmatter } from "../lib/frontmatter";
+import { splitFrontmatter, stripFrontmatter as stripLeadingFrontmatter } from "../lib/frontmatter";
 import { stripPlaceholders } from "../lib/placeholders";
 import { convertHtmlAlignment, htmlAlignApplies } from "./html-align";
 import { chapterHeadings, readNumbering } from "./chapter-numbers";
+import { separateLines } from "./line-paragraphs";
 import { CompileScene, CompileStep, ManuscriptStep, SceneStep } from "./types";
 
 const OBSIDIAN_COMMENT_RE = /%%[\s\S]*?%%/g;
@@ -122,6 +123,26 @@ const flattenLinks: SceneStep = {
     scenes.map((s) => ({ ...s, contents: flattenLinkSyntax(s.contents) })),
 };
 
+/** The step's id, for the check and the notice that offer to turn it on. */
+export const LINE_PARAGRAPHS_STEP = "line-paragraphs";
+
+/**
+ * Give every line its own paragraph, for scenes typed with one Enter between
+ * paragraphs (#104; see `line-paragraphs.ts`). OFF by default, because it
+ * changes how verse and letters in an existing book come out: the pre-export
+ * check and the notice after a compile point the writers who need it here.
+ */
+const lineParagraphs: SceneStep = {
+  id: LINE_PARAGRAPHS_STEP,
+  description: "Treat every line as its own paragraph — for scenes with no blank lines between paragraphs",
+  kind: "scene",
+  run: (scenes) =>
+    scenes.map((s) => {
+      const { frontmatter, body } = splitFrontmatter(s.contents);
+      return { ...s, contents: frontmatter + separateLines(body) };
+    }),
+};
+
 /**
  * Rewrite HTML alignment blocks (`<p align="right">…</p>`, `<div align>`,
  * `<center>`) as pandoc fenced divs carrying a Word paragraph style, so the
@@ -217,6 +238,7 @@ export const BUILTIN_STEPS: CompileStep[] = [
   removeComments,
   removeTodos,
   flattenLinks,
+  lineParagraphs,
   htmlAlign,
   prependTitle,
   groupByChapter,
