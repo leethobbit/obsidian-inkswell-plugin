@@ -129,7 +129,7 @@ export const publish: Catalog = {
   "compile.error.outputExists": "„{path}“ enthält Änderungen, die nicht von Inkswell stammen (oder die Datei wurde nicht von Inkswell erstellt). Um sie zu ersetzen, kompiliere unter Publizieren → Kompilieren (deine Version wird vorher im Ordner „Inkswell conflicts“ gespeichert) oder ändere dort den Namen der Ausgabedatei.",
   "compile.error.folderExists": "„{path}“ kann nicht geschrieben werden – es gibt einen Ordner mit diesem Namen.",
   "compile.error.noNode": "Node-APIs nicht verfügbar (Mobilgerät?) – der pandoc-Export braucht einen Computer.",
-  "compile.error.notLocal": "Der pandoc-Export erfordert einen lokalen Tresor (auf dem Computer).",
+  "compile.error.notLocal": "Der pandoc-Export erfordert einen lokalen Vault (auf dem Computer).",
   "compile.error.pandocMissing":
     "pandoc ist nicht installiert oder nicht in deinem PATH. Installiere es von https://pandoc.org und starte Obsidian neu.",
   "compile.error.pandocFailed": "pandoc ist fehlgeschlagen: {error}",

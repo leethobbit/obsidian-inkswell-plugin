@@ -148,7 +148,7 @@ German fanfic/web-serial writers say „hochladen“ and „Upload(plan)“ for 
 | English | German used | Status |
 |---------|-------------|--------|
 | Settings | Einstellungen | |
-| vault / vault root | Tresor / Stammverzeichnis des Tresors | verify |
+| vault / vault root | Vault (der, des Vaults) / Stammverzeichnis des Vaults | Obsidian 1.15.1; not „Tresor“ |
 | command palette | Befehlspalette | verify |
 | Appearance → Text font | Darstellung → Text-Schriftart | Obsidian 1.15.1 |
 | Files and links → Default location for new attachments | Dateien & Links → Standardordner für neue Anhänge | Obsidian 1.15.1 |
