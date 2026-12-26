@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ManuscriptAnalyzer } from "../src/insight/analysis";
 import { classifyParagraph, compositionProfile } from "../src/insight/composition";
 
 describe("classifyParagraph", () => {
@@ -57,5 +58,44 @@ describe("compositionProfile", () => {
     expect(p.paragraphs).toBe(0);
     expect(p.ratios).toEqual({ dialogue: 0, interiority: 0, narration: 0 });
     expect(p.flags).toEqual([]);
+  });
+});
+
+describe("scenes typed with one Enter between paragraphs (#104)", () => {
+  const paras = [
+    "The rain had not stopped since Tuesday.",
+    "The street was empty.",
+    "“We should go,” she said.",
+    "He wondered if she meant it.",
+    "The door swung open.",
+    "“Now,” she said.",
+  ];
+  const spaced = compositionProfile(paras.join("\n\n"));
+
+  it("counts the same paragraphs as the scene with blank lines", () => {
+    expect(spaced.counts).toEqual({ dialogue: 2, interiority: 1, narration: 3 });
+    expect(compositionProfile(paras.join("\n"))).toEqual(spaced);
+  });
+
+  it("reads Windows line endings, with and without blank lines", () => {
+    expect(compositionProfile(paras.join("\r\n\r\n"))).toEqual(spaced);
+    expect(compositionProfile(paras.join("\r\n"))).toEqual(spaced);
+  });
+
+  it("keeps a verse in ordinary prose as one paragraph", () => {
+    const verse = "Roses are red,\nViolets are blue,\nSugar is sweet.";
+    expect(compositionProfile([...paras, verse].join("\n\n")).paragraphs).toBe(7);
+  });
+
+  it("keeps text wrapped at a fixed width as one paragraph", () => {
+    const wrapped = "It was a dark and stormy night, and the rain\nfell in torrents, except when it was checked\nby a violent gust of wind.";
+    expect(compositionProfile(wrapped).paragraphs).toBe(1);
+  });
+
+  it("decides scene by scene in a book that mixes both", () => {
+    const run = new ManuscriptAnalyzer();
+    run.addScene("Spaced", paras.join("\n\n"));
+    run.addScene("One Enter", paras.join("\n"));
+    expect(run.result().mix).toEqual({ dialogue: 4 / 12, interiority: 2 / 12, narration: 6 / 12 });
   });
 });

@@ -5,7 +5,8 @@
  * Markdown joins lines that have no blank line between them, so Word, PDF and
  * EPUB would run such a scene together into one paragraph, although Obsidian
  * and Write show every line on its own. The step puts the blank lines in on the
- * way to the output; the scene files are never touched.
+ * way to the output; the scene files are never touched. Revise → Analysis finds
+ * a scene's paragraphs with the same rule (`src/insight/composition.ts`).
  *
  * More than paragraphs depends on those blank lines. Without them pandoc reads
  * a `***` break as part of the sentence, turns the paragraph above a `---` into
