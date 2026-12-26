@@ -18,7 +18,9 @@
  *
  * `.md`/`.txt` prose is never re-serialized: a scene is the exact source slice
  * (plan §6.1); break lines become `* * *` and decoded data-URI images become
- * `![[…]]` embeds.
+ * `![[…]]` embeds. A footnote's definition, wherever the source keeps it, is
+ * copied to the end of every scene that refers to it (it stays in place when it
+ * already sits inside that scene).
  */
 import { parseInline, type Run, type TextRun } from "../compile/docx/blocks";
 import { inlineImageKey, refImageKey } from "./md-read";
@@ -365,7 +367,9 @@ function delimited(r: ImportTextRun): boolean {
 function renderAtom(ctx: Ctx, atom: Atom): string {
   if ("note" in atom) {
     if (!ctx.read.notes.has(atom.note)) return "";
-    return `[^${noteNumber(ctx.notes, atom.note)}]`;
+    const n = noteNumber(ctx.notes, atom.note);
+    // A Markdown source keeps its own labels.
+    return `[^${ctx.read.noteSource?.get(atom.note)?.label ?? n}]`;
   }
   if ("comment" in atom) {
     const text = commentText(ctx.read, atom.comment);
@@ -416,6 +420,12 @@ function renderNoteDefs(ctx: Ctx): string {
   const defs: string[] = [];
   while (ctx.notes.pending.length) {
     const key = ctx.notes.pending.shift() as string;
+    const at = ctx.read.noteSource?.get(key);
+    if (at) {
+      defs.push(mdNoteDef(ctx, at.src));
+      for (const k of noteKeys(ctx.read.notes.get(key)?.flat() ?? [])) noteNumber(ctx.notes, k);
+      continue;
+    }
     const n = ctx.notes.numbers.get(key) as number;
     const paras = (ctx.read.notes.get(key) ?? [])
       .map((runs) => hardBreakLines(renderLines(ctx, runs, LINE_FRAME), ""))
@@ -979,12 +989,13 @@ const DATA_DEF_RE = /^ {0,3}\[([^\]\n]+)\]:[ \t]*<?data:[^\n]*(?:\n|$)/gm;
 
 function renderMdBody(ctx: Ctx, body: number[]): string {
   const src = ctx.read.source ?? "";
-  const dataLabels = dataImageLabels(src);
+  const dataLabels = dataImageLabels(ctx.read);
+  const notes = notesUsed(ctx.read, body);
   const parts: string[] = [];
   let group: number[] = [];
   const flush = () => {
     if (group.length) {
-      const part = mdSlice(ctx, src, group, dataLabels);
+      const part = mdSlice(ctx, src, group, dataLabels, notes);
       if (part.trim()) parts.push(part);
     }
     group = [];
@@ -1004,7 +1015,33 @@ function renderMdBody(ctx: Ctx, body: number[]): string {
     group.push(index);
   }
   flush();
+  for (const key of notes) noteNumber(ctx.notes, key); // the ones not in a slice: `renderNoteDefs` writes them
   return parts.join("\n\n");
+}
+
+/** The footnotes a run list refers to. */
+function noteKeys(runs: ImportRun[]): string[] {
+  return runs.flatMap((r) => ("note" in r ? [r.note] : []));
+}
+
+/** Every footnote `body` needs, in order of use: its paragraphs' own, then the ones those refer to. */
+function notesUsed(read: ReadResult, body: number[]): Set<string> {
+  const used = new Set<string>();
+  if (!read.noteSource?.size) return used;
+  for (const index of body) {
+    const para = read.paras[index];
+    if (!para) continue;
+    for (const k of noteKeys(para.kind === "table" ? (para.rows ?? []).flat(2) : para.runs)) used.add(k);
+  }
+  // A Set visits what's added while it's being walked.
+  for (const k of used) for (const nested of noteKeys(read.notes.get(k)?.flat() ?? [])) used.add(nested);
+  return used;
+}
+
+/** A footnote definition as written, its data-URI images as embeds. */
+function mdNoteDef(ctx: Ctx, at: [number, number]): string {
+  const src = ctx.read.source ?? "";
+  return trimBlankEdges(applyEdits(src, at[0], at[1], imageEdits(ctx, src, at, dataImageLabels(ctx.read))));
 }
 
 function onlyEmptyBetween(paras: SourcePara[], a: number, b: number): boolean {
@@ -1012,11 +1049,17 @@ function onlyEmptyBetween(paras: SourcePara[], a: number, b: number): boolean {
   return true;
 }
 
-/** Labels of reference definitions that hold a data URI (lower-cased, whitespace collapsed). */
-function dataImageLabels(src: string): Set<string> {
+const DATA_LABELS = new WeakMap<ReadResult, Set<string>>();
+
+/** Labels of reference definitions that hold a data URI (lower-cased, whitespace collapsed). One scan per source. */
+function dataImageLabels(read: ReadResult): Set<string> {
+  const known = DATA_LABELS.get(read);
+  if (known) return known;
+  const src = read.source ?? "";
   const labels = new Set<string>();
   DATA_DEF_RE.lastIndex = 0;
   for (let m = DATA_DEF_RE.exec(src); m; m = DATA_DEF_RE.exec(src)) labels.add(normalizeLabel(m[1]));
+  DATA_LABELS.set(read, labels);
   return labels;
 }
 
@@ -1030,8 +1073,8 @@ interface Edit {
   text: string;
 }
 
-/** One contiguous run of paragraphs, sliced from the source with the substitutions. */
-function mdSlice(ctx: Ctx, src: string, group: number[], dataLabels: Set<string>): string {
+/** One contiguous run of paragraphs, sliced from the source with the substitutions. `notes`: what the whole body needs. */
+function mdSlice(ctx: Ctx, src: string, group: number[], dataLabels: Set<string>, notes: Set<string>): string {
   const paras = ctx.read.paras;
   const from = (paras[group[0]].src as [number, number])[0];
   const to = (paras[group[group.length - 1]].src as [number, number])[1];
@@ -1045,13 +1088,39 @@ function mdSlice(ctx: Ctx, src: string, group: number[], dataLabels: Set<string>
       edits.push({ from: a, to: b - tail, text: BREAK_LINE });
       continue;
     }
-    edits.push(...imageEdits(ctx, src, para, dataLabels));
+    edits.push(...imageEdits(ctx, src, [a, b], dataLabels));
+  }
+  // Footnote definitions between these paragraphs: one this body uses stays
+  // where the writer put it; another scene's goes with that scene.
+  const cuts: [number, number][] = [];
+  for (const [key, at] of ctx.read.noteSource ?? []) {
+    if (at.src[0] < from || at.src[0] >= to) continue;
+    if (notes.has(key) && !ctx.notes.numbers.has(key)) {
+      ctx.notes.numbers.set(key, ctx.notes.next++);
+      edits.push(...imageEdits(ctx, src, at.src, dataLabels));
+      continue;
+    }
+    const last = cuts[cuts.length - 1];
+    if (last && !src.slice(last[1], at.src[0]).trim()) last[1] = at.src[1];
+    else cuts.push([...at.src]);
+  }
+  for (const [a, b] of cuts) {
+    // The cut leaves one blank line between its neighbours: the one above it, or else the one below.
+    const blankAbove = /(?:^|\n)[ \t]*\r?\n$/.test(src.slice(Math.max(from, a - 200), a));
+    const after = (blankAbove ? /^(?:[ \t]*\r?\n)+/ : /^[ \t]*\r?\n/).exec(src.slice(b, to));
+    edits.push({ from: a, to: b + (after?.[0].length ?? 0), text: "" });
   }
   // Definitions of decoded data-URI images: megabytes of base64, never prose.
-  DATA_DEF_RE.lastIndex = from;
-  for (let m = DATA_DEF_RE.exec(src); m && m.index < to; m = DATA_DEF_RE.exec(src)) {
-    edits.push({ from: m.index, to: Math.min(to, m.index + m[0].length), text: "" });
+  // (Searched in the slice alone: from here to the next match can be the whole book.)
+  const slice = src.slice(from, to);
+  DATA_DEF_RE.lastIndex = 0;
+  for (let m = DATA_DEF_RE.exec(slice); m; m = DATA_DEF_RE.exec(slice)) {
+    edits.push({ from: from + m.index, to: from + m.index + m[0].length, text: "" });
   }
+  return trimBlankEdges(applyEdits(src, from, to, edits));
+}
+
+function applyEdits(src: string, from: number, to: number, edits: Edit[]): string {
   edits.sort((x, y) => x.from - y.from || x.to - y.to);
   let out = "";
   let at = from;
@@ -1060,8 +1129,7 @@ function mdSlice(ctx: Ctx, src: string, group: number[], dataLabels: Set<string>
     out += src.slice(at, e.from) + e.text;
     at = e.to;
   }
-  out += src.slice(at, to);
-  return trimBlankEdges(out);
+  return out + src.slice(at, to);
 }
 
 /** Leading blank lines and trailing whitespace go; the first line keeps its indent. */
@@ -1070,15 +1138,14 @@ function trimBlankEdges(text: string): string {
 }
 
 /**
- * The paragraph's data-URI image references → `![[…]]`, each looked up by the
+ * The data-URI image references in source lines [a, b) → `![[…]]`, each looked up by the
  * key the Markdown reader gave it (`data@<offset>` inline, `ref:<label>` by
  * reference; md-read's `inlineImageKey`/`refImageKey`), never by position: an
  * undecodable image emits no run, so pairing by order would hand its neighbour's
  * embed to it. A reference with no decoded image is removed: its base64 never
  * lands in a scene.
  */
-function imageEdits(ctx: Ctx, src: string, para: SourcePara, dataLabels: Set<string>): Edit[] {
-  const [a, b] = para.src as [number, number];
+function imageEdits(ctx: Ctx, src: string, [a, b]: [number, number], dataLabels: Set<string>): Edit[] {
   const text = src.slice(a, b);
   const edits: Edit[] = [];
   const embed = (from: number, to: number, key: string): void => {

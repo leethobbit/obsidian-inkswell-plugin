@@ -95,6 +95,8 @@ interface Prep {
   text: string[];
   /** Words as Inkswell counts them (footnote text included; comment markers separate). */
   words: number[];
+  /** The part of `words` that is footnote text: a chapter line's length doesn't count it. */
+  noteWords: number[];
   /** Words a `[NOTE: …]` marker adds when comments are kept. */
   commentWords: number[];
   /** Empty paragraph (structure, never prose). */
@@ -194,6 +196,7 @@ function buildPrep(read: ReadResult): Prep {
   const n = P.length;
   const text: string[] = new Array<string>(n);
   const words: number[] = new Array<number>(n).fill(0);
+  const noteWords: number[] = new Array<number>(n).fill(0);
   const commentWords: number[] = new Array<number>(n).fill(0);
   const blank: boolean[] = new Array<boolean>(n).fill(false);
   const brk: boolean[] = new Array<boolean>(n).fill(false);
@@ -210,22 +213,19 @@ function buildPrep(read: ReadResult): Prep {
     const refs = hasRefs(p);
     text[i] = normalizeLine(raw);
 
-    if (read.source !== undefined && p.src) {
-      words[i] = count(read.source.slice(p.src[0], p.src[1]));
-    } else {
-      let w = count(raw);
-      for (const r of p.runs) {
-        if ("note" in r) {
-          const note = read.notes.get(r.note);
-          if (note) w += count(note.map(runsText).join("\n"));
-        } else if ("comment" in r) {
-          const c = read.comments.get(r.comment);
-          // `[NOTE: text]`: the counter sees "NOTE" plus the comment's words.
-          if (c) commentWords[i] += 1 + count(c.text);
-        }
+    for (const r of p.kind === "table" ? (p.rows ?? []).flat(2) : p.runs) {
+      if ("note" in r) {
+        const at = read.noteSource?.get(r.note);
+        const note = read.notes.get(r.note);
+        if (at && read.source !== undefined) noteWords[i] += count(read.source.slice(at.src[0], at.src[1]));
+        else if (note) noteWords[i] += count(note.map(runsText).join("\n"));
+      } else if ("comment" in r) {
+        const c = read.comments.get(r.comment);
+        // `[NOTE: text]`: the counter sees "NOTE" plus the comment's words.
+        if (c) commentWords[i] += 1 + count(c.text);
       }
-      words[i] = w;
     }
+    words[i] = noteWords[i] + count(read.source !== undefined && p.src ? read.source.slice(p.src[0], p.src[1]) : raw);
 
     const code = isCode(p);
     blank[i] = p.kind === "para" && !refs && !code && (p.empty || !text[i]);
@@ -243,7 +243,7 @@ function buildPrep(read: ReadResult): Prep {
   }
 
   const prep: Prep = {
-    text, words, commentWords, blank, brk, heading, media, afterBreak, prefix,
+    text, words, noteWords, commentWords, blank, brk, heading, media, afterBreak, prefix,
     candidates: [], partLines: [], chapterLines: [], tocEnd: -1,
     detected: { headingLevels: [], chapterLines: 0, pageBreaks: 0, sceneBreaks: 0, blankGaps: 0 },
     titleText,
@@ -260,19 +260,20 @@ function isLineCandidate(p: SourcePara): boolean {
 }
 
 function findLineCandidates(P: SourcePara[], prep: Prep): void {
-  const { text, words, blank, brk } = prep;
+  const { text, blank, brk } = prep;
   const found: { idx: number; num?: number; keyword: boolean }[] = [];
   for (let i = 0; i < P.length; i++) {
     const p = P[i];
     if (blank[i] || brk[i] || !isLineCandidate(p)) continue;
     const t = text[i];
-    const line = words[i] <= LINE_WORDS || t.length <= CJK_LINE_CHARS ? matchChapterLine(t) : null;
-    if (line && (line.cjk ? t.length <= CJK_LINE_CHARS : words[i] <= LINE_WORDS)) {
+    const words = prep.words[i] - prep.noteWords[i];
+    const line = words <= LINE_WORDS || t.length <= CJK_LINE_CHARS ? matchChapterLine(t) : null;
+    if (line && (line.cjk ? t.length <= CJK_LINE_CHARS : words <= LINE_WORDS)) {
       found.push({ idx: i, num: line.kind === "numbered" ? line.number : undefined, keyword: true });
       continue;
     }
-    const part = words[i] <= LINE_WORDS || t.length <= CJK_LINE_CHARS ? matchPartLine(t) : null;
-    if (part && (part.cjk ? t.length <= CJK_LINE_CHARS : words[i] <= LINE_WORDS)) {
+    const part = words <= LINE_WORDS || t.length <= CJK_LINE_CHARS ? matchPartLine(t) : null;
+    if (part && (part.cjk ? t.length <= CJK_LINE_CHARS : words <= LINE_WORDS)) {
       prep.partLines.push(i);
       continue;
     }

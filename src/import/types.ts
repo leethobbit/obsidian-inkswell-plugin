@@ -116,6 +116,12 @@ export interface ReadResult {
   paras: SourcePara[];
   /** Footnotes and endnotes by key; each entry is the note's paragraphs. */
   notes: Map<string, ImportRun[][]>;
+  /**
+   * Markdown only: each of `notes`' definitions as written (its label, and
+   * [start, end) offsets of its lines in `source`), in source order. Its lines
+   * are in no paragraph: the renderer copies them into every note that uses them.
+   */
+  noteSource?: Map<string, { label: string; src: [number, number] }>;
   /** Comments by key; `text` is the comment's plain text, paragraphs joined with a space. */
   comments: Map<string, { author?: string; text: string }>;
   images: Map<string, ReadImage>;

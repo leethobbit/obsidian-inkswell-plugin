@@ -92,8 +92,11 @@ export function checkNoProseDropped(
         if (opts.comments === "notes") expected.push("NOTE", ...tokenizeWords(`${c.text} ${c.author ?? ""}`));
       } else if ("note" in r && read.notes.has(r.note) && !seen.has(r.note)) {
         seen.add(r.note);
+        // A Markdown footnote is copied as written, label included.
+        const at = read.noteSource?.get(r.note);
+        if (at) expected.push(...mdWords((read.source ?? "").slice(at.src[0], at.src[1])));
         for (const p of read.notes.get(r.note) ?? []) {
-          expected.push(...tokenizeWords(plainText(p)));
+          if (!at) expected.push(...tokenizeWords(plainText(p)));
           atomWords(p, seen);
         }
       }

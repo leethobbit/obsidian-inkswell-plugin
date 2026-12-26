@@ -14,7 +14,11 @@
  * - Thematic breaks (`***`, `* * *`, `---`, `___`) → kind `rule`, rule
  *   `markdown`. Text ornaments (`#`, `§`, `~~~`, `oOo`) stay `para`: the
  *   splitter recognises them through `patterns.ts`, like a Word file's.
- * - YAML front matter → `meta` (title, author), never prose.
+ * - YAML front matter → `meta` (title, author), never prose. MultiMarkdown's
+ *   bare `Title: …` / `Author: …` lines at the very top → `meta` too, and stay
+ *   as title-page paragraphs (skipped into Import notes like a Word title page).
+ * - Footnote definitions (`[^1]: …`) that something refers to → `notes`, out of
+ *   the prose; references → `{ note }` runs (`md-notes.ts` pairs them).
  * - Google Docs' images: base64 data-URI reference definitions
  *   (`[image1]: <data:image/png;base64,…>`) are decoded into `images` and left
  *   out of every paragraph; references become `{ image }` runs. Inline
@@ -28,6 +32,7 @@
 import { HEADING_RE, parseInline, SCENE_BREAK_RE } from "../compile/docx/blocks";
 import { htmlTagRe, isBlockHtmlTag, tagAlignment } from "../lib/html-tags";
 import type { Align } from "../lib/html-tags";
+import { noteLabel, settleNotes, splitNoteRefs, type NoteDef } from "./md-notes";
 import { isBreakText, matchChapterLine, matchPartLine } from "./patterns";
 import type { ImportRun, ReadImage, ReadResult, SourcePara } from "./types";
 
@@ -54,6 +59,10 @@ const PAGE_BREAK_RE =
 const HARD_BREAK_RE = /(?: {2,}|\\)$/;
 /** `![alt][label]`, `![label][]`, `![label]`, or `![alt](data:…)`. Data URIs never contain ")" or whitespace. */
 const IMAGE_RE = /!\[([^\]\n]*)\](?:\[([^\]\n]*)\]|\(\s*<?(data:[^)>\s]+)>?\s*\))?/g;
+/** A footnote definition's first line. */
+const NOTE_DEF_RE = /^ {0,3}\[\^([^\]\n]+)\]:[ \t]*(.*)$/;
+/** Indented far enough to continue a footnote definition after a blank line. */
+const INDENTED_RE = /^(?: {4}| {0,3}\t)/;
 /** Fewer than one blank line per this many text lines (and 20+ lines): one paragraph per line. */
 const LINE_MODE_RATIO = 10;
 const LINE_MODE_MIN_LINES = 20;
@@ -149,6 +158,51 @@ function readFrontMatter(lines: Line[]): { next: number; meta: ReadResult["meta"
   return { next: close + 1, meta };
 }
 
+/**
+ * MultiMarkdown metadata: `Key: value` lines from the very first line to the
+ * first blank one (Scrivener's MultiMarkdown compile writes `Title:` and
+ * `Author:`). Prose can open with "Note: …" too, so every line must be a key
+ * or an indented continuation, one key must be the title or the author, and
+ * none may be a chapter or part line. Each key becomes a paragraph with a
+ * title-page role: the splitter skips it, and Import notes keeps its text.
+ */
+function readMetadataLines(
+  lines: Line[]
+): { next: number; meta: ReadResult["meta"]; paras: SourcePara[] } | null {
+  const entries: { name: string; value: string; from: number; to: number }[] = [];
+  let k = 0;
+  for (; k < lines.length && !BLANK_RE.test(lines[k].text); k++) {
+    const t = lines[k].text;
+    const last = entries[entries.length - 1];
+    if (last && /^[ \t]/.test(t)) {
+      last.value = `${last.value} ${t.trim()}`.trim();
+      last.to = k;
+      continue;
+    }
+    const key = YAML_KEY_RE.exec(t);
+    if (!key || isUnitLine(t)) return null;
+    entries.push({ name: key[1].trim().toLowerCase(), value: (key[2] ?? "").trim(), from: k, to: k });
+  }
+  const title = entries.find((e) => e.name === "title");
+  const author = entries.find((e) => e.name === "author" || e.name === "creator");
+  if (!title && !author) return null;
+  const meta: ReadResult["meta"] = {};
+  if (title?.value) meta.title = title.value;
+  if (author?.value) meta.creator = author.value;
+  const paras = entries.map((e): SourcePara => {
+    const named = e === title && !!e.value;
+    const text = named ? e.value : lines.slice(e.from, e.to + 1).map((l) => l.text.trim()).join(" ");
+    return {
+      kind: "para",
+      runs: [{ text }],
+      role: named ? "title" : "subtitle",
+      empty: false,
+      src: [lines[e.from].start, lines[e.to].end],
+    };
+  });
+  return { next: k, meta, paras };
+}
+
 // ---------------------------------------------------------------------------
 // Images
 
@@ -217,9 +271,11 @@ export function readMarkdown(text: string): ReadResult {
   let first = 0;
   let meta: ReadResult["meta"] = {};
   const fm = readFrontMatter(lines);
-  if (fm) {
-    first = fm.next;
-    meta = fm.meta;
+  const bare = fm ? null : readMetadataLines(lines);
+  const head = fm ?? bare;
+  if (head) {
+    first = head.next;
+    meta = head.meta;
   }
 
   // Pass 1: data-URI reference definitions (Google Docs puts them at the end,
@@ -240,11 +296,14 @@ export function readMarkdown(text: string): ReadResult {
   }
 
   const reader = new Reader(source, lines, first, skip, images, names, unsupportedImages);
+  if (bare) reader.paras.push(...bare.paras);
   reader.run();
+  const { paras, notes, noteSource } = settleNotes(reader.paras, reader.noteDefs);
   return {
     from: "md",
-    paras: reader.paras,
-    notes: new Map(),
+    paras,
+    notes,
+    noteSource,
     comments: new Map(),
     images,
     meta,
@@ -257,6 +316,11 @@ type Extra = { role?: "quote"; list?: SourcePara["list"]; align?: Align; level?:
 
 class Reader {
   paras: SourcePara[] = [];
+  /** Every footnote definition, each also read as one paragraph (`settleNotes` takes out the ones in use). */
+  noteDefs: NoteDef[] = [];
+  /** First line → last line of each footnote definition. */
+  private defLines: Map<number, number>;
+  private noteLabels: Set<string>;
   /** Line indexes of the plain paragraph being collected. */
   private open: number[] = [];
   /** Line indexes of the current run of blank lines. */
@@ -281,6 +345,8 @@ class Reader {
       else text++;
     }
     this.lineMode = text >= LINE_MODE_MIN_LINES && blank * LINE_MODE_RATIO < text;
+    this.defLines = findNoteDefs(lines, first, skip, this.lineMode);
+    this.noteLabels = new Set([...this.defLines.keys()].map((k) => noteLabel(NOTE_DEF_RE.exec(lines[k].text)?.[1] ?? "")));
   }
 
   run(): void {
@@ -296,25 +362,49 @@ class Reader {
         this.blankRun.push(i);
         continue;
       }
+      const defEnd = this.defLines.get(i);
+      if (defEnd !== undefined) {
+        this.flush();
+        this.emitBlankRun();
+        this.noteDef(i, defEnd);
+        i = defEnd;
+        continue;
+      }
       this.emitBlankRun();
       i = this.line(i, t);
     }
     this.flush();
   }
 
+  /** A footnote definition, lines a…b: one paragraph, and an entry in `noteDefs`. */
+  private noteDef(a: number, b: number): void {
+    const [, label = "", firstLine = ""] = NOTE_DEF_RE.exec(this.lines[a].text) ?? [];
+    const runs: ImportRun[][] = [];
+    let idx: number[] = [];
+    const close = () => {
+      if (idx.length) runs.push(this.inlineRuns(idx.map((j) => (j === a ? firstLine : this.lines[j].text)), idx));
+      idx = [];
+    };
+    for (const j of range(a, b)) {
+      if (BLANK_RE.test(this.lines[j].text)) close();
+      else idx.push(j);
+    }
+    close();
+    const text = runs.flatMap((r): ImportRun[] => [{ text: " " }, ...r]);
+    this.emit({ kind: "para", runs: [{ text: `[^${label}]:` }, ...text], role: null, empty: false }, a, b);
+    this.noteDefs.push({ label, src: [this.lines[a].start, this.lines[b].end], runs, para: this.paras.length - 1 });
+  }
+
   /** Handle the non-blank line `i`; returns the last line it consumed. */
   private line(i: number, t: string): number {
     const L = this.lines;
 
-    const fence = FENCE_OPEN_RE.exec(t);
-    if (fence && (fence[1][0] === "`" ? !fence[2].includes("`") : fence[2].trim() !== "")) {
-      const close = this.fenceClose(i, fence[1]);
-      if (close > i) {
-        this.flush();
-        const body = L.slice(i + 1, close).map((l) => l.text).join("\n");
-        this.emit({ kind: "para", runs: [{ text: body, code: true }], role: null, empty: !body.trim() }, i, close);
-        return close;
-      }
+    const fenceEnd = closingFence(L, i);
+    if (fenceEnd > i) {
+      this.flush();
+      const body = L.slice(i + 1, fenceEnd).map((l) => l.text).join("\n");
+      this.emit({ kind: "para", runs: [{ text: body, code: true }], role: null, empty: !body.trim() }, i, fenceEnd);
+      return fenceEnd;
     }
 
     const heading = HEADING_RE.exec(t);
@@ -351,7 +441,7 @@ class Reader {
       for (; k < L.length && TABLE_ROW_RE.test(L[k].text); k++) {
         if (k === i + 1) continue; // the separator row
         const cells = L[k].text.trim().replace(/^\||\|$/g, "").split("|");
-        rows.push(cells.map((c) => parseInline(c.trim())));
+        rows.push(cells.map((c) => splitNoteRefs(parseInline(c.trim()), this.noteLabels)));
       }
       this.emit({ kind: "table", runs: [], rows, role: null, empty: false }, i, k - 1);
       return k - 1;
@@ -427,12 +517,6 @@ class Reader {
     return !BLANK_RE.test(t) && !SETEXT_1_RE.test(t) && !SETEXT_2_RE.test(t);
   }
 
-  private fenceClose(i: number, open: string): number {
-    const close = new RegExp(`^ {0,3}${open[0] === "`" ? "`" : "~"}{${open.length},}[ \\t]*$`);
-    for (let k = i + 1; k < this.lines.length; k++) if (close.test(this.lines[k].text)) return k;
-    return -1;
-  }
-
   private setext(level: number, underline: number): number {
     const idx = this.open;
     this.open = [];
@@ -470,6 +554,9 @@ class Reader {
         words = true;
       } else if ("br" in r) {
         words = true;
+      } else if ("note" in r) {
+        visible = true;
+        words = true;
       }
     }
     const onlyImage = images === 1 && !words && !extra.list && extra.level === undefined;
@@ -498,7 +585,7 @@ class Reader {
     const runs: ImportRun[] = [];
     let buf = "";
     const flushText = () => {
-      if (buf) runs.push(...parseInline(buf));
+      if (buf) runs.push(...splitNoteRefs(parseInline(buf), this.noteLabels));
       buf = "";
     };
     texts.forEach((raw, k) => {
@@ -550,6 +637,70 @@ class Reader {
     const key = refImageKey(label);
     return this.images.has(key) ? key : null;
   }
+}
+
+/** The line closing the code fence that line `i` opens, or -1 when it opens none. */
+function closingFence(lines: Line[], i: number): number {
+  const fence = FENCE_OPEN_RE.exec(lines[i].text);
+  if (!fence || (fence[1][0] === "`" ? fence[2].includes("`") : fence[2].trim() === "")) return -1;
+  const close = new RegExp(`^ {0,3}${fence[1][0] === "`" ? "`" : "~"}{${fence[1].length},}[ \\t]*$`);
+  for (let k = i + 1; k < lines.length; k++) if (close.test(lines[k].text)) return k;
+  return -1;
+}
+
+/**
+ * Footnote definitions outside code fences: first line → last line. The line
+ * right below one continues it unless it starts something of its own; after a
+ * blank line only indented text does. In a file that indents its paragraphs,
+ * or has one paragraph per line, those lines are the next paragraph instead.
+ */
+function findNoteDefs(lines: Line[], first: number, skip: Set<number>, lineMode: boolean): Map<number, number> {
+  const out = new Map<number, number>();
+  let hanging: boolean | undefined;
+  for (let i = first; i < lines.length; i++) {
+    const fenceEnd = closingFence(lines, i);
+    if (fenceEnd > i) {
+      i = fenceEnd;
+      continue;
+    }
+    if (skip.has(i) || !NOTE_DEF_RE.test(lines[i].text)) continue;
+    hanging ??= !indentsProse(lines, first, lineMode);
+    let end = i;
+    for (let k = i + 1; k < lines.length && !skip.has(k); k++) {
+      const t = lines[k].text;
+      if (BLANK_RE.test(t)) continue;
+      if (NOTE_DEF_RE.test(t)) break;
+      const lazy = k === end + 1 && !lineMode && !INDENTED_RE.test(t) && !startsBlock(t);
+      if (!lazy && !(hanging && INDENTED_RE.test(t))) break;
+      end = k;
+    }
+    out.set(i, end);
+    i = end;
+  }
+  return out;
+}
+
+/** Do at least half the file's paragraphs start with an indent? */
+function indentsProse(lines: Line[], first: number, lineMode: boolean): boolean {
+  let opening = 0;
+  let indented = 0;
+  for (let i = first; i < lines.length; i++) {
+    const t = lines[i].text;
+    if (BLANK_RE.test(t) || !(lineMode || i === first || BLANK_RE.test(lines[i - 1].text))) continue;
+    if (NOTE_DEF_RE.test(t) || HEADING_RE.test(t)) continue;
+    opening++;
+    if (INDENTED_RE.test(t)) indented++;
+  }
+  return indented > 0 && indented * 2 >= opening;
+}
+
+/** A line that never continues the paragraph above it. */
+function startsBlock(t: string): boolean {
+  return (
+    HEADING_RE.test(t) || THEMATIC_RE.test(t) || SCENE_BREAK_RE.test(t) || QUOTE_RE.test(t) || LIST_RE.test(t) ||
+    FENCE_OPEN_RE.test(t) || PAGE_BREAK_RE.test(t) || TABLE_ROW_RE.test(t) || openingAlignment(t) !== null ||
+    isBreakText(t) || isUnitLine(t)
+  );
 }
 
 function range(a: number, b: number): number[] {
