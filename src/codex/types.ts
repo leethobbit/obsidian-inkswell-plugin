@@ -270,6 +270,13 @@ export const SCOPE_SERIES_KEY = "codex-series";
 export const PINNED_KEY = "codex-pinned";
 
 /**
+ * An entry's place in the Codex lists (#101): a number, low first, with A–Z
+ * among entries that share one, so 1 = protagonist, 2 = supporting cast works
+ * as tiers. One number per entry, not per book (pins are the per-book tool).
+ */
+export const ORDER_KEY = "codex-order";
+
+/**
  * An entity's visibility scope. `projects` are project index-note basenames (the
  * targets of `[[wikilinks]]`), `series` is a series name. Neither set = global.
  * Series and projects are mutually exclusive; series wins.
@@ -295,6 +302,8 @@ export interface CodexEntity {
   scope?: EntityScope;
   /** Book keys it's pinned in (`codex-pinned`, same forms as `codex-project`). */
   pinned?: string[];
+  /** Its `codex-order` number. Absent = none set, so it lists after every numbered one. */
+  order?: number;
   /** Its `role` / `type` values, which the Codex search also matches. */
   classifiers?: string[];
 }

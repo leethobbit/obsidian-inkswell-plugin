@@ -15,7 +15,7 @@ import type InkswellPlugin from "../../main";
 import { t } from "../i18n";
 import { attachOpenInTab } from "../lib/row-menu";
 import { openFileInTab } from "../scenes/scene-actions";
-import { scopeContextForProject, filterToScope } from "./codex-scope";
+import { ScopeContext, scopeContextForProject, filterToScope } from "./codex-scope";
 import { getCodexEntities } from "./codex-store";
 import { renderEntityCard } from "./entity-card";
 import { CodexEntity } from "./types";
@@ -178,17 +178,23 @@ export class Peek {
 }
 
 /**
- * The Codex entries visible from a scene's book (its book, its series, and
- * global entries), or from the active project when the path isn't a scene.
+ * The book a scene's Codex entries are read from: the scene's own, or the
+ * active project when the path isn't a scene. Its scope decides which entries
+ * show, and its pins which come first.
  */
-export function entitiesForScene(plugin: InkswellPlugin, scenePath: string | null): CodexEntity[] {
+export function scopeForScene(plugin: InkswellPlugin, scenePath: string | null): ScopeContext {
   const store = plugin.store;
   const active = plugin.activeProject.get();
   const project =
     (scenePath ? store.findSceneByPath(scenePath)?.project : undefined) ??
     (active ? store.getProject(active) : undefined) ??
     null;
-  return filterToScope(getCodexEntities(plugin.app), scopeContextForProject(project, store.getProjects()));
+  return scopeContextForProject(project, store.getProjects());
+}
+
+/** The Codex entries visible from a scene's book (its own, its series', and global ones). */
+export function entitiesForScene(plugin: InkswellPlugin, scenePath: string | null): CodexEntity[] {
+  return filterToScope(getCodexEntities(plugin.app), scopeForScene(plugin, scenePath));
 }
 
 const HOVER_DELAY = 300;

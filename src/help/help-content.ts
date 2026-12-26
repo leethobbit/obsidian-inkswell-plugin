@@ -144,6 +144,7 @@ export const HINTS: Record<string, HintEntry> = {
       p(el, "help.codex.scopeIntro");
       steps(el, ["help.codex.scope.global", "help.codex.scope.project", "help.codex.scope.series"]);
       p(el, "help.codex.pins");
+      p(el, "help.codex.order");
       p(el, "help.codex.appearsIn");
       p(el, "help.codex.places");
       p(el, "help.codex.links");

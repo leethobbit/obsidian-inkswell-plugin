@@ -16,6 +16,7 @@ import {
   resolveCodexTemplate,
   resolveEntityImage,
   scenesForEntity,
+  updateEntityOrder,
   updateEntityPins,
   updateEntityProjects,
   writeEntityScope,
@@ -564,6 +565,47 @@ describe("createPlaceInside (#66)", () => {
     expect(await createPlaceInside(app.asApp(), settingsWith(), entity, file as never, "Winterfell")).toBe("taken");
     expect(app.vault.raw("Codex/Winterfell.md")).toContain("[[Elsewhere]]");
     expect(await createPlaceInside(app.asApp(), settingsWith(), entity, file as never, "..")).toBe("invalid");
+  });
+});
+
+describe("codex-order (#101)", () => {
+  const orderOf = (value: string): number | undefined => {
+    const app = new FakeApp();
+    app.vault.seed("Codex/Mira.md", `---\ncodex: character\ncodex-order: ${value}\n---\n`);
+    return getCodexEntities(app.asApp())[0].order;
+  };
+
+  it("reads any finite number, quoted or not", () => {
+    expect(orderOf("1")).toBe(1);
+    expect(orderOf("0")).toBe(0);
+    expect(orderOf("-2")).toBe(-2);
+    expect(orderOf("1.5")).toBe(1.5);
+    expect(orderOf('"3"')).toBe(3);
+    expect(orderOf('" 4 "')).toBe(4);
+  });
+
+  it("reads anything else as no number", () => {
+    for (const bad of ["", '""', '" "', "first", '"1st"', ".inf", ".nan", "true", "[1]", "{a: 1}"]) {
+      expect(orderOf(bad), bad).toBeUndefined();
+    }
+  });
+
+  it("sets and clears the key, leaving the rest of the note as it was", async () => {
+    const app = new FakeApp();
+    const body = "\n# Mira\n\nKeeps the lamps.\n\n---\n\nMore.\n";
+    const before = `---\ncodex: character\naliases:\n  - Lamplighter\ncodex-pinned:\n  - "[[Book]]"\n---\n${body}`;
+    const file = app.vault.seed("Codex/Mira.md", before);
+    const fm = () => app.metadataCache.getFileCache(file as never)?.frontmatter ?? {};
+    const rest = { codex: "character", aliases: ["Lamplighter"], "codex-pinned": ["[[Book]]"] };
+
+    await updateEntityOrder(app.asApp(), file as never, 2);
+    expect(fm()).toEqual({ ...rest, "codex-order": 2 });
+    expect(app.vault.raw("Codex/Mira.md")).toMatch(/^codex-order: 2$/m); // a bare number, not text
+    await updateEntityOrder(app.asApp(), file as never, 0);
+    expect(fm()["codex-order"]).toBe(0);
+    await updateEntityOrder(app.asApp(), file as never, null);
+    expect(fm()).toEqual(rest);
+    expect(app.vault.raw("Codex/Mira.md")?.endsWith(body)).toBe(true);
   });
 });
 

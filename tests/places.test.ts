@@ -36,14 +36,14 @@ const names = (list: CodexEntity[]) => list.map((e) => e.name);
 
 describe("buildPlaceTree", () => {
   it("nests each place under the place it's inside; anything else is top-level", () => {
-    const tree = buildPlaceTree(PLACES);
+    const tree = buildPlaceTree(PLACES, null);
     expect(names(tree.roots)).toEqual(["Lonely Isle", "Lost Keep", "The North", "The Reach"]);
     expect(names(tree.children.get(north.path) ?? [])).toEqual(["Winterfell", "Wolfswood"]);
     expect(tree.children.get(winterfell.path)).toBeUndefined();
   });
 
   it("a place whose container isn't in the list (out of scope) is top-level", () => {
-    const tree = buildPlaceTree([winterfell, reach]);
+    const tree = buildPlaceTree([winterfell, reach], null);
     expect(names(tree.roots)).toEqual(["The Reach", "Winterfell"]);
   });
 
@@ -52,9 +52,38 @@ describe("buildPlaceTree", () => {
     const b = place("B", "A");
     const self = place("Self", "Self");
     const c = place("C", "A"); // hangs off a loop member
-    const tree = buildPlaceTree([a, b, self, c]);
+    const tree = buildPlaceTree([a, b, self, c], null);
     expect(names(tree.roots)).toEqual(["A", "B", "Self"]);
     expect(names(tree.children.get(a.path) ?? [])).toEqual(["C"]);
+  });
+});
+
+describe("place order (#70, #101)", () => {
+  const at = (p: CodexEntity, extra: Partial<CodexEntity>): CodexEntity => ({ ...p, ...extra });
+  const book = { projectNames: ["Novel"], seriesName: null };
+
+  it("a number or a pin moves a place among its neighbours, never out of its container", () => {
+    const places = [
+      north,
+      reach,
+      lonely,
+      at(winterfell, { order: 5 }),
+      at(wolfswood, { order: 1 }),
+      at(place("Moat Cailin", "The North"), { pinned: ["Novel"] }),
+    ];
+    const tree = buildPlaceTree(places, book);
+    expect(names(tree.roots)).toEqual(["Lonely Isle", "The North", "The Reach"]);
+    expect(names(tree.children.get(north.path) ?? [])).toEqual(["Moat Cailin", "Wolfswood", "Winterfell"]);
+  });
+
+  it("orders the top level too", () => {
+    const tree = buildPlaceTree([north, at(reach, { order: 1 }), at(lonely, { order: 2 })], book);
+    expect(names(tree.roots)).toEqual(["The Reach", "Lonely Isle", "The North"]);
+  });
+
+  it("“Places inside” follows the number, then A–Z", () => {
+    const all = [westeros, north, at(reach, { order: 1 }), place("Dorne", "Westeros")];
+    expect(names(placesInside(westeros, all))).toEqual(["The Reach", "Dorne", "The North"]);
   });
 });
 

@@ -10,6 +10,8 @@
  * entry stays visible and no walk ever runs forever.
  */
 
+import { orderEntries } from "./codex-list";
+import type { ScopeContext } from "./codex-scope";
 import type { CodexEntity } from "./types";
 
 /** The codex type that nests (its `parent` may name another of its kind). */
@@ -42,18 +44,20 @@ function inCycle(start: CodexEntity, names: Map<string, CodexEntity>): boolean {
 
 export interface PlaceTree {
   /** Top-level places: no container among the given places (it's a world, unset,
-   *  missing, out of scope — or the place is caught in a loop). Name order. */
+   *  missing, out of scope — or the place is caught in a loop). Codex order. */
   roots: CodexEntity[];
-  /** Child places by the container's path, name order. */
+  /** Child places by the container's path, Codex order. */
   children: Map<string, CodexEntity[]>;
 }
 
 /**
  * Arrange `places` (locations, already filtered for scope/type) as a forest:
  * each place hangs under the place its `parent` names when that place is in
- * the list; anything else is a root.
+ * the list; anything else is a root. Neighbours are in Codex order for the book
+ * `ctx` stands for: a pin or a number moves a place among them, never out of
+ * the place it's inside.
  */
-export function buildPlaceTree(places: readonly CodexEntity[]): PlaceTree {
+export function buildPlaceTree(places: readonly CodexEntity[], ctx: ScopeContext | null): PlaceTree {
   const names = byName(places);
   const roots: CodexEntity[] = [];
   const children = new Map<string, CodexEntity[]>();
@@ -67,10 +71,8 @@ export function buildPlaceTree(places: readonly CodexEntity[]): PlaceTree {
     list.push(p);
     children.set(container.path, list);
   }
-  const byNameOrder = (a: CodexEntity, b: CodexEntity) => a.name.localeCompare(b.name);
-  roots.sort(byNameOrder);
-  for (const list of children.values()) list.sort(byNameOrder);
-  return { roots, children };
+  for (const [path, list] of children) children.set(path, orderEntries(list, ctx));
+  return { roots: orderEntries(roots, ctx), children };
 }
 
 /**
@@ -92,12 +94,13 @@ export function placePath(entity: CodexEntity, entities: readonly CodexEntity[])
   return out;
 }
 
-/** Places directly inside `container` (a world or a location), name order. */
+/** Places directly inside `container` (a world or a location): `codex-order`, then A–Z. */
 export function placesInside(container: CodexEntity, entities: readonly CodexEntity[]): CodexEntity[] {
   const k = key(container.name);
-  return entities
-    .filter((e) => e.category === PLACE_CATEGORY && e.path !== container.path && e.parent && key(e.parent) === k)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const inside = entities.filter(
+    (e) => e.category === PLACE_CATEGORY && e.path !== container.path && e.parent && key(e.parent) === k
+  );
+  return orderEntries(inside, null);
 }
 
 /**
