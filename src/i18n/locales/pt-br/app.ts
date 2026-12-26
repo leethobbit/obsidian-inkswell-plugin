@@ -5,7 +5,11 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Editor Escrever do Inkswell",
   "app.ribbon": "Projetos do Inkswell",
-  "app.recovery.waiting": "O arquivo de dados do Inkswell ainda não chegou a este dispositivo (seu serviço de sincronização ainda está baixando?), então você está vendo suas configurações e seu histórico de escrita do backup de {date}. O Inkswell não vai salvar nada até o arquivo chegar, para que este dispositivo não sobrescreva um histórico mais recente vindo de outro. Se ele nunca chegar, use o backup.",
+  "app.recovery.waiting": "O arquivo de dados do Inkswell ainda não chegou a este dispositivo (seu serviço de sincronização ainda está baixando?), então você está vendo suas configurações e seu histórico de escrita do backup de {date}. Até o arquivo chegar, o Inkswell guarda neste dispositivo o que você fizer aqui e adiciona tudo ao arquivo quando ele vier, para que este dispositivo não sobrescreva um histórico mais recente vindo de outro. Se ele nunca chegar, use o backup.",
+  "app.recovery.waitingFresh": "Este cofre já tem livros ou notas do Inkswell, mas o arquivo de configurações do Inkswell ainda não chegou a este dispositivo (seu serviço de sincronização ainda está baixando?). Até ele chegar, você vê as configurações padrão, e o Inkswell guarda neste dispositivo o que você fizer aqui e adiciona tudo ao arquivo quando ele vier. Se você não usou o Inkswell em outro dispositivo, comece do zero.",
+  "app.recovery.startFresh": "Começar do zero",
+  "app.recovery.startedFresh": "O Inkswell está começando com as configurações padrão e já as está salvando.",
+  "app.saveFailed": "O Inkswell não conseguiu salvar suas configurações, suas ideias e seu histórico de escrita ({error}). Tudo fica guardado enquanto o Obsidian estiver aberto, e o Inkswell tenta de novo a cada alteração. Se isso continuar acontecendo, verifique se o Obsidian consegue gravar na pasta de configuração deste cofre.",
   "app.recovery.useBackup": "Usar o backup",
   "app.recovery.usingBackup": "O Inkswell está usando o backup de {date} e voltou a salvar.",
   "app.recovery.arrived": "O arquivo de dados do Inkswell chegou. Suas configurações e seu histórico de escrita estão atualizados.",

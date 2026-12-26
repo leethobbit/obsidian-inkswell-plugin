@@ -8,9 +8,9 @@ export const settings: Catalog = {
     "设定集类型与字段、初始模板、节拍结构、场景状态、写作提示、清单，以及要显示哪些功能，全部在 Inkswell 内编辑。",
   "settings.customize.button": "打开自定义",
   "settings.defaultCompileFormat.name": "默认编译格式",
-  "settings.defaultCompileFormat.desc": "打开编译对话框时预先选中的格式。",
+  "settings.defaultCompileFormat.desc": "每本书在“发布 → 编译”中最初使用的格式。一旦更改了某本书的任何编译设置，这本书就会保留它自己的格式。",
   "settings.showWordCounts.name": "显示字数",
-  "settings.showWordCounts.desc": "在项目浏览器中显示每个场景和每个项目的字数。",
+  "settings.showWordCounts.desc": "在主页显示书和场景的字数；对于连载，还会在排期、更新和追踪中显示章节字数和存稿字数。",
   "settings.hideArchived.name": "在系列中隐藏已归档的书",
   "settings.hideArchived.desc":
     "已归档的书会离开系列书架和主页上的系列封面，归入“已归档”分区下对应的系列名中，适合发表后就归档的短篇小说。关闭时，已归档的书仍留在系列书架上，以淡色显示。",
@@ -18,7 +18,7 @@ export const settings: Catalog = {
   "settings.syncHistory.desc":
     "字数在你打字的设备上统计。开启后，每台设备会在基础文件夹的“Writing log”文件夹中保存一份小型日志笔记，并在追踪中合并，因此连续天数和总计会包含所有设备。这些笔记由你仓库自身的同步方式（Obsidian Sync、iCloud 等）同步。",
   "settings.sceneHeadingLevel.name": "场景标题级别",
-  "settings.sceneHeadingLevel.desc": "可选编译步骤“在前面加标题”所用的标题级别（1–6）。",
+  "settings.sceneHeadingLevel.desc": "编译时场景标题或章节标题所用的标题级别（1–6）。在你开启“在前面加上场景标题”或“将场景按章节分组”步骤时应用；已经开启的步骤保持原来的级别。",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "书稿",
@@ -52,7 +52,7 @@ export const settings: Catalog = {
     "让你正在输入的那一行在写作编辑器中保持垂直居中，视线不必移动。鼠标点击不会重新居中。也可以使用命令“切换打字机模式（写作编辑器）”。",
   "settings.manuscriptTypography.name": "书稿排版",
   "settings.manuscriptTypography.desc":
-    "在写作编辑器中使用书籍式排版：段落首行缩进（标题或场景分隔后的第一段除外），标题居中。仅影响显示，你的文本不会改变。字体跟随 Obsidian 的“外观 → 文本字体”。",
+    "在写作编辑器中使用书籍式排版：段落首行缩进（标题或场景分隔后的第一段除外），标题居中。仅影响显示，你的文本不会改变。字体跟随 Obsidian 的“外观 → 正文字体”。",
   "settings.smartDashes.name": "智能破折号",
   "settings.smartDashes.desc":
     "在写作编辑器中，输入 -- 会变成短破折号（–），再输入一个 - 会变成长破折号（—）。整行的短横线（---）不受影响。仅作用于 Inkswell 的写作编辑器，不影响 Obsidian 的笔记。",
@@ -62,8 +62,7 @@ export const settings: Catalog = {
   "settings.smartEllipsis.name": "智能省略号",
   "settings.smartEllipsis.desc": "在写作编辑器中连续输入三个句点会变成省略号（…）。",
   "settings.milestoneWords.name": "里程碑标签间隔…",
-  "settings.milestoneWords.desc":
-    "当场景的累计字数每超过这个数的整数倍时，在写作编辑器页边对应的行上放一个小标签（例如 500 → 在 500、1k、1.5k… 处标记）。0 = 关闭；最小值为 100。",
+  "settings.milestoneWords.desc": "当场景的累计字数每超过这个数的整数倍时，在写作编辑器页边对应的行上放一个小标签（例如 500 → 在 500、1k、1.5k… 处标记）。0 = 关闭；最小值为 100。在连读和手机布局中不显示。",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "目标与冲刺",
@@ -90,8 +89,7 @@ export const settings: Catalog = {
 
   // --- Settings → What counts toward goals -----------------------------------
   "settings.counts.heading": "哪些内容计入目标",
-  "settings.counts.intro":
-    "目标、连续天数和冲刺只统计项目笔记中的写作，仓库其他位置的笔记从不计入。选择要计入的类型。切换开关时，自此选项推出以来已写的字数也会重新统计；更早的记录始终计入。",
+  "settings.counts.intro": "目标、连续天数和冲刺只统计项目笔记和设定集笔记中的写作，仓库中的其他笔记从不计入。选择要计入的类型。切换开关时，自此选项推出以来已写的字数也会重新统计；更早的记录始终计入。",
   "settings.counts.scene.name": "书稿场景",
   "settings.counts.scene.desc": "场景文件和单笔记项目，即书稿本身。",
   "settings.counts.planning.name": "规划笔记",
@@ -104,8 +102,7 @@ export const settings: Catalog = {
   // --- Settings → Folders ----------------------------------------------------
   "settings.folders.heading": "文件夹",
   "settings.baseFolder.name": "基础文件夹",
-  "settings.baseFolder.desc":
-    "新项目和共享设定集结构所在的文件夹。留空 = 仓库根目录。这只决定新内容创建在哪里，仓库中任何位置已有的项目和设定集都照常可用。",
+  "settings.baseFolder.desc": "新项目、共享设定集、Templates 文件夹，以及“Writing log”和 Ideas 文件夹中的笔记都放在此文件夹下。留空 = 仓库根目录。已有的项目和设定集条目在仓库中任何位置都照常可用，但场景模板和设定集模板是从此文件夹的 Templates 子文件夹中读取的：如果更改此项，请把那个子文件夹一起移过去。",
   "settings.baseFolder.placeholder": "（仓库根目录）",
   "settings.codexFolder.name": "设定集文件夹名称",
   "settings.codexFolder.desc": "设定集笔记使用的子文件夹名称（共享和按项目的都用这个名称）。",
@@ -116,8 +113,7 @@ export const settings: Catalog = {
   // --- Settings → Layout -----------------------------------------------------
   "settings.layout.heading": "布局",
   "settings.forceTablet.name": "在此设备上使用完整布局",
-  "settings.forceTablet.desc":
-    "Obsidian 将这块屏幕识别为手机尺寸，所以 Inkswell 显示手机布局，并在规划和发布中显示“需要更大的屏幕”提示。如果你使用的是平板，请开启此项。",
+  "settings.forceTablet.desc": "Obsidian 将这块屏幕识别为手机尺寸，所以 Inkswell 显示手机布局，并在规划、发布、自定义以及修订的检查和分析中只显示“需要更大的屏幕”提示。如果你使用的是平板，请开启此项。",
 
   // --- Settings → Help -------------------------------------------------------
   "settings.help.heading": "帮助",
@@ -324,6 +320,7 @@ export const settings: Catalog = {
   "customize.templateBody.create": "创建模板笔记",
   "customize.templateBody.loading": "加载中…",
   "customize.templateBody.saveFailed": "无法保存模板。",
+  "customize.templateBody.conflict": "“{name}”笔记在此编辑框载入后被修改过，因此 Inkswell 保留了笔记中的版本。你的文字已保存到“{path}”。",
   "customize.templateBody.open": "打开模板笔记",
   "customize.templateBody.openAria": "在标签页中打开 {path}（用于编辑属性）",
 
@@ -393,8 +390,7 @@ export const settings: Catalog = {
   "customize.beats.gone": "该模板已不存在。",
   "customize.beats.idLine": "模板：{id}",
   "customize.beats.rename": "重命名…",
-  "customize.beats.pageIntro":
-    "节拍按在书中的顺序排列。“位置 %”表示该节拍在书稿中的位置。节拍名称就是它的键：重命名后，它已保存的笔记会重新开始（改回原名即可找回）；调整顺序和改写用途说明则始终安全。",
+  "customize.beats.pageIntro": "节拍按在书中的顺序排列。“%”框表示该节拍在书稿中的位置。节拍名称就是它的键：重命名后，它已保存的笔记会重新开始（改回原名即可找回）；调整顺序和改写用途说明则始终安全。",
   "customize.beats.noBeats": "还没有节拍。",
   "customize.beats.namePlaceholder": "节拍名称",
   "customize.beats.nameAria": "节拍名称",
@@ -417,11 +413,10 @@ export const settings: Catalog = {
   "customize.beats.nameNeedsChars": "名称必须包含字母或数字。",
   "customize.beats.renameModal.title": "重命名模板",
   "customize.beats.renameModal.name": "名称",
-  "customize.beats.renameModal.nameDesc":
-    "仅修改显示名称，模板 ID（以及使用它的所有项目）不变。",
+  "customize.beats.renameModal.nameDesc": "仅修改显示名称，模板 ID（以及使用它的所有项目）保持不变。",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "正在使用 Templates/Scene.md",
+  "customize.sceneTemplate.using": "正在使用你的模板笔记",
   "customize.sceneTemplate.default": "默认（空场景）",
   "customize.sceneTemplate.intro":
     "Inkswell 创建的每个场景都以这篇笔记为起点：复制其属性和正文，并把 {{title}} 替换为场景名称。没有模板时，新场景为空。",

@@ -8,9 +8,9 @@ export const settings: Catalog = {
     "Codex-Typen und -Felder, Startvorlagen, Beat-Strukturen, Szenenstatus, Schreibimpulse, Checklisten und welche Funktionen angezeigt werden – alles direkt in Inkswell bearbeitet.",
   "settings.customize.button": "Anpassen öffnen",
   "settings.defaultCompileFormat.name": "Standardformat zum Kompilieren",
-  "settings.defaultCompileFormat.desc": "Format, das beim Öffnen des Kompilieren-Dialogs vorausgewählt ist.",
+  "settings.defaultCompileFormat.desc": "Das Format, mit dem ein Buch unter Publizieren → Kompilieren beginnt. Sobald du eine der Kompilier-Einstellungen eines Buchs änderst, behält es sein eigenes Format.",
   "settings.showWordCounts.name": "Wortzahlen anzeigen",
-  "settings.showWordCounts.desc": "Wortzahlen pro Szene und pro Projekt im Explorer anzeigen.",
+  "settings.showWordCounts.desc": "Wortzahlen von Büchern und Szenen auf Start anzeigen, bei Fortsetzungsgeschichten außerdem die Wortzahlen der Kapitel und des Puffers in Fahrplan, Upload und Fortschritt.",
   "settings.hideArchived.name": "Archivierte Bücher in ihrer Reihe ausblenden",
   "settings.hideArchived.desc":
     "Ein archiviertes Buch verschwindet aus dem Regal seiner Reihe und von den Reihen-Covern auf Start und wartet unter dem Namen der Reihe im Bereich „Archiviert“ – praktisch für Kurzgeschichten, die du archivierst, sobald sie erschienen sind. Ist die Option aus, bleiben archivierte Bücher abgeblendet im Regal der Reihe.",
@@ -18,7 +18,7 @@ export const settings: Catalog = {
   "settings.syncHistory.desc":
     "Wörter werden auf dem Gerät gezählt, auf dem du sie tippst. Schalte dies ein, um pro Gerät eine kleine Protokollnotiz im Ordner „Writing log“ deines Basisordners zu führen und sie unter Fortschritt zusammenzuführen – so enthalten Serien und Summen alle Geräte. Die Synchronisierung deines Tresors (Obsidian Sync, iCloud, …) überträgt die Notizen.",
   "settings.sceneHeadingLevel.name": "Überschriftenebene für Szenen",
-  "settings.sceneHeadingLevel.desc": "Überschriftenebene (1–6) für den optionalen Kompilierschritt „Titel voranstellen“.",
+  "settings.sceneHeadingLevel.desc": "Überschriftenebene (1–6) für Szenentitel oder Kapitelüberschriften beim Kompilieren. Sie wird übernommen, wenn du den Schritt einschaltest, der den Szenentitel voranstellt, oder den, der Szenen zu Kapiteln gruppiert; ein Schritt, der schon eingeschaltet ist, behält seine Ebene.",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "Manuskript",
@@ -52,7 +52,7 @@ export const settings: Catalog = {
     "Hält die Zeile, in der du tippst, im Schreibeditor vertikal mittig, damit deine Augen an einer Stelle bleiben. Mausklicks zentrieren nicht neu. Auch als Befehl „Schreibmaschinenmodus ein/aus (Schreibeditor)“ verfügbar.",
   "settings.manuscriptTypography.name": "Manuskript-Typografie",
   "settings.manuscriptTypography.desc":
-    "Buchähnliches Layout im Schreibeditor: Absätze erhalten einen Erstzeileneinzug (außer dem ersten Absatz nach einer Überschrift oder einem Szenenwechsel), und Überschriften werden zentriert. Rein optisch – dein Text bleibt unverändert. Die Schrift folgt Obsidians Darstellung → Textschrift.",
+    "Buchähnliches Layout im Schreibeditor: Absätze erhalten einen Erstzeileneinzug (außer dem ersten Absatz nach einer Überschrift oder einem Szenenwechsel), und Überschriften werden zentriert. Rein optisch – dein Text bleibt unverändert. Die Schrift folgt Obsidians Darstellung → Text-Schriftart.",
   "settings.smartDashes.name": "Intelligente Striche",
   "settings.smartDashes.desc":
     "Im Schreibeditor wird -- zum Halbgeviertstrich (–) und ein drittes - zum Geviertstrich (—). Eine Zeile aus Strichen (---) bleibt unverändert. Gilt nur für den Schreibeditor von Inkswell, nicht für Obsidians Notizen.",
@@ -62,8 +62,7 @@ export const settings: Catalog = {
   "settings.smartEllipsis.name": "Intelligente Auslassungspunkte",
   "settings.smartEllipsis.desc": "Drei im Schreibeditor getippte Punkte werden zu Auslassungspunkten (…).",
   "settings.milestoneWords.name": "Meilenstein-Marken alle …",
-  "settings.milestoneWords.desc":
-    "Setzt im Rand des Schreibeditors eine kleine Marke an die Zeile, an der die laufende Wortzahl der Szene ein Vielfaches dieser Zahl überschreitet (z. B. 500 → Marken bei 500, 1k, 1,5k …). 0 = aus; mindestens 100.",
+  "settings.milestoneWords.desc": "Setzt im Rand des Schreibeditors eine kleine Marke an die Zeile, an der die laufende Wortzahl der Szene ein Vielfaches dieser Zahl überschreitet (z. B. 500 → Marken bei 500, 1k, 1,5k …). 0 = aus; mindestens 100. Wird im Modus „Fluss“ und im Smartphone-Layout nicht angezeigt.",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "Ziele & Sprints",
@@ -90,8 +89,7 @@ export const settings: Catalog = {
 
   // --- Settings → What counts toward goals -----------------------------------
   "settings.counts.heading": "Was für Ziele zählt",
-  "settings.counts.intro":
-    "Ziele, Serien und Sprints zählen nur, was du in Projektnotizen schreibst – Notizen an anderen Stellen im Tresor zählen nie. Wähle, welche Arten zählen. Wenn du einen Schalter änderst, werden auch die Wörter neu gezählt, die seit Einführung dieser Option geschrieben wurden; älterer Verlauf zählt immer.",
+  "settings.counts.intro": "Ziele, Serien und Sprints zählen nur, was du in Projektnotizen und Codex-Notizen schreibst – andere Notizen im Tresor zählen nie. Wähle, welche Arten zählen. Wenn du einen Schalter änderst, werden auch die Wörter neu gezählt, die seit Einführung dieser Option geschrieben wurden; älterer Verlauf zählt immer.",
   "settings.counts.scene.name": "Manuskriptszenen",
   "settings.counts.scene.desc": "Szenendateien und Ein-Notiz-Projekte – das Manuskript selbst.",
   "settings.counts.planning.name": "Planungsnotizen",
@@ -104,8 +102,7 @@ export const settings: Catalog = {
   // --- Settings → Folders ----------------------------------------------------
   "settings.folders.heading": "Ordner",
   "settings.baseFolder.name": "Basisordner",
-  "settings.baseFolder.desc":
-    "Ordner, unter dem neue Projekte und das gemeinsame Codex-Gerüst angelegt werden. Leer = Stammverzeichnis des Tresors. Legt nur fest, wo neue Inhalte entstehen – bestehende Projekte und Codex-Einträge funktionieren überall im Tresor weiter.",
+  "settings.baseFolder.desc": "Ordner, unter dem neue Projekte, der gemeinsame Codex, der Ordner „Templates“ und die Notizen in „Writing log“ und „Ideas“ angelegt werden. Leer = Stammverzeichnis des Tresors. Bestehende Projekte und Codex-Einträge funktionieren überall im Tresor, aber deine Szenen- und Codex-Vorlagen werden aus dem Unterordner „Templates“ dieses Ordners gelesen: Verschiebe ihn mit, wenn du hier etwas änderst.",
   "settings.baseFolder.placeholder": "(Stammverzeichnis des Tresors)",
   "settings.codexFolder.name": "Name des Codex-Ordners",
   "settings.codexFolder.desc": "Name des Unterordners für Codex-Notizen (gemeinsam und pro Projekt).",
@@ -116,8 +113,7 @@ export const settings: Catalog = {
   // --- Settings → Layout -----------------------------------------------------
   "settings.layout.heading": "Layout",
   "settings.forceTablet.name": "Volles Layout auf diesem Gerät verwenden",
-  "settings.forceTablet.desc":
-    "Obsidian stuft diesen Bildschirm als Smartphone-Größe ein, daher zeigt Inkswell sein Smartphone-Layout und blendet Planen und Publizieren hinter einem Hinweis „Benötigt einen größeren Bildschirm“ aus. Schalte dies ein, wenn du ein Tablet nutzt.",
+  "settings.forceTablet.desc": "Obsidian stuft diesen Bildschirm als Smartphone-Größe ein, daher zeigt Inkswell sein Smartphone-Layout und blendet Planen, Publizieren, Anpassen sowie Prüfung und Analyse in Überarbeiten hinter einem Hinweis „Benötigt einen größeren Bildschirm“ aus. Schalte dies ein, wenn du ein Tablet nutzt.",
 
   // --- Settings → Help -------------------------------------------------------
   "settings.help.heading": "Hilfe",
@@ -325,6 +321,7 @@ export const settings: Catalog = {
   "customize.templateBody.create": "Vorlagennotiz erstellen",
   "customize.templateBody.loading": "Wird geladen …",
   "customize.templateBody.saveFailed": "Die Vorlage konnte nicht gespeichert werden.",
+  "customize.templateBody.conflict": "„{name}“ wurde in der Notiz geändert, nachdem dieses Feld geladen wurde, deshalb hat Inkswell die Version der Notiz behalten. Dein Text wurde in „{path}“ gespeichert.",
   "customize.templateBody.open": "Vorlagennotiz öffnen",
   "customize.templateBody.openAria": "{path} in einem Tab öffnen (zum Bearbeiten des Frontmatters)",
 
@@ -394,8 +391,7 @@ export const settings: Catalog = {
   "customize.beats.gone": "Diese Vorlage gibt es nicht mehr.",
   "customize.beats.idLine": "Vorlage: {id}",
   "customize.beats.rename": "Umbenennen …",
-  "customize.beats.pageIntro":
-    "Beats in der Reihenfolge des Buchs. „Bei %“ gibt an, wo der Beat im Manuskript liegt. Der Name eines Beats ist sein Schlüssel: Benennst du einen um, beginnen seine gespeicherten Notizen von vorn (benenne ihn zurück, um sie wiederherzustellen); Umsortieren und Umformulieren des Zwecks sind immer unbedenklich.",
+  "customize.beats.pageIntro": "Beats in der Reihenfolge des Buchs. Das Feld mit dem % gibt an, wo der Beat im Manuskript liegt. Der Name eines Beats ist sein Schlüssel: Benennst du einen um, beginnen seine gespeicherten Notizen von vorn (benenne ihn zurück, um sie wiederherzustellen); Umsortieren und Umformulieren des Zwecks sind immer unbedenklich.",
   "customize.beats.noBeats": "Noch keine Beats.",
   "customize.beats.namePlaceholder": "Name des Beats",
   "customize.beats.nameAria": "Name des Beats",
@@ -418,11 +414,10 @@ export const settings: Catalog = {
   "customize.beats.nameNeedsChars": "Der Name muss Buchstaben oder Ziffern enthalten.",
   "customize.beats.renameModal.title": "Vorlage umbenennen",
   "customize.beats.renameModal.name": "Name",
-  "customize.beats.renameModal.nameDesc":
-    "Nur der Anzeigename – die Vorlagen-ID (und jedes Projekt, das sie nutzt) bleibt unverändert.",
+  "customize.beats.renameModal.nameDesc": "Nur der Anzeigename – die Vorlagen-ID (und jedes Projekt, das sie nutzt) bleibt unverändert.",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Verwendet Templates/Scene.md",
+  "customize.sceneTemplate.using": "Verwendet deine Vorlagennotiz",
   "customize.sceneTemplate.default": "Standard (leere Szene)",
   "customize.sceneTemplate.intro":
     "Jede Szene, die Inkswell erstellt, beginnt mit dieser Notiz: Frontmatter und Inhalt werden übernommen, und {{title}} wird zum Namen der Szene. Ohne Vorlage beginnen neue Szenen leer.",

@@ -28,6 +28,7 @@ export const publish: Catalog = {
   "compile.step.remove-comments": "Retirer les %% commentaires Obsidian %% de chaque scène",
   "compile.step.remove-todos": "Retirer les marqueurs de tâche ([TODO], [NOTE], les vôtres…) — passages inachevés",
   "compile.step.flatten-links": "Convertir les liens en texte brut ([[wikilinks]] et [markdown](links))",
+  "compile.step.line-paragraphs": "Traiter chaque ligne comme un paragraphe — à activer si vous n’appuyez qu’une fois sur Entrée entre les paragraphes",
   "compile.step.html-align":
     "Convertir l’alignement HTML (<p align>, <center>) en styles de paragraphe Word — pandoc Word/PDF uniquement",
   "compile.step.prepend-title": "Ajouter le titre de la scène en tête, comme titre",
@@ -63,6 +64,7 @@ export const publish: Catalog = {
   "compile.refdoc.generate": "Générer le document de référence",
   "compile.refdoc.regenerate": "Régénérer le document de référence",
   "compile.refdoc.created": "Document de référence créé : {path}. Modifiez ses styles dans Word.",
+  "compile.refdoc.exists": "« {path} » existe déjà, et Inkswell ne le remplace jamais.",
   "compile.refdoc.failed": "Impossible de générer le document de référence : {error}",
   "compile.output.label": "Nom du fichier de sortie",
   "compile.run": "Compiler",
@@ -74,6 +76,9 @@ export const publish: Catalog = {
   "compile.done.one": "{count} mot compilé dans {path}",
   "compile.done.other": "{count} mots compilés dans {path}",
   "compile.failed": "Échec de la compilation : {error}",
+  "compile.runTogether.notice": "« {title} » a perdu {count} sauts de paragraphe. Word, le PDF et l’EPUB réunissent les lignes qui ne sont pas séparées par une ligne vide.",
+  "compile.runTogether.fix": "Traiter chaque ligne comme un paragraphe et recompiler",
+  "compile.runTogether.turnOn": "Traiter chaque ligne comme un paragraphe",
   "compile.overwrite.confirm":
     "« {path} » existe déjà et ne ressemble pas à une compilation Inkswell précédente. L’écraser ? Une sauvegarde du fichier actuel sera d’abord enregistrée dans « Inkswell conflicts ».",
   "compile.overwrite.button": "Écraser",
@@ -102,6 +107,7 @@ export const publish: Catalog = {
     "{count} tableau, note de bas de page ou bloc de code sera exporté en paragraphes simples dans Word.",
   "compile.docx.unsupported.other":
     "{count} tableaux, notes de bas de page ou blocs de code seront exportés en paragraphes simples dans Word.",
+  "compile.preflight.rule.joinedLines": "Paragraphes sans ligne vide entre eux — Word, le PDF et l’EPUB les réunissent en un seul",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
   "compile.preflight.rule.tabs": "Tabulations — réglez les retraits dans l’outil de publication, pas avec des tabulations",
@@ -120,6 +126,7 @@ export const publish: Catalog = {
 
   // --- Publish → Compile: errors shown in the "Compile failed" notice -------
   "compile.error.noScenes": "Aucune scène avec du contenu à compiler.",
+  "compile.error.outputExists": "« {path} » contient des modifications qu’Inkswell n’a pas faites (ou Inkswell n’a pas créé ce fichier). Pour le remplacer, compilez depuis Publier → Compiler, qui enregistre d’abord votre version dans le dossier « Inkswell conflicts » ; ou changez-y le nom du fichier de sortie.",
   "compile.error.folderExists": "Impossible d’écrire « {path} » — un dossier de ce nom existe.",
   "compile.error.noNode": "API Node indisponibles (mobile ?) — l’export pandoc nécessite un ordinateur.",
   "compile.error.notLocal": "L’export pandoc nécessite un coffre local (sur ordinateur).",

@@ -28,6 +28,7 @@ export const publish: Catalog = {
   "compile.step.remove-comments": "移除每个场景中的 %% Obsidian 注释 %%",
   "compile.step.remove-todos": "移除待办标记（[TODO]、[NOTE]、你自己的标记…），即未完成之处",
   "compile.step.flatten-links": "将链接转为纯文本（[[wikilinks]] 和 [markdown](links)）",
+  "compile.step.line-paragraphs": "将每一行作为单独的段落：如果你在段落之间只按一次 Enter，请开启",
   "compile.step.html-align":
     "将 HTML 对齐（<p align>、<center>）转换为 Word 段落样式（仅限 pandoc Word/PDF）",
   "compile.step.prepend-title": "在前面加上场景标题作为标题",
@@ -63,6 +64,7 @@ export const publish: Catalog = {
   "compile.refdoc.generate": "生成参考文档",
   "compile.refdoc.regenerate": "重新生成参考文档",
   "compile.refdoc.created": "已创建参考文档：{path}。请在 Word 中编辑其样式。",
+  "compile.refdoc.exists": "“{path}”已存在，Inkswell 绝不会替换它。",
   "compile.refdoc.failed": "无法生成参考文档：{error}",
   "compile.output.label": "输出文件名",
   "compile.run": "编译",
@@ -74,6 +76,9 @@ export const publish: Catalog = {
   "compile.done.one": "已将 {count} 字编译到 {path}",
   "compile.done.other": "已将 {count} 字编译到 {path}",
   "compile.failed": "编译失败：{error}",
+  "compile.runTogether.notice": "“{title}”丢失了 {count} 处分段。Word、PDF 和 EPUB 会把中间没有空行的各行连在一起。",
+  "compile.runTogether.fix": "将每一行作为单独的段落并重新编译",
+  "compile.runTogether.turnOn": "将每一行作为单独的段落",
   "compile.overwrite.confirm":
     "“{path}”已存在，且看起来不是之前由 Inkswell 编译的文件。要覆盖它吗？当前文件会先备份到“Inkswell conflicts”中。",
   "compile.overwrite.button": "覆盖",
@@ -102,6 +107,7 @@ export const publish: Catalog = {
     "{count} 个表格、脚注或代码块将在 Word 中导出为普通段落。",
   "compile.docx.unsupported.other":
     "{count} 个表格、脚注或代码块将在 Word 中导出为普通段落。",
+  "compile.preflight.rule.joinedLines": "段落之间没有空行：Word、PDF 和 EPUB 会把它们连成一段",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
   "compile.preflight.rule.tabs": "制表符：请在排版工具中设置缩进，不要用制表符",
@@ -120,6 +126,7 @@ export const publish: Catalog = {
 
   // --- Publish → Compile: errors shown in the "Compile failed" notice -------
   "compile.error.noScenes": "没有含内容的场景可供编译。",
+  "compile.error.outputExists": "“{path}”中有不是由 Inkswell 做出的更改（或者它不是由 Inkswell 创建的）。要替换它，请从“发布 → 编译”进行编译，那样会先把你的版本保存到“Inkswell conflicts”文件夹；也可以在那里更改输出文件名。",
   "compile.error.folderExists": "无法写入“{path}”：已存在同名文件夹。",
   "compile.error.noNode": "Node API 不可用（是否在移动端？），pandoc 导出需要桌面端。",
   "compile.error.notLocal": "pandoc 导出需要本地（桌面端）仓库。",

@@ -126,6 +126,9 @@ Machine-drafted catalog. These are the terms used throughout `locales/ja/`. If y
 | English | Japanese |
 |---|---|
 | compile | コンパイル |
+| Set order… (Codex entry menu) | 順番を設定…（欄は「番号」） |
+| Treat every line as its own paragraph (compile) | 1 行を 1 段落として扱う |
+| Start fresh (settings file missing) | 新しく始める |
 | export | 書き出す / 書き出し |
 | pre-export check | 書き出し前チェック |
 | reference doc | 参照ドキュメント |
@@ -217,10 +220,10 @@ Save the Cat beat names follow the Japanese edition of *Save the Cat!*（『SAVE
 | vault root | 保管庫のルート | verify |
 | command palette | コマンドパレット | verify |
 | Settings → Hotkeys | 設定 → ホットキー | verify |
-| Appearance → Text font | 外観 → テキストフォント | verify |
-| Settings → Files and links → Default location for new attachments | 設定 → ファイルとリンク → 新しい添付ファイルの作成場所 | verify |
-| "In subfolder under current folder" | 現在のフォルダー下のサブフォルダー | verify |
-| File Recovery (core plugin) → View | ファイルリカバリー → 表示 | verify |
+| Appearance → Text font | 外観 → テキストフォント | Obsidian 1.15.1 |
+| Settings → Files and links → Default location for new attachments | 設定 → ファイルとリンク → 新規添付ファイルの作成場所 | Obsidian 1.15.1 |
+| "In subfolder under current folder" | 現在のフォルダのサブフォルダ | Obsidian 1.15.1 |
+| File Recovery (core plugin) → View | ファイルリカバリー → 表示 | Obsidian 1.15.1 |
 | frontmatter / property | フロントマター / プロパティ | verify |
 | sidebar / tab / ribbon | サイドバー / タブ / リボン | verify |
 | file explorer | ファイルエクスプローラー | verify |

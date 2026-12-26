@@ -14,7 +14,7 @@ export const companions: Catalog = {
   "companion.command.pick": "Ouvrir un compagnon dans la barre latérale…",
   "companion.command.open": "Ouvrir {name} dans la barre latérale",
   "companion.noProject": "Aucun livre ouvert. Ouvrez-en un dans Inkswell et il apparaîtra ici.",
-  "companion.featureOff": "Cette partie d’Inkswell est désactivée dans Paramètres → Fonctionnalités.",
+  "companion.featureOff": "Cette partie d’Inkswell est désactivée dans Personnaliser → Fonctionnalités.",
   "companion.notice.title": "La vue principale d’Inkswell a besoin de la zone principale",
   "companion.notice.body":
     "Dans une barre latérale, utilisez plutôt un compagnon : une vue étroite d’une partie d’Inkswell, qui suit la scène que vous écrivez.",

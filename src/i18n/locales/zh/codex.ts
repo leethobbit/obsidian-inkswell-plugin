@@ -107,6 +107,12 @@ export const codex: Catalog = {
   "codex.place.newInside": "在其中新建地点…",
   "codex.pin.pinFailed": "无法置顶。",
   "codex.pin.unpinFailed": "无法取消置顶。",
+  "codex.order.set": "设置顺序…",
+  "codex.order.title": "设置顺序：{name}",
+  "codex.order.number": "序号",
+  "codex.order.desc": "序号小的条目排在前面，位于置顶条目之后。序号相同的条目按名称排序，所以可以把主角设为 1，配角设为 2。序号在每本书中都有效。留空即可移除序号。",
+  "codex.order.notNumber": "请输入数字，或将输入框留空。",
+  "codex.order.failed": "无法保存顺序。",
   "codex.copy.done": "已复制{name}",
   "codex.copy.failed": "无法复制到剪贴板。",
 

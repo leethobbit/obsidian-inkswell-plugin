@@ -107,6 +107,12 @@ export const codex: Catalog = {
   "codex.place.newInside": "Novo lugar dentro…",
   "codex.pin.pinFailed": "Não foi possível fixar.",
   "codex.pin.unpinFailed": "Não foi possível desafixar.",
+  "codex.order.set": "Definir ordem…",
+  "codex.order.title": "Definir ordem: {name}",
+  "codex.order.number": "Número",
+  "codex.order.desc": "Números menores aparecem primeiro, abaixo dos verbetes fixados. Verbetes com o mesmo número ficam em ordem alfabética, então 1 pode ser o seu protagonista e 2, os seus coadjuvantes. O número vale em todos os livros. Deixe em branco para removê-lo.",
+  "codex.order.notNumber": "Digite um número ou deixe a caixa em branco.",
+  "codex.order.failed": "Não foi possível salvar a ordem.",
   "codex.copy.done": "{name} copiado",
   "codex.copy.failed": "Não foi possível copiar para a área de transferência.",
 

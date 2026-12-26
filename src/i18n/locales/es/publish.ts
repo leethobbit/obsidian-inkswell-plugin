@@ -28,6 +28,7 @@ export const publish: Catalog = {
   "compile.step.remove-comments": "Quitar los %% comentarios de Obsidian %% de cada escena",
   "compile.step.remove-todos": "Quitar los marcadores de tarea ([TODO], [NOTE], los tuyos…): partes sin terminar",
   "compile.step.flatten-links": "Convertir los enlaces en texto sin formato ([[wikilinks]] y [markdown](links))",
+  "compile.step.line-paragraphs": "Tratar cada línea como un párrafo aparte: actívalo si pulsas Intro una sola vez entre párrafos",
   "compile.step.html-align":
     "Convertir la alineación HTML (<p align>, <center>) en estilos de párrafo de Word; solo Word/PDF con pandoc",
   "compile.step.prepend-title": "Anteponer el título de la escena como encabezado",
@@ -63,6 +64,7 @@ export const publish: Catalog = {
   "compile.refdoc.generate": "Generar documento de referencia",
   "compile.refdoc.regenerate": "Volver a generar el documento de referencia",
   "compile.refdoc.created": "Documento de referencia creado: {path}. Edita sus estilos en Word.",
+  "compile.refdoc.exists": "«{path}» ya existe, e Inkswell nunca lo reemplaza.",
   "compile.refdoc.failed": "No se pudo generar el documento de referencia: {error}",
   "compile.output.label": "Nombre del archivo de salida",
   "compile.run": "Compilar",
@@ -74,6 +76,9 @@ export const publish: Catalog = {
   "compile.done.one": "Se compiló {count} palabra en {path}",
   "compile.done.other": "Se compilaron {count} palabras en {path}",
   "compile.failed": "Error al compilar: {error}",
+  "compile.runTogether.notice": "En «{title}» se perdieron saltos de párrafo ({count}). Word, PDF y EPUB unen las líneas que no tienen una línea en blanco entre ellas.",
+  "compile.runTogether.fix": "Tratar cada línea como un párrafo aparte y volver a compilar",
+  "compile.runTogether.turnOn": "Tratar cada línea como un párrafo aparte",
   "compile.overwrite.confirm":
     "«{path}» ya existe y no parece una compilación anterior de Inkswell. ¿Sobrescribirlo? Antes se guardará una copia del archivo actual en «Inkswell conflicts».",
   "compile.overwrite.button": "Sobrescribir",
@@ -96,12 +101,13 @@ export const publish: Catalog = {
   "compile.docx.surname": "Apellido del encabezado",
   "compile.docx.surnameHint": "Se muestra en el encabezado de página. Déjalo en blanco para usar la última palabra de la firma.",
   "compile.docx.noAuthor":
-    "Añade tu nombre y tus datos de contacto en Configuración → Inkswell → Manuscrito para que la portada y el encabezado no queden vacíos.",
+    "Añade tu nombre y tus datos de contacto en Preferencias → Inkswell → Manuscrito para que la portada y el encabezado no queden vacíos.",
   "compile.docx.skippedImages": "Imágenes omitidas (no encontradas, o no son PNG/JPEG/GIF): {list}",
   "compile.docx.unsupported.one":
     "{count} tabla, nota al pie o bloque de código se exportará como párrafo normal en Word.",
   "compile.docx.unsupported.other":
     "{count} tablas, notas al pie o bloques de código se exportarán como párrafos normales en Word.",
+  "compile.preflight.rule.joinedLines": "Párrafos sin una línea en blanco entre ellos: Word, PDF y EPUB los unen en uno solo",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
   "compile.preflight.rule.tabs": "Tabulaciones: define las sangrías en la herramienta de publicación, no con tabuladores",
@@ -120,6 +126,7 @@ export const publish: Catalog = {
 
   // --- Publish → Compile: errors shown in the "Compile failed" notice -------
   "compile.error.noScenes": "No hay escenas con contenido que compilar.",
+  "compile.error.outputExists": "«{path}» tiene cambios que no hizo Inkswell (o no lo creó Inkswell). Para reemplazarlo, compila desde Publicar → Compilar, que antes guarda tu versión en la carpeta «Inkswell conflicts», o cambia allí el nombre del archivo de salida.",
   "compile.error.folderExists": "No se puede escribir «{path}»: existe una carpeta con ese nombre.",
   "compile.error.noNode": "Las API de Node no están disponibles (¿móvil?): exportar con pandoc requiere escritorio.",
   "compile.error.notLocal": "Exportar con pandoc requiere una bóveda local (de escritorio).",

@@ -14,7 +14,7 @@ export const companions: Catalog = {
   "companion.command.pick": "在侧边栏中打开侧栏面板…",
   "companion.command.open": "在侧边栏中打开{name}",
   "companion.noProject": "没有打开的书。在 Inkswell 中打开一本，它就会显示在这里。",
-  "companion.featureOff": "Inkswell 的这部分功能已在“设置 → 功能”中关闭。",
+  "companion.featureOff": "Inkswell 的这部分功能已在“自定义 → 功能”中关闭。",
   "companion.notice.title": "Inkswell 主视图需要放在主区域",
   "companion.notice.body":
     "在侧边栏中请改用侧栏面板：它是 Inkswell 某一部分的窄视图，会跟随你正在写的场景。",

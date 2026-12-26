@@ -94,6 +94,9 @@ Neutral Spanish for Spain and Latin America. Machine-drafted; reviewers, keep th
 | milestone | hito | |
 | deadline / pace | fecha límite / ritmo | |
 | compile | compilar / compilación | |
+| Set order… (Codex entry menu) | Establecer orden… | |
+| Treat every line as its own paragraph (compile) | Tratar cada línea como un párrafo aparte | |
+| Start fresh (settings file missing) | Empezar de cero | |
 | manuscript | manuscrito | |
 | reference doc | documento de referencia | |
 | byline / pen name | firma / seudónimo | |
@@ -160,13 +163,13 @@ Neutral Spanish for Spain and Latin America. Machine-drafted; reviewers, keep th
 | English | Spanish used | Status |
 |------|------|------|
 | vault | bóveda | verify |
-| Settings | Configuración | verify (may be *Ajustes*) |
+| Settings (click paths: “Settings → …”) | Preferencias | Obsidian 1.15.1; elsewhere *configuración* |
 | command palette | paleta de comandos | verify |
 | plugin | complemento | verify |
-| Appearance → Text font | Apariencia → Fuente del texto | verify |
-| Files and links → Default location for new attachments | Archivos y enlaces → Ubicación predeterminada para nuevos archivos adjuntos | verify |
-| In subfolder under current folder | En una subcarpeta de la carpeta actual | verify |
-| File Recovery → View | Recuperación de archivos → Ver | verify |
+| Appearance → Text font | Apariencia → Fuente del texto | Obsidian 1.15.1 |
+| Files and links → Default location for new attachments | Archivos y enlaces → Ubicación predeterminada para los archivos adjuntos nuevos | Obsidian 1.15.1 |
+| In subfolder under current folder | En la subcarpeta de la carpeta actual | Obsidian 1.15.1 |
+| File Recovery → View | Recuperación de archivos → Ver | Obsidian 1.15.1 |
 | canvas | lienzo | verify |
 | developer console | consola de desarrollo | verify |
 | trash | papelera | |

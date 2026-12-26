@@ -155,6 +155,8 @@ export const home: Catalog = {
   "project.draft.delete.trashed.other": "Ihre Indexnotiz und {count} Szenendateien wandern in den Papierkorb (wiederherstellbar).",
   "project.draft.delete.kept.one": "{count} weitere Szenendatei bleibt: Eine andere Fassung verwendet sie ebenfalls.",
   "project.draft.delete.kept.other": "{count} weitere Szenendateien bleiben: Eine andere Fassung verwendet sie ebenfalls.",
+  "project.draft.delete.withHandover": "{message} {handover}",
+  "project.draft.delete.handover": "Diese Fassung enthält Überblick, Ziele, Cover und Veröffentlichungsangaben des Buchs: All das geht an „{draft}“ über, und die Codex-Einträge für das Buch bleiben ihm zugeordnet.",
   "project.draft.onlyDraft": "Das ist die einzige Fassung der Geschichte – lösche das Projekt stattdessen im Datei-Explorer.",
   "project.draft.deleteFailed": "Die Fassung „{label}“ konnte nicht gelöscht werden.",
   "project.draft.positional": "Fassung {number}",
