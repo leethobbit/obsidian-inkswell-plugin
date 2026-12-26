@@ -105,6 +105,12 @@ export const codex = {
   "codex.place.newInside": "New place inside…",
   "codex.pin.pinFailed": "Couldn't pin it.",
   "codex.pin.unpinFailed": "Couldn't unpin it.",
+  "codex.order.set": "Set order…",
+  "codex.order.title": "Set order: {name}",
+  "codex.order.number": "Number",
+  "codex.order.desc": "Lower numbers list first, below pinned entries. Entries with the same number list A–Z, so 1 can be your protagonist and 2 your supporting cast. The number counts in every book. Leave it empty to remove it.",
+  "codex.order.notNumber": "Enter a number, or leave the box empty.",
+  "codex.order.failed": "Couldn't save the order.",
   "codex.copy.done": "Copied {name}",
   "codex.copy.failed": "Couldn't copy to the clipboard.",
 

@@ -6154,6 +6154,11 @@ button.inkswell-listedit__reset {
 .inkswell-companion__scenerow:focus-visible {
   background: var(--background-modifier-hover);
 }
+.inkswell-companion__row.is-last-pinned {
+  margin-bottom: var(--size-4-1);
+  border-bottom: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+}
 .inkswell-companion__rowtext {
   flex: 1;
   min-width: 0;

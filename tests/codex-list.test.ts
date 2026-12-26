@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   codexSearchMatch,
   isPinnedIn,
-  pinnedFirst,
+  lastPinnedIndex,
+  orderEntries,
   withPin,
   withoutPin,
 } from "../src/codex/codex-list";
@@ -34,7 +35,7 @@ describe("isPinnedIn (#70)", () => {
   });
 });
 
-describe("pinnedFirst", () => {
+describe("orderEntries (#70, #101)", () => {
   const list = [
     entity("Anna"),
     entity("Bram", { pinned: ["Novel"] }),
@@ -43,12 +44,71 @@ describe("pinnedFirst", () => {
   ];
 
   it("puts the open book's pins first, each side keeping its A–Z order", () => {
-    expect(pinnedFirst(list, NOVEL).map((e) => e.name)).toEqual(["Bram", "Dov", "Anna", "Cass"]);
-    expect(pinnedFirst(list, SEQUEL).map((e) => e.name)).toEqual(["Dov", "Anna", "Bram", "Cass"]);
+    expect(orderEntries(list, NOVEL).map((e) => e.name)).toEqual(["Bram", "Dov", "Anna", "Cass"]);
+    expect(orderEntries(list, SEQUEL).map((e) => e.name)).toEqual(["Dov", "Anna", "Bram", "Cass"]);
   });
 
-  it("leaves the order alone with no book open", () => {
-    expect(pinnedFirst(list, null).map((e) => e.name)).toEqual(["Anna", "Bram", "Cass", "Dov"]);
+  it("ignores pins with no book open", () => {
+    expect(orderEntries(list, null).map((e) => e.name)).toEqual(["Anna", "Bram", "Cass", "Dov"]);
+  });
+
+  const names = (entities: CodexEntity[], ctx: ScopeContext | null) => orderEntries(entities, ctx).map((e) => e.name);
+
+  it("lists low numbers first, A–Z among equals, then entries without a number", () => {
+    const cast = [
+      entity("Zoe", { order: 1 }),
+      entity("Yan", { order: 2 }),
+      entity("Bea", { order: 2 }),
+      entity("Moss"),
+      entity("Ada"),
+    ];
+    expect(names(cast, null)).toEqual(["Zoe", "Bea", "Yan", "Ada", "Moss"]);
+    expect(names([...cast].reverse(), NOVEL)).toEqual(["Zoe", "Bea", "Yan", "Ada", "Moss"]);
+  });
+
+  it("takes zero, negative and decimal numbers", () => {
+    const cast = [
+      entity("One", { order: 1 }),
+      entity("OneAndAHalf", { order: 1.5 }),
+      entity("Two", { order: 2 }),
+      entity("Zero", { order: 0 }),
+      entity("Below", { order: -1 }),
+      entity("None"),
+    ];
+    expect(names(cast, null)).toEqual(["Below", "Zero", "One", "OneAndAHalf", "Two", "None"]);
+  });
+
+  it("a pin beats any number, and pinned entries go by number among themselves", () => {
+    const cast = [
+      entity("Lead", { order: 1 }),
+      entity("PinB", { pinned: ["Novel"] }),
+      entity("PinA", { pinned: ["Novel"] }),
+      entity("PinNine", { pinned: ["Novel"], order: 9 }),
+      entity("PinTwo", { pinned: ["Novel"], order: 2 }),
+    ];
+    expect(names(cast, NOVEL)).toEqual(["PinTwo", "PinNine", "PinA", "PinB", "Lead"]);
+    expect(names(cast, SEQUEL)).toEqual(["Lead", "PinTwo", "PinNine", "PinA", "PinB"]);
+  });
+
+  it("returns a new list and leaves the given one as it was", () => {
+    const given = [entity("B"), entity("A")];
+    expect(names(given, null)).toEqual(["A", "B"]);
+    expect(given.map((e) => e.name)).toEqual(["B", "A"]);
+  });
+});
+
+describe("lastPinnedIndex (the rule under the pins)", () => {
+  const pin = (name: string) => entity(name, { pinned: ["Novel"] });
+
+  it("is the last pinned entry with unpinned ones below it", () => {
+    expect(lastPinnedIndex([pin("A"), pin("B"), entity("C")], NOVEL)).toBe(1);
+  });
+
+  it("is -1 with nothing pinned, nothing below the pins, no book, or no entries", () => {
+    expect(lastPinnedIndex([entity("A"), entity("B")], NOVEL)).toBe(-1);
+    expect(lastPinnedIndex([pin("A"), pin("B")], NOVEL)).toBe(-1);
+    expect(lastPinnedIndex([pin("A"), entity("B")], null)).toBe(-1);
+    expect(lastPinnedIndex([], NOVEL)).toBe(-1);
   });
 });
 

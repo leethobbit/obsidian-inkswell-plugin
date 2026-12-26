@@ -28,12 +28,21 @@ import {
   createPlaceInside,
   getCodexEntities,
   resolveEntityImage,
+  updateEntityOrder,
   updateEntityPins,
   updateEntityProjects,
   writeEntityScope,
 } from "./codex-store";
 import { createOrAdoptEntity } from "./adopt-io";
-import { codexSearchMatch, isPinnedIn, pinnedFirst, withPin, withoutPin } from "./codex-list";
+import {
+  codexSearchMatch,
+  isPinnedIn,
+  lastPinnedIndex,
+  orderEntries,
+  withPin,
+  withoutPin,
+} from "./codex-list";
+import { CodexOrderModal } from "./order-modal";
 import { awaitCacheUpdate } from "./codex-template-io";
 import { PLACE_CATEGORY, buildPlaceTree, placeDescendants, placePath, placesInside } from "./places";
 import { firstMentionOffset } from "./codex";
@@ -380,7 +389,7 @@ export class CodexPanel {
     }
   }
 
-  /** One type's rows: pinned in the open book first (#70), a rule under the last of them. */
+  /** One type's rows in Codex order (#70, #101), a rule under the last pinned one. */
   private renderRows(
     list: HTMLElement,
     icon: string,
@@ -388,11 +397,10 @@ export class CodexPanel {
     bookCtx: ScopeContext | null,
     matchedBy: ReadonlyMap<string, string>
   ): void {
-    const ordered = pinnedFirst(entries, bookCtx);
+    const ordered = orderEntries(entries, bookCtx);
+    const last = lastPinnedIndex(ordered, bookCtx);
     ordered.forEach((e, i) => {
-      const pinned = isPinnedIn(e, bookCtx);
-      const lastPinned = pinned && i < ordered.length - 1 && !isPinnedIn(ordered[i + 1], bookCtx);
-      this.renderRow(list, icon, e, { bookCtx, lastPinned, matched: matchedBy.get(e.path) });
+      this.renderRow(list, icon, e, { bookCtx, lastPinned: i === last, matched: matchedBy.get(e.path) });
     });
   }
 
@@ -411,7 +419,7 @@ export class CodexPanel {
    * container isn't listed (a world, out of scope, missing) is top-level.
    */
   private renderPlaceTree(list: HTMLElement, icon: string, places: CodexEntity[], bookCtx: ScopeContext | null): void {
-    const tree = buildPlaceTree(places);
+    const tree = buildPlaceTree(places, bookCtx);
     // No place sits inside another: draw the plain list every other group
     // uses. The tree's chevron slot would only be an empty indent that throws
     // Locations out of line with the groups above and below it.
@@ -419,15 +427,13 @@ export class CodexPanel {
       this.renderRows(list, icon, places, bookCtx, new Map());
       return;
     }
-    // Pinned places lead among their neighbours; a pin never lifts one out of
-    // the place it's inside.
     const walk = (place: CodexEntity, depth: number): void => {
-      const kids = pinnedFirst(tree.children.get(place.path) ?? [], bookCtx);
+      const kids = tree.children.get(place.path) ?? [];
       const collapsed = this.collapsedPlaces.has(place.path);
       this.renderRow(list, icon, place, { bookCtx, place: { depth, childCount: kids.length, collapsed } });
       if (!collapsed) for (const kid of kids) walk(kid, depth + 1);
     };
-    for (const root of pinnedFirst(tree.roots, bookCtx)) walk(root, 0);
+    for (const root of tree.roots) walk(root, 0);
   }
 
   /** Select an entry (row click, breadcrumb, "Places inside" chip). */
@@ -525,6 +531,17 @@ export class CodexPanel {
             .onClick(() => this.setPinned(file, !pinned))
         );
       }
+      // The number isn't per book, so it's offered with none open too.
+      menu.addItem((i) =>
+        i
+          .setTitle(t("codex.order.set"))
+          .setIcon("arrow-down-0-1")
+          .onClick(() =>
+            new CodexOrderModal(this.app, entity, (order) =>
+              this.writeEntry(file, () => updateEntityOrder(this.app, file, order), t("codex.order.failed"))
+            ).open()
+          )
+      );
       if (entity.category === PLACE_CATEGORY || entity.category === "world") {
         menu.addItem((i) =>
           i
@@ -552,18 +569,22 @@ export class CodexPanel {
     const projects = this.plugin.store.getProjects();
     const ctx = scopeContextForProject(active, projects);
     const key = projectKey(baseDraftFor(projects, active), projects);
-    void (async () => {
-      this.plugin.selfWrites.mark(file.path);
-      // Listen before writing, so a fast cache update can't slip past.
-      const cached = awaitCacheUpdate(this.app, file);
-      const done = await tryFileOp(
-        () => updateEntityPins(this.app, file, (cur) => (pin ? withPin(cur, ctx, key) : withoutPin(cur, ctx))),
-        pin ? t("codex.pin.pinFailed") : t("codex.pin.unpinFailed")
-      );
-      if (done === null) return;
-      await cached;
-      this.refreshPanes();
-    })();
+    void this.writeEntry(
+      file,
+      () => updateEntityPins(this.app, file, (cur) => (pin ? withPin(cur, ctx, key) : withoutPin(cur, ctx))),
+      pin ? t("codex.pin.pinFailed") : t("codex.pin.unpinFailed")
+    );
+  }
+
+  /** Run a row menu's frontmatter write, then redraw once the metadata cache has
+   *  it. Resolves when the write is done: false = it failed (and said so). */
+  private async writeEntry(file: TFile, write: () => Promise<void>, failed: string): Promise<boolean> {
+    this.plugin.selfWrites.mark(file.path);
+    // Listen before writing, so a fast cache update can't slip past.
+    const cached = awaitCacheUpdate(this.app, file);
+    if ((await tryFileOp(write, failed)) === null) return false;
+    void cached.then(() => this.refreshPanes());
+    return true;
   }
 
   /** Put the entry's profile on the clipboard as plain readable text (#50) —

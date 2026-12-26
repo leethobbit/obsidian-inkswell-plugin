@@ -62,7 +62,7 @@ describe("parseFieldSpec", () => {
 
   it("skips reserved keys, blanks, non-strings, and duplicates", () => {
     expect(
-      parseFieldSpec(["codex", "codex-series", "codex-project", FIELDS_KEY, "aliases", "", "  ", 7, "species", "species"])
+      parseFieldSpec(["codex", "codex-series", "codex-project", "codex-pinned", "codex-order", FIELDS_KEY, "aliases", "", "  ", 7, "species", "species"])
     ).toEqual([{ key: "species" }]);
   });
 

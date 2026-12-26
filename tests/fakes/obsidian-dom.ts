@@ -64,6 +64,9 @@ export function installObsidianDom(): void {
   define("toggleClass", function (this: HTMLElement, cls: string, on: boolean): void {
     this.classList.toggle(cls, on);
   });
+  define("setCssProps", function (this: HTMLElement, props: Record<string, string>): void {
+    for (const [k, v] of Object.entries(props)) this.style.setProperty(k, v);
+  });
   define("setText", function (this: HTMLElement, text: string): void {
     this.textContent = text;
   });
