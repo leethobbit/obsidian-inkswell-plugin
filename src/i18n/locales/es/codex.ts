@@ -107,6 +107,12 @@ export const codex: Catalog = {
   "codex.place.newInside": "Nuevo lugar dentro…",
   "codex.pin.pinFailed": "No se pudo fijar.",
   "codex.pin.unpinFailed": "No se pudo dejar de fijar.",
+  "codex.order.set": "Establecer orden…",
+  "codex.order.title": "Establecer orden: {name}",
+  "codex.order.number": "Número",
+  "codex.order.desc": "Los números más bajos van primero, debajo de las entradas fijadas. Las entradas con el mismo número van de la A a la Z, así que el 1 puede ser tu protagonista y el 2, tu reparto secundario. El número vale para todos los libros. Déjalo vacío para quitarlo.",
+  "codex.order.notNumber": "Escribe un número o deja el cuadro vacío.",
+  "codex.order.failed": "No se pudo guardar el orden.",
   "codex.copy.done": "Se copió {name}",
   "codex.copy.failed": "No se pudo copiar al portapapeles.",
 

@@ -348,3 +348,26 @@ describe("runCompile (built-in docx)", () => {
     expect(result.docx?.skippedImages).toEqual(["https://example.com/x.png"]);
   });
 });
+
+describe("runCompile: paragraphs run together (#104)", () => {
+  const PROSE = Array.from({ length: 13 }, (_, i) => `Paragraph ${i + 1}.`).join("\n");
+  const app = () =>
+    new FakeApp({
+      "Book/Book.md": "---\nlongform:\n  format: scenes\n  title: Book\n  sceneFolder: Scenes\n  scenes:\n    - One\n---\n",
+      "Book/Scenes/One.md": `---\nstatus: draft\n---\n${PROSE}\n`,
+    });
+  const run = async (config: CompileConfig) => {
+    const a = app();
+    return runCompile(a.asApp(), project(a, [{ title: "One", path: "Book/Scenes/One.md" }]), config);
+  };
+
+  it("reports the paragraph breaks a Word compile lost", async () => {
+    expect((await run({ ...CONFIG, format: "docx" })).runTogether).toBe(12);
+  });
+
+  it("reports nothing once the step is on, or when the format keeps line breaks", async () => {
+    const sceneSteps = [...CONFIG.sceneSteps, { id: "line-paragraphs", options: {} }];
+    expect((await run({ ...CONFIG, format: "docx", sceneSteps })).runTogether).toBeUndefined();
+    expect((await run(CONFIG)).runTogether).toBeUndefined();
+  });
+});

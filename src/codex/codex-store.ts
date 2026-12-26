@@ -35,13 +35,14 @@ import {
   CodexCategory,
   CodexEntity,
   EntityScope,
+  ORDER_KEY,
   PINNED_KEY,
   SCOPE_PROJECT_KEY,
   SCOPE_SERIES_KEY,
   allCategories,
   defaultBuiltinDef,
 } from "./types";
-import { FIELDS_KEY, applyListEdit } from "./profile-schema";
+import { FIELDS_KEY, applyListEdit, toFiniteNumber } from "./profile-schema";
 import { writeFrontmatter } from "../lib/frontmatter";
 
 /** Settings the codex I/O depends on (subset of InkswellSettings). */
@@ -80,6 +81,8 @@ export function getCodexEntities(app: App): CodexEntity[] {
     const entity: CodexEntity = { path: file.path, name: file.basename, category: cat.trim(), aliases, parent, scope };
     const pinned = parseProjectScopeValue(fm?.[PINNED_KEY]);
     if (pinned.length) entity.pinned = pinned;
+    const order = toFiniteNumber(fm?.[ORDER_KEY]);
+    if (order !== null) entity.order = order;
     const classifiers = CLASSIFIER_KEYS.map((k) => fm?.[k]).filter(
       (v): v is string => typeof v === "string" && !!v.trim()
     );
@@ -175,6 +178,14 @@ export async function updateEntityPins(
     const next = dedupe(fn(parseProjectScopeValue(fm[PINNED_KEY])));
     if (next.length) fm[PINNED_KEY] = next.map((b) => `[[${b}]]`);
     else delete fm[PINNED_KEY];
+  });
+}
+
+/** Set an entry's `codex-order` number (#101), or remove the key with null. */
+export async function updateEntityOrder(app: App, file: TFile, order: number | null): Promise<void> {
+  await writeFrontmatter(app, file, (fm: Record<string, unknown>) => {
+    if (order === null) delete fm[ORDER_KEY];
+    else fm[ORDER_KEY] = order;
   });
 }
 

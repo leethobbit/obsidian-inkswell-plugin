@@ -61,7 +61,7 @@ export const serial: Catalog = {
   "serial.copy.format.html": "HTML",
   "serial.copy.format.plain": "Texte brut",
   "serial.copy.formatDesc.rich": "Pour l’éditeur de texte enrichi d’un site : AO3, Royal Road, Scribble Hub, Wattpad.",
-  "serial.copy.formatDesc.html": "Le code source HTML, pour l’éditeur HTML d’AO3.",
+  "serial.copy.formatDesc.html": "Le code source HTML, pour l’éditeur HTML d’AO3 ou la vue du code source de Royal Road.",
   "serial.copy.formatDesc.plain": "Sans italique ni gras, pour les sites qui n’acceptent que le texte brut.",
   "serial.copy.copyTitle": "Copier le titre",
   "serial.copy.titleCopied": "Titre copié : {title}",

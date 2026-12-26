@@ -155,6 +155,8 @@ export const home: Catalog = {
   "project.draft.delete.trashed.other": "Su nota índice y {count} archivos de escena irán a la papelera (recuperables).",
   "project.draft.delete.kept.one": "Otro archivo de escena ({count}) se queda: otro borrador también lo usa.",
   "project.draft.delete.kept.other": "Otros {count} archivos de escena se quedan: otro borrador también los usa.",
+  "project.draft.delete.withHandover": "{message} {handover}",
+  "project.draft.delete.handover": "Este borrador contiene el resumen, las metas, la portada y los datos de publicación del libro: pasan a «{draft}», y las entradas del códice del libro siguen asignadas a él.",
   "project.draft.onlyDraft": "Este es el único borrador de la historia; elimina el proyecto desde el explorador de archivos.",
   "project.draft.deleteFailed": "No se pudo eliminar el borrador «{label}».",
   "project.draft.positional": "Borrador {number}",

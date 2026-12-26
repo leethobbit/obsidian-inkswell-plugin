@@ -10,6 +10,22 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-12-26
+
+Codex entries can go in your own order, and scenes typed with one Enter between paragraphs keep their paragraphs when you compile to Word, PDF or EPUB.
+
+### Added
+- **Compile scenes typed with one Enter between paragraphs.** Word, PDF and EPUB join lines that have no blank line between them, so a scene typed the way you would in Word or Scrivener came out as one long paragraph. Turn on "Treat every line as its own paragraph" in Publish → Compile and every line becomes a paragraph in the compiled file. Scene breaks, headings, lists and quoted letters come out right too, and your scenes aren't changed. It's off by default, so books you've already set up compile as before. If a compile loses your paragraph breaks, Inkswell now tells you and offers to turn it on and compile again, and "Check manuscript before export" lists the scenes. (#104)
+- **Put Codex entries in your own order.** Right-click an entry in the Codex (or tap ⋯), choose "Set order…" and give it a number. Lower numbers list first and entries with the same number list A–Z, so your protagonist can be 1, the major supporting cast 2 and minor characters 3. Pinned entries still come first, and entries without a number come last. The number is stored in the note as `codex-order` and counts in every book. (#101)
+
+### Changed
+- **The six draft languages are up to date again.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 cover everything in this version, and the help and settings texts corrected in 1.33.4 are corrected there too. Where they send you to one of Obsidian's own settings, they now use the name Obsidian shows in that language. They're still machine-drafted, so corrections from fluent speakers are very welcome ([Translating Inkswell](https://github.com/leethobbit/obsidian-inkswell-plugin/blob/main/src/i18n/TRANSLATING.md)).
+
+### Fixed
+- **The Codex beside your page ignored pins.** The "All" list and the search results in Write's Codex panel and in the Codex companion were always A–Z. They now follow the same order as the Codex itself: pinned entries first, then your numbers, then A–Z. (#101)
+- **Analysis took a scene typed with one Enter between paragraphs for a single paragraph.** In Revise → Analysis, one line of speech then made the whole scene count as dialogue, so Scene composition was wrong for the book and its notes about a scene's balance never appeared. It now counts those paragraphs one by one, and does the same for scene files saved with Windows line endings. (#104)
+- **Switching scenes with the Revision log open was slow in long books.** Write's Revision log column and the Revision log companion drew the whole book's list again on every scene switch and every save, which froze Obsidian for about a tenth of a second each time on a 1,500-chapter serial. They now redraw only the scenes whose to-dos changed, so switching scenes with the log open is about as quick as without it. A save also no longer collapses the scenes you expanded in the list, or scrolls the companion back to the top.
+
 ## [1.33.4] - 2026-12-25
 
 Editing the outline no longer moves a prologue, or any other chapter outside the acts, to the end of the book. This release also fixes more ways an edit could be lost or undone, on one device or between two, and makes badges and chips readable under many community themes.
@@ -699,7 +715,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.4...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...HEAD
+[1.34.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.4...1.34.0
 [1.33.4]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.3...1.33.4
 [1.33.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.2...1.33.3
 [1.33.2]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.1...1.33.2

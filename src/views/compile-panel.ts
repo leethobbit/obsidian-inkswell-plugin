@@ -42,6 +42,7 @@ import {
   EXCLUSIVE_HEADING_STEPS,
   applyStepToggle,
   resolveCompileConfig,
+  turnOnSceneStep,
 } from "../compile/config";
 import { parseManuscript } from "../compile/docx";
 import { countWords } from "../lib/wordcount";
@@ -56,6 +57,7 @@ import { Project, countedScenes, isMultiScene } from "../projects/types";
 import { sanitizeSegment } from "../settings/folders";
 import type InkswellPlugin from "../../main";
 import { freeFilePath } from "../lib/images";
+import { offerLineParagraphs } from "./compile-line-paragraphs";
 
 const SCENE_STEPS = BUILTIN_STEPS.filter((s) => s.kind === "scene");
 const MANUSCRIPT_STEPS = BUILTIN_STEPS.filter((s) => s.kind === "manuscript");
@@ -418,7 +420,8 @@ export class CompilePanel {
         else missing.push(s.title);
       }
 
-      const findings = preflight(scenes, this.markers());
+      const steps = this.configFor(project).sceneSteps.map((s) => s.id);
+      const findings = preflight(scenes, this.markers(), steps);
       const docxNotes = this.docxPreflight(project, scenes);
       results.empty();
       if (findings.length === 0 && missing.length === 0 && docxNotes.length === 0) {
@@ -437,6 +440,11 @@ export class CompilePanel {
         const row = results.createDiv({ cls: "inkswell-publish__finding" });
         row.createDiv({ text: t("compile.preflight.finding", { label: f.label, count: f.count }) });
         if (f.detail) row.createDiv({ cls: "inkswell-stats__muted", text: f.detail });
+        const fixStep = f.fixStep;
+        if (fixStep) {
+          const fix = row.createEl("button", { text: t("compile.runTogether.turnOn") });
+          fix.onclick = () => this.update(project, (cfg) => turnOnSceneStep(cfg, fixStep));
+        }
         if (f.scenes.length) {
           const list = row.createDiv({ cls: "inkswell-publish__finding-scenes" });
           for (const title of f.scenes) {
@@ -636,23 +644,23 @@ export class CompilePanel {
    * on confirmation back the displaced file up to "Inkswell conflicts" before
    * overwriting. Marker-bearing previous compiles are replaced silently.
    */
-  private async compile(project: Project): Promise<void> {
+  private async compile(project: Project, config: CompileConfig = this.configFor(project)): Promise<void> {
     try {
-      const result = await runCompile(this.app, project, this.configFor(project), {
+      const result = await runCompile(this.app, project, config, {
         markers: this.markers(),
         author: this.author(),
       });
-      this.reportCompiled(result);
+      this.reportCompiled(project, result);
     } catch (e) {
       if (e instanceof OutputExistsError) {
-        await this.confirmOverwriteAndCompile(project, e.path);
+        await this.confirmOverwriteAndCompile(project, config, e.path);
         return;
       }
       new Notice(t("compile.failed", { error: (e as Error).message }), 8000);
     }
   }
 
-  private async confirmOverwriteAndCompile(project: Project, path: string): Promise<void> {
+  private async confirmOverwriteAndCompile(project: Project, config: CompileConfig, path: string): Promise<void> {
     const ok = await confirmDestructive(
       this.app,
       t("compile.overwrite.confirm", { path }),
@@ -679,25 +687,27 @@ export class CompilePanel {
           );
         }
       }
-      const result = await runCompile(this.app, project, this.configFor(project), {
+      const result = await runCompile(this.app, project, config, {
         allowOverwrite: true,
         markers: this.markers(),
         author: this.author(),
       });
-      this.reportCompiled(result);
+      this.reportCompiled(project, result);
     } catch (e) {
       new Notice(t("compile.failed", { error: (e as Error).message }), 8000);
     }
   }
 
-  /** Success notice, plus a second one naming any images Word export left out. */
-  private reportCompiled(result: CompileResult): void {
+  /** Success notice, plus one for what went wrong on the way: images Word export
+   *  left out, paragraphs that were run together. */
+  private reportCompiled(project: Project, result: CompileResult): void {
     const words = countWords(result.wordCountSource);
     new Notice(tp("compile.done", words, { path: result.outputPath }));
     const skipped = result.docx?.skippedImages ?? [];
     if (skipped.length) {
       new Notice(t("compile.docx.skippedImages", { list: skipped.join(", ") }), 10000);
     }
+    offerLineParagraphs(this.plugin, project, result, (p, config) => this.compile(p, config));
   }
 
   /** Mutate the compile config against its CURRENT stored value (delta write —

@@ -28,6 +28,7 @@ export const publish: Catalog = {
   "compile.step.remove-comments": "各シーンから %% Obsidian のコメント %% を取り除く",
   "compile.step.remove-todos": "ToDo マーカー（[TODO]、[NOTE]、自作のものなど）を取り除く — 未完成の箇所",
   "compile.step.flatten-links": "リンクをプレーンテキストにする（[[wikilinks]] と [markdown](links)）",
+  "compile.step.line-paragraphs": "1 行を 1 段落として扱う — 段落の間で Enter を 1 回だけ押している場合はオンにしてください",
   "compile.step.html-align":
     "HTML の配置指定（<p align>、<center>）を Word の段落スタイルに変換する — pandoc の Word/PDF のみ",
   "compile.step.prepend-title": "シーンのタイトルを見出しとして先頭に追加",
@@ -63,6 +64,7 @@ export const publish: Catalog = {
   "compile.refdoc.generate": "参照ドキュメントを生成",
   "compile.refdoc.regenerate": "参照ドキュメントを再生成",
   "compile.refdoc.created": "参照ドキュメントを作成しました：{path}。スタイルは Word で編集してください。",
+  "compile.refdoc.exists": "「{path}」はすでに存在します。Inkswell がこのファイルを置き換えることはありません。",
   "compile.refdoc.failed": "参照ドキュメントを生成できませんでした：{error}",
   "compile.output.label": "出力ファイル名",
   "compile.run": "コンパイル",
@@ -74,6 +76,9 @@ export const publish: Catalog = {
   "compile.done.one": "{count}語を {path} にコンパイルしました",
   "compile.done.other": "{count}語を {path} にコンパイルしました",
   "compile.failed": "コンパイルに失敗しました：{error}",
+  "compile.runTogether.notice": "「{title}」で段落の区切りが {count} か所失われました。Word、PDF、EPUB では、間に空行のない行どうしがつながります。",
+  "compile.runTogether.fix": "「1 行を 1 段落として扱う」をオンにして再コンパイル",
+  "compile.runTogether.turnOn": "1 行を 1 段落として扱う",
   "compile.overwrite.confirm":
     "「{path}」はすでに存在し、以前に Inkswell でコンパイルしたファイルではないようです。上書きしますか？ 現在のファイルは、先に「Inkswell conflicts」にバックアップします。",
   "compile.overwrite.button": "上書き",
@@ -102,6 +107,7 @@ export const publish: Catalog = {
     "{count} 個の表、脚注、コードブロックは、Word では通常の段落として書き出されます。",
   "compile.docx.unsupported.other":
     "{count} 個の表、脚注、コードブロックは、Word では通常の段落として書き出されます。",
+  "compile.preflight.rule.joinedLines": "間に空行のない段落 — Word、PDF、EPUB では 1 つの段落につながります",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
   "compile.preflight.rule.tabs": "タブ文字 — 字下げはタブではなく、出版ツール側で設定してください",
@@ -120,6 +126,7 @@ export const publish: Catalog = {
 
   // --- Publish → Compile: errors shown in the "Compile failed" notice -------
   "compile.error.noScenes": "コンパイルできる内容のあるシーンがありません。",
+  "compile.error.outputExists": "「{path}」には Inkswell によるものではない変更があります（または、Inkswell が作成したファイルではありません）。置き換えるには、出版 → コンパイル からコンパイルしてください。その際、先にあなたの版が「Inkswell conflicts」フォルダーに保存されます。または、同じ画面で出力ファイル名を変更してください。",
   "compile.error.folderExists": "「{path}」に書き込めません。同じ名前のフォルダーが存在します。",
   "compile.error.noNode": "Node API が使えません（モバイル版？）。pandoc での書き出しにはデスクトップ版が必要です。",
   "compile.error.notLocal": "pandoc での書き出しには、ローカル（デスクトップ）の保管庫が必要です。",

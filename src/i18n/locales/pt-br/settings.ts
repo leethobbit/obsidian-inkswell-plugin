@@ -8,9 +8,9 @@ export const settings: Catalog = {
     "Tipos e campos do Codex, modelos iniciais, estruturas de beats, status de cena, prompts de escrita, checklists e quais recursos aparecem — tudo editado dentro do Inkswell.",
   "settings.customize.button": "Abrir Personalizar",
   "settings.defaultCompileFormat.name": "Formato de compilação padrão",
-  "settings.defaultCompileFormat.desc": "Formato já selecionado quando você abre a janela de compilação.",
+  "settings.defaultCompileFormat.desc": "O formato com que um livro começa em Publicar → Compilar. Depois que você muda qualquer configuração de compilação de um livro, ele mantém o próprio formato.",
   "settings.showWordCounts.name": "Mostrar contagem de palavras",
-  "settings.showWordCounts.desc": "Exibe a contagem de palavras por cena e por projeto no explorador.",
+  "settings.showWordCounts.desc": "Mostra a contagem de palavras dos livros e das cenas no Início e, nos folhetins, a dos capítulos e da reserva em Rota, Postagens e Acompanhar.",
   "settings.hideArchived.name": "Ocultar livros arquivados das suas séries",
   "settings.hideArchived.desc":
     "Um livro arquivado sai da estante da série e das capas da série no Início, e fica sob o nome da série na seção Arquivados — prático para contos que você arquiva depois de publicados. Desativado, os livros arquivados continuam na estante da série, esmaecidos.",
@@ -18,7 +18,7 @@ export const settings: Catalog = {
   "settings.syncHistory.desc":
     "As palavras são contadas no dispositivo em que você as digita. Ative para manter uma pequena nota de registro por dispositivo na pasta “Writing log” da sua pasta base e juntá-las em Acompanhar, para que sequências e totais incluam todos os dispositivos. A sincronização do seu cofre (Obsidian Sync, iCloud, …) leva as notas.",
   "settings.sceneHeadingLevel.name": "Nível do título da cena",
-  "settings.sceneHeadingLevel.desc": "Nível de título (1–6) para a etapa opcional de compilação “inserir título antes”.",
+  "settings.sceneHeadingLevel.desc": "Nível de título (1–6) para os títulos de cena ou de capítulo em uma compilação. É aplicado quando você ativa a etapa “Inserir o título da cena antes” ou a etapa “Agrupar cenas em capítulos”; uma etapa que já está ativada mantém o nível dela.",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "Manuscrito",
@@ -62,8 +62,7 @@ export const settings: Catalog = {
   "settings.smartEllipsis.name": "Reticências inteligentes",
   "settings.smartEllipsis.desc": "Três pontos digitados no editor Escrever viram reticências (…).",
   "settings.milestoneWords.name": "Marcos a cada…",
-  "settings.milestoneWords.desc":
-    "Coloca uma pequena etiqueta na margem do editor Escrever, na linha em que a contagem de palavras da cena passa por cada múltiplo deste número (ex.: 500 → etiquetas em 500, 1 mil, 1,5 mil…). 0 = desativado; mínimo 100.",
+  "settings.milestoneWords.desc": "Coloca uma pequena etiqueta na margem do editor Escrever, na linha em que a contagem de palavras da cena passa por cada múltiplo deste número (ex.: 500 → etiquetas em 500, 1 mil, 1,5 mil…). 0 = desativado; mínimo 100. Não aparece no Fluxo nem no layout de celular.",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "Metas e sprints",
@@ -90,8 +89,7 @@ export const settings: Catalog = {
 
   // --- Settings → What counts toward goals -----------------------------------
   "settings.counts.heading": "O que conta para as metas",
-  "settings.counts.intro":
-    "Metas, sequências e sprints só contam o que é escrito em notas de projeto — notas em outros lugares do cofre nunca contam. Escolha quais tipos contam. Mudar uma opção também reconta as palavras já escritas desde que esta opção foi criada; o histórico mais antigo sempre conta.",
+  "settings.counts.intro": "Metas, sequências e sprints só contam o que é escrito em notas de projeto e em notas do Codex — outras notas do cofre nunca contam. Escolha quais tipos contam. Mudar uma opção também reconta as palavras já escritas desde que esta opção foi criada; o histórico mais antigo sempre conta.",
   "settings.counts.scene.name": "Cenas do manuscrito",
   "settings.counts.scene.desc": "Arquivos de cena e projetos de nota única — o próprio manuscrito.",
   "settings.counts.planning.name": "Notas de planejamento",
@@ -104,8 +102,7 @@ export const settings: Catalog = {
   // --- Settings → Folders ----------------------------------------------------
   "settings.folders.heading": "Pastas",
   "settings.baseFolder.name": "Pasta base",
-  "settings.baseFolder.desc":
-    "Pasta onde ficam os novos projetos e a estrutura compartilhada do Codex. Em branco = raiz do cofre. Isso só define onde o conteúdo novo é criado — projetos e Codex existentes em qualquer lugar do cofre continuam funcionando.",
+  "settings.baseFolder.desc": "Pasta onde ficam os novos projetos, o Codex compartilhado, a pasta Templates e as notas de “Writing log” e de Ideas. Em branco = raiz do cofre. Projetos e verbetes do Codex existentes funcionam em qualquer lugar do cofre, mas seus modelos de cena e do Codex são lidos da subpasta Templates desta pasta: leve-a junto se mudar esta opção.",
   "settings.baseFolder.placeholder": "(raiz do cofre)",
   "settings.codexFolder.name": "Nome da pasta do Codex",
   "settings.codexFolder.desc": "Nome da subpasta usada para as notas do Codex (compartilhadas e por projeto).",
@@ -116,8 +113,7 @@ export const settings: Catalog = {
   // --- Settings → Layout -----------------------------------------------------
   "settings.layout.heading": "Layout",
   "settings.forceTablet.name": "Usar o layout completo neste dispositivo",
-  "settings.forceTablet.desc":
-    "O Obsidian classifica esta tela como de celular, então o Inkswell mostra o layout de celular e deixa Planejar e Publicar atrás de um aviso de “precisa de uma tela maior”. Ative se você estiver em um tablet.",
+  "settings.forceTablet.desc": "O Obsidian classifica esta tela como de celular, então o Inkswell mostra o layout de celular e deixa Planejar, Publicar, Personalizar e as abas Auditoria e Análise de Revisar atrás de um aviso de “precisa de uma tela maior”. Ative se você estiver em um tablet.",
 
   // --- Settings → Help -------------------------------------------------------
   "settings.help.heading": "Ajuda",
@@ -325,6 +321,7 @@ export const settings: Catalog = {
   "customize.templateBody.create": "Criar nota de modelo",
   "customize.templateBody.loading": "Carregando…",
   "customize.templateBody.saveFailed": "Não foi possível salvar o modelo.",
+  "customize.templateBody.conflict": "“{name}” mudou na própria nota desde que esta caixa foi carregada, então o Inkswell manteve a versão da nota. Seu texto foi salvo em “{path}”.",
   "customize.templateBody.open": "Abrir nota de modelo",
   "customize.templateBody.openAria": "Abrir {path} em uma aba (para editar o frontmatter)",
 
@@ -394,8 +391,7 @@ export const settings: Catalog = {
   "customize.beats.gone": "Esse modelo não existe mais.",
   "customize.beats.idLine": "modelo: {id}",
   "customize.beats.rename": "Renomear…",
-  "customize.beats.pageIntro":
-    "Beats na ordem do livro. “Em %” é onde o beat fica no manuscrito. O nome de um beat é a sua chave: renomear um beat recomeça as notas salvas dele do zero (volte ao nome antigo para recuperá-las); reordenar e reescrever o propósito é sempre seguro.",
+  "customize.beats.pageIntro": "Beats na ordem do livro. A caixa % indica onde o beat fica no manuscrito. O nome de um beat é a sua chave: renomear um beat recomeça as notas salvas dele do zero (volte ao nome antigo para recuperá-las); reordenar e reescrever o propósito é sempre seguro.",
   "customize.beats.noBeats": "Nenhum beat ainda.",
   "customize.beats.namePlaceholder": "Nome do beat",
   "customize.beats.nameAria": "Nome do beat",
@@ -418,11 +414,10 @@ export const settings: Catalog = {
   "customize.beats.nameNeedsChars": "O nome precisa ter letras ou números.",
   "customize.beats.renameModal.title": "Renomear modelo",
   "customize.beats.renameModal.name": "Nome",
-  "customize.beats.renameModal.nameDesc":
-    "Só o nome de exibição — o id do modelo (e todo projeto que o usa) não muda.",
+  "customize.beats.renameModal.nameDesc": "Só o nome de exibição — o ID do modelo (e todo projeto que o usa) não muda.",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Usando Templates/Scene.md",
+  "customize.sceneTemplate.using": "Usando a sua nota de modelo",
   "customize.sceneTemplate.default": "Padrão (cena vazia)",
   "customize.sceneTemplate.intro":
     "Toda cena que o Inkswell cria começa a partir desta nota: o frontmatter e o corpo dela são copiados e {{title}} vira o nome da cena. Sem ela, as novas cenas começam vazias.",

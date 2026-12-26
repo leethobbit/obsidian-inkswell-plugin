@@ -8,14 +8,16 @@
  * One renderer, two homes (see reference.ts): the Codex sidebar companion and
  * the Codex panel in Write's side column. "Keep at the top" is per device and
  * per book (localStorage), shared by both homes, and is a different thing from
- * the Codex's "Pin in this book" (#70, vault data).
+ * the Codex's "Pin in this book" (#70, vault data), which orders the groups here
+ * the way it does in the Codex itself.
  */
 
 import { Menu, TFile, setIcon } from "obsidian";
 import { detectMentions } from "../codex/codex";
-import { codexSearchMatch } from "../codex/codex-list";
+import { codexSearchMatch, lastPinnedIndex, orderEntries } from "../codex/codex-list";
+import type { ScopeContext } from "../codex/codex-scope";
 import { renderEntityCard } from "../codex/entity-card";
-import { entitiesForScene } from "../codex/peek";
+import { entitiesForScene, scopeForScene } from "../codex/peek";
 import {
   CodexEntity,
   allCategories,
@@ -76,6 +78,8 @@ export class CodexReference {
 
   render(body: HTMLElement, project: Project, scene: TFile | null): void {
     const visible = entitiesForScene(this.host.plugin, scene?.path ?? null);
+    // The book those entries are read from, which is also whose pins count.
+    const book = scopeForScene(this.host.plugin, scene?.path ?? null);
     const byPath = new Map(visible.map((e) => [e.path, e] as const));
 
     const top = this.shownEntry();
@@ -102,7 +106,7 @@ export class CodexReference {
     if (q) {
       const hits = visible.filter((e) => codexSearchMatch(e, q) !== null);
       if (hits.length === 0) renderReferenceEmpty(body, t("companion.codex.noMatch"));
-      else this.renderGrouped(body, hits, project);
+      else this.renderGrouped(body, hits, project, book);
       return;
     }
 
@@ -134,7 +138,7 @@ export class CodexReference {
       body,
       "all",
       tp("companion.codex.all", visible.length),
-      (host) => this.renderGrouped(host, visible, project),
+      (host) => this.renderGrouped(host, visible, project, book),
       false
     );
   }
@@ -155,8 +159,22 @@ export class CodexReference {
     return cached && cached.path === scene.path ? cached.paths : [];
   }
 
-  private renderGrouped(host: HTMLElement, entities: readonly CodexEntity[], project: Project): void {
+  /** Entries by type, each group in the Codex's own order with its rule under the last pinned one. */
+  private renderGrouped(
+    host: HTMLElement,
+    entities: readonly CodexEntity[],
+    project: Project,
+    book: ScopeContext
+  ): void {
     const s = this.host.plugin.settings;
+    const renderRows = (group: readonly CodexEntity[]): void => {
+      const ordered = orderEntries(group, book);
+      const last = lastPinnedIndex(ordered, book);
+      ordered.forEach((e, i) => {
+        const row = this.renderRow(host, e, project);
+        if (i === last) row.addClass("is-last-pinned");
+      });
+    };
     for (const cat of allCategories(s.customCategories, s.categoryOverrides)) {
       const group = entities.filter((e) => e.category === cat.id);
       if (group.length === 0) continue;
@@ -164,17 +182,17 @@ export class CodexReference {
         cls: "inkswell-companion__group",
         text: categoryDisplayPlural(cat) || categoryDisplayLabel(cat),
       });
-      for (const e of [...group].sort((a, b) => a.name.localeCompare(b.name))) this.renderRow(host, e, project);
+      renderRows(group);
     }
     const known = new Set(allCategories(s.customCategories, s.categoryOverrides).map((c) => c.id));
     const other = entities.filter((e) => !known.has(e.category));
     if (other.length > 0) {
       host.createDiv({ cls: "inkswell-companion__group", text: t("companion.codex.uncategorized") });
-      for (const e of other) this.renderRow(host, e, project);
+      renderRows(other);
     }
   }
 
-  private renderRow(host: HTMLElement, e: CodexEntity, project: Project, info?: SceneEntity): void {
+  private renderRow(host: HTMLElement, e: CodexEntity, project: Project, info?: SceneEntity): HTMLElement {
     const s = this.host.plugin.settings;
     const row = host.createDiv({ cls: "inkswell-companion__row" });
     row.setAttribute("role", "button");
@@ -220,6 +238,7 @@ export class CodexReference {
       );
       menu.showAtMouseEvent(ev);
     });
+    return row;
   }
 
   private renderDetail(body: HTMLElement, entity: CodexEntity, visible: readonly CodexEntity[]): void {

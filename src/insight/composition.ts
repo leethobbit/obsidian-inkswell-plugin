@@ -12,6 +12,7 @@
  * the limits; do not present "narration" as pure description.
  */
 
+import { countLines, isLinePerParagraph, separateLines } from "../compile/line-paragraphs";
 import { t } from "../i18n";
 import { stripMarkdown } from "../lib/wordcount";
 
@@ -58,13 +59,26 @@ export function compositionProfile(text: string): CompositionProfile {
   return compositionProfileOfProse(stripMarkdown(text));
 }
 
-/** {@link compositionProfile} for prose whose markdown is already stripped (saves a second strip). */
-export function compositionProfileOfProse(prose: string): CompositionProfile {
-  const paras = prose
+/**
+ * A scene's paragraphs. A blank line separates them, or a single line break
+ * when that's how the scene is typed (one Enter, as in Word: #104). Without
+ * that, such a scene was ONE paragraph, and one line of speech in it made the
+ * whole scene dialogue. The same rule as the compile's, so a verse in ordinary
+ * prose and text wrapped at a fixed width still count as one paragraph.
+ */
+function paragraphsOf(prose: string): string[] {
+  let text = prose.replace(/\r\n?/g, "\n");
+  // The cheap test first: most scenes have no single line breaks at all.
+  if (/[^\n]\n[^\n]/.test(text) && isLinePerParagraph(countLines(text))) text = separateLines(text);
+  return text
     .split(/\n{2,}/)
     .map((s) => s.trim())
     .filter(Boolean);
-  const classes = paras.map(classifyParagraph);
+}
+
+/** {@link compositionProfile} for prose whose markdown is already stripped (saves a second strip). */
+export function compositionProfileOfProse(prose: string): CompositionProfile {
+  const classes = paragraphsOf(prose).map(classifyParagraph);
 
   const counts = emptyCounts();
   for (const c of classes) counts[c] += 1;

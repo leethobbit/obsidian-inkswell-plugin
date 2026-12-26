@@ -136,6 +136,9 @@ Termos recorrentes da tradução do Inkswell. Se mudar um termo, mude em todos o
 | Inglês | pt-BR | Nota |
 |---|---|---|
 | compile | compilar / compilação | |
+| Set order… (Codex entry menu) | Definir ordem… | |
+| Treat every line as its own paragraph (compile) | Tratar cada linha como um parágrafo | |
+| Start fresh (settings file missing) | Começar do zero | |
 | reference doc | documento de referência | |
 | scene separator / scene break | separador de cenas / quebra de cena | |
 | title page | folha de rosto | |
@@ -219,10 +222,10 @@ Usados quando o texto manda o usuário a um menu do próprio Obsidian. Conferir 
 | vault | cofre | verify |
 | status bar | barra de status | verify |
 | file explorer | explorador de arquivos | verify |
-| Appearance → Text font | Aparência → Fonte do texto | verify |
-| Files and links → Default location for new attachments | Arquivos e links → Local padrão para novos anexos | verify |
-| In subfolder under current folder | Em subpasta dentro da pasta atual | verify |
-| File Recovery → View | Recuperação de arquivos → Visualizar | verify |
+| Appearance → Text font | Aparência → Fonte do texto | Obsidian 1.15.1 |
+| Files and links → Default location for new attachments | Arquivos & Links → Pasta padrão para salvar novos arquivos | Obsidian 1.15.1 |
+| In subfolder under current folder | Numa subpasta dentro da pasta em uso | Obsidian 1.15.1 |
+| File Recovery → View | Recuperação de arquivos → Visualizar | Obsidian 1.15.1 |
 | properties / frontmatter | propriedades / frontmatter | "frontmatter" mantido onde o texto é técnico |
 | trash | lixeira | verify |
 | developer console | console do desenvolvedor | |

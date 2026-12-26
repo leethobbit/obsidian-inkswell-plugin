@@ -155,6 +155,8 @@ export const home: Catalog = {
   "project.draft.delete.trashed.other": "インデックスノートと {count} 件のシーンファイルはゴミ箱に移動します（復元可能）。",
   "project.draft.delete.kept.one": "ほかの {count} 件のシーンファイルは、別のドラフトでも使われているため残ります。",
   "project.draft.delete.kept.other": "ほかの {count} 件のシーンファイルは、別のドラフトでも使われているため残ります。",
+  "project.draft.delete.withHandover": "{message}{handover}",
+  "project.draft.delete.handover": "このドラフトには、本の概要、目標、表紙、出版に関する情報が入っています。これらは「{draft}」に移り、この本の設定集の項目も引き続き本に結びついたままです。",
   "project.draft.onlyDraft": "これはこの物語の唯一のドラフトです。代わりにファイルエクスプローラーからプロジェクトを削除してください。",
   "project.draft.deleteFailed": "ドラフト「{label}」を削除できませんでした。",
   "project.draft.positional": "ドラフト {number}",

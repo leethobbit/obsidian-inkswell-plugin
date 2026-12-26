@@ -8,9 +8,9 @@ export const settings: Catalog = {
     "設定集の種類と項目、テンプレート、ビート構成、シーンのステータス、執筆プロンプト、チェックリスト、表示する機能。すべて Inkswell の中で編集できます。",
   "settings.customize.button": "カスタマイズを開く",
   "settings.defaultCompileFormat.name": "既定のコンパイル形式",
-  "settings.defaultCompileFormat.desc": "コンパイルダイアログを開いたときに最初から選ばれている形式です。",
+  "settings.defaultCompileFormat.desc": "出版 → コンパイル で、本が最初に使う形式です。その本のコンパイル設定を 1 つでも変更すると、以後はその本自身の形式が保たれます。",
   "settings.showWordCounts.name": "語数を表示",
-  "settings.showWordCounts.desc": "エクスプローラーにシーンごと・プロジェクトごとの語数を表示します。",
+  "settings.showWordCounts.desc": "ホームに本とシーンの語数を表示します。連載では、公開予定、公開、記録に章と書き溜めの語数も表示します。",
   "settings.hideArchived.name": "アーカイブした本をシリーズから隠す",
   "settings.hideArchived.desc":
     "アーカイブした本はシリーズの棚とホームのシリーズ表紙から外れ、「アーカイブ済み」セクションのシリーズ名の下に移ります。発表を終えてアーカイブする短編などに便利です。オフにすると、アーカイブした本は薄く表示されたままシリーズの棚に残ります。",
@@ -18,7 +18,7 @@ export const settings: Catalog = {
   "settings.syncHistory.desc":
     "語数は入力したデバイスで数えられます。オンにすると、ベースフォルダーの「Writing log」フォルダーにデバイスごとの小さな記録ノートを置き、記録画面でそれらを統合します。連続記録や合計にすべてのデバイスの分が含まれるようになります。ノートは保管庫の同期（Obsidian Sync、iCloud など）で運ばれます。",
   "settings.sceneHeadingLevel.name": "シーン見出しのレベル",
-  "settings.sceneHeadingLevel.desc": "コンパイル時の任意ステップ「タイトルを先頭に追加」で使う見出しレベル（1〜6）です。",
+  "settings.sceneHeadingLevel.desc": "コンパイルで、シーンのタイトルや章の見出しに使う見出しレベル（1〜6）です。「シーンのタイトルを見出しとして先頭に追加」か「シーンを章にまとめる」の処理をオンにしたときに適用されます。すでにオンになっている処理のレベルは変わりません。",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "原稿",
@@ -62,8 +62,7 @@ export const settings: Catalog = {
   "settings.smartEllipsis.name": "スマート三点リーダー",
   "settings.smartEllipsis.desc": "執筆エディターでピリオドを 3 つ入力すると三点リーダー（…）になります。",
   "settings.milestoneWords.name": "マイルストーンタグの間隔",
-  "settings.milestoneWords.desc":
-    "シーンの累計語数がこの数の倍数を超えた行に、執筆エディターの余白で小さなタグを付けます（例：500 → 500、1k、1.5k…にタグ）。0 でオフ、最小値は 100 です。",
+  "settings.milestoneWords.desc": "シーンの累計語数がこの数の倍数を超えた行に、執筆エディターの余白で小さなタグを付けます（例：500 → 500、1k、1.5k…にタグ）。0 でオフ、最小値は 100 です。ストリームとスマートフォン用のレイアウトでは表示されません。",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "目標とスプリント",
@@ -90,8 +89,7 @@ export const settings: Catalog = {
 
   // --- Settings → What counts toward goals -----------------------------------
   "settings.counts.heading": "目標に数える対象",
-  "settings.counts.intro":
-    "目標、連続記録、スプリントで数えるのはプロジェクトのノートに書いた分だけで、保管庫のほかの場所にあるノートは数えません。どの種類を数えるかを選んでください。切り替えると、このオプションの導入以降に書いた語数も数え直します。それより前の履歴は常に数えられます。",
+  "settings.counts.intro": "目標、連続記録、スプリントで数えるのはプロジェクトのノートと設定集のノートに書いた分だけで、保管庫のほかのノートは数えません。どの種類を数えるかを選んでください。切り替えると、このオプションの導入以降に書いた語数も数え直します。それより前の履歴は常に数えられます。",
   "settings.counts.scene.name": "原稿のシーン",
   "settings.counts.scene.desc": "シーンファイルと単一ノートのプロジェクト、つまり原稿そのものです。",
   "settings.counts.planning.name": "構想ノート",
@@ -104,8 +102,7 @@ export const settings: Catalog = {
   // --- Settings → Folders ----------------------------------------------------
   "settings.folders.heading": "フォルダー",
   "settings.baseFolder.name": "ベースフォルダー",
-  "settings.baseFolder.desc":
-    "新しいプロジェクトと共有の設定集の雛形を作成するフォルダーです。空欄なら保管庫のルートになります。新しく作成する場所を決めるだけなので、保管庫内のほかの場所にある既存のプロジェクトや設定集もそのまま使えます。",
+  "settings.baseFolder.desc": "新しいプロジェクト、共有の設定集、Templates フォルダー、Writing log と Ideas のノートを置くフォルダーです。空欄なら保管庫のルートになります。既存のプロジェクトと設定集の項目は保管庫のどこにあっても使えますが、シーンと設定集のテンプレートはこのフォルダーの Templates サブフォルダーから読み込まれます。ここを変更するときは、Templates フォルダーも一緒に移動してください。",
   "settings.baseFolder.placeholder": "（保管庫のルート）",
   "settings.codexFolder.name": "設定集フォルダーの名前",
   "settings.codexFolder.desc": "設定集のノートに使うサブフォルダー名です（共有用とプロジェクトごとの両方）。",
@@ -116,8 +113,7 @@ export const settings: Catalog = {
   // --- Settings → Layout -----------------------------------------------------
   "settings.layout.heading": "レイアウト",
   "settings.forceTablet.name": "このデバイスでフルレイアウトを使う",
-  "settings.forceTablet.desc":
-    "Obsidian はこの画面をスマートフォンサイズと判定しているため、Inkswell はスマートフォン用のレイアウトで表示し、構想と出版は「より大きな画面が必要です」という案内の奥に置いています。タブレットをお使いならオンにしてください。",
+  "settings.forceTablet.desc": "Obsidian はこの画面をスマートフォンサイズと判定しているため、Inkswell はスマートフォン用のレイアウトで表示し、構想、出版、カスタマイズと、推敲の「チェック」「分析」は「より大きな画面が必要です」という案内の奥に置いています。タブレットをお使いならオンにしてください。",
 
   // --- Settings → Help -------------------------------------------------------
   "settings.help.heading": "ヘルプ",
@@ -324,6 +320,7 @@ export const settings: Catalog = {
   "customize.templateBody.create": "テンプレートノートを作成",
   "customize.templateBody.loading": "読み込み中…",
   "customize.templateBody.saveFailed": "テンプレートを保存できませんでした。",
+  "customize.templateBody.conflict": "この欄を読み込んだあとに「{name}」のノートが変更されたため、Inkswell はノートの版を残しました。あなたの文章は「{path}」に保存しました。",
   "customize.templateBody.open": "テンプレートノートを開く",
   "customize.templateBody.openAria": "{path} をタブで開く（フロントマターの編集用）",
 
@@ -393,8 +390,7 @@ export const settings: Catalog = {
   "customize.beats.gone": "そのテンプレートはもう存在しません。",
   "customize.beats.idLine": "テンプレート：{id}",
   "customize.beats.rename": "名前を変更…",
-  "customize.beats.pageIntro":
-    "ビートは本の中の順番で並んでいます。「位置 %」は、そのビートが原稿のどのあたりに来るかを示します。ビートの名前はキーを兼ねているため、名前を変えると保存済みのメモは新しく始まります（元の名前に戻せば復元できます）。並べ替えや目的の書き換えはいつでも安全に行えます。",
+  "customize.beats.pageIntro": "ビートは本の中の順番で並んでいます。% の欄は、そのビートが原稿のどのあたりに来るかを示します。ビートの名前はキーを兼ねているため、名前を変えると保存済みのメモは新しく始まります（元の名前に戻せば復元できます）。並べ替えや目的の書き換えはいつでも安全に行えます。",
   "customize.beats.noBeats": "ビートはまだありません。",
   "customize.beats.namePlaceholder": "ビート名",
   "customize.beats.nameAria": "ビート名",
@@ -417,11 +413,10 @@ export const settings: Catalog = {
   "customize.beats.nameNeedsChars": "名前には文字か数字を含めてください。",
   "customize.beats.renameModal.title": "テンプレート名を変更",
   "customize.beats.renameModal.name": "名前",
-  "customize.beats.renameModal.nameDesc":
-    "表示名だけが変わります。テンプレート ID（およびそれを使うすべてのプロジェクト）は変わりません。",
+  "customize.beats.renameModal.nameDesc": "表示名だけが変わります。テンプレート ID（およびそれを使うすべてのプロジェクト）は変わりません。",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Templates/Scene.md を使用中",
+  "customize.sceneTemplate.using": "自分のテンプレートノートを使用中",
   "customize.sceneTemplate.default": "既定（空のシーン）",
   "customize.sceneTemplate.intro":
     "Inkswell が作成するシーンは、すべてこのノートから始まります。フロントマターと本文がコピーされ、{{title}} はシーン名に置き換わります。このノートがなければ、新しいシーンは空で始まります。",

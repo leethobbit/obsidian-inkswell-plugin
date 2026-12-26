@@ -43,8 +43,10 @@ export interface ParsedManuscript {
   unsupported: number;
 }
 
-const HEADING_RE = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
-const SCENE_BREAK_RE = /^ {0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,}|(?:~[ \t]*){3,}|#|§)$/;
+/** ATX heading line: group 1 = the `#`s, group 2 = the text. Shared with the Markdown importer. */
+export const HEADING_RE = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
+/** Scene-break line (thematic break or `#`/`§`). Shared with the Markdown importer. */
+export const SCENE_BREAK_RE = /^ {0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,}|(?:~[ \t]*){3,}|#|§)$/;
 const FENCE_RE = /^ {0,3}(`{3,}|~{3,})/;
 const QUOTE_RE = /^ {0,3}>[ \t]?(.*)$/;
 const LIST_RE = /^([ \t]*)([-*+]|\d{1,9}[.)])[ \t]+(.*)$/;

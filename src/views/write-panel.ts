@@ -253,6 +253,8 @@ export class WritePanel implements HoverParent {
   private inspectorHost: HTMLElement | null = null;
   /** What the side column last drew: panel id + scene path (null = hidden). */
   private sideDrawn: string | null = null;
+  /** The element the side column's panel was last drawn into (see updateSideInPlace). */
+  private sideContent: HTMLElement | null = null;
   /** The single-scene editor column; a scene switch refills only this (null in Stream). */
   private editorWrapEl: HTMLElement | null = null;
   /** The book the page was last drawn for. Not `lastProject`: selectScene sets
@@ -1429,7 +1431,10 @@ export class WritePanel implements HoverParent {
     // save: commit it first, to the scene it was drawn for. A refresh of the
     // same panel and scene keeps the field (the caller's preserveUi).
     if (drawn !== this.sideDrawn) commitFocusedField(col);
+    const before = this.sideDrawn;
     this.sideDrawn = drawn;
+    if (!hidden && this.updateSideInPlace(col, before)) return;
+    this.sideContent = null;
     col.empty();
     if (hidden) return;
     if (this.rightPanels.length > 1) {
@@ -1452,6 +1457,27 @@ export class WritePanel implements HoverParent {
     // Keyed by panel + scene: switching either starts at the top.
     tagScroller(content, `write-right:${panel.id}:${this.currentFile?.path ?? ""}`);
     panel.render(content, this.currentFile);
+    this.sideContent = content;
+  }
+
+  /**
+   * Let the panel already in the column catch up in place (a new scene, a
+   * save) instead of drawing it again, when it can: the Revision log's list of
+   * a long book cost ~100 ms to draw from nothing. Only for the same panel in
+   * the same content element; a new scene still starts at the top.
+   */
+  private updateSideInPlace(col: HTMLElement, before: string | null): boolean {
+    const content = this.sideContent;
+    const panel = this.activePanel();
+    if (!panel.update || !content || content.parentElement !== col) return false;
+    if (before === null || before.slice(0, before.indexOf("\n")) !== panel.id) return false;
+    if (!panel.update(content, this.currentFile)) return false;
+    const key = `write-right:${panel.id}:${this.currentFile?.path ?? ""}`;
+    if (content.dataset.inkswellScroller !== key) {
+      tagScroller(content, key);
+      content.scrollTop = 0;
+    }
+    return true;
   }
 
   /**

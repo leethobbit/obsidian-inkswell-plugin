@@ -265,6 +265,7 @@ export const RESERVED_FIELD_KEYS = new Set([
   "codex-series",
   "codex-project",
   "codex-pinned",
+  "codex-order",
   FIELDS_KEY,
   ALIASES.key,
 ]);
@@ -531,7 +532,7 @@ export function isArrayField(field: ProfileField): boolean {
 
 /** A finite number from a YAML number or a numeric string; null otherwise
  *  (`Number(" ")` is 0, so the blank check comes first). */
-function toFiniteNumber(raw: unknown): number | null {
+export function toFiniteNumber(raw: unknown): number | null {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
   if (typeof raw !== "string" || raw.trim() === "") return null;
   const n = Number(raw.trim());

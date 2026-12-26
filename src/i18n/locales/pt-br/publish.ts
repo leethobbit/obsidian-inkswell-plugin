@@ -28,6 +28,7 @@ export const publish: Catalog = {
   "compile.step.remove-comments": "Remover os %% comentários do Obsidian %% de cada cena",
   "compile.step.remove-todos": "Remover marcadores de pendência ([TODO], [NOTE], os seus…) — trechos inacabados",
   "compile.step.flatten-links": "Converter links em texto simples ([[wikilinks]] e [markdown](links))",
+  "compile.step.line-paragraphs": "Tratar cada linha como um parágrafo — ative se você pressiona Enter só uma vez entre os parágrafos",
   "compile.step.html-align":
     "Converter o alinhamento HTML (<p align>, <center>) em estilos de parágrafo do Word — só Word/PDF via pandoc",
   "compile.step.prepend-title": "Inserir o título da cena antes, como título",
@@ -63,6 +64,7 @@ export const publish: Catalog = {
   "compile.refdoc.generate": "Gerar documento de referência",
   "compile.refdoc.regenerate": "Gerar o documento de referência de novo",
   "compile.refdoc.created": "Documento de referência criado: {path}. Edite os estilos dele no Word.",
+  "compile.refdoc.exists": "“{path}” já existe, e o Inkswell nunca o substitui.",
   "compile.refdoc.failed": "Não foi possível gerar o documento de referência: {error}",
   "compile.output.label": "Nome do arquivo de saída",
   "compile.run": "Compilar",
@@ -74,6 +76,9 @@ export const publish: Catalog = {
   "compile.done.one": "{count} palavra compilada em {path}",
   "compile.done.other": "{count} palavras compiladas em {path}",
   "compile.failed": "A compilação falhou: {error}",
+  "compile.runTogether.notice": "Quebras de parágrafo perdidas em “{title}”: {count}. Word, PDF e EPUB juntam as linhas que não têm uma linha em branco entre elas.",
+  "compile.runTogether.fix": "Tratar cada linha como um parágrafo e compilar de novo",
+  "compile.runTogether.turnOn": "Tratar cada linha como um parágrafo",
   "compile.overwrite.confirm":
     "“{path}” já existe e não parece ser uma compilação anterior do Inkswell. Substituí-lo? Antes, um backup do arquivo atual será salvo em “Inkswell conflicts”.",
   "compile.overwrite.button": "Substituir",
@@ -102,6 +107,7 @@ export const publish: Catalog = {
     "{count} tabela, nota de rodapé ou bloco de código será exportado como parágrafo simples no Word.",
   "compile.docx.unsupported.other":
     "{count} tabelas, notas de rodapé ou blocos de código serão exportados como parágrafos simples no Word.",
+  "compile.preflight.rule.joinedLines": "Parágrafos sem uma linha em branco entre eles — Word, PDF e EPUB os juntam em um só",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
   "compile.preflight.rule.tabs": "Caracteres de tabulação — defina os recuos na ferramenta de publicação, não com tabulações",
@@ -120,6 +126,7 @@ export const publish: Catalog = {
 
   // --- Publish → Compile: errors shown in the "Compile failed" notice -------
   "compile.error.noScenes": "Nenhuma cena com conteúdo para compilar.",
+  "compile.error.outputExists": "“{path}” tem alterações que o Inkswell não fez (ou não foi criado pelo Inkswell). Para substituí-lo, compile em Publicar → Compilar, que antes salva a sua versão na pasta “Inkswell conflicts”; ou mude ali o nome do arquivo de saída.",
   "compile.error.folderExists": "Não é possível gravar “{path}” — existe uma pasta com esse nome.",
   "compile.error.noNode": "APIs do Node indisponíveis (celular?) — a exportação via pandoc precisa do computador.",
   "compile.error.notLocal": "A exportação via pandoc exige um cofre local (no computador).",

@@ -5,7 +5,11 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Inkswell-Schreibeditor",
   "app.ribbon": "Inkswell-Projekte",
-  "app.recovery.waiting": "Die Datendatei von Inkswell ist auf diesem Gerät noch nicht angekommen (lädt dein Synchronisierungsdienst sie noch herunter?), daher siehst du deine Einstellungen und deinen Schreibverlauf aus der Sicherung vom {date}. Inkswell speichert nichts, bis die Datei da ist, damit dieses Gerät keinen neueren Verlauf von einem anderen überschreiben kann. Kommt sie nie an, verwende stattdessen die Sicherung.",
+  "app.recovery.waiting": "Die Datendatei von Inkswell ist auf diesem Gerät noch nicht angekommen (lädt dein Synchronisierungsdienst sie noch herunter?), daher siehst du deine Einstellungen und deinen Schreibverlauf aus der Sicherung vom {date}. Bis die Datei da ist, behält Inkswell das, was du hier machst, auf diesem Gerät und fügt es der Datei hinzu, sobald sie kommt, damit dieses Gerät keinen neueren Verlauf von einem anderen überschreiben kann. Kommt sie nie an, verwende stattdessen die Sicherung.",
+  "app.recovery.waitingFresh": "In diesem Vault gibt es schon Bücher oder Notizen von Inkswell, aber die Einstellungsdatei von Inkswell ist auf diesem Gerät noch nicht angekommen (lädt dein Synchronisierungsdienst sie noch herunter?). Bis sie da ist, siehst du die Standardeinstellungen. Was du hier machst, behält Inkswell auf diesem Gerät und fügt es der Datei hinzu, sobald sie kommt. Wenn du Inkswell noch auf keinem anderen Gerät verwendet hast, fang neu an.",
+  "app.recovery.startFresh": "Neu anfangen",
+  "app.recovery.startedFresh": "Inkswell beginnt mit den Standardeinstellungen und speichert sie.",
+  "app.saveFailed": "Inkswell konnte Einstellungen, Ideen und Schreibverlauf nicht speichern ({error}). Sie bleiben erhalten, solange Obsidian geöffnet ist, und Inkswell versucht es bei jeder Änderung erneut. Wenn das immer wieder passiert, prüfe, ob Obsidian in den Konfigurationsordner dieses Vaults schreiben kann.",
   "app.recovery.useBackup": "Sicherung verwenden",
   "app.recovery.usingBackup": "Inkswell verwendet die Sicherung vom {date} und speichert wieder.",
   "app.recovery.arrived": "Die Datendatei von Inkswell ist angekommen. Deine Einstellungen und dein Schreibverlauf sind auf dem neuesten Stand.",

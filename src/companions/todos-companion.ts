@@ -14,6 +14,8 @@ import { CompanionId } from "./registry";
 
 export class TodosCompanionView extends CompanionView {
   private panel: RevisionSidebar;
+  /** The element the panel was last drawn into. */
+  private host: HTMLElement | null = null;
 
   constructor(leaf: WorkspaceLeaf, plugin: InkswellPlugin) {
     super(leaf, plugin);
@@ -46,6 +48,21 @@ export class TodosCompanionView extends CompanionView {
   }
 
   protected renderBody(body: HTMLElement, project: Project): void {
-    this.panel.render(body.createDiv({ cls: "inkswell-companion__todos" }), this.sceneFile(project));
+    this.host = body.createDiv({ cls: "inkswell-companion__todos" });
+    this.panel.render(this.host, this.sceneFile(project));
+  }
+
+  /** A scene switch or a save updates the list in place (a long book's list
+   *  cost ~100 ms to draw again). */
+  protected updateBody(body: HTMLElement, project: Project): boolean {
+    const host = this.host;
+    if (!host || host.parentElement !== body) return false;
+    return this.panel.update(host, this.sceneFile(project));
+  }
+
+  /** A new scene starts at the top, where its group is, as a fresh draw did. */
+  protected onSceneChanged(): void {
+    if (this.body) this.body.scrollTop = 0;
+    super.onSceneChanged();
   }
 }

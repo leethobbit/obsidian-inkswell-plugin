@@ -224,6 +224,8 @@ export const write: Catalog = {
   "write.save.conflictBackedUp": "編集中に「{name}」がディスク上で変更されたため、Inkswell はディスク上の版を残しました。あなたの版は「{path}」に保存しました。",
   "write.save.conflictNoBackup": "編集中に「{name}」がディスク上で変更されましたが、Inkswell はあなたの版をバックアップできませんでした。開発者コンソール（Ctrl/Cmd-Shift-I）に出力しました。",
   "write.save.olderCopyReplaced": "「{name}」の古いコピーがディスク上のファイルを置き換えました（おそらく同期によるものです）。Inkswell はあなたの新しい文章を元に戻しました。",
+  "write.save.olderVersionTaken": "「{name}」がディスク上で以前の版に戻りました（別のデバイスか、別のツールで復元されたものです）。執筆画面にはその版を表示しています。置き換えられた新しいほうの本文は {path} に保存しました。",
+  "write.save.olderVersionTakenNoBackup": "「{name}」がディスク上で以前の版に戻りました（別のデバイスか、別のツールで復元されたものです）。執筆画面にはその版を表示していますが、Inkswell は新しいほうの本文のコピーを保存できませんでした。ファイルリカバリーを確認してください。",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "「{title}」を編集",

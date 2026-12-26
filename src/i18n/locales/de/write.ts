@@ -170,7 +170,7 @@ export const write: Catalog = {
   "search.scope.draft": "Diese Fassung",
   "search.scope.story": "Ganze Geschichte",
   "search.scope.series": "Ganze Reihe",
-  "search.scope.vault": "Ganzer Tresor",
+  "search.scope.vault": "Ganzer Vault",
   "search.empty.noProject": "Noch kein Projekt mit mehreren Szenen zum Durchsuchen.",
   "search.query.placeholder.one": "{count} Szene durchsuchen …",
   "search.query.placeholder.other": "{count} Szenen durchsuchen …",
@@ -217,9 +217,9 @@ export const write: Catalog = {
   "search.confirm.replaceDelete": "Ersetzen: (löschen)",
   "search.confirm.scopeNote": "Gilt nur für den Szenentext (nie für das Frontmatter). Dateiübergreifend lässt sich das nicht rückgängig machen.",
   "search.confirm.ack.series": "Mir ist klar, dass dies {count} Szenen in der ganzen Reihe ändert.",
-  "search.confirm.ack.vault": "Mir ist klar, dass dies {count} Szenen im ganzen Tresor ändert.",
+  "search.confirm.ack.vault": "Mir ist klar, dass dies {count} Szenen im ganzen Vault ändert.",
   "search.confirm.tick.series": "Setze das Bestätigungshäkchen, um in der ganzen Reihe zu ersetzen.",
-  "search.confirm.tick.vault": "Setze das Bestätigungshäkchen, um im ganzen Tresor zu ersetzen.",
+  "search.confirm.tick.vault": "Setze das Bestätigungshäkchen, um im ganzen Vault zu ersetzen.",
 
   // --- Write: saving a scene (scene session) -------------------------------------
   "write.save.failedInEditor": "Inkswell konnte „{name}“ nicht speichern. Dein Text ist noch im Editor – kopiere ihn heraus, falls das wieder passiert.",
@@ -228,6 +228,8 @@ export const write: Catalog = {
   "write.save.conflictBackedUp": "„{name}“ wurde auf der Festplatte geändert, während du geschrieben hast, deshalb hat Inkswell die Version auf der Festplatte behalten. Deine Version wurde in „{path}“ gespeichert.",
   "write.save.conflictNoBackup": "„{name}“ wurde auf der Festplatte geändert, während du geschrieben hast, und Inkswell konnte deine Version nicht sichern – sie wurde in der Entwicklerkonsole ausgegeben (Strg/Cmd-Umschalt-I).",
   "write.save.olderCopyReplaced": "Eine ältere Kopie von „{name}“ hat die Datei auf der Festplatte ersetzt, vermutlich durch die Synchronisierung. Inkswell hat deinen neueren Text wiederhergestellt.",
+  "write.save.olderVersionTaken": "„{name}“ ist auf der Festplatte wieder auf einem früheren Stand (auf einem anderen Gerät oder von einem anderen Programm wiederhergestellt). Schreiben zeigt jetzt diese Version; der neuere Text, den sie ersetzt hat, wurde in „{path}“ gespeichert.",
+  "write.save.olderVersionTakenNoBackup": "„{name}“ ist auf der Festplatte wieder auf einem früheren Stand (auf einem anderen Gerät oder von einem anderen Programm wiederhergestellt). Schreiben zeigt jetzt diese Version, und Inkswell konnte keine Kopie des neueren Textes speichern: Sieh in der Datenwiederherstellung nach.",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "„{title}“ bearbeiten",

@@ -178,9 +178,10 @@ const ECHO_N = 3;
  * every analyzer. The result equals running `readability`, `wordFrequency`,
  * `findEchoes` and `compositionProfile` over the scenes joined with blank lines
  * (tests/insight.test.ts holds the two together): echoes still span a scene
- * break, as they did in the joined text. One documented difference: tokens are
+ * break, as they did in the joined text. Two documented differences: tokens are
  * taken from lowercased prose for readability too, which only matters for the
- * rare letters whose lowercase form is longer (Turkish İ).
+ * rare letters whose lowercase form is longer (Turkish İ), and whether single
+ * line breaks separate paragraphs is decided scene by scene, not once for the book.
  */
 export class ManuscriptAnalyzer {
   private hasText = false;

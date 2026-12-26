@@ -5,7 +5,11 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Inkswell 写作编辑器",
   "app.ribbon": "Inkswell 项目",
-  "app.recovery.waiting": "Inkswell 的数据文件还没有到达这台设备（同步服务是否仍在下载？），所以你现在看到的是 {date} 备份中的设置和写作记录。在文件到达之前，Inkswell 不会保存任何内容，以免这台设备覆盖另一台设备上更新的记录。如果文件一直没有到达，请改用备份。",
+  "app.recovery.waiting": "Inkswell 的数据文件还没有到达这台设备（同步服务是否仍在下载？），所以你现在看到的是 {date} 备份中的设置和写作记录。在文件到达之前，你在这里所做的一切，Inkswell 会先保留在这台设备上，等文件到达后再加入其中，以免这台设备覆盖另一台设备上更新的记录。如果文件一直没有到达，请改用备份。",
+  "app.recovery.waitingFresh": "此仓库中已有 Inkswell 的书或笔记，但 Inkswell 的设置文件还没有到达这台设备（同步服务是否仍在下载？）。在文件到达之前，你看到的是默认设置；你在这里所做的一切，Inkswell 会先保留在这台设备上，等文件到达后再加入其中。如果你没有在其他设备上用过 Inkswell，请选择“全新开始”。",
+  "app.recovery.startFresh": "全新开始",
+  "app.recovery.startedFresh": "Inkswell 正在使用默认设置开始，并会保存这些设置。",
+  "app.saveFailed": "Inkswell 无法保存设置、灵感和写作记录（{error}）。只要 Obsidian 不关闭，它们就会保留，每次有更改时 Inkswell 都会重试。如果问题持续，请检查 Obsidian 能否写入此仓库的配置文件夹。",
   "app.recovery.useBackup": "使用备份",
   "app.recovery.usingBackup": "Inkswell 正在使用 {date} 的备份，并已恢复保存。",
   "app.recovery.arrived": "Inkswell 的数据文件已到达。你的设置和写作记录已是最新。",

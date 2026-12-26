@@ -14,7 +14,7 @@ export const companions: Catalog = {
   "companion.command.pick": "Begleitansicht in der Seitenleiste öffnen …",
   "companion.command.open": "{name} in der Seitenleiste öffnen",
   "companion.noProject": "Kein Buch geöffnet. Öffne eines in Inkswell, dann erscheint es hier.",
-  "companion.featureOff": "Dieser Teil von Inkswell ist unter Einstellungen → Funktionen ausgeschaltet.",
+  "companion.featureOff": "Dieser Teil von Inkswell ist unter Anpassen → Funktionen ausgeschaltet.",
   "companion.notice.title": "Die Hauptansicht von Inkswell braucht den Hauptbereich",
   "companion.notice.body":
     "Nutze in einer Seitenleiste stattdessen eine Begleitansicht: eine schmale Ansicht eines Teils von Inkswell, die der Szene folgt, an der du schreibst.",

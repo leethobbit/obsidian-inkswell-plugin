@@ -154,7 +154,7 @@ export const write: Catalog = {
 
   // --- Host: the phone "use a larger screen" redirect ----------------------------
   "view.redirect.thisView": "Esta vista",
-  "view.redirect.fullLayoutOn": "Diseño completo activado; puedes volver atrás en Configuración → Diseño.",
+  "view.redirect.fullLayoutOn": "Diseño completo activado; puedes volver atrás en Preferencias → Diseño.",
 
   // --- Phone: the bottom bar and the More sheet ----------------------------------
   "phone.bar.more": "Más",
@@ -228,6 +228,8 @@ export const write: Catalog = {
   "write.save.conflictBackedUp": "«{name}» cambió en el disco mientras lo editabas, así que Inkswell conservó la versión del disco. Tu versión se guardó en «{path}».",
   "write.save.conflictNoBackup": "«{name}» cambió en el disco mientras lo editabas, e Inkswell no pudo hacer una copia de tu versión; se volcó en la consola de desarrollo (Ctrl/Cmd-Shift-I).",
   "write.save.olderCopyReplaced": "Una copia anterior de «{name}» sustituyó a la tuya en el disco, probablemente por la sincronización. Inkswell volvió a poner tu texto más reciente.",
+  "write.save.olderVersionTaken": "«{name}» volvió a una versión anterior en el disco (restaurada en otro dispositivo o por otra herramienta). Escribir muestra ahora esa versión; el texto más reciente al que reemplazó se guardó en {path}.",
+  "write.save.olderVersionTakenNoBackup": "«{name}» volvió a una versión anterior en el disco (restaurada en otro dispositivo o por otra herramienta). Escribir muestra ahora esa versión, e Inkswell no pudo guardar una copia del texto más reciente: búscalo en Recuperación de archivos.",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "Editar «{title}»",

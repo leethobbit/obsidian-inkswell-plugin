@@ -79,6 +79,9 @@ Machine-drafted catalog. Keep these terms consistent across all files in this fo
 | style sheet | Stilblatt |
 | lift-out test (keep/cut/merge) | Herausnahme-Test (behalten/streichen/zusammenlegen) |
 | compile / compile step | Kompilieren / Kompilierschritt (as in Scrivener's German UI) |
+| Set order… (Codex entry menu) | Reihenfolge festlegen … (Feld „Nummer“) |
+| Treat every line as its own paragraph (compile) | Jede Zeile als eigenen Absatz behandeln |
+| Start fresh (settings file missing) | Neu anfangen |
 | reference doc | Referenzdokument |
 | scene break | Szenenwechsel |
 | writing prompt | Schreibimpuls (button: "Impuls") |
@@ -145,12 +148,12 @@ German fanfic/web-serial writers say „hochladen“ and „Upload(plan)“ for 
 | English | German used | Status |
 |---------|-------------|--------|
 | Settings | Einstellungen | |
-| vault / vault root | Tresor / Stammverzeichnis des Tresors | verify |
+| vault / vault root | Vault (der, des Vaults) / Stammverzeichnis des Vaults | Obsidian 1.15.1; not „Tresor“ |
 | command palette | Befehlspalette | verify |
-| Appearance → Text font | Darstellung → Textschrift | verify |
-| Files and links → Default location for new attachments | Dateien & Links → Standardspeicherort für neue Anhänge | verify |
-| "In subfolder under current folder" | „In Unterordner unter aktuellem Ordner“ | verify |
-| File Recovery → View | Dateiwiederherstellung → Anzeigen | verify |
+| Appearance → Text font | Darstellung → Text-Schriftart | Obsidian 1.15.1 |
+| Files and links → Default location for new attachments | Dateien & Links → Standardordner für neue Anhänge | Obsidian 1.15.1 |
+| "In subfolder under current folder" | „Unterordner des aktuellen Ordners“ | Obsidian 1.15.1 |
+| File Recovery → View | Datenwiederherstellung → Anzeigen | Obsidian 1.15.1 |
 | properties | Eigenschaften | |
 | file explorer | Datei-Explorer | verify |
 | developer console | Entwicklerkonsole | |

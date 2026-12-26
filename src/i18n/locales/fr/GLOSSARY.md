@@ -98,6 +98,9 @@ Brouillon traduit par machine, à relire. Les termes ci-dessous sont utilisés p
 | wpm | mots/min |
 | heatmap | carte de chaleur |
 | compile | compiler / compilation |
+| Set order… (Codex entry menu) | Définir l’ordre… (champ « Numéro ») |
+| Treat every line as its own paragraph (compile) | Traiter chaque ligne comme un paragraphe |
+| Start fresh (settings file missing) | Partir de zéro |
 | reference doc | document de référence |
 | pre-export check | vérification avant export |
 | byline | signature |
@@ -168,10 +171,10 @@ Noms de sites laissés tels quels : AO3, Royal Road, Scribble Hub, Wattpad.
 | Settings | Paramètres | |
 | Hotkeys | Raccourcis clavier | |
 | Command palette | Palette de commandes | |
-| Appearance → Text font | Apparence → Police du texte | verify |
-| Files and links → Default location for new attachments | Fichiers et liens → Emplacement par défaut des nouvelles pièces jointes | verify |
-| In subfolder under current folder | Dans un sous-dossier du dossier actuel | verify |
-| File Recovery → View | Récupération de fichiers → Afficher | verify |
+| Appearance → Text font | Apparence → Police de texte | Obsidian 1.15.1 |
+| Files and links → Default location for new attachments | Fichiers & Liens → Emplacement par défaut des nouvelles pièces jointes | Obsidian 1.15.1 |
+| In subfolder under current folder | Dans le sous-dossier, sous le dossier actuel | Obsidian 1.15.1 |
+| File Recovery → View | Récupération de fichier → Afficher | Obsidian 1.15.1 |
 | file explorer | explorateur de fichiers | |
 | trash | corbeille | |
 | developer console | console de développement | verify |

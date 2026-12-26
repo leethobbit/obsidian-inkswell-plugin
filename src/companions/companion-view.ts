@@ -95,12 +95,15 @@ export abstract class CompanionView extends ItemView {
     if (!body) return;
     const scrollTop = body.scrollTop;
     preserveFocus(body, () => {
+      const off =
+        !!this.def.feature && !featureEnabled(this.plugin.settings.disabledFeatures, this.def.feature);
+      const project = off ? null : this.project();
+      if (project && this.updateBody(body, project)) return;
       body.empty();
-      if (this.def.feature && !featureEnabled(this.plugin.settings.disabledFeatures, this.def.feature)) {
+      if (off) {
         this.empty(body, t("companion.featureOff"));
         return;
       }
-      const project = this.project();
       if (!project) {
         this.empty(body, t("companion.noProject"));
         return;
@@ -111,6 +114,12 @@ export abstract class CompanionView extends ItemView {
   }
 
   protected abstract renderBody(body: HTMLElement, project: Project): void;
+
+  /** Bring the body the last render drew up to date in place, keeping its
+   *  elements; false (the default) = empty it and draw it again. */
+  protected updateBody(_body: HTMLElement, _project: Project): boolean {
+    return false;
+  }
 
   /** "Open in Inkswell": the companion's own destination in the main view. */
   protected abstract openInInkswell(): void;

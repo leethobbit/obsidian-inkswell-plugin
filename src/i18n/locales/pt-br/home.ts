@@ -155,6 +155,8 @@ export const home: Catalog = {
   "project.draft.delete.trashed.other": "A nota de índice e {count} arquivos de cena vão para a lixeira (recuperáveis).",
   "project.draft.delete.kept.one": "{count} outro arquivo de cena fica: outra versão também o usa.",
   "project.draft.delete.kept.other": "{count} outros arquivos de cena ficam: outra versão também os usa.",
+  "project.draft.delete.withHandover": "{message} {handover}",
+  "project.draft.delete.handover": "Esta versão guarda a visão geral, as metas, a capa e os dados de publicação do livro: tudo isso passa para “{draft}”, e os verbetes do Codex ligados ao livro continuam com ele.",
   "project.draft.onlyDraft": "Esta é a única versão da história — exclua o projeto pelo explorador de arquivos.",
   "project.draft.deleteFailed": "Não foi possível excluir a versão “{label}”.",
   "project.draft.positional": "Versão {number}",

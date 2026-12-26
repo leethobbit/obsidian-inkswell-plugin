@@ -5,14 +5,18 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Editor de Escribir de Inkswell",
   "app.ribbon": "Proyectos de Inkswell",
-  "app.recovery.waiting": "El archivo de datos de Inkswell aún no ha llegado a este dispositivo (¿tu servicio de sincronización todavía lo está descargando?), así que ves tu configuración y tu historial de escritura de la copia de seguridad del {date}. Inkswell no guardará nada hasta que llegue el archivo, para que este dispositivo no pueda sobrescribir un historial más reciente de otro. Si no llega nunca, usa la copia de seguridad.",
+  "app.recovery.waiting": "El archivo de datos de Inkswell aún no ha llegado a este dispositivo (¿tu servicio de sincronización todavía lo está descargando?), así que ves tu configuración y tu historial de escritura de la copia de seguridad del {date}. Hasta que llegue, Inkswell conserva en este dispositivo lo que hagas aquí y lo añadirá al archivo cuando llegue, para que este dispositivo no pueda sobrescribir un historial más reciente de otro. Si no llega nunca, usa la copia de seguridad.",
+  "app.recovery.waitingFresh": "Esta bóveda ya tiene libros o notas de Inkswell, pero el archivo de configuración de Inkswell aún no ha llegado a este dispositivo (¿tu servicio de sincronización todavía lo está descargando?). Hasta que llegue, ves la configuración predeterminada, e Inkswell conserva en este dispositivo lo que hagas aquí y lo añadirá al archivo cuando llegue. Si no has usado Inkswell en otro dispositivo, empieza de cero.",
+  "app.recovery.startFresh": "Empezar de cero",
+  "app.recovery.startedFresh": "Inkswell empieza con la configuración predeterminada y la guarda.",
+  "app.saveFailed": "Inkswell no pudo guardar su configuración, tus ideas ni tu historial de escritura ({error}). Se conservan mientras Obsidian siga abierto, e Inkswell vuelve a intentarlo con cada cambio. Si sigue ocurriendo, comprueba que Obsidian pueda escribir en la carpeta de configuración de esta bóveda.",
   "app.recovery.useBackup": "Usar la copia de seguridad",
   "app.recovery.usingBackup": "Inkswell está usando la copia de seguridad del {date} y vuelve a guardar.",
   "app.recovery.arrived": "Ha llegado el archivo de datos de Inkswell. Tu configuración y tu historial de escritura están al día.",
   "app.recoveredKept":
     "Inkswell no pudo leer su archivo de datos, así que cargó tu configuración y tu historial de escritura desde la copia de seguridad del {date}. Puede que falten los cambios posteriores a ese día. El archivo ilegible se conservó como {file}.",
   "app.categoryNotice":
-    "Las metas de Inkswell ahora solo cuentan las palabras del proyecto. Elige qué cuenta (escenas, planificación, códice) en Configuración → Inkswell.",
+    "Las metas de Inkswell ahora solo cuentan las palabras del proyecto. Elige qué cuenta (escenas, planificación, códice) en Preferencias → Inkswell.",
 
   // --- Commands --------------------------------------------------------------
   "app.command.openProjects": "Abrir proyectos",
