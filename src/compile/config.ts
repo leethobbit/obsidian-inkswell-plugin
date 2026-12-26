@@ -7,6 +7,7 @@
 
 import { Project } from "../projects/types";
 import { ChapterNumbering, readNumbering } from "./chapter-numbers";
+import { BUILTIN_STEPS } from "./steps";
 import {
   COMPILE_CONFIG_VERSION,
   CompileConfig,
@@ -143,4 +144,16 @@ export function applyStepToggle(
       }
       return { id, options: {} };
     });
+}
+
+/**
+ * Turn one scene step on, IN PLACE, at its registry position: what the
+ * pre-export check and the notice after a compile do for the writer. For a step
+ * without options; one that adds headings goes through {@link applyStepToggle}.
+ */
+export function turnOnSceneStep(config: CompileConfig, stepId: string): void {
+  if (config.sceneSteps.some((s) => s.id === stepId)) return;
+  const order = BUILTIN_STEPS.map((s) => s.id);
+  const at = config.sceneSteps.findIndex((s) => order.indexOf(s.id) > order.indexOf(stepId));
+  config.sceneSteps.splice(at < 0 ? config.sceneSteps.length : at, 0, { id: stepId, options: {} });
 }

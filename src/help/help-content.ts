@@ -187,6 +187,7 @@ export const HINTS: Record<string, HintEntry> = {
       p(el, "help.compile.formats");
       p(el, "help.compile.docx");
       p(el, "help.compile.steps");
+      p(el, "help.compile.lines");
     },
   },
   "plan/runway": {

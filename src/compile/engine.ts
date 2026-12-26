@@ -34,6 +34,8 @@ import {
 import { COMPILE_MARKER, bytesFingerprint, isOwnText, stampText } from "./output-ownership";
 import { runPandoc } from "./pandoc";
 import { pandocMetadataArgs } from "./pandoc-meta";
+import { paragraphsLostToJoining } from "./preflight";
+import { LINE_PARAGRAPHS_STEP } from "./steps";
 import { CompileConfig, CompileScene } from "./types";
 
 export interface CompileResult {
@@ -42,6 +44,9 @@ export interface CompileResult {
   wordCountSource: string;
   /** Built-in Word only: what didn't make it into the document as-is. */
   docx?: { unsupported: number; skippedImages: string[] };
+  /** Word, PDF and EPUB only: paragraphs run together because the scenes have
+   *  no blank lines between them (#104). Absent when there were none. */
+  runTogether?: number;
 }
 
 export { assembleManuscript };
@@ -85,6 +90,13 @@ export async function runCompile(
     throw new Error(t("compile.error.noScenes"));
   }
   const manuscript = assembleManuscript(scenes, config, undefined, opts.markers);
+  // Markdown and HTML keep a single line break; the other writers join the lines.
+  const joins = config.format === "docx" || config.format === "pandoc";
+  const lost =
+    joins && !config.sceneSteps.some((s) => s.id === LINE_PARAGRAPHS_STEP)
+      ? paragraphsLostToJoining(scenes.map((s) => s.contents), opts.markers)
+      : 0;
+  const runTogether = lost > 0 ? { runTogether: lost } : {};
 
   // Defense in depth: the panel sanitizes on input, but the config is
   // hand-editable frontmatter — a name containing "/" would resolve the output
@@ -123,6 +135,7 @@ export async function runCompile(
       outputPath: path,
       wordCountSource: manuscript,
       docx: { unsupported: built.unsupported, skippedImages: built.skippedImages },
+      ...runTogether,
     };
   }
 
@@ -159,7 +172,7 @@ export async function runCompile(
     extraArgs: [...meta, ...config.pandoc.extraArgs],
   });
   await markPandocOutput(app, pandocPath);
-  return { outputPath, wordCountSource: manuscript };
+  return { outputPath, wordCountSource: manuscript, ...runTogether };
 }
 
 /** Per-device record of the bytes a pandoc compile wrote, for outputs that

@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Added
+- **Compile scenes typed with one Enter between paragraphs.** Word, PDF and EPUB join lines that have no blank line between them, so a scene typed the way you would in Word or Scrivener came out as one long paragraph. Turn on "Treat every line as its own paragraph" in Publish → Compile and every line becomes a paragraph in the compiled file. Scene breaks, headings, lists and quoted letters come out right too, and your scenes aren't changed. It's off by default, so books you've already set up compile as before. If a compile loses your paragraph breaks, Inkswell now tells you and offers to turn it on and compile again, and "Check manuscript before export" lists the scenes. (#104)
+
 ### Fixed
 - **Switching scenes with the Revision log open was slow in long books.** Write's Revision log column and the Revision log companion drew the whole book's list again on every scene switch and every save, which froze Obsidian for about a tenth of a second each time on a 1,500-chapter serial. They now redraw only the scenes whose to-dos changed, so switching scenes with the log open is about as quick as without it. A save also no longer collapses the scenes you expanded in the list, or scrolls the companion back to the top.
 

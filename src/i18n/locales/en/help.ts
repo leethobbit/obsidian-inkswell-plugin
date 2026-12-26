@@ -100,6 +100,7 @@ export const help = {
   "help.compile.title": "How compile works",
   "help.compile.formats": "Assemble the active project's scenes into one manuscript file. Pick a format — Markdown, HTML, Word, or PDF/EPUB via Pandoc — set the output name, and compile.",
   "help.compile.docx": "Word (.docx) is built in and works on every device. It writes a standard manuscript: double-spaced, indented, chapters on a new page, a title page with your name and the word count, and a running header. Add your name and contact details under Settings → Inkswell → Manuscript; set a byline (your pen name) and the header surname per book under the format.",
+  "help.compile.lines": "Press Enter only once between paragraphs? Word, PDF and EPUB join lines that have no blank line between them, so each scene would come out as one long paragraph. Turn on “Treat every line as its own paragraph” under Scene steps, and every line becomes a paragraph in the compiled file; your scenes stay as they are. Inkswell offers this after a compile that lost paragraph breaks. To keep two lines together, end the first one with a backslash (\\).",
   "help.compile.steps": "The pipeline runs in steps you can toggle: scene steps (strip frontmatter, comments and to-do markers — your own included — flatten links, add a heading per scene or per chapter) and a manuscript step that tidies blank lines. Your choices are remembered per project.",
 
   // --- Topic: publish/release ---

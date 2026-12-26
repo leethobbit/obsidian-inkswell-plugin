@@ -26,6 +26,8 @@ export const publish = {
   "compile.step.remove-comments": "Remove %% Obsidian comments %% from each scene",
   "compile.step.remove-todos": "Remove to-do markers ([TODO], [NOTE], your own…) — unfinished spots",
   "compile.step.flatten-links": "Flatten links to plain text ([[wikilinks]] and [markdown](links))",
+  "compile.step.line-paragraphs":
+    "Treat every line as its own paragraph — turn on if you press Enter once between paragraphs",
   "compile.step.html-align":
     "Convert HTML alignment (<p align>, <center>) to Word paragraph styles — pandoc Word/PDF only",
   "compile.step.prepend-title": "Prepend the scene title as a heading",
@@ -77,6 +79,11 @@ export const publish = {
   "compile.done.one": "Compiled {count} word to {path}",
   "compile.done.other": "Compiled {count} words to {path}",
   "compile.failed": "Compile failed: {error}",
+  // After a Word/PDF/EPUB compile of scenes typed with one Enter between paragraphs (#104).
+  "compile.runTogether.notice":
+    "“{title}” lost {count} paragraph breaks. Word, PDF and EPUB join lines that have no blank line between them.",
+  "compile.runTogether.fix": "Treat every line as its own paragraph and compile again",
+  "compile.runTogether.turnOn": "Treat every line as its own paragraph",
   "compile.overwrite.confirm":
     "“{path}” already exists and doesn't look like a previous Inkswell compile. Overwrite it? A backup of the current file will be saved to “Inkswell conflicts” first.",
   "compile.overwrite.button": "Overwrite",
@@ -107,6 +114,8 @@ export const publish = {
     "{count} tables, footnotes, or code blocks will be exported as plain paragraphs in Word.",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
+  "compile.preflight.rule.joinedLines":
+    "Paragraphs with no blank line between them — Word, PDF and EPUB join them into one",
   "compile.preflight.rule.tabs": "Tab characters — set indents in the publishing tool, not with tabs",
   "compile.preflight.rule.doubleSpace": "Double spaces — collapse to single spaces",
   "compile.preflight.rule.html":
