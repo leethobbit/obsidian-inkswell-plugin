@@ -227,6 +227,8 @@ export const write: Catalog = {
   "write.save.conflictBackedUp": "“{name}” mudou no disco enquanto você editava, então o Inkswell manteve a versão do disco. A sua versão foi salva em “{path}”.",
   "write.save.conflictNoBackup": "“{name}” mudou no disco enquanto você editava, e o Inkswell não conseguiu fazer uma cópia da sua versão — ela foi impressa no console do desenvolvedor (Ctrl/Cmd-Shift-I).",
   "write.save.olderCopyReplaced": "Uma cópia mais antiga de “{name}” substituiu o arquivo no disco, provavelmente pela sincronização. O Inkswell colocou de volta o seu texto mais recente.",
+  "write.save.olderVersionTaken": "“{name}” voltou a uma versão anterior no disco (restaurada em outro dispositivo ou por outra ferramenta). Escrever agora mostra essa versão; o texto mais recente que ela substituiu foi salvo em {path}.",
+  "write.save.olderVersionTakenNoBackup": "“{name}” voltou a uma versão anterior no disco (restaurada em outro dispositivo ou por outra ferramenta). Escrever agora mostra essa versão, e o Inkswell não conseguiu salvar uma cópia do texto mais recente: procure-o na Recuperação de arquivos.",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "Editar “{title}”",

@@ -63,7 +63,7 @@ export const serial: Catalog = {
   "serial.copy.format.html": "HTML",
   "serial.copy.format.plain": "纯文本",
   "serial.copy.formatDesc.rich": "用于网站的富文本编辑器：AO3、Royal Road、Scribble Hub、Wattpad。",
-  "serial.copy.formatDesc.html": "HTML 源代码，用于 AO3 的 HTML 编辑器。",
+  "serial.copy.formatDesc.html": "HTML 源代码，用于 AO3 的 HTML 编辑器或 Royal Road 的源代码视图。",
   "serial.copy.formatDesc.plain": "不含斜体或粗体，用于只接受纯文本的网站。",
   "serial.copy.copyTitle": "复制标题",
   "serial.copy.titleCopied": "已复制标题：{title}",

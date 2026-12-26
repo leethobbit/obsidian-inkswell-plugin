@@ -28,6 +28,7 @@ export const publish: Catalog = {
   "compile.step.remove-comments": "%% Obsidian-Kommentare %% aus jeder Szene entfernen",
   "compile.step.remove-todos": "To-do-Markierungen entfernen ([TODO], [NOTE], deine eigenen …) – unfertige Stellen",
   "compile.step.flatten-links": "Links in reinen Text umwandeln ([[Wikilinks]] und [Markdown](Links))",
+  "compile.step.line-paragraphs": "Jede Zeile als eigenen Absatz behandeln – einschalten, wenn du zwischen Absätzen nur einmal die Eingabetaste drückst",
   "compile.step.html-align":
     "HTML-Ausrichtung (<p align>, <center>) in Word-Absatzformate umwandeln – nur pandoc Word/PDF",
   "compile.step.prepend-title": "Szenentitel als Überschrift voranstellen",
@@ -63,6 +64,7 @@ export const publish: Catalog = {
   "compile.refdoc.generate": "Referenzdokument erzeugen",
   "compile.refdoc.regenerate": "Referenzdokument neu erzeugen",
   "compile.refdoc.created": "Referenzdokument erstellt: {path}. Bearbeite seine Formatvorlagen in Word.",
+  "compile.refdoc.exists": "„{path}“ existiert bereits, und Inkswell ersetzt diese Datei nie.",
   "compile.refdoc.failed": "Das Referenzdokument konnte nicht erzeugt werden: {error}",
   "compile.output.label": "Name der Ausgabedatei",
   "compile.run": "Kompilieren",
@@ -74,6 +76,9 @@ export const publish: Catalog = {
   "compile.done.one": "{count} Wort nach {path} kompiliert",
   "compile.done.other": "{count} Wörter nach {path} kompiliert",
   "compile.failed": "Kompilieren fehlgeschlagen: {error}",
+  "compile.runTogether.notice": "In „{title}“ sind Absatzumbrüche verloren gegangen ({count}). Word, PDF und EPUB fügen Zeilen zusammen, zwischen denen keine Leerzeile steht.",
+  "compile.runTogether.fix": "Jede Zeile als eigenen Absatz behandeln und erneut kompilieren",
+  "compile.runTogether.turnOn": "Jede Zeile als eigenen Absatz behandeln",
   "compile.overwrite.confirm":
     "„{path}“ existiert bereits und sieht nicht nach einer früheren Inkswell-Kompilierung aus. Überschreiben? Eine Sicherung der aktuellen Datei wird vorher in „Inkswell conflicts“ gespeichert.",
   "compile.overwrite.button": "Überschreiben",
@@ -102,6 +107,7 @@ export const publish: Catalog = {
     "{count} Tabelle, Fußnote oder Codeblock wird in Word als normaler Absatz exportiert.",
   "compile.docx.unsupported.other":
     "{count} Tabellen, Fußnoten oder Codeblöcke werden in Word als normale Absätze exportiert.",
+  "compile.preflight.rule.joinedLines": "Absätze ohne Leerzeile dazwischen – Word, PDF und EPUB fügen sie zu einem zusammen",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
   "compile.preflight.rule.tabs": "Tabulatorzeichen – Einzüge im Satzprogramm festlegen, nicht mit Tabs",
@@ -120,6 +126,7 @@ export const publish: Catalog = {
 
   // --- Publish → Compile: errors shown in the "Compile failed" notice -------
   "compile.error.noScenes": "Keine Szenen mit Inhalt zum Kompilieren.",
+  "compile.error.outputExists": "„{path}“ enthält Änderungen, die nicht von Inkswell stammen (oder die Datei wurde nicht von Inkswell erstellt). Um sie zu ersetzen, kompiliere unter Publizieren → Kompilieren (deine Version wird vorher im Ordner „Inkswell conflicts“ gespeichert) oder ändere dort den Namen der Ausgabedatei.",
   "compile.error.folderExists": "„{path}“ kann nicht geschrieben werden – es gibt einen Ordner mit diesem Namen.",
   "compile.error.noNode": "Node-APIs nicht verfügbar (Mobilgerät?) – der pandoc-Export braucht einen Computer.",
   "compile.error.notLocal": "Der pandoc-Export erfordert einen lokalen Tresor (auf dem Computer).",

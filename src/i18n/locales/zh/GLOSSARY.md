@@ -77,6 +77,9 @@ Sub-tabs: Overview 概览 · Beats 节拍 · Structure 结构 (Tree 树状 / Boa
 | writing challenge | 写作挑战 | |
 | milestone | 里程碑 | |
 | compile | 编译 | as in Scrivener's Chinese UI |
+| Set order… (Codex entry menu) | 设置顺序…（字段为“序号”） | |
+| Treat every line as its own paragraph (compile) | 将每一行作为单独的段落 | |
+| Start fresh (settings file missing) | 全新开始 | |
 | reference doc (pandoc) | 参考文档 | |
 | title page | 扉页 | |
 | byline / pen name | 署名 / 笔名 | |
@@ -175,10 +178,10 @@ Save the Cat beats use the 《救猫咪》 names: 开场画面, 主题呈现, �
 | tab | 标签页 | |
 | canvas | 白板 | verify |
 | file explorer | 文件列表 | verify |
-| Appearance → Text font | 外观 → 文本字体 | verify |
-| Files and links → Default location for new attachments | 文件与链接 → 新附件的默认位置 | verify |
-| In subfolder under current folder | 当前文件夹下指定的子文件夹中 | verify |
-| File Recovery → View | 文件恢复 → 查看 | verify |
+| Appearance → Text font | 外观 → 正文字体 | Obsidian 1.15.1 |
+| Files and links → Default location for new attachments | 文件与链接 → 附件默认存放路径 | Obsidian 1.15.1 |
+| In subfolder under current folder | 当前文件所在文件夹下指定的子文件夹 | Obsidian 1.15.1 |
+| File Recovery → View | 文件恢复 → 查看 | Obsidian 1.15.1 |
 | trash | 回收站 | |
 | developer console | 开发者控制台 | |
 

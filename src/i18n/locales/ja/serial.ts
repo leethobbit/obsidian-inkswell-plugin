@@ -61,7 +61,7 @@ export const serial: Catalog = {
   "serial.copy.format.html": "HTML",
   "serial.copy.format.plain": "プレーンテキスト",
   "serial.copy.formatDesc.rich": "サイトのリッチテキストエディター向け：AO3、Royal Road、Scribble Hub、Wattpad。",
-  "serial.copy.formatDesc.html": "HTML ソースです。AO3 の HTML エディター向け。",
+  "serial.copy.formatDesc.html": "HTML ソースです。AO3 の HTML エディターか、Royal Road のソースコード表示向け。",
   "serial.copy.formatDesc.plain": "斜体や太字はなし。プレーンテキストしか受け付けないサイト向けです。",
   "serial.copy.copyTitle": "タイトルをコピー",
   "serial.copy.titleCopied": "タイトルをコピーしました：{title}",

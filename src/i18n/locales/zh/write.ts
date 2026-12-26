@@ -223,6 +223,8 @@ export const write: Catalog = {
   "write.save.conflictBackedUp": "你编辑期间“{name}”在磁盘上被修改，Inkswell 保留了磁盘上的版本。你的版本已保存到“{path}”。",
   "write.save.conflictNoBackup": "你编辑期间“{name}”在磁盘上被修改，且 Inkswell 无法备份你的版本，它已输出到开发者控制台（Ctrl/Cmd-Shift-I）。",
   "write.save.olderCopyReplaced": "磁盘上的“{name}”被一份较旧的副本替换了，可能是同步造成的。Inkswell 已恢复你较新的文本。",
+  "write.save.olderVersionTaken": "磁盘上的“{name}”回到了较早的版本（在另一台设备上恢复的，或由其他工具恢复的）。写作现在显示的是那个版本；被它替换的较新文本已保存到 {path}。",
+  "write.save.olderVersionTakenNoBackup": "磁盘上的“{name}”回到了较早的版本（在另一台设备上恢复的，或由其他工具恢复的）。写作现在显示的是那个版本，而 Inkswell 无法为较新的文本保存副本：请到“文件恢复”中查找。",
 
   // --- Stream: the whole book as one page ----------------------------------------
   "stream.scene.edit": "编辑“{title}”",

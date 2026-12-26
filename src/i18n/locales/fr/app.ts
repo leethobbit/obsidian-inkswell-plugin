@@ -5,7 +5,11 @@ export const app: Catalog = {
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Éditeur Écrire d’Inkswell",
   "app.ribbon": "Projets Inkswell",
-  "app.recovery.waiting": "Le fichier de données d’Inkswell n’est pas encore arrivé sur cet appareil (votre service de synchronisation est-il encore en train de le télécharger ?) : vous voyez donc vos paramètres et votre historique d’écriture tirés de la sauvegarde du {date}. Inkswell n’enregistrera rien tant que le fichier ne sera pas arrivé, pour que cet appareil ne puisse pas écraser un historique plus récent venu d’un autre. S’il n’arrive jamais, utilisez plutôt la sauvegarde.",
+  "app.recovery.waiting": "Le fichier de données d’Inkswell n’est pas encore arrivé sur cet appareil (votre service de synchronisation est-il encore en train de le télécharger ?) : vous voyez donc vos paramètres et votre historique d’écriture tirés de la sauvegarde du {date}. En attendant le fichier, Inkswell garde sur cet appareil ce que vous y faites et l’ajoutera au fichier quand il arrivera, pour que cet appareil ne puisse pas écraser un historique plus récent venu d’un autre. S’il n’arrive jamais, utilisez plutôt la sauvegarde.",
+  "app.recovery.waitingFresh": "Ce coffre contient déjà des livres ou des notes Inkswell, mais le fichier de paramètres d’Inkswell n’est pas encore arrivé sur cet appareil (votre service de synchronisation est-il encore en train de le télécharger ?). En attendant, vous voyez les paramètres par défaut ; Inkswell garde sur cet appareil ce que vous y faites et l’ajoutera au fichier quand il arrivera. Si vous n’avez pas utilisé Inkswell sur un autre appareil, partez de zéro.",
+  "app.recovery.startFresh": "Partir de zéro",
+  "app.recovery.startedFresh": "Inkswell démarre avec les paramètres par défaut et les enregistre.",
+  "app.saveFailed": "Inkswell n’a pas pu enregistrer ses paramètres, vos idées ni votre historique d’écriture ({error}). Ils sont conservés tant qu’Obsidian reste ouvert, et Inkswell réessaie à chaque modification. Si le problème persiste, vérifiez qu’Obsidian peut écrire dans le dossier de configuration de ce coffre.",
   "app.recovery.useBackup": "Utiliser la sauvegarde",
   "app.recovery.usingBackup": "Inkswell utilise la sauvegarde du {date} et enregistre de nouveau.",
   "app.recovery.arrived": "Le fichier de données d’Inkswell est arrivé. Vos paramètres et votre historique d’écriture sont à jour.",

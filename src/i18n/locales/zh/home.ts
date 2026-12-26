@@ -155,6 +155,8 @@ export const home: Catalog = {
   "project.draft.delete.trashed.other": "它的索引笔记和 {count} 个场景文件将移到回收站（可恢复）。",
   "project.draft.delete.kept.one": "另有 {count} 个场景文件会保留，因为另一个稿本也在使用。",
   "project.draft.delete.kept.other": "另有 {count} 个场景文件会保留，因为另一个稿本也在使用。",
+  "project.draft.delete.withHandover": "{message}{handover}",
+  "project.draft.delete.handover": "这个稿本保存着本书的概览、目标、封面和出版信息：它们会移到“{draft}”，属于本书的设定集条目仍归本书所有。",
   "project.draft.onlyDraft": "这是这个故事唯一的稿本，请改为在文件列表中删除该项目。",
   "project.draft.deleteFailed": "无法删除稿本“{label}”。",
   "project.draft.positional": "第 {number} 稿",

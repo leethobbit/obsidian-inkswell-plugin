@@ -14,7 +14,7 @@ export const companions: Catalog = {
   "companion.command.pick": "Abrir un acompañante en la barra lateral…",
   "companion.command.open": "Abrir {name} en la barra lateral",
   "companion.noProject": "No hay ningún libro abierto. Abre uno en Inkswell y aparecerá aquí.",
-  "companion.featureOff": "Esta parte de Inkswell está desactivada en Configuración → Funciones.",
+  "companion.featureOff": "Esta parte de Inkswell está desactivada en Personalizar → Funciones.",
   "companion.notice.title": "La vista principal de Inkswell necesita el área principal",
   "companion.notice.body":
     "En una barra lateral, usa un acompañante: una vista estrecha de una parte de Inkswell que sigue la escena que estás escribiendo.",

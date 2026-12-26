@@ -8,9 +8,9 @@ export const settings: Catalog = {
     "Types et champs du codex, modèles de départ, structures de temps forts, statuts des scènes, amorces d’écriture, listes de contrôle et fonctionnalités affichées — tout se modifie dans Inkswell.",
   "settings.customize.button": "Ouvrir Personnaliser",
   "settings.defaultCompileFormat.name": "Format de compilation par défaut",
-  "settings.defaultCompileFormat.desc": "Format présélectionné à l’ouverture de la fenêtre de compilation.",
+  "settings.defaultCompileFormat.desc": "Le format de départ d’un livre dans Publier → Compiler. Dès que vous modifiez l’un des réglages de compilation d’un livre, celui-ci garde son propre format.",
   "settings.showWordCounts.name": "Afficher le nombre de mots",
-  "settings.showWordCounts.desc": "Affiche le nombre de mots par scène et par projet dans l’explorateur.",
+  "settings.showWordCounts.desc": "Affiche le nombre de mots des livres et des scènes dans Accueil et, pour les feuilletons, le nombre de mots des chapitres et de la réserve dans Feuille de route, Parutions et Suivi.",
   "settings.hideArchived.name": "Retirer les livres archivés de leur série",
   "settings.hideArchived.desc":
     "Un livre archivé quitte l’étagère de sa série et les couvertures de la série dans Accueil, et attend sous le nom de sa série dans la section Archivés — pratique pour les nouvelles que vous archivez une fois publiées. Désactivé, les livres archivés restent sur l’étagère de la série, estompés.",
@@ -18,7 +18,7 @@ export const settings: Catalog = {
   "settings.syncHistory.desc":
     "Les mots sont comptés sur l’appareil où vous les tapez. Activez cette option pour tenir une petite note de journal par appareil dans le dossier « Writing log » de votre dossier de base, et les fusionner dans Suivi : vos séries et vos totaux incluent alors tous vos appareils. La synchronisation de votre coffre (Obsidian Sync, iCloud…) transporte les notes.",
   "settings.sceneHeadingLevel.name": "Niveau de titre des scènes",
-  "settings.sceneHeadingLevel.desc": "Niveau de titre (1–6) pour l’étape de compilation facultative « Ajouter le titre ».",
+  "settings.sceneHeadingLevel.desc": "Niveau (1–6) des titres de scène ou de chapitre dans une compilation. Il s’applique quand vous activez l’étape qui ajoute le titre de la scène ou celle qui regroupe les scènes en chapitres ; une étape déjà activée garde son niveau.",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "Manuscrit",
@@ -52,7 +52,7 @@ export const settings: Catalog = {
     "Garde la ligne en cours de frappe centrée verticalement dans l’éditeur Écrire, pour que vos yeux restent au même endroit. Les clics de souris ne recentrent pas. Aussi disponible avec la commande « Activer/désactiver le mode machine à écrire (éditeur Écrire) ».",
   "settings.manuscriptTypography.name": "Typographie de manuscrit",
   "settings.manuscriptTypography.desc":
-    "Mise en page façon livre dans l’éditeur Écrire : alinéa en début de paragraphe (sauf pour le premier paragraphe après un titre ou un changement de scène) et titres centrés. Purement visuel — votre texte n’est pas modifié. La police suit le réglage Apparence → Police du texte d’Obsidian.",
+    "Mise en page façon livre dans l’éditeur Écrire : alinéa en début de paragraphe (sauf pour le premier paragraphe après un titre ou un changement de scène) et titres centrés. Purement visuel — votre texte n’est pas modifié. La police suit le réglage Apparence → Police de texte d’Obsidian.",
   "settings.smartDashes.name": "Tirets intelligents",
   "settings.smartDashes.desc":
     "Dans l’éditeur Écrire, -- devient un tiret demi-cadratin (–) et un troisième - donne un tiret cadratin (—). Une ligne de tirets (---) reste intacte. Ne s’applique qu’à l’éditeur Écrire d’Inkswell, pas aux notes d’Obsidian.",
@@ -62,8 +62,7 @@ export const settings: Catalog = {
   "settings.smartEllipsis.name": "Points de suspension intelligents",
   "settings.smartEllipsis.desc": "Trois points tapés dans l’éditeur Écrire deviennent des points de suspension (…).",
   "settings.milestoneWords.name": "Repères tous les…",
-  "settings.milestoneWords.desc":
-    "Place un petit repère dans la marge de l’éditeur Écrire, sur la ligne où le nombre de mots cumulé de la scène franchit chaque multiple de ce nombre (p. ex. 500 → repères à 500, 1k, 1.5k…). 0 = désactivé ; minimum 100.",
+  "settings.milestoneWords.desc": "Place un petit repère dans la marge de l’éditeur Écrire, sur la ligne où le nombre de mots cumulé de la scène franchit chaque multiple de ce nombre (p. ex. 500 → repères à 500, 1k, 1.5k…). 0 = désactivé ; minimum 100. Les repères n’apparaissent ni dans Fil ni dans la disposition pour téléphone.",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "Objectifs et sprints",
@@ -90,8 +89,7 @@ export const settings: Catalog = {
 
   // --- Settings → What counts toward goals -----------------------------------
   "settings.counts.heading": "Ce qui compte pour les objectifs",
-  "settings.counts.intro":
-    "Les objectifs, séries et sprints ne comptent que l’écriture dans les notes de projet — les notes situées ailleurs dans le coffre ne comptent jamais. Choisissez les types de notes qui comptent. Changer une option recompte aussi les mots écrits depuis l’apparition de ce réglage ; l’historique plus ancien compte toujours.",
+  "settings.counts.intro": "Les objectifs, séries et sprints ne comptent que l’écriture dans les notes de projet et les notes du codex — les autres notes du coffre ne comptent jamais. Choisissez les types de notes qui comptent. Changer une option recompte aussi les mots écrits depuis l’apparition de ce réglage ; l’historique plus ancien compte toujours.",
   "settings.counts.scene.name": "Scènes du manuscrit",
   "settings.counts.scene.desc": "Fichiers de scène et projets en une seule note — le manuscrit lui-même.",
   "settings.counts.planning.name": "Notes de planification",
@@ -104,8 +102,7 @@ export const settings: Catalog = {
   // --- Settings → Folders ----------------------------------------------------
   "settings.folders.heading": "Dossiers",
   "settings.baseFolder.name": "Dossier de base",
-  "settings.baseFolder.desc":
-    "Dossier où sont créés les nouveaux projets et la structure partagée du codex. Vide = racine du coffre. Ce réglage ne définit que l’emplacement du nouveau contenu — les projets et codex existants fonctionnent où qu’ils soient dans le coffre.",
+  "settings.baseFolder.desc": "Dossier où sont créés les nouveaux projets, le codex partagé, le dossier Templates et les notes des dossiers Writing log et Ideas. Vide = racine du coffre. Les projets et les fiches du codex existants fonctionnent où qu’ils soient dans le coffre, mais vos modèles de scène et de codex sont lus dans le sous-dossier Templates de ce dossier : déplacez-le aussi si vous changez ce réglage.",
   "settings.baseFolder.placeholder": "(racine du coffre)",
   "settings.codexFolder.name": "Nom du dossier du codex",
   "settings.codexFolder.desc": "Nom du sous-dossier utilisé pour les notes du codex (partagé et par projet).",
@@ -116,8 +113,7 @@ export const settings: Catalog = {
   // --- Settings → Layout -----------------------------------------------------
   "settings.layout.heading": "Disposition",
   "settings.forceTablet.name": "Utiliser la disposition complète sur cet appareil",
-  "settings.forceTablet.desc":
-    "Obsidian considère cet écran comme celui d’un téléphone : Inkswell affiche donc sa disposition pour téléphone et garde Planifier et Publier derrière un avis « nécessite un écran plus grand ». Activez cette option si vous êtes sur une tablette.",
+  "settings.forceTablet.desc": "Obsidian considère cet écran comme celui d’un téléphone : Inkswell affiche donc sa disposition pour téléphone et garde Planifier, Publier, Personnaliser, ainsi que les onglets Audit et Analyse de Réviser, derrière un avis « nécessite un écran plus grand ». Activez cette option si vous êtes sur une tablette.",
 
   // --- Settings → Help -------------------------------------------------------
   "settings.help.heading": "Aide",
@@ -325,6 +321,7 @@ export const settings: Catalog = {
   "customize.templateBody.create": "Créer la note modèle",
   "customize.templateBody.loading": "Chargement…",
   "customize.templateBody.saveFailed": "Impossible d’enregistrer le modèle.",
+  "customize.templateBody.conflict": "« {name} » a changé dans sa note depuis le chargement de cette zone de texte : Inkswell a donc gardé la version de la note. Votre texte a été enregistré dans « {path} ».",
   "customize.templateBody.open": "Ouvrir la note modèle",
   "customize.templateBody.openAria": "Ouvrir {path} dans un onglet (pour modifier le frontmatter)",
 
@@ -394,8 +391,7 @@ export const settings: Catalog = {
   "customize.beats.gone": "Ce modèle n’existe plus.",
   "customize.beats.idLine": "id : {id}",
   "customize.beats.rename": "Renommer…",
-  "customize.beats.pageIntro":
-    "Les temps forts dans l’ordre du livre. « À % » indique où se situe le temps fort dans le manuscrit. Le nom d’un temps fort est sa clé : le renommer repart de notes vierges (redonnez-lui son ancien nom pour les retrouver) ; réordonner et reformuler l’objectif sont toujours sans risque.",
+  "customize.beats.pageIntro": "Les temps forts dans l’ordre du livre. Le champ % indique où se situe le temps fort dans le manuscrit. Le nom d’un temps fort est sa clé : le renommer repart de notes vierges (redonnez-lui son ancien nom pour les retrouver) ; réordonner et reformuler l’objectif sont toujours sans risque.",
   "customize.beats.noBeats": "Aucun temps fort pour l’instant.",
   "customize.beats.namePlaceholder": "Nom du temps fort",
   "customize.beats.nameAria": "Nom du temps fort",
@@ -418,11 +414,10 @@ export const settings: Catalog = {
   "customize.beats.nameNeedsChars": "Le nom doit contenir des lettres ou des chiffres.",
   "customize.beats.renameModal.title": "Renommer le modèle",
   "customize.beats.renameModal.name": "Nom",
-  "customize.beats.renameModal.nameDesc":
-    "Nom affiché uniquement — l’identifiant du modèle (et chaque projet qui l’utilise) reste inchangé.",
+  "customize.beats.renameModal.nameDesc": "Nom affiché uniquement — l’identifiant du modèle (et chaque projet qui l’utilise) reste inchangé.",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Utilise Templates/Scene.md",
+  "customize.sceneTemplate.using": "Utilise votre note modèle",
   "customize.sceneTemplate.default": "Par défaut (scène vide)",
   "customize.sceneTemplate.intro":
     "Chaque scène créée par Inkswell part de cette note : son frontmatter et son contenu sont copiés, et {{title}} devient le nom de la scène. Sans elle, les nouvelles scènes commencent vides.",

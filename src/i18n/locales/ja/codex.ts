@@ -107,6 +107,12 @@ export const codex: Catalog = {
   "codex.place.newInside": "この中に新しい場所…",
   "codex.pin.pinFailed": "ピン留めできませんでした。",
   "codex.pin.unpinFailed": "ピン留めを解除できませんでした。",
+  "codex.order.set": "順番を設定…",
+  "codex.order.title": "順番を設定：{name}",
+  "codex.order.number": "番号",
+  "codex.order.desc": "番号の小さいものから順に、ピン留めした項目の下に並びます。同じ番号の項目は名前順に並ぶので、たとえば主人公を 1、脇役を 2 にできます。番号はすべての本で有効です。空欄にすると番号が外れます。",
+  "codex.order.notNumber": "数字を入力するか、空欄のままにしてください。",
+  "codex.order.failed": "順番を保存できませんでした。",
   "codex.copy.done": "{name}をコピーしました",
   "codex.copy.failed": "クリップボードにコピーできませんでした。",
 

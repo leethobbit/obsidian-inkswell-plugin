@@ -14,7 +14,7 @@ export const companions: Catalog = {
   "companion.command.pick": "コンパニオンをサイドバーで開く…",
   "companion.command.open": "{name}をサイドバーで開く",
   "companion.noProject": "開いている本がありません。Inkswell で本を開くと、ここに表示されます。",
-  "companion.featureOff": "Inkswell のこの機能は 設定 → 機能 でオフになっています。",
+  "companion.featureOff": "Inkswell のこの機能は カスタマイズ → 機能 でオフになっています。",
   "companion.notice.title": "Inkswell のメインビューはメイン領域で使います",
   "companion.notice.body":
     "サイドバーではコンパニオンを使ってください。執筆中のシーンに合わせて、Inkswell の一部分を細長く表示するビューです。",

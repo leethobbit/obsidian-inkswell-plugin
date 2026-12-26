@@ -107,6 +107,12 @@ export const codex: Catalog = {
   "codex.place.newInside": "Neuer Ort darin …",
   "codex.pin.pinFailed": "Anheften fehlgeschlagen.",
   "codex.pin.unpinFailed": "Lösen fehlgeschlagen.",
+  "codex.order.set": "Reihenfolge festlegen …",
+  "codex.order.title": "Reihenfolge festlegen: {name}",
+  "codex.order.number": "Nummer",
+  "codex.order.desc": "Kleinere Nummern stehen zuerst, nach den angehefteten Einträgen. Einträge mit derselben Nummer sind von A bis Z sortiert, so kann 1 für deine Hauptfigur stehen und 2 für deine Nebenfiguren. Die Nummer gilt in jedem Buch. Lass das Feld leer, um sie zu entfernen.",
+  "codex.order.notNumber": "Gib eine Zahl ein oder lass das Feld leer.",
+  "codex.order.failed": "Die Reihenfolge konnte nicht gespeichert werden.",
   "codex.copy.done": "{name} kopiert",
   "codex.copy.failed": "Kopieren in die Zwischenablage fehlgeschlagen.",
 

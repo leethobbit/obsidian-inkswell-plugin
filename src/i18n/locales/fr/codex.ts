@@ -107,6 +107,12 @@ export const codex: Catalog = {
   "codex.place.newInside": "Nouveau lieu à l’intérieur…",
   "codex.pin.pinFailed": "Impossible d’épingler.",
   "codex.pin.unpinFailed": "Impossible de désépingler.",
+  "codex.order.set": "Définir l’ordre…",
+  "codex.order.title": "Définir l’ordre : {name}",
+  "codex.order.number": "Numéro",
+  "codex.order.desc": "Les numéros les plus petits viennent en premier, sous les fiches épinglées. Les fiches de même numéro sont classées de A à Z : 1 peut donc être votre protagoniste et 2 vos personnages secondaires. Le numéro vaut pour tous les livres. Laissez vide pour le retirer.",
+  "codex.order.notNumber": "Saisissez un numéro, ou laissez le champ vide.",
+  "codex.order.failed": "Impossible d’enregistrer l’ordre.",
   "codex.copy.done": "Copié : {name}",
   "codex.copy.failed": "Impossible de copier dans le presse-papiers.",
 
