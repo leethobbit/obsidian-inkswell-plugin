@@ -4402,12 +4402,29 @@ body.is-mobile .inkswell-scope-modal__row {
 .inkswell-runway__row.is-posted {
   opacity: 0.7;
 }
+.inkswell-runway__row.is-dragging {
+  opacity: 0.4;
+}
+.inkswell-runway__row.is-drop-above {
+  box-shadow: inset 0 2px 0 0 var(--interactive-accent);
+}
+.inkswell-runway__row.is-drop-below {
+  box-shadow: inset 0 -2px 0 0 var(--interactive-accent);
+}
 .inkswell-runway__main {
   display: grid;
   /* Fixed-minimum cells so badges and dates line up from row to row. */
-  grid-template-columns: 4ch minmax(0, 1fr) minmax(2.5em, auto) minmax(10ch, auto) minmax(20ch, auto) auto;
+  grid-template-columns: var(--size-4-4) 4ch minmax(0, 1fr) minmax(2.5em, auto) minmax(10ch, auto) minmax(20ch, auto) auto;
   align-items: center;
   gap: var(--size-4-3);
+}
+/* Empty on chapters readers have seen, so the numbers still line up. */
+.inkswell-runway__grip {
+  display: inline-flex;
+  color: var(--text-faint);
+}
+.inkswell-runway__main[draggable="true"] .inkswell-runway__grip {
+  cursor: grab;
 }
 .inkswell-runway__status {
   text-align: center;
@@ -4456,7 +4473,7 @@ body.is-mobile .inkswell-runway__main .inkswell-rowmenu {
   display: flex;
   align-items: flex-start;
   gap: var(--size-4-3);
-  margin-left: calc(4ch + var(--size-4-3));
+  margin-left: calc(var(--size-4-4) + 4ch + 2 * var(--size-4-3));
 }
 .inkswell-runway__synopses {
   flex: 1;

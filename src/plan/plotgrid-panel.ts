@@ -717,7 +717,7 @@ export class PlotGridPanel {
     const tree = currentOutline(this.app, project);
     const next = moveScene(tree, title, chapterId);
     if (next === tree) return;
-    await applyOutline(this.app, indexFile, project, next, (p) => this.mark(p));
+    await applyOutline(this.app, indexFile, project, next, [title], (p) => this.mark(p));
   }
 
   private async addPlotline(): Promise<void> {

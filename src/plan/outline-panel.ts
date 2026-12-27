@@ -473,7 +473,7 @@ export class OutlinePanel {
     if (this.project?.vaultPath === path) this.tree = next;
     // Self-write marks → the host soft-refreshes the structure panel in place,
     // so repeated drags don't reset the scroll position to the top each time.
-    const ok = await applyOutline(this.app, file, project, next, (p) => this.plugin.selfWrites.mark(p));
+    const ok = await applyOutline(this.app, file, project, next, op.moved?.(base) ?? [], (p) => this.plugin.selfWrites.mark(p));
     if (!ok) this.setPending(path, (this.pending.get(path) ?? []).filter((p) => p !== op));
   }
 

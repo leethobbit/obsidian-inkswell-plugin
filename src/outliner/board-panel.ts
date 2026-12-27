@@ -310,7 +310,7 @@ export class BoardPanel {
     // applyOutline persists everything (scene strings, manuscript order, config)
     // and the store notify re-renders every Structure view consistently. The
     // self-write marks let the host soft-refresh in place (scroll survives).
-    void applyOutline(this.app, indexFile, project, next, (p) =>
+    void applyOutline(this.app, indexFile, project, next, [sceneTitle], (p) =>
       this.plugin.selfWrites.mark(p)
     );
   }
