@@ -24,10 +24,19 @@ import {
   moveChapter,
   moveChapterOutside,
   moveScene,
+  scenesOfAct,
+  scenesOfChapter,
   serializeOutline,
 } from "./outline";
 
-export type OutlineOp = (tree: OutlineTree) => OutlineTree;
+export interface OutlineOp {
+  (tree: OutlineTree): OutlineTree;
+  /** For an operation that moves scenes: their titles, given the tree it's
+   *  applied to. A serial's arcs need to know (`settleArcs`). */
+  moved?: (tree: OutlineTree) => string[];
+}
+
+const moving = (op: OutlineOp, moved: (tree: OutlineTree) => string[]): OutlineOp => Object.assign(op, { moved });
 
 function allChapters(tree: OutlineTree): ChapterNode[] {
   return [...tree.acts.flatMap((a) => a.chapters), ...tree.looseChapters];
@@ -68,23 +77,35 @@ export function replayPending(
 
 /** Move a scene into a chapter (null = unassigned), before/after an anchor scene or last. */
 export function opMoveScene(title: string, chapterId: string | null, anchor: string | null = null, after = false): OutlineOp {
-  return (tree) => moveScene(tree, title, chapterId, anchor, after);
+  return moving(
+    (tree) => moveScene(tree, title, chapterId, anchor, after),
+    () => [title]
+  );
 }
 
 /** Move a chapter into an act (null = no act), before/after an anchor chapter;
  *  without one, last in the act, or (null) out of its act without moving it. */
 export function opMoveChapter(id: string, actId: string | null, anchor: string | null = null, after = false): OutlineOp {
-  return (tree) => moveChapter(tree, id, actId, anchor, after);
+  return moving(
+    (tree) => moveChapter(tree, id, actId, anchor, after),
+    (tree) => scenesOfChapter(tree, id)
+  );
 }
 
 /** Put a chapter outside the acts, before the act `beforeActId` or (null) after every chapter. */
 export function opMoveChapterOutside(id: string, beforeActId: string | null): OutlineOp {
-  return (tree) => moveChapterOutside(tree, id, beforeActId);
+  return moving(
+    (tree) => moveChapterOutside(tree, id, beforeActId),
+    (tree) => scenesOfChapter(tree, id)
+  );
 }
 
 /** Move an act before (or after) an anchor act, or last. */
 export function opMoveAct(id: string, anchor: string | null = null, after = false): OutlineOp {
-  return (tree) => moveAct(tree, id, anchor, after);
+  return moving(
+    (tree) => moveAct(tree, id, anchor, after),
+    (tree) => scenesOfAct(tree, id)
+  );
 }
 
 function mapChapter(tree: OutlineTree, id: string, fn: (c: ChapterNode) => ChapterNode): OutlineTree {

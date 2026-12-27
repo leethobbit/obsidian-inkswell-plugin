@@ -196,6 +196,7 @@ export const HINTS: Record<string, HintEntry> = {
     body: (el) => {
       p(el, "help.runway.list");
       p(el, "help.runway.plan");
+      p(el, "help.runway.reorder");
       p(el, "help.runway.arcs");
     },
   },

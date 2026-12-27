@@ -8,6 +8,7 @@ import { App, Menu, TFile } from "obsidian";
 import { t } from "../../i18n";
 import { attachRowMenu } from "../../lib/row-menu";
 import { tryFileOp } from "../../lib/notify";
+import { sceneFacts } from "../../outliner/apply-outline";
 import { removeSceneFromIndex, updateScenes } from "../../projects/index-writer";
 import { ProjectStats } from "../../projects/project-stats";
 import {
@@ -129,7 +130,7 @@ export class SceneRows {
         .setIcon("indent")
         .onClick(() =>
           void tryFileOp(
-            () => this.reorder(file, project, (s) => indentScene(s, index)),
+            () => this.reorder(file, (s) => indentScene(s, index)),
             t("home.scene.indentFailed")
           )
         )
@@ -140,7 +141,7 @@ export class SceneRows {
         .setIcon("outdent")
         .onClick(() =>
           void tryFileOp(
-            () => this.reorder(file, project, (s) => unindentScene(s, index)),
+            () => this.reorder(file, (s) => unindentScene(s, index)),
             t("home.scene.unindentFailed")
           )
         )
@@ -246,7 +247,7 @@ export class SceneRows {
       // Below this row → insert before the next row; above → take this row's slot.
       const to = isAfter(e) ? index + 1 : index;
       void tryFileOp(
-        () => this.reorder(file, project, (s) => moveScene(s, payload.index, to)),
+        () => this.move(file, project, payload.index, to),
         t("home.scene.reorderFailed")
       );
     });
@@ -270,7 +271,7 @@ export class SceneRows {
           .setIcon("arrow-up")
           .onClick(() =>
             void tryFileOp(
-              () => this.reorder(file, project, (s) => moveScene(s, index, index - 1)),
+              () => this.move(file, project, index, index - 1),
               t("home.scene.moveFailed")
             )
           )
@@ -286,7 +287,7 @@ export class SceneRows {
               // moveScene's `to` is a PRE-removal slot: to = index + 1 splices
               // the scene right back where it was (no-op). One step down =
               // insert before the element two slots down.
-              () => this.reorder(file, project, (s) => moveScene(s, index, index + 2)),
+              () => this.move(file, project, index, index + 2),
               t("home.scene.moveFailed")
             )
           )
@@ -301,11 +302,20 @@ export class SceneRows {
    */
   private reorder(
     file: TFile,
-    project: Project,
-    transform: Parameters<typeof updateScenes>[2]
+    transform: Parameters<typeof updateScenes>[2],
+    move?: Parameters<typeof updateScenes>[4]
   ): Promise<void> {
     this.plugin.selfWrites.mark(file.path);
-    return updateScenes(this.app, file, transform);
+    return updateScenes(this.app, file, transform, undefined, move);
+  }
+
+  /** Move the scene at `from` to the slot `to`, naming it so a serial's arcs stay where they are. */
+  private move(file: TFile, project: Project, from: number, to: number): Promise<void> {
+    return this.reorder(
+      file,
+      (s) => moveScene(s, from, to),
+      { moved: (before) => before.slice(from, from + 1).map((s) => s.title), facts: sceneFacts(this.app, project) }
+    );
   }
 
   private indexFile(project: Project): TFile | null {

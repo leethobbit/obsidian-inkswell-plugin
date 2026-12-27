@@ -82,6 +82,7 @@ export const plan = {
   "runway.synopsis.placeholder": "What happens in this chapter…",
   "runway.synopsis.scene": "{scene}:",
   "runway.synopsis.saveFailed": "Couldn't save the synopsis.",
+  "runway.moveFailed": "Couldn't move the chapter.",
   "runway.threads.add": "Threads in this chapter",
   "runway.threads.none": "No threads yet: add one in Threads or the Grid.",
   "runway.threads.saveFailed": "Couldn't update the chapter's threads.",

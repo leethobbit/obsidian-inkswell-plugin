@@ -13,6 +13,13 @@ time the version bump renames that section to the new version and date.
 ### Added
 - **Import a book from Word, Google Docs or Markdown.** **Import…** on Home turns a manuscript file (`.docx`, `.md` or `.txt`; from Google Docs, download it as Word) into a new book split into chapters and scenes. Before anything is written, a preview shows every chapter and scene it found and what won't become part of the text. You can split by another heading level, by "Chapter" lines or by page breaks, and rename, merge or skip parts. Italics, bold, footnotes and images come along, and comments become `[NOTE: …]` markers. It's always a new book in a new folder, and your file is never changed. It works on phones too, and you can also start it from New project, a series' ⋯ menu, a file's right-click menu, or the "Import a book from Word, Markdown or text…" command.
 - **Take an import back.** If the book didn't come out the way you wanted, "Remove import…" in its ⋯ menu moves it to the trash so you can try again. It lists the notes you've changed or added since, and they stay unless you tick them. If Obsidian closes in the middle of an import, the next import offers to clean up what was left.
+- **Reorder a serial's chapters on the Runway.** Drag a chapter by its top line, or use Move up and Move down in its ⋯ menu, and the "Goes up" dates follow. Chapters readers have already seen stay where they are, and nothing can go ahead of them. A chapter joins the arc you drop it in. Until now you had to go to Structure → Tree or Home to change the order.
+
+### Changed
+- **Arcs stay put when you move a chapter.** Dragging the first chapter of an arc, in Structure or on Home, used to take the start of the arc along with it, so other chapters ended up in the wrong arc. The arc now starts at its next chapter instead. An arc with no chapters left goes back to Planned.
+
+### Fixed
+- **An arc that lost its only chapter took over the next arc.** Deleting or archiving the only chapter of an arc gave it all the chapters of the arc after it, and that one went back to Planned. Now the arc without chapters is the one that goes back to Planned.
 
 ## [1.34.0] - 2026-12-26
 
