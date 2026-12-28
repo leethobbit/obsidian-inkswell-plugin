@@ -10,6 +10,10 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-12-28
+
+Move scenes and chapters around from the sidebar while you write, spellcheck your scenes, and drag a serial's chapters into a new order on the Runway.
+
 ### Added
 - **Reorder a serial's chapters on the Runway.** Drag a chapter by its top line, or use Move up and Move down in its ⋯ menu, and the "Goes up" dates follow. Chapters readers have already seen stay where they are, and nothing can go ahead of them. A chapter joins the arc you drop it in. Until now you had to go to Structure → Tree or Home to change the order.
 - **Spellcheck in Write.** Misspelled words get a red underline, and on a computer a right-click offers corrections and "Add to dictionary" for names you made up. It uses the languages set for Obsidian's own Spellcheck (Settings → Editor), which has to be on. It's on by default: turn it off in Inkswell's settings, or for a sprint with the command "Toggle spellcheck (Write editor)". On phones and tablets, Write no longer switches off your keyboard's autocorrect and automatic capitals. (#107)
@@ -736,7 +740,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.0...HEAD
+[1.35.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...1.35.0
 [1.34.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.4...1.34.0
 [1.33.4]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.3...1.33.4
 [1.33.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.2...1.33.3
