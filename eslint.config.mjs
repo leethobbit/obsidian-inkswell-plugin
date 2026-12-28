@@ -117,6 +117,10 @@ export default tseslint.config(
           message:
             "Use writeFrontmatter(app, file, edit) from src/lib/frontmatter.ts: Obsidian's processFrontMatter overwrites a scene's opening passage when the scene starts with a `---` divider.",
         },
+        {
+          property: "ipcRenderer",
+          message: "The community store shows users an Electron IPC warning for this (1.35.0). See src/views/spelling.ts.",
+        },
       ],
     },
   },

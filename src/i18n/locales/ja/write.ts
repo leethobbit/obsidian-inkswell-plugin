@@ -67,8 +67,6 @@ export const write: Catalog = {
   "write.insert.menu": "ToDo マーカーを挿入",
   "write.insert.marker": "{name}を挿入",
   "write.menu.label": "編集操作",
-  "write.menu.noSuggestions": "つづりの候補はありません",
-  "write.menu.addToDictionary": "「{word}」を辞書に追加",
   "write.menu.cut": "切り取り",
   "write.menu.copy": "コピー",
   "write.menu.paste": "貼り付け",

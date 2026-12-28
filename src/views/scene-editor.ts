@@ -60,6 +60,7 @@ import {
 } from "../lib/placeholders";
 import { TypographyRules, smartTypography } from "../lib/smart-typography";
 import { wikilinkAt } from "../lib/wikilinks";
+import { opensObsidianMenu } from "./spelling";
 
 function buildDecorations(
   view: EditorView,
@@ -417,10 +418,9 @@ export interface EditorShortcutHooks {
   onLogIssue?: () => void;
   /**
    * Right-click (or a long press) in the text: the host shows the editor's
-   * menu. Returns false when the browser's own event has to go on, which the
-   * spelling suggestions need (`askMisspelling`); true ends it here.
+   * menu. Not fired for the click that opens Obsidian's (`opensObsidianMenu`).
    */
-  onContextMenu?: (e: MouseEvent) => boolean;
+  onContextMenu?: (e: MouseEvent) => void;
   /** Create a codex entry from the selection / word at the cursor (Mod-Shift-C). */
   onQuickCodex?: () => void;
   /** Follow a wikilink (Mod-click on it, or the open-link command). */
@@ -555,10 +555,9 @@ export interface SceneEditorOptions {
   onQuickCodex?: () => void;
   /**
    * Right-click (or a long press) in the text: the host shows the editor's
-   * menu. Returns false when the browser's own event has to go on, which the
-   * spelling suggestions need (`askMisspelling`); true ends it here.
+   * menu. Not fired for the click that opens Obsidian's (`opensObsidianMenu`).
    */
-  onContextMenu?: (e: MouseEvent) => boolean;
+  onContextMenu?: (e: MouseEvent) => void;
   /** Fired by Mod-click on a rendered wikilink. */
   onOpenLink?: (linktext: string) => void;
   /** Fired when the pointer enters a rendered wikilink. */
@@ -706,7 +705,12 @@ export function createSceneEditor(opts: SceneEditorOptions): EditorView {
           // Mod-click follows a wikilink; a plain click keeps editing semantics
           // (prose is never hijacked by a mis-click). Consumed so CM's own
           // Mod-click (add a cursor) doesn't also fire.
-          mousedown: (e) => {
+          mousedown: (e, view) => {
+            if (opensObsidianMenu(e)) {
+              // Ended here (see `opensObsidianMenu`), so the focus is ours to set.
+              view.focus();
+              return true;
+            }
             if (e.button !== 0 || !(e.ctrlKey || e.metaKey)) return false;
             const el = linkElementAt(e.target);
             if (!el) return false;
@@ -716,8 +720,14 @@ export function createSceneEditor(opts: SceneEditorOptions): EditorView {
           },
           contextmenu: (e) => {
             if (!opts.onContextMenu) return false;
-            // CodeMirror calls preventDefault for a handler that returns true.
-            return opts.onContextMenu(e);
+            if (opensObsidianMenu(e)) {
+              // Obsidian's own handlers must not claim it either.
+              e.stopPropagation();
+              return false;
+            }
+            e.preventDefault();
+            opts.onContextMenu(e);
+            return true;
           },
           mouseover: (e) => {
             const el = linkElementAt(e.target);

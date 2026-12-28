@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Changed
+- **Spelling corrections open with Shift+right-click.** Hold Shift and right-click an underlined word in Write: Obsidian's own menu opens, with corrections, "Add to Dictionary", Cut, Copy and Paste. A normal right-click opens Write's menu, which no longer lists the corrections 1.35.0 had added there. They needed a private channel into Obsidian (Electron IPC) that the community store warns about, so Inkswell doesn't use it any more. (#107)
+
 ## [1.35.0] - 2026-12-28
 
 Move scenes and chapters around from the sidebar while you write, spellcheck your scenes, and drag a serial's chapters into a new order on the Runway.
