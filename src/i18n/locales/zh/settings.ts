@@ -40,19 +40,22 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.draft": "{name}（草稿，欢迎帮助审校）",
   "settings.interfaceLanguage.applied": "语言已更改。命令名称、此设置页和手机标签栏会在重启 Obsidian 后切换。",
   "settings.companionSceneTarget.name": "从侧边栏打开场景的位置",
-  "settings.companionSceneTarget.desc":
-    "在侧栏面板中点击场景时在哪里打开。按住 Ctrl/Cmd 点击始终在新标签页中打开。",
+  "settings.companionSceneTarget.desc": "在侧边栏中点击场景时在哪里打开。按住 Ctrl/Cmd 点击会在另一处打开，鼠标中键点击始终在新标签页中打开。普通标签页是指你当前打开的笔记标签页，与 Obsidian 的文件列表一样。",
   "settings.companionSceneTarget.write": "Inkswell 写作",
   "settings.companionSceneTarget.tab": "普通标签页",
 
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "写作编辑器",
+  "settings.spellcheck.name": "拼写检查",
+  "settings.spellcheck.desc": "在写作编辑器中为拼写错误的单词加下划线。在电脑上，右键点击单词可查看建议。语言取自 Obsidian 自带的拼写检查（设置 → 编辑器），它也必须开启。想在冲刺时关闭，请使用命令“切换拼写检查（写作编辑器）”。",
   "settings.typewriterMode.name": "打字机模式",
   "settings.typewriterMode.desc":
     "让你正在输入的那一行在写作编辑器中保持垂直居中，视线不必移动。鼠标点击不会重新居中。也可以使用命令“切换打字机模式（写作编辑器）”。",
   "settings.manuscriptTypography.name": "书稿排版",
   "settings.manuscriptTypography.desc":
     "在写作编辑器中使用书籍式排版：段落首行缩进（标题或场景分隔后的第一段除外），标题居中。仅影响显示，你的文本不会改变。字体跟随 Obsidian 的“外观 → 正文字体”。",
+  "settings.chapterHeaders.name": "始终显示章节标题",
+  "settings.chapterHeaders.desc": "只有一个场景的章节通常与该场景共用一行。开启后，每一章都有自己的标题行，在写作的场景列表和连读中均适用。",
   "settings.smartDashes.name": "智能破折号",
   "settings.smartDashes.desc":
     "在写作编辑器中，输入 -- 会变成短破折号（–），再输入一个 - 会变成长破折号（—）。整行的短横线（---）不受影响。仅作用于 Inkswell 的写作编辑器，不影响 Obsidian 的笔记。",

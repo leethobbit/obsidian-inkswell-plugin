@@ -40,19 +40,22 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.draft": "{name}（下書き — レビューにご協力ください）",
   "settings.interfaceLanguage.applied": "言語を変更しました。コマンド名、この設定タブ、スマートフォンのタブバーは Obsidian を再起動すると切り替わります。",
   "settings.companionSceneTarget.name": "サイドバーからシーンを開く場所",
-  "settings.companionSceneTarget.desc":
-    "サイドバーのコンパニオンでシーンをクリックしたときに開く場所です。Ctrl/Cmd を押しながらクリックすると、常に新しいタブで開きます。",
+  "settings.companionSceneTarget.desc": "サイドバーでシーンをクリックしたときに開く場所です。Ctrl/Cmd を押しながらクリックするともう一方の場所で開き、中クリックすると常に新しいタブで開きます。通常のタブとは、Obsidian のファイル一覧と同じく、いま開いているノートのタブのことです。",
   "settings.companionSceneTarget.write": "Inkswell の執筆画面",
   "settings.companionSceneTarget.tab": "通常のタブ",
 
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "執筆エディター",
+  "settings.spellcheck.name": "スペルチェック",
+  "settings.spellcheck.desc": "執筆エディターで、つづりの間違った単語に下線を付けます。パソコンでは、右クリックすると候補が表示されます。言語は Obsidian 本体のスペルチェック（設定 → エディタ）のものを使い、そちらもオンになっている必要があります。スプリントの間だけオフにするには、コマンド「スペルチェックの切り替え（執筆エディター）」を使ってください。",
   "settings.typewriterMode.name": "タイプライターモード",
   "settings.typewriterMode.desc":
     "執筆エディターで入力中の行を常に縦方向の中央に保ち、視線を一か所にとどめます。マウスでクリックしたときは中央に戻しません。コマンド「タイプライターモードの切り替え（執筆エディター）」からも使えます。",
   "settings.manuscriptTypography.name": "原稿風の組版",
   "settings.manuscriptTypography.desc":
     "執筆エディターを本のようなレイアウトにします。段落の 1 行目を字下げし（見出しやシーン区切りの直後の段落を除く）、見出しを中央に揃えます。見た目だけの変更で、本文は変わりません。フォントは Obsidian の 外観 → テキストフォント に従います。",
+  "settings.chapterHeaders.name": "章の見出しを常に表示",
+  "settings.chapterHeaders.desc": "シーンが 1 つだけの章は、通常そのシーンと同じ行に表示されます。オンにすると、執筆画面のシーン一覧とストリームで、すべての章に見出しが付きます。",
   "settings.smartDashes.name": "スマートダッシュ",
   "settings.smartDashes.desc":
     "執筆エディターで -- と入力すると en ダッシュ（–）に、さらに - を入力すると em ダッシュ（—）になります。ダッシュだけの行（---）はそのままです。Inkswell の執筆エディターだけに適用され、Obsidian のノートには影響しません。",

@@ -83,6 +83,7 @@ export const plan: Catalog = {
   "runway.synopsis.placeholder": "这一章发生了什么…",
   "runway.synopsis.scene": "{scene}：",
   "runway.synopsis.saveFailed": "无法保存梗概。",
+  "runway.moveFailed": "无法移动章节。",
   "runway.threads.add": "本章的线索",
   "runway.threads.none": "还没有线索：请在“线索”或网格中添加。",
   "runway.threads.saveFailed": "无法更新本章的线索。",

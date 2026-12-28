@@ -40,19 +40,22 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.draft": "{name} (brouillon — aidez à relire)",
   "settings.interfaceLanguage.applied": "Langue modifiée. Les noms des commandes, cet onglet de paramètres et la barre d’onglets du téléphone changeront après le redémarrage d’Obsidian.",
   "settings.companionSceneTarget.name": "Ouvrir les scènes de la barre latérale dans",
-  "settings.companionSceneTarget.desc":
-    "Où s’ouvre une scène quand vous cliquez dessus dans un compagnon de la barre latérale. Ctrl/Cmd-clic ouvre toujours un nouvel onglet.",
+  "settings.companionSceneTarget.desc": "Où s’ouvre une scène quand vous cliquez dessus dans la barre latérale. Ctrl/Cmd-clic l’ouvre à l’autre endroit, et un clic du milieu ouvre toujours un nouvel onglet. Un onglet ordinaire est l’onglet de note que vous avez ouvert, comme dans la liste des fichiers d’Obsidian.",
   "settings.companionSceneTarget.write": "Écrire (Inkswell)",
   "settings.companionSceneTarget.tab": "Un onglet ordinaire",
 
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "Éditeur Écrire",
+  "settings.spellcheck.name": "Vérification orthographique",
+  "settings.spellcheck.desc": "Souligne les mots mal orthographiés dans l’éditeur Écrire. Sur ordinateur, faites un clic droit sur un mot pour voir des suggestions. Les langues sont celles de la vérification orthographique d’Obsidian, sous Paramètres → Éditeur, qui doit être activée elle aussi. Pour la désactiver le temps d’un sprint, utilisez la commande « Activer/désactiver la vérification orthographique (éditeur Écrire) ».",
   "settings.typewriterMode.name": "Mode machine à écrire",
   "settings.typewriterMode.desc":
     "Garde la ligne en cours de frappe centrée verticalement dans l’éditeur Écrire, pour que vos yeux restent au même endroit. Les clics de souris ne recentrent pas. Aussi disponible avec la commande « Activer/désactiver le mode machine à écrire (éditeur Écrire) ».",
   "settings.manuscriptTypography.name": "Typographie de manuscrit",
   "settings.manuscriptTypography.desc":
     "Mise en page façon livre dans l’éditeur Écrire : alinéa en début de paragraphe (sauf pour le premier paragraphe après un titre ou un changement de scène) et titres centrés. Purement visuel — votre texte n’est pas modifié. La police suit le réglage Apparence → Police de texte d’Obsidian.",
+  "settings.chapterHeaders.name": "Toujours afficher les en-têtes de chapitre",
+  "settings.chapterHeaders.desc": "Un chapitre d’une seule scène partage normalement une ligne avec elle. Activez cette option pour donner à chaque chapitre son propre en-tête, dans la liste des scènes d’Écrire et dans le Fil.",
   "settings.smartDashes.name": "Tirets intelligents",
   "settings.smartDashes.desc":
     "Dans l’éditeur Écrire, -- devient un tiret demi-cadratin (–) et un troisième - donne un tiret cadratin (—). Une ligne de tirets (---) reste intacte. Ne s’applique qu’à l’éditeur Écrire d’Inkswell, pas aux notes d’Obsidian.",

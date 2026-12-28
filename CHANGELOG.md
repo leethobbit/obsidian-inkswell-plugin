@@ -13,14 +13,21 @@ time the version bump renames that section to the new version and date.
 ### Added
 - **Import a book from Word, Google Docs or Markdown.** **Import…** on Home turns a manuscript file (`.docx`, `.md` or `.txt`; from Google Docs, download it as Word) into a new book split into chapters and scenes. Before anything is written, a preview shows every chapter and scene it found and what won't become part of the text. You can split by another heading level, by "Chapter" lines or by page breaks, and rename, merge or skip parts. Italics, bold, footnotes and images come along, and comments become `[NOTE: …]` markers. It's always a new book in a new folder, and your file is never changed. It works on phones too, and you can also start it from New project, a series' ⋯ menu, a file's right-click menu, or the "Import a book from Word, Markdown or text…" command.
 - **Take an import back.** If the book didn't come out the way you wanted, "Remove import…" in its ⋯ menu moves it to the trash so you can try again. It lists the notes you've changed or added since, and they stay unless you tick them. If Obsidian closes in the middle of an import, the next import offers to clean up what was left.
+
+## [1.35.0] - 2026-12-28
+
+Move scenes and chapters around from the sidebar while you write, spellcheck your scenes, and drag a serial's chapters into a new order on the Runway.
+
+### Added
 - **Reorder a serial's chapters on the Runway.** Drag a chapter by its top line, or use Move up and Move down in its ⋯ menu, and the "Goes up" dates follow. Chapters readers have already seen stay where they are, and nothing can go ahead of them. A chapter joins the arc you drop it in. Until now you had to go to Structure → Tree or Home to change the order.
-- **Spellcheck in Write.** Misspelled words get a red underline, and on a computer a right-click offers corrections and "Add to dictionary" for names you made up. It uses the languages set for Obsidian's own Spellcheck (Settings → Editor), which has to be on. It's on by default: turn it off in Inkswell's settings, or for a sprint with the command "Toggle spellcheck (Write editor)". On phones and tablets, the keyboard's autocorrect and automatic capitals now work in Write as they do in your notes. (#107)
+- **Spellcheck in Write.** Misspelled words get a red underline, and on a computer a right-click offers corrections and "Add to dictionary" for names you made up. It uses the languages set for Obsidian's own Spellcheck (Settings → Editor), which has to be on. It's on by default: turn it off in Inkswell's settings, or for a sprint with the command "Toggle spellcheck (Write editor)". On phones and tablets, Write no longer switches off your keyboard's autocorrect and automatic capitals. (#107)
 - **Rearrange your book from the sidebar.** In the Scenes companion, drag a scene or a whole chapter to where it belongs, or use Move up and Move down in its right-click or ⋯ menu. It's the same move as in Plan → Structure: the scene joins the chapter you drop it in and the manuscript order follows. After each move a message offers Undo. Chapters without scenes are now listed there too, so you can drop scenes into them.
 - **Always show chapter headers.** In Write, a chapter with one scene shares a line with that scene, so a chapter you've just started looks different from the others. Turn on "Always show chapter headers" in Inkswell's settings to give every chapter its own header, in the scene list and in Stream. (#106)
 
 ### Changed
 - **The sidebar works as a file list.** With "Open scenes from the sidebar in" set to a regular tab, clicking a scene now opens it in the note tab you have open, like Obsidian's file list, instead of one more tab each time, and Ctrl/Cmd-click opens it in Write. A middle click always opens a new tab. The setting also covers the to-dos in the Revision log companion, which always opened Write, and you can change it with the pointer button at the top of the companion.
 - **Arcs stay put when you move a chapter.** Dragging the first chapter of an arc, in Structure or on Home, used to take the start of the arc along with it, so other chapters ended up in the wrong arc. The arc now starts at its next chapter instead. An arc with no chapters left goes back to Planned.
+- **The six draft languages are up to date again.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 cover everything in this version.
 
 ### Fixed
 - **Two quick edits in the outline could leave an empty chapter behind.** In Plan → Structure, a second edit made before Obsidian had caught up with the first could add an empty chapter with the same name as the one a scene had just moved to.
@@ -737,7 +744,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.0...HEAD
+[1.35.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...1.35.0
 [1.34.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.4...1.34.0
 [1.33.4]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.3...1.33.4
 [1.33.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.2...1.33.3

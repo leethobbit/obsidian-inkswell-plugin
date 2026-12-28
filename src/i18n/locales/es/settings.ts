@@ -40,19 +40,22 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.draft": "{name} (borrador; ayuda a revisarlo)",
   "settings.interfaceLanguage.applied": "Idioma cambiado. Los nombres de los comandos, esta pestaña de configuración y la barra de pestañas del teléfono cambian al reiniciar Obsidian.",
   "settings.companionSceneTarget.name": "Abrir escenas de la barra lateral en",
-  "settings.companionSceneTarget.desc":
-    "Dónde se abre una escena al hacer clic en ella en un acompañante de la barra lateral. Ctrl/Cmd + clic siempre abre una pestaña nueva.",
+  "settings.companionSceneTarget.desc": "Dónde se abre una escena al hacer clic en ella en la barra lateral. Ctrl/Cmd + clic la abre en el otro sitio, y un clic con el botón central siempre abre una pestaña nueva. Una pestaña normal es la pestaña de nota que tienes abierta, como en la lista de archivos de Obsidian.",
   "settings.companionSceneTarget.write": "Escribir de Inkswell",
   "settings.companionSceneTarget.tab": "Una pestaña normal",
 
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "Editor de Escribir",
+  "settings.spellcheck.name": "Revisión ortográfica",
+  "settings.spellcheck.desc": "Subraya las palabras mal escritas en el editor de Escribir. En un ordenador, haz clic derecho en una para ver sugerencias. Los idiomas son los de la revisión ortográfica del propio Obsidian, en Preferencias → Editor, que también debe estar activada. Para desactivarla durante un sprint, usa el comando «Alternar revisión ortográfica (editor de Escribir)».",
   "settings.typewriterMode.name": "Modo máquina de escribir",
   "settings.typewriterMode.desc":
     "Mantiene la línea en la que escribes centrada verticalmente en el editor de Escribir, para que tu mirada no se mueva. Los clics del ratón no vuelven a centrar. También está disponible como el comando «Alternar modo máquina de escribir (editor de Escribir)».",
   "settings.manuscriptTypography.name": "Tipografía de manuscrito",
   "settings.manuscriptTypography.desc":
     "Maquetación de libro en el editor de Escribir: los párrafos llevan sangría de primera línea (salvo el primero tras un encabezado o un salto de escena) y los encabezados van centrados. Es solo visual: tu texto no cambia. La fuente sigue la opción Apariencia → Fuente del texto de Obsidian.",
+  "settings.chapterHeaders.name": "Mostrar siempre los encabezados de capítulo",
+  "settings.chapterHeaders.desc": "Un capítulo con una sola escena suele compartir una línea con ella. Actívalo para que cada capítulo tenga su propio encabezado, en la lista de escenas de Escribir y en Flujo.",
   "settings.smartDashes.name": "Rayas inteligentes",
   "settings.smartDashes.desc":
     "En el editor de Escribir, al teclear -- se obtiene una semirraya (–) y un tercer - la convierte en raya (—). Una línea de guiones (---) se deja tal cual. Solo afecta al editor de Escribir de Inkswell, no a las notas de Obsidian.",

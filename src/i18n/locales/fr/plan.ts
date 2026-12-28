@@ -83,6 +83,7 @@ export const plan: Catalog = {
   "runway.synopsis.placeholder": "Ce qui se passe dans ce chapitre…",
   "runway.synopsis.scene": "{scene} :",
   "runway.synopsis.saveFailed": "Impossible d’enregistrer le synopsis.",
+  "runway.moveFailed": "Impossible de déplacer le chapitre.",
   "runway.threads.add": "Fils narratifs de ce chapitre",
   "runway.threads.none": "Aucun fil pour l’instant : ajoutez-en un dans Fils narratifs ou dans la Grille.",
   "runway.threads.saveFailed": "Impossible de mettre à jour les fils du chapitre.",

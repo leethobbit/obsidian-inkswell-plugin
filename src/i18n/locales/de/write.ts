@@ -71,6 +71,8 @@ export const write: Catalog = {
   "write.insert.menu": "To-do-Markierung einfügen",
   "write.insert.marker": "{name} einfügen",
   "write.menu.label": "Bearbeitungsaktionen",
+  "write.menu.noSuggestions": "Keine Rechtschreibvorschläge",
+  "write.menu.addToDictionary": "„{word}“ ins Wörterbuch aufnehmen",
   "write.menu.cut": "Ausschneiden",
   "write.menu.copy": "Kopieren",
   "write.menu.paste": "Einfügen",
