@@ -117,6 +117,7 @@ import {
 } from "./src/tracking/types";
 import { WritingTracker } from "./src/tracking/writing-tracker";
 import { StatusBar } from "./src/views/status-bar";
+import { fillTemplate } from "./src/i18n/dom";
 import { obsidianSpellcheck } from "./src/views/spelling";
 import { CodexLookupModal } from "./src/codex/lookup-modal";
 import { Peek, entitiesForScene } from "./src/codex/peek";
@@ -1336,10 +1337,32 @@ export default class InkswellPlugin extends Plugin {
       multiline: true,
       cta: t("app.capture.cta"),
     });
-    if (text) {
-      this.addIdea(text);
-      new Notice(t("app.capture.done"));
+    if (!text) return;
+    this.addIdea(text);
+    // The inbox isn't shown while a book is open: say where the idea went (#107).
+    let notice: Notice | null = null;
+    const body = createFragment((frag) => {
+      fillTemplate(frag.createSpan(), t("app.capture.saved"), {
+        show: (parent) => {
+          const link = parent.createEl("a", { text: t("app.capture.show") });
+          link.onclick = (ev) => {
+            ev.preventDefault();
+            notice?.hide();
+            void this.showIdeas();
+          };
+        },
+      });
+    });
+    notice = new Notice(body, 8000);
+  }
+
+  /** Home → All projects, with the ideas inbox unfolded and in view. */
+  private async showIdeas(): Promise<void> {
+    if (!this.settings.homeIdeasOpen) {
+      this.settings.homeIdeasOpen = true;
+      void this.persist();
     }
+    await this.openInkswell("home", (view) => view.showIdeas());
   }
 
   addIdea(text: string): void {

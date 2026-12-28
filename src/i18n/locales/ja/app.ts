@@ -76,7 +76,6 @@ export const app: Catalog = {
   // --- Ideas inbox -----------------------------------------------------------
   "app.capture.title": "クイックメモ",
   "app.capture.cta": "メモする",
-  "app.capture.done": "アイデアをメモしました。",
   "app.idea.saveFailed": "アイデアをノートとして保存できませんでした。",
   "app.idea.saved": "{path} に保存しました",
 

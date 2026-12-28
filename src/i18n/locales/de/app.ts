@@ -76,7 +76,6 @@ export const app: Catalog = {
   // --- Ideas inbox -----------------------------------------------------------
   "app.capture.title": "Schnellnotiz",
   "app.capture.cta": "Notieren",
-  "app.capture.done": "Idee notiert.",
   "app.idea.saveFailed": "Die Idee konnte nicht als Notiz gespeichert werden.",
   "app.idea.saved": "Gespeichert unter {path}",
 

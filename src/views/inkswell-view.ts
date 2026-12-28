@@ -134,6 +134,8 @@ export class InkswellView extends ItemView {
   private unsubs: Array<() => void> = [];
   /** Set while a body rebuild is deferred because an input is focused. */
   private pendingRender = false;
+  /** Scroll Home to the ideas inbox once it's drawn ({@link showIdeas}). */
+  private ideasWanted = false;
   /** Timer id for the pending-render safety sweep (0 = none scheduled). */
   private pendingSweep = 0;
   /** Timer id for the mid-click flush retry (0 = none scheduled). Tracked so a
@@ -594,6 +596,15 @@ export class InkswellView extends ItemView {
     void this.plugin.quickCaptureIdea();
   }
 
+  /** On Home: leave the open book for All projects and scroll to the ideas inbox. */
+  showIdeas(): void {
+    this.detail["home"] = null;
+    this.ideasWanted = true;
+    // Deselecting the book redraws Home; with none selected, do it here.
+    if (this.plugin.activeProject.get() === null) this.renderActive();
+    else this.plugin.activeProject.set(null);
+  }
+
   /** Phone drill-down: open a single-column detail screen for `mode`. */
   pushDetail(mode: InkswellMode, id: string): void {
     this.detail[mode] = id;
@@ -985,6 +996,12 @@ export class InkswellView extends ItemView {
         this.updateInspector();
       }
     });
+
+    // After preserveUi, which puts the page back where it was.
+    if (this.ideasWanted) {
+      this.ideasWanted = false;
+      if (this.mode === "home") this.body.querySelector(".inkswell-ideas")?.scrollIntoView({ block: "start" });
+    }
   }
 
   /** Identity of the screen the page scroller shows, so a rebuild restores
