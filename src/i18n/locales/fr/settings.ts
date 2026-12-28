@@ -47,7 +47,7 @@ export const settings: Catalog = {
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "Éditeur Écrire",
   "settings.spellcheck.name": "Vérification orthographique",
-  "settings.spellcheck.desc": "Souligne les mots mal orthographiés dans l’éditeur Écrire. Sur ordinateur, faites un clic droit sur un mot pour voir des suggestions. Les langues sont celles de la vérification orthographique d’Obsidian, sous Paramètres → Éditeur, qui doit être activée elle aussi. Pour la désactiver le temps d’un sprint, utilisez la commande « Activer/désactiver la vérification orthographique (éditeur Écrire) ».",
+  "settings.spellcheck.desc": "Souligne les mots mal orthographiés dans l’éditeur Écrire. Sur ordinateur, faites Maj + clic droit sur un mot pour voir des suggestions. Les langues sont celles de la vérification orthographique d’Obsidian, sous Paramètres → Éditeur, qui doit être activée elle aussi. Pour la désactiver le temps d’un sprint, utilisez la commande « Activer/désactiver la vérification orthographique (éditeur Écrire) ».",
   "settings.typewriterMode.name": "Mode machine à écrire",
   "settings.typewriterMode.desc":
     "Garde la ligne en cours de frappe centrée verticalement dans l’éditeur Écrire, pour que vos yeux restent au même endroit. Les clics de souris ne recentrent pas. Aussi disponible avec la commande « Activer/désactiver le mode machine à écrire (éditeur Écrire) ».",

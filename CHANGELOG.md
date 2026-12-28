@@ -10,6 +10,11 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.35.1] - 2026-12-28
+
+### Changed
+- **Spelling corrections open with Shift+right-click.** Hold Shift and right-click an underlined word in Write: Obsidian's own menu opens, with corrections, "Add to Dictionary", Cut, Copy and Paste. A normal right-click opens Write's menu, which no longer lists the corrections 1.35.0 had added there. They needed a private channel into Obsidian (Electron IPC) that the community store warns about, so Inkswell doesn't use it any more. (#107)
+
 ## [1.35.0] - 2026-12-28
 
 Move scenes and chapters around from the sidebar while you write, spellcheck your scenes, and drag a serial's chapters into a new order on the Runway.
@@ -740,7 +745,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.1...HEAD
+[1.35.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.0...1.35.1
 [1.35.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...1.35.0
 [1.34.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.4...1.34.0
 [1.33.4]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.3...1.33.4

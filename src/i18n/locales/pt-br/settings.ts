@@ -47,7 +47,7 @@ export const settings: Catalog = {
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "Editor Escrever",
   "settings.spellcheck.name": "Verificação ortográfica",
-  "settings.spellcheck.desc": "Sublinha as palavras com erro de ortografia no editor Escrever. No computador, clique com o botão direito em uma delas para ver sugestões. Os idiomas vêm da verificação ortográfica do próprio Obsidian, em Configurações → Editor, que também precisa estar ativada. Para desativá-la durante um sprint, use o comando “Alternar verificação ortográfica (editor Escrever)”.",
+  "settings.spellcheck.desc": "Sublinha as palavras com erro de ortografia no editor Escrever. No computador, clique com o botão direito em uma delas mantendo Shift pressionado para ver sugestões. Os idiomas vêm da verificação ortográfica do próprio Obsidian, em Configurações → Editor, que também precisa estar ativada. Para desativá-la durante um sprint, use o comando “Alternar verificação ortográfica (editor Escrever)”.",
   "settings.typewriterMode.name": "Modo máquina de escrever",
   "settings.typewriterMode.desc":
     "Mantém a linha que você está digitando centralizada verticalmente no editor Escrever, para que seus olhos fiquem num só lugar. Cliques do mouse não recentralizam. Também disponível como o comando “Alternar modo máquina de escrever (editor Escrever)”.",
