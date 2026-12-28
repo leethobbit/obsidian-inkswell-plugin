@@ -418,16 +418,18 @@ export class WritePanel implements HoverParent {
    * Select a scene for editing (used when navigating in from another panel).
    * Sets the owning project active and pins `lastProject` so the next render
    * keeps the selection instead of clearing it on a perceived project change.
+   * `newIn` = the book of a scene just created: the store lists it a moment later.
    */
-  selectScene(path: string, highlight?: SceneHighlight): void {
+  selectScene(path: string, highlight?: SceneHighlight, newIn?: string): void {
     const ctx = this.store.findSceneByPath(path);
-    if (!ctx) return;
-    this.plugin.activeProject.set(ctx.project.vaultPath);
+    const book = ctx?.project.vaultPath ?? newIn;
+    if (!book) return;
+    this.plugin.activeProject.set(book);
     this.selectedScene = path;
-    this.lastProject = ctx.project.vaultPath;
+    this.lastProject = book;
     this.pendingHighlight = highlight ?? null;
     // A scene the stream's filter hides was asked for (Search, the revision log): show it.
-    if (this.streamFilter && !applyFilter(this.streamRows(ctx.project), this.streamFilter).some((r) => r.path === path)) {
+    if (ctx && this.streamFilter && !applyFilter(this.streamRows(ctx.project), this.streamFilter).some((r) => r.path === path)) {
       this.streamFilter = null;
     }
   }

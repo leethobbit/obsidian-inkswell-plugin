@@ -24,6 +24,8 @@ time the version bump renames that section to the new version and date.
 
 ### Fixed
 - **Two quick edits in the outline could leave an empty chapter behind.** In Plan → Structure, a second edit made before Obsidian had caught up with the first could add an empty chapter with the same name as the one a scene had just moved to.
+- **Commands did nothing while you were typing.** With the cursor in Write or in any other field, a command or hotkey such as "Open plot grid" changed the page only once you clicked somewhere else. The page now changes at once, and what you typed is saved.
+- **The "New scene" command didn't open the scene it made.** It created the scene but left you where you were. The new scene now opens in Write.
 - **A note you had just closed didn't open again.** With Obsidian's Backlinks pane on that note, "Open in new tab" in Inkswell brought the pane forward instead of opening the note. A tab you hadn't looked at since starting Obsidian was missed too, so its note opened twice.
 - **An arc that lost its only chapter took over the next arc.** Deleting or archiving the only chapter of an arc gave it all the chapters of the arc after it, and that one went back to Planned. Now the arc without chapters is the one that goes back to Planned.
 - **The cover on Home was squeezed.** The cover beside a book's logline was stretched as tall as the fields next to it, so it came out narrow and lost the sides of the art. It now keeps its 2:3 shape and is larger where there's room. (#107)

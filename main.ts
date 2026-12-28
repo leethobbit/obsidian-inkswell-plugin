@@ -503,7 +503,7 @@ export default class InkswellPlugin extends Plugin {
         if (!project || !isMultiScene(project.draft)) return false;
         if (!checking) {
           promptNewScene(this.app, this.store, this.settings, project, {
-            onCreated: (file) => this.openSceneInWrite(file.path),
+            onCreated: (file) => this.openSceneInWrite(file.path, undefined, project.vaultPath),
           });
         }
         return true;
@@ -1888,9 +1888,10 @@ export default class InkswellPlugin extends Plugin {
     void workspace.revealLeaf(leaf);
   }
 
-  /** Reveal the Inkswell tab, switch to Write, and open the given scene there. */
-  openSceneInWrite(path: string, highlight?: SceneHighlight): void {
-    void this.openInkswell("write", (view) => view.openSceneInWrite(path, highlight));
+  /** Reveal the Inkswell tab, switch to Write, and open the given scene there.
+   *  `newIn` = the book it was just created in, which doesn't list it yet. */
+  openSceneInWrite(path: string, highlight?: SceneHighlight, newIn?: string): void {
+    void this.openInkswell("write", (view) => view.openSceneInWrite(path, highlight, newIn));
   }
 
   /** Reveal the Inkswell tab and show a codex entry in the Codex panel. */
