@@ -42,18 +42,24 @@ export const settings = {
   "settings.interfaceLanguage.applied": "Language changed. Command names, this settings tab, and the phone tab bar switch after you restart Obsidian.",
   "settings.companionSceneTarget.name": "Open scenes from the sidebar in",
   "settings.companionSceneTarget.desc":
-    "Where a scene opens when you click it in a sidebar companion. Ctrl/Cmd-click always opens a new tab.",
+    "Where a scene opens when you click it in the sidebar. Ctrl/Cmd-click opens it in the other one, and a middle click always opens a new tab. A regular tab means the note tab you have open, as in Obsidian's file list.",
   "settings.companionSceneTarget.write": "Inkswell Write",
   "settings.companionSceneTarget.tab": "A regular tab",
 
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "Write editor",
+  "settings.spellcheck.name": "Spellcheck",
+  "settings.spellcheck.desc":
+    "Underline misspelled words in the Write editor. On a computer, right-click one for suggestions. The languages come from Obsidian's own Spellcheck, under Settings → Editor, which has to be on as well. To switch it off for a sprint, use the command “Toggle spellcheck (Write editor)”.",
   "settings.typewriterMode.name": "Typewriter mode",
   "settings.typewriterMode.desc":
     "Keep the line you're typing on vertically centered in the Write editor, so your eyes stay in one place. Mouse clicks don't recenter. Also available as the command “Toggle typewriter mode (Write editor)”.",
   "settings.manuscriptTypography.name": "Manuscript typography",
   "settings.manuscriptTypography.desc":
     "Book-style layout in the Write editor: paragraphs get a first-line indent (except the first paragraph after a heading or scene break), and headings are centered. Purely visual — your text is unchanged. The font follows Obsidian's Appearance → Text font.",
+  "settings.chapterHeaders.name": "Always show chapter headers",
+  "settings.chapterHeaders.desc":
+    "A chapter with a single scene normally shares one line with that scene. Turn this on to give every chapter its own header, in Write's scene list and in Stream.",
   "settings.smartDashes.name": "Smart dashes",
   "settings.smartDashes.desc":
     "In the Write editor, typing -- becomes an en dash (–) and a third - makes an em dash (—). A line of dashes (---) is left alone. Applies only to Inkswell's Write editor, not Obsidian's notes.",

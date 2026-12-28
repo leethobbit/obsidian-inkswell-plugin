@@ -18,9 +18,8 @@ import { numberRepeats } from "../lib/labels";
 import { tryFileOp } from "../lib/notify";
 import { tagScroller } from "../lib/scroll-preserve";
 import { attachRowMenu } from "../lib/row-menu";
-import { applyOutline, currentOutline } from "../outliner/apply-outline";
 import { promptNewScene } from "../outliner/create-scene";
-import { moveScene } from "../outliner/outline";
+import { opMoveScene } from "../outliner/outline-ops";
 import {
   PlotGrid,
   PlotGridRow,
@@ -708,16 +707,10 @@ export class PlotGridPanel {
 
   /** Move a scene to the end of chapter `chapterId` (null = no chapter). */
   private async moveToChapter(path: string, chapterId: string | null): Promise<void> {
-    // The project as the store has it now, not as it was at render (#43): the
-    // acts/chapters config is written back whole from this tree.
     const project = this.project ? this.store.getProject(this.project.vaultPath) ?? this.project : null;
-    const indexFile = this.indexFile();
     const title = project?.scenes.find((s) => s.path === path)?.title;
-    if (!project || !indexFile || !title) return;
-    const tree = currentOutline(this.app, project);
-    const next = moveScene(tree, title, chapterId);
-    if (next === tree) return;
-    await applyOutline(this.app, indexFile, project, next, (p) => this.mark(p));
+    if (!project || !title) return;
+    await this.plugin.outlineWriter.commit(project.vaultPath, opMoveScene(title, chapterId));
   }
 
   private async addPlotline(): Promise<void> {

@@ -8,7 +8,7 @@
  *   from the outline tree (the authoritative Act › Chapter › Scene model), so
  *   every configured act/chapter appears — INCLUDING empty ones — in outline
  *   order, and a drop is an outline move (the panel routes it through
- *   moveScene/applyOutline so the Tree, Grid, and manuscript order all agree).
+ *   `OutlineWriter` so the Tree, Grid, and manuscript order all agree).
  */
 
 import { linkTarget } from "../codex/codex";

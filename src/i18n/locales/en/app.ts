@@ -54,6 +54,11 @@ export const app = {
   "app.command.toggleTypewriter": "Toggle typewriter mode (Write editor)",
   "app.typewriterOn": "Typewriter mode on",
   "app.typewriterOff": "Typewriter mode off",
+  "app.command.toggleSpellcheck": "Toggle spellcheck (Write editor)",
+  "app.spellcheckOn": "Spellcheck on in Write",
+  "app.spellcheckOff": "Spellcheck off in Write",
+  "app.spellcheckBlocked":
+    "Spellcheck is on in Write, but Obsidian's own Spellcheck is off. Turn that on too, in Obsidian's Settings → Editor.",
   "app.command.startSprint": "Start a writing sprint",
   "app.command.endSprint": "End the current sprint now",
   "app.command.cancelSprint": "Cancel the current sprint",
@@ -77,7 +82,8 @@ export const app = {
   // --- Ideas inbox -----------------------------------------------------------
   "app.capture.title": "Quick capture",
   "app.capture.cta": "Capture",
-  "app.capture.done": "Idea captured.",
+  "app.capture.saved": "Saved to your ideas, on Home under All projects. {show}",
+  "app.capture.show": "Show ideas",
   "app.idea.saveFailed": "Couldn't save the idea as a note.",
   "app.idea.saved": "Saved to {path}",
 

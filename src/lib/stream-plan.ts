@@ -131,11 +131,12 @@ export interface ChapterHeading {
  * out its first scenes; null elsewhere. A one-scene chapter folds into the
  * title row. That's decided by the chapter's own size, never by how many of
  * its scenes the filter shows, so filtering can't flip the layout.
+ * `alwaysHeads` gives every chapter its own line, as in the scene list (#106).
  */
-export function chapterHeadings(shown: readonly StreamRow[]): Array<ChapterHeading | null> {
+export function chapterHeadings(shown: readonly StreamRow[], alwaysHeads = false): Array<ChapterHeading | null> {
   return shown.map((r, i) => {
     if (!r.run || shown[i - 1]?.run?.id === r.run.id) return null;
-    return { title: r.run.title, inline: r.run.size === 1 };
+    return { title: r.run.title, inline: r.run.size === 1 && !alwaysHeads };
   });
 }
 

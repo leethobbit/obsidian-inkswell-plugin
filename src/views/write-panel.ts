@@ -86,9 +86,12 @@ import {
   linkAtCursor,
   refreshMarkers,
   refreshMilestones,
+  setSpellcheck,
   setTypewriter,
 } from "./scene-editor";
 import { undoHistoryOf } from "./undo-history";
+import { Misspelling, askMisspelling, canAskMisspelling, obsidianSpellcheck } from "./spelling";
+import { WordRange, fitSuggestion, wordRangeAt } from "../lib/spelling";
 import { MarkKind } from "../lib/inline-format";
 import {
   MarkerDef,
@@ -140,6 +143,9 @@ import { RevisionSidebar } from "../revisions/revision-sidebar";
 import { SprintController } from "../sprints/sprint-controller";
 import type InkswellPlugin from "../../main";
 import { writeFrontmatter } from "../lib/frontmatter";
+
+/** How long the browser gets to put in a spelling correction before the editor does. */
+const SPELLING_FALLBACK_MS = 250;
 
 /**
  * A scroll-to + flash target handed to the Write panel by another panel (Todos,
@@ -358,7 +364,9 @@ export class WritePanel implements HoverParent {
       this.app,
       store,
       plugin.activeProject,
-      (path, from, to) => this.jumpToRevision(path, from, to),
+      (path, { from, to }, click) => {
+        if (click !== "middle") this.jumpToRevision(path, from, to);
+      },
       () => this.markers(),
       {
         flush: () => this.flushPendingSave(),
@@ -410,16 +418,18 @@ export class WritePanel implements HoverParent {
    * Select a scene for editing (used when navigating in from another panel).
    * Sets the owning project active and pins `lastProject` so the next render
    * keeps the selection instead of clearing it on a perceived project change.
+   * `newIn` = the book of a scene just created: the store lists it a moment later.
    */
-  selectScene(path: string, highlight?: SceneHighlight): void {
+  selectScene(path: string, highlight?: SceneHighlight, newIn?: string): void {
     const ctx = this.store.findSceneByPath(path);
-    if (!ctx) return;
-    this.plugin.activeProject.set(ctx.project.vaultPath);
+    const book = ctx?.project.vaultPath ?? newIn;
+    if (!book) return;
+    this.plugin.activeProject.set(book);
     this.selectedScene = path;
-    this.lastProject = ctx.project.vaultPath;
+    this.lastProject = book;
     this.pendingHighlight = highlight ?? null;
     // A scene the stream's filter hides was asked for (Search, the revision log): show it.
-    if (this.streamFilter && !applyFilter(this.streamRows(ctx.project), this.streamFilter).some((r) => r.path === path)) {
+    if (ctx && this.streamFilter && !applyFilter(this.streamRows(ctx.project), this.streamFilter).some((r) => r.path === path)) {
       this.streamFilter = null;
     }
   }
@@ -570,17 +580,96 @@ export class WritePanel implements HoverParent {
   }
 
   /**
+   * A right-click in the text. With spellcheck on (desktop), ask what's
+   * misspelled under the pointer first, then open the menu with the
+   * suggestions on top. Returns false while asking: the native event has to go
+   * on for the answer to come (see `askMisspelling`).
+   */
+  private onEditorContextMenu(e: MouseEvent): boolean {
+    const view = this.editor;
+    if (!view || !this.editorPrefs().spellcheck || !canAskMisspelling(e)) {
+      this.openEditorMenu(e);
+      return true;
+    }
+    const doc = view.state.doc;
+    const pos = view.posAtCoords({ x: e.clientX, y: e.clientY }) ?? view.state.selection.main.head;
+    void askMisspelling(e).then((found) => {
+      if (this.editor !== view) return;
+      this.openEditorMenu(e, found && view.state.doc === doc ? { found, pos } : undefined);
+    });
+    return false;
+  }
+
+  /** Suggestions for the misspelled word at `pos`, at the top of the editor's menu. */
+  private addSpellingItems(menu: Menu, view: EditorView, found: Misspelling, pos: number): void {
+    const range = wordRangeAt(view.state.doc.toString(), pos, found.word);
+    if (range) {
+      for (const suggestion of found.suggestions) {
+        const insert = fitSuggestion(suggestion, found.word, this.plugin.settings.smartQuotes);
+        menu.addItem((item) =>
+          item
+            .setTitle(insert)
+            .setIcon("spell-check")
+            .onClick(() => this.correctSpelling(view, range, found, insert))
+        );
+      }
+    }
+    if (!range || found.suggestions.length === 0) {
+      menu.addItem((item) => item.setTitle(t("write.menu.noSuggestions")).setIcon("spell-check").setDisabled(true));
+    }
+    const { addToDictionary } = found;
+    if (addToDictionary) {
+      menu.addItem((item) =>
+        item
+          .setTitle(t("write.menu.addToDictionary", { word: found.word }))
+          .setIcon("book-plus")
+          .onClick(() => {
+            addToDictionary();
+            if (this.editor === view) view.focus();
+          })
+      );
+    }
+    menu.addSeparator();
+  }
+
+  /**
+   * Put `insert` in place of the misspelled word at `range`. The browser does it
+   * (see `Misspelling.replace`); if the text hasn't changed shortly after, the
+   * editor does.
+   */
+  private correctSpelling(view: EditorView, range: WordRange, found: Misspelling, insert: string): void {
+    // The menu can stay open while a synced copy reloads the scene.
+    if (this.editor !== view || view.state.sliceDoc(range.from, range.to) !== found.word) return;
+    view.focus();
+    // The browser replaces the word the cursor is in: make sure it's this one.
+    view.dispatch({ selection: { anchor: range.from, head: range.to } });
+    const doc = view.state.doc;
+    const edit = () => {
+      if (this.editor !== view || view.state.doc !== doc) return;
+      view.dispatch({
+        changes: { ...range, insert },
+        selection: { anchor: range.from + insert.length },
+        userEvent: "input.replace",
+      });
+    };
+    if (!found.replace) return edit();
+    found.replace(insert);
+    window.setTimeout(edit, SPELLING_FALLBACK_MS);
+  }
+
+  /**
    * The editor's menu: what you can do to the text at the cursor or with the
    * selection. Opened by right-clicking in the editor, and by the toolbar's
    * "⋯" button on touch devices (no right-click, and no Mod key for the
    * formatting shortcuts). One builder, so the two can't drift.
    */
-  openEditorMenu(e: MouseEvent): void {
+  openEditorMenu(e: MouseEvent, spelling?: { found: Misspelling; pos: number }): void {
     const view = this.editor;
     if (!view) return;
     const hasSelection = !view.state.selection.main.empty;
     const menu = new Menu();
 
+    if (spelling) this.addSpellingItems(menu, view, spelling.found, spelling.pos);
     menu.addItem((item) =>
       item
         .setTitle(t("write.menu.cut"))
@@ -755,7 +844,7 @@ export class WritePanel implements HoverParent {
   private hooks(): EditorShortcutHooks {
     return {
       onLogIssue: () => this.logDecision(),
-      onContextMenu: (e) => this.openEditorMenu(e),
+      onContextMenu: (e) => this.onEditorContextMenu(e),
       onQuickCodex: () => this.quickCodex(),
       onOpenLink: (linktext) => this.openLink(linktext),
       onHoverLink: (e, el, linktext) => this.hoverLink(e, el, linktext),
@@ -1694,7 +1783,13 @@ export class WritePanel implements HoverParent {
         chapter: meta?.chapter,
       };
     });
-    const items = navItems(scenes, project.inkswell?.chapters, this.navCollapsed, compileNumbering(project));
+    const items = navItems(
+      scenes,
+      project.inkswell?.chapters,
+      this.navCollapsed,
+      compileNumbering(project),
+      this.plugin.settings.chapterHeaders
+    );
     // Stream: a chapter header jumps to its first scene on the page, so the
     // page's scenes are part of what the list shows.
     const page = this.stream ? this.streamShown.map((r) => r.path).join("\n") : "";
@@ -2014,7 +2109,11 @@ export class WritePanel implements HoverParent {
         // is still exactly what that editor held (#86).
         undoHistory: (text) => this.places.recallUndo(file.path, text),
         onChange: () => this.onEditorChange(),
-        onFocus: () => this.pushHotkeys(),
+        onFocus: () => {
+          this.pushHotkeys();
+          // Obsidian's own Spellcheck switch may have changed meanwhile.
+          if (this.editor) setSpellcheck(this.editor, this.editorPrefs().spellcheck);
+        },
         onBlur: () => {
           this.popHotkeys();
           // The Insert dropdown suppresses this save while open (see openInsertMenu).
@@ -2194,6 +2293,7 @@ export class WritePanel implements HoverParent {
       typewriter: s.typewriterMode,
       manuscript: s.manuscriptTypography,
       milestoneWords: s.milestoneWords,
+      spellcheck: s.spellcheck && obsidianSpellcheck(this.app),
     };
   }
 
@@ -2206,10 +2306,16 @@ export class WritePanel implements HoverParent {
     this.cmHostEl?.toggleClass("is-manuscript", prefs.manuscript);
     if (this.editor) {
       setTypewriter(this.editor, prefs.typewriter, !!this.stream);
+      setSpellcheck(this.editor, prefs.spellcheck);
       refreshMilestones(this.editor);
       refreshMarkers(this.editor);
     }
     this.stream?.applyPrefs();
+    // "Always show chapter headers": both redraw only what changed.
+    if (!this.container?.isConnected) return;
+    const book = this.navBook();
+    if (this.stream) this.updateStream();
+    else if (book) this.refreshNav(book);
   }
 
   private updateCount(): void {
@@ -2455,7 +2561,7 @@ export class WritePanel implements HoverParent {
     const archivedLabel =
       inspectorFields(this.plugin.settings.listOverrides["scene.fields"]).find((f) => f.id === "inactive")
         ?.label ?? t("scene.field.inactive");
-    const heads = chapterHeadings(shown);
+    const heads = chapterHeadings(shown, this.plugin.settings.chapterHeaders);
     return shown.map((r, i) => ({
       path: r.path,
       title: r.title,

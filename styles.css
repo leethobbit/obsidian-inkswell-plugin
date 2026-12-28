@@ -3016,9 +3016,12 @@ body.inkswell-phone .inkswell-write__count {
   margin-bottom: var(--size-4-2);
   border-bottom: 1px solid var(--background-modifier-border);
 }
+/* flex-start: stretched to the text column's height (the flex default), the
+   cover lost its 2:3 shape and the sides of the art with it (#107). */
 .inkswell-hero__cover {
   flex: 0 0 auto;
-  width: 120px;
+  align-self: flex-start;
+  width: clamp(120px, 24%, 200px);
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-m);
   overflow: hidden;
@@ -4402,12 +4405,29 @@ body.is-mobile .inkswell-scope-modal__row {
 .inkswell-runway__row.is-posted {
   opacity: 0.7;
 }
+.inkswell-runway__row.is-dragging {
+  opacity: 0.4;
+}
+.inkswell-runway__row.is-drop-above {
+  box-shadow: inset 0 2px 0 0 var(--interactive-accent);
+}
+.inkswell-runway__row.is-drop-below {
+  box-shadow: inset 0 -2px 0 0 var(--interactive-accent);
+}
 .inkswell-runway__main {
   display: grid;
   /* Fixed-minimum cells so badges and dates line up from row to row. */
-  grid-template-columns: 4ch minmax(0, 1fr) minmax(2.5em, auto) minmax(10ch, auto) minmax(20ch, auto) auto;
+  grid-template-columns: var(--size-4-4) 4ch minmax(0, 1fr) minmax(2.5em, auto) minmax(10ch, auto) minmax(20ch, auto) auto;
   align-items: center;
   gap: var(--size-4-3);
+}
+/* Empty on chapters readers have seen, so the numbers still line up. */
+.inkswell-runway__grip {
+  display: inline-flex;
+  color: var(--text-faint);
+}
+.inkswell-runway__main[draggable="true"] .inkswell-runway__grip {
+  cursor: grab;
 }
 .inkswell-runway__status {
   text-align: center;
@@ -4456,7 +4476,7 @@ body.is-mobile .inkswell-runway__main .inkswell-rowmenu {
   display: flex;
   align-items: flex-start;
   gap: var(--size-4-3);
-  margin-left: calc(4ch + var(--size-4-3));
+  margin-left: calc(var(--size-4-4) + 4ch + 2 * var(--size-4-3));
 }
 .inkswell-runway__synopses {
   flex: 1;
@@ -5781,6 +5801,10 @@ button.inkswell-listedit__reset {
   padding: var(--size-4-2) var(--size-4-3);
   border-bottom: var(--border-width) solid var(--background-modifier-border);
 }
+.inkswell-companion__actions {
+  display: flex;
+  gap: var(--size-2-1);
+}
 .inkswell-companion__title {
   font-weight: var(--font-semibold);
   font-size: var(--font-ui-small);
@@ -5889,6 +5913,42 @@ button.inkswell-listedit__reset {
 .inkswell-companion__scenerow.is-missing {
   color: var(--text-faint);
   cursor: default;
+}
+/* Rearranging: a line where the scene or chapter will land, a frame around the
+   title it will go into. The chapter's lines sit outside its box, where its own
+   rows can't cover them. */
+.inkswell-companion__scenerow.is-dragging,
+.inkswell-companion__section > summary.is-dragging {
+  opacity: 0.4;
+}
+.inkswell-companion__scenerow.is-drop-above {
+  box-shadow: inset 0 2px 0 0 var(--interactive-accent);
+}
+.inkswell-companion__scenerow.is-drop-below {
+  box-shadow: inset 0 -2px 0 0 var(--interactive-accent);
+}
+.inkswell-companion__section.is-drop-above {
+  box-shadow: 0 -2px 0 0 var(--interactive-accent);
+}
+.inkswell-companion__section.is-drop-below {
+  box-shadow: 0 2px 0 0 var(--interactive-accent);
+}
+.inkswell-companion__section > summary.is-drop-target,
+.inkswell-companion__group.is-drop-target {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-s);
+}
+/* A chapter's ⋯ (touch only) is taller than its title: placed inside it, so it
+   doesn't push the scenes below aside. */
+body.is-mobile .inkswell-companion__section > .inkswell-companion__chapter {
+  position: relative;
+  padding: var(--size-4-3) 48px var(--size-4-3) 0;
+}
+.inkswell-companion__chapter > .inkswell-rowmenu {
+  position: absolute;
+  top: calc(50% - 22px);
+  right: 0;
 }
 .inkswell-companion__scenerow.is-indent-1 {
   padding-left: var(--size-4-5);

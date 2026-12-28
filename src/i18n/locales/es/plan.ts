@@ -83,6 +83,7 @@ export const plan: Catalog = {
   "runway.synopsis.placeholder": "Qué pasa en este capítulo…",
   "runway.synopsis.scene": "{scene}:",
   "runway.synopsis.saveFailed": "No se pudo guardar la sinopsis.",
+  "runway.moveFailed": "No se pudo mover el capítulo.",
   "runway.threads.add": "Hilos de este capítulo",
   "runway.threads.none": "Aún no hay hilos: añade uno en Hilos o en la Cuadrícula.",
   "runway.threads.saveFailed": "No se pudieron actualizar los hilos del capítulo.",

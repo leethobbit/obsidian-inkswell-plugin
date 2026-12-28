@@ -144,6 +144,8 @@ export interface InkswellSettings {
    * Beats panel shows a missing-template notice with all notes editable.
    */
   customBeatTemplates: BeatTemplateDef[];
+  /** Write editor: underline misspelled words. On by default; needs Obsidian's own Spellcheck on too. */
+  spellcheck: boolean;
   /** Write editor: typing `--` gives an en dash, a third `-` an em dash. Off by default. */
   smartDashes: boolean;
   /** Write editor: straight quotes/apostrophes typed become curly. Off by default. */
@@ -154,6 +156,8 @@ export interface InkswellSettings {
   typewriterMode: boolean;
   /** Write editor: book-style paragraph indents and centered headings (CSS only). Off by default. */
   manuscriptTypography: boolean;
+  /** Write: a one-scene chapter gets its own header line too (scene list and Stream). Off by default. */
+  chapterHeaders: boolean;
   /** Write editor: gutter tag where the scene's running count passes each multiple of N. 0 = off. */
   milestoneWords: number;
   /**
@@ -216,11 +220,13 @@ export const DEFAULT_SETTINGS: InkswellSettings = {
   customCategories: [],
   categoryOverrides: {},
   customBeatTemplates: [],
+  spellcheck: true,
   smartDashes: false,
   smartQuotes: false,
   smartEllipsis: false,
   typewriterMode: false,
   manuscriptTypography: false,
+  chapterHeaders: false,
   milestoneWords: 0,
   forceTabletLayout: false,
   listOverrides: {},
@@ -260,13 +266,15 @@ function normalizeMilestoneWords(raw: unknown): number {
   return n > 0 && n < 100 ? 100 : n;
 }
 
-/** The boolean Write-editor preferences (all default off). */
+/** The boolean Write-editor preferences (all off by default but spellcheck). */
 type WriteEditorToggleKey =
+  | "spellcheck"
   | "smartDashes"
   | "smartQuotes"
   | "smartEllipsis"
   | "typewriterMode"
-  | "manuscriptTypography";
+  | "manuscriptTypography"
+  | "chapterHeaders";
 
 /**
  * Settings-tab copy for the Write-editor toggles — one table feeding BOTH the
@@ -281,6 +289,11 @@ const WRITE_EDITOR_TOGGLES: {
   descKey: MessageKey;
 }[] = [
   {
+    key: "spellcheck",
+    nameKey: "settings.spellcheck.name",
+    descKey: "settings.spellcheck.desc",
+  },
+  {
     key: "typewriterMode",
     nameKey: "settings.typewriterMode.name",
     descKey: "settings.typewriterMode.desc",
@@ -289,6 +302,11 @@ const WRITE_EDITOR_TOGGLES: {
     key: "manuscriptTypography",
     nameKey: "settings.manuscriptTypography.name",
     descKey: "settings.manuscriptTypography.desc",
+  },
+  {
+    key: "chapterHeaders",
+    nameKey: "settings.chapterHeaders.name",
+    descKey: "settings.chapterHeaders.desc",
   },
   {
     key: "smartDashes",
@@ -445,7 +463,7 @@ export class InkswellSettingTab extends PluginSettingTab {
           ...WRITE_EDITOR_TOGGLES.map((o) => ({
             name: t(o.nameKey),
             desc: t(o.descKey),
-            control: { type: "toggle" as const, key: o.key, defaultValue: false },
+            control: { type: "toggle" as const, key: o.key, defaultValue: DEFAULT_SETTINGS[o.key] },
           })),
           numberDef(t("settings.milestoneWords.name"), t("settings.milestoneWords.desc"), "milestoneWords"),
         ],

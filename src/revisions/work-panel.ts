@@ -256,9 +256,9 @@ export class RevisionWorkPanel {
         header.onclick = () => this.onOpenInWrite(path);
         openSceneOnModClick(header, this.app, path);
       }
-      renderRevisionGroupItems(list, project, g, ctx, (path, from, to) =>
-        this.onOpenInWrite(path, { from, to })
-      );
+      renderRevisionGroupItems(list, project, g, ctx, (path, { from, to }, click) => {
+        if (click !== "middle") this.onOpenInWrite(path, { from, to });
+      });
     }
   }
 }

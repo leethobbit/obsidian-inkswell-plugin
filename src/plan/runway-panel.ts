@@ -4,6 +4,7 @@
  * for context, then every chapter still to come with the day it goes up,
  * grouped under arcs. Synopses are typed into the rows and threads toggled from
  * them; arcs are planned, edited and started here and from chapter menus.
+ * Chapters nobody has read yet are dragged into order, or moved from their menu.
  *
  * Everything shown first comes from the metadata cache (`readReleaseState`);
  * word counts are filled in afterwards (ProjectStats, cached by mtime), and a
@@ -16,6 +17,7 @@ import { formatDate, formatNumber, t, tp } from "../i18n";
 import { preserveFocus, tagField } from "../lib/focus-preserve";
 import { tryFileOp } from "../lib/notify";
 import { attachRowMenu } from "../lib/row-menu";
+import { moveUnit } from "../outliner/apply-outline";
 import { promptNewScene } from "../outliner/create-scene";
 import type { Plotline } from "../outliner/plotgrid";
 import { resolveActive } from "../projects/active-project";
@@ -24,10 +26,11 @@ import { ProjectStore } from "../projects/project-store";
 import { addSceneMenuItems } from "../scenes/scene-actions";
 import { SCENE_STATUSES, SceneStatus, statusBadge, statusLabel, updateSceneList, writeSceneMeta } from "../scenes/scene-meta";
 import { renderEmptyStateAction } from "../views/panel-kit";
-import { Arc, ArcState } from "../serial/arcs";
+import { Arc, ArcGroup, ArcState } from "../serial/arcs";
 import { addArcItems, arcLayoutOf, promptNewArc } from "../serial/arc-actions";
 import { ReleaseState, readReleaseState, withWords } from "../serial/release-data";
 import { releaseDate } from "../serial/release-summary";
+import { Slot, UnitMove, dropSlot, firstOpen, isLocked, stepSlot, unitMove } from "../serial/reorder";
 import { Runway, RunwayRow, RunwaySection, buildRunway } from "../serial/runway";
 import type InkswellPlugin from "../../main";
 
@@ -36,6 +39,15 @@ const STATE_KEYS = {
   current: "arc.state.current",
   complete: "arc.state.complete",
 } as const satisfies Record<ArcState, string>;
+
+/** A dragged chapter: `{ project, scene }`, a scene title of it. */
+const DRAG_TYPE = "inkswell/runway-chapter";
+
+/** Every arc's run of chapters, with the first position one can move to. */
+interface Places {
+  groups: ArcGroup[];
+  open: number;
+}
 
 export class RunwayPanel {
   private container: HTMLElement | null = null;
@@ -116,11 +128,12 @@ export class RunwayPanel {
     }
 
     const plotlines = project.inkswell?.plotlines ?? [];
+    const open = firstOpen(state.releases);
     const anyArc = layout.groups.some((g) => g.arc) || layout.planned.length > 0 || layout.missing.length > 0;
     for (const section of runway.sections) {
       const box = parent.createDiv({ cls: "inkswell-runway__arc" });
       if (anyArc) this.header(box, state, section);
-      for (const row of section.rows) this.row(box, state, row, plotlines);
+      for (const row of section.rows) this.row(box, state, row, plotlines, open);
     }
     this.lastLine(parent, state, runway);
 
@@ -201,7 +214,13 @@ export class RunwayPanel {
 
   // --- Chapter rows -------------------------------------------------------------
 
-  private row(parent: HTMLElement, state: ReleaseState, r: RunwayRow, plotlines: readonly Plotline[]): void {
+  private row(
+    parent: HTMLElement,
+    state: ReleaseState,
+    r: RunwayRow,
+    plotlines: readonly Plotline[],
+    open: number
+  ): void {
     if (r.postedLineBefore) this.marker(parent, "is-posted", t("runway.postedLine"));
     const unit = r.release.unit;
     const files = unit.indices.map((i) => state.files[i]);
@@ -211,9 +230,16 @@ export class RunwayPanel {
     const row = parent.createDiv({ cls: "inkswell-runway__row" });
     row.toggleClass("is-posted", r.date.kind === "posted");
     const main = row.createDiv({ cls: "inkswell-runway__main" });
+    const grip = main.createSpan({ cls: "inkswell-runway__grip" });
+    if (!isLocked(r.release)) {
+      setIcon(grip, "grip-vertical");
+      this.wireDrag(row, main, state.project.vaultPath, sceneTitle);
+    }
+    if (r.at >= open - 1) this.wireDrop(row, state.project.vaultPath, sceneTitle, r.at < open);
     main.createSpan({ cls: "inkswell-runway__num", text: formatNumber(unit.number) });
     const title = main.createEl("a", { cls: "inkswell-runway__title", text: unit.title, href: "#" });
     title.setAttribute("aria-label", t("serial.row.open", { title: unit.title }));
+    title.draggable = false; // else the browser drags the link, not the chapter
     title.onclick = (e) => {
       e.preventDefault();
       if (firstFile) this.openScene(firstFile.path);
@@ -242,6 +268,7 @@ export class RunwayPanel {
         const menu = new Menu();
         const project = this.store.getProject(state.project.vaultPath) ?? state.project;
         addSceneMenuItems(menu, this.app, project, sceneTitle, firstFile, { includeOpen: true, plugin: this.plugin });
+        this.addMoveItems(menu, state.project.vaultPath, sceneTitle);
         return menu;
       });
     }
@@ -251,6 +278,107 @@ export class RunwayPanel {
     this.threads(detail, state, unit.indices, plotlines);
 
     if (r.bufferEndAfter) this.marker(parent, "is-buffer", t("runway.bufferEnd"));
+  }
+
+  // --- Reordering ---------------------------------------------------------------
+
+  /** Drag a chapter by its top line (the synopsis below stays selectable text). */
+  private wireDrag(row: HTMLElement, handle: HTMLElement, project: string, scene: string): void {
+    handle.draggable = true;
+    handle.addEventListener("dragstart", (e) => {
+      row.addClass("is-dragging");
+      e.dataTransfer?.setData(DRAG_TYPE, JSON.stringify({ project, scene }));
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+    });
+    handle.addEventListener("dragend", () => row.removeClass("is-dragging"));
+  }
+
+  /** Take a drop above or below the row by its half; `below` = always below (the
+   *  last chapter readers have seen: nothing goes ahead of it). */
+  private wireDrop(row: HTMLElement, project: string, target: string, below: boolean): void {
+    const isAfter = (e: DragEvent): boolean => {
+      const r = row.getBoundingClientRect();
+      return below || e.clientY > r.top + r.height / 2;
+    };
+    const clearHints = () => row.removeClasses(["is-drop-above", "is-drop-below"]);
+    row.addEventListener("dragover", (e) => {
+      if (!e.dataTransfer?.types.includes(DRAG_TYPE)) return;
+      e.preventDefault();
+      clearHints();
+      row.addClass(isAfter(e) ? "is-drop-below" : "is-drop-above");
+    });
+    row.addEventListener("dragleave", clearHints);
+    row.addEventListener("drop", (e) => {
+      clearHints();
+      const raw = e.dataTransfer?.getData(DRAG_TYPE);
+      if (!raw) return;
+      e.preventDefault();
+      const dragged = JSON.parse(raw) as { project: string; scene: string };
+      if (dragged.project !== project) return; // only within a serial
+      const after = isAfter(e);
+      void this.move(project, dragged.scene, ({ groups, open }, unitOf) => {
+        const at = unitOf(target);
+        return at < 0 ? null : dropSlot(groups, at, after, open);
+      });
+    });
+  }
+
+  /** Move up / Move down, one place at a time: also what touch has for dragging. */
+  private addMoveItems(menu: Menu, project: string, scene: string): void {
+    const steps = [
+      { down: false, title: t("outline.menu.moveUp"), icon: "arrow-up" },
+      { down: true, title: t("outline.menu.moveDown"), icon: "arrow-down" },
+    ];
+    const pick =
+      (down: boolean) =>
+      ({ groups, open }: Places, unitOf: (title: string) => number): Slot | null =>
+        stepSlot(groups, unitOf(scene), down, open);
+    const possible = steps.filter((s) => this.plan(project, scene, pick(s.down)) !== null);
+    if (possible.length === 0) return;
+    menu.addSeparator();
+    for (const s of possible) {
+      menu.addItem((i) =>
+        i
+          .setTitle(s.title)
+          .setIcon(s.icon)
+          .onClick(() => void this.move(project, scene, pick(s.down)))
+      );
+    }
+  }
+
+  /** The move of the chapter holding `scene` to the place `pick` chooses, on the
+   *  serial as it is now (never the painted rows). Null = nothing to do. */
+  private plan(
+    path: string,
+    scene: string,
+    pick: (places: Places, unitOf: (title: string) => number) => Slot | null
+  ): { state: ReleaseState; move: UnitMove } | null {
+    const project = this.store.getProject(path);
+    const state = project ? readReleaseState(this.app, this.store.getProjects(), project) : null;
+    if (!state) return null;
+    const titles = state.project.scenes.map((s) => s.title);
+    const unitOf = (title: string): number => {
+      const i = titles.indexOf(title);
+      return state.units.findIndex((u) => u.indices.includes(i));
+    };
+    const from = unitOf(scene);
+    if (from < 0 || isLocked(state.releases[from])) return null;
+    const slot = pick({ groups: arcLayoutOf(state.project, state.units).groups, open: firstOpen(state.releases) }, unitOf);
+    const move = slot && unitMove(state.units, titles, from, slot);
+    return move ? { state, move } : null;
+  }
+
+  private async move(
+    path: string,
+    scene: string,
+    pick: (places: Places, unitOf: (title: string) => number) => Slot | null
+  ): Promise<void> {
+    const planned = this.plan(path, scene, pick);
+    const file = this.app.vault.getAbstractFileByPath(path);
+    if (!planned || !(file instanceof TFile)) return;
+    await moveUnit(this.app, file, planned.state.project, planned.move, t("runway.moveFailed"), (p) =>
+      this.plugin.selfWrites.mark(p)
+    );
   }
 
   /** One synopsis input per counted scene of the chapter (labelled when there are several). */

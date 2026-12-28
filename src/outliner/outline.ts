@@ -707,6 +707,82 @@ export function dissolveChapter(tree: OutlineTree, chapterId: string): OutlineTr
   return arranged(next);
 }
 
+/** Which entries of `tree.reading` move with `act`: its chapters, and anything
+ *  act-less that reads between them. */
+function travelsWithAct(tree: OutlineTree, act: ActNode): (key: string, at: number) => boolean {
+  const own = new Set(act.chapters.map((c) => chapterKey(c.id)));
+  const others = new Set(tree.acts.flatMap((a) => (a === act ? [] : a.chapters.map((c) => chapterKey(c.id)))));
+  const first = tree.reading.findIndex((k) => own.has(k));
+  const last = tree.reading.reduce((at, k, j) => (own.has(k) ? j : at), first);
+  return (k, j) => first >= 0 && j >= first && j <= last && !others.has(k);
+}
+
+/** Titles of the scenes {@link moveAct} takes along with the act. */
+export function scenesOfAct(tree: OutlineTree, actId: string): string[] {
+  const full = clone(tree);
+  const act = full.acts.find((a) => a.id === actId);
+  if (!act) return [];
+  const travels = travelsWithAct(full, act);
+  return readingBlocks(full).flatMap((b, i) => (travels(full.reading[i], i) ? scenesOf(b) : []));
+}
+
+/** Titles of a chapter's scenes. */
+export function scenesOfChapter(tree: OutlineTree, chapterId: string): string[] {
+  return (allChapters(tree).find((c) => c.id === chapterId)?.scenes ?? []).map((s) => s.title);
+}
+
+const scenesOf = (b: ReadingBlock): string[] => (b.kind === "chapter" ? b.chapter.scenes.map((s) => s.title) : [b.scene.title]);
+
+/** Titles of everything that reads as one piece with a scene: its chapter's
+ *  scenes, or just itself when it has no chapter (empty = no such scene). */
+export function blockScenes(tree: OutlineTree, title: string): string[] {
+  return readingBlocks(tree).map(scenesOf).find((titles) => titles.includes(title)) ?? [];
+}
+
+/**
+ * Move the piece holding `scene` (its chapter, or the scene itself when it has
+ * none) right before or after the piece holding `target`: the reorder of a
+ * surface that shows the manuscript as one flat list (a serial's Runway).
+ * A chapter dropped between two chapters of one act joins that act. Between two
+ * acts it keeps its own if it's one of the two, or if it has none; from any
+ * other act it joins the target's. Returns the tree itself when nothing that
+ * holds a scene changes place or act.
+ */
+export function moveBlock(tree: OutlineTree, scene: string, target: string, after: boolean): OutlineTree {
+  const next = clone(tree);
+  const blocks = readingBlocks(next);
+  const holding = (title: string) => blocks.findIndex((b) => scenesOf(b).includes(title));
+  const from = holding(scene);
+  const to = holding(target);
+  if (from < 0 || to < 0 || from === to) return tree;
+  const moved = blocks[from];
+  const order = blocks.filter((b) => b !== moved);
+  const at = order.indexOf(blocks[to]) + (after ? 1 : 0);
+  const filled = (list: ReadingBlock[]) => list.filter((b) => scenesOf(b).length > 0);
+  const chapterAct = (list: ReadingBlock[]) => filled(list).find((b) => b.kind === "chapter");
+  const actOf = (b: ReadingBlock | undefined) => (b?.kind === "chapter" ? b.act : undefined);
+
+  let act = actOf(moved) ?? null;
+  if (moved.kind === "chapter") {
+    const before = actOf(chapterAct(order.slice(0, at).reverse()));
+    const behind = actOf(chapterAct(order.slice(at)));
+    if (before !== undefined && before === behind) act = before;
+    else if (act !== null && act !== before && act !== behind) act = actOf(blocks[to]) ?? act;
+  }
+
+  order.splice(at, 0, moved);
+  const was = filled(blocks);
+  const rehomed = moved.kind === "chapter" && act !== moved.act;
+  if (!rehomed && filled(order).every((b, i) => b === was[i])) return tree;
+  if (moved.kind === "chapter" && rehomed) {
+    const out = moved.act?.chapters ?? next.looseChapters;
+    out.splice(out.indexOf(moved.chapter), 1);
+    (act?.chapters ?? next.looseChapters).push(moved.chapter);
+  }
+  next.reading = order.map((b) => (b.kind === "chapter" ? chapterKey(b.chapter.id) : sceneKey(b.scene.title)));
+  return arranged(next);
+}
+
 /**
  * Reorder an act relative to `anchorActId` (before, or after when `after`; null
  * = last). Its chapters move with it, and so does anything act-less that reads
@@ -725,12 +801,8 @@ export function moveAct(
   const [act] = next.acts.splice(i, 1);
   insertRelative(next.acts, act, (a) => a.id === anchorActId, after);
 
-  const own = new Set(act.chapters.map((c) => chapterKey(c.id)));
-  if (own.size === 0) return next;
-  const others = new Set(next.acts.flatMap((a) => (a === act ? [] : a.chapters.map((c) => chapterKey(c.id)))));
-  const first = next.reading.findIndex((k) => own.has(k));
-  const last = next.reading.reduce((at, k, j) => (own.has(k) ? j : at), first);
-  const travels = (k: string, j: number) => j >= first && j <= last && !others.has(k);
+  if (act.chapters.length === 0) return next;
+  const travels = travelsWithAct(next, act);
   const block = next.reading.filter(travels);
   const rest = next.reading.filter((k, j) => !travels(k, j));
 

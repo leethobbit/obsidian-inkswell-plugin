@@ -54,12 +54,17 @@ export type NavItem =
  * chapter on the skip list or with no scene that compiles (all archived or
  * missing) takes none. Roman stays roman; words show as digits (a row has no
  * room for "Twenty-Three").
+ *
+ * `alwaysHeads` (Settings → Write editor) gives a one-scene chapter a header
+ * like any other: a chapter starts with one scene, and looked broken until it
+ * got a second (#106).
  */
 export function navItems(
   scenes: readonly NavScene[],
   chapters: StructureGroup[] | undefined,
   collapsed: ReadonlySet<string>,
-  numbering: ChapterNumbering | null = null
+  numbering: ChapterNumbering | null = null,
+  alwaysHeads = false
 ): NavItem[] {
   const { runs } = chapterRuns(
     scenes.map((s) => ({ title: s.title, chapter: s.hasFile ? s.chapter : undefined })),
@@ -86,7 +91,7 @@ export function navItems(
     const members = run.indices;
     i = members[members.length - 1];
     const number = numbers.get(members[0]);
-    if (members.length === 1) {
+    if (members.length === 1 && !alwaysHeads) {
       const item: NavItem = { kind: "scene", scene: members[0], chapterRow: true };
       if (!sameName(run.title, scenes[members[0]].title)) item.chapterLabel = run.title;
       if (number) item.number = number;

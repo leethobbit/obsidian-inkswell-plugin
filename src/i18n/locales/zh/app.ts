@@ -53,6 +53,10 @@ export const app: Catalog = {
   "app.command.toggleTypewriter": "切换打字机模式（写作编辑器）",
   "app.typewriterOn": "打字机模式已开启",
   "app.typewriterOff": "打字机模式已关闭",
+  "app.command.toggleSpellcheck": "切换拼写检查（写作编辑器）",
+  "app.spellcheckOn": "写作中的拼写检查已开启",
+  "app.spellcheckOff": "写作中的拼写检查已关闭",
+  "app.spellcheckBlocked": "写作中的拼写检查已开启，但 Obsidian 自带的拼写检查是关闭的。请在 Obsidian 的设置 → 编辑器中也将其开启。",
   "app.command.startSprint": "开始写作冲刺",
   "app.command.endSprint": "立即结束当前冲刺",
   "app.command.cancelSprint": "取消当前冲刺",
@@ -76,7 +80,8 @@ export const app: Catalog = {
   // --- Ideas inbox -----------------------------------------------------------
   "app.capture.title": "快速记录",
   "app.capture.cta": "记录",
-  "app.capture.done": "灵感已记录。",
+  "app.capture.saved": "已保存到你的灵感中，位于主页的“全部项目”下。{show}",
+  "app.capture.show": "显示灵感",
   "app.idea.saveFailed": "无法将灵感保存为笔记。",
   "app.idea.saved": "已保存到 {path}",
 

@@ -9,14 +9,15 @@
  * plugin finds companions with getLeavesOfType + instanceof.
  */
 
-import { ItemView, TFile, WorkspaceLeaf, setIcon } from "obsidian";
+import { ItemView, Menu, TFile, WorkspaceLeaf, setIcon } from "obsidian";
 import type InkswellPlugin from "../../main";
 import { featureEnabled } from "../features";
 import { t } from "../i18n";
 import { preserveFocus } from "../lib/focus-preserve";
 import { resolveActive } from "../projects/active-project";
 import { Project } from "../projects/types";
-import { openFileInTab } from "../scenes/scene-actions";
+import { openFileAt } from "../scenes/scene-actions";
+import { SceneClick, sceneDestination } from "../scenes/scene-clicks";
 import { ReferenceHost, Sections, renderReferenceEmpty } from "./reference";
 import { CompanionDef, CompanionId, companionById } from "./registry";
 
@@ -57,7 +58,14 @@ export abstract class CompanionView extends ItemView {
     this.contentEl.addClass("inkswell-companion", `inkswell-companion--${this.def.id}`);
     const head = this.contentEl.createDiv({ cls: "inkswell-companion__head" });
     head.createSpan({ cls: "inkswell-companion__title", text: t(this.def.labelKey) });
-    const open = head.createEl("button", { cls: "clickable-icon inkswell-companion__open" });
+    const actions = head.createDiv({ cls: "inkswell-companion__actions" });
+    if (this.opensScenes()) {
+      const clicks = actions.createEl("button", { cls: "clickable-icon" });
+      setIcon(clicks, "mouse-pointer-click");
+      clicks.setAttribute("aria-label", t("companion.clicks"));
+      clicks.onclick = (e) => this.clicksMenu().showAtMouseEvent(e);
+    }
+    const open = actions.createEl("button", { cls: "clickable-icon inkswell-companion__open" });
     setIcon(open, "arrow-up-right");
     open.setAttribute("aria-label", t("companion.openInInkswell"));
     open.onclick = () => this.openInInkswell();
@@ -141,11 +149,39 @@ export abstract class CompanionView extends ItemView {
     return file instanceof TFile ? file : null;
   }
 
-  /** Open a scene where the writer asked (Settings), Ctrl/Cmd = always a new tab.
-   *  A companion never edits a scene itself. */
-  protected openScene(file: TFile, newTab: boolean): void {
-    if (newTab || this.plugin.settings.companionSceneTarget === "tab") openFileInTab(this.app, file);
-    else this.plugin.openSceneInWrite(file.path);
+  /** Whether this companion's rows open scenes: it then offers the setting for
+   *  where, since that's where writers look for it. */
+  protected opensScenes(): boolean {
+    return false;
+  }
+
+  /** Settings → "Open scenes from the sidebar in", from the sidebar itself. */
+  private clicksMenu(): Menu {
+    const menu = new Menu();
+    for (const [target, title] of [
+      ["write", t("companion.clicks.write")],
+      ["tab", t("companion.clicks.tab")],
+    ] as const) {
+      menu.addItem((i) =>
+        i
+          .setTitle(title)
+          .setChecked(this.plugin.settings.companionSceneTarget === target)
+          .onClick(() => {
+            this.plugin.settings.companionSceneTarget = target;
+            void this.plugin.saveSettings();
+          })
+      );
+    }
+    return menu;
+  }
+
+  /** Open a scene where the writer asked (Settings), Ctrl/Cmd = the other place
+   *  (`sceneDestination`). `at` = a place in it: offsets in its body for Write,
+   *  the file's line for a note tab. A companion never edits a scene itself. */
+  protected openScene(file: TFile, click: SceneClick, at?: { from: number; to: number; line: number }): void {
+    const where = sceneDestination(this.plugin.settings.companionSceneTarget, click);
+    if (where === "write") this.plugin.openSceneInWrite(file.path, at && { from: at.from, to: at.to });
+    else openFileAt(this.app, file, where, at?.line);
   }
 
   /** This companion as the host of a shared reference body (reference.ts). */
@@ -154,7 +190,7 @@ export abstract class CompanionView extends ItemView {
       app: this.app,
       plugin: this.plugin,
       requestRender: () => this.requestRender(),
-      openScene: (file, newTab) => this.openScene(file, newTab),
+      openScene: (file, click) => this.openScene(file, click),
     };
   }
 
@@ -169,8 +205,8 @@ export abstract class CompanionView extends ItemView {
     title: string,
     build: (host: HTMLElement) => void,
     defaultOpen = true
-  ): void {
-    this.sections.section(parent, key, title, build, defaultOpen);
+  ): HTMLDetailsElement {
+    return this.sections.section(parent, key, title, build, defaultOpen);
   }
 
   private sections = new Sections();

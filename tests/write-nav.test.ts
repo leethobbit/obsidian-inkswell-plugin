@@ -79,6 +79,27 @@ describe("navItems", () => {
   });
 });
 
+describe("navItems with chapter headers always on (#106)", () => {
+  const always = (scenes: NavScene[], collapsed: string[] = []) =>
+    navItems(scenes, undefined, new Set(collapsed), null, true).map((it) =>
+      it.kind === "scene" ? `s:${scenes[it.scene].title}` : `h:${it.title}(${it.collapsed ? "-" : "+"})`
+    );
+
+  it("gives a one-scene chapter a header like any other; chapterless scenes stay plain", () => {
+    const scenes = [sc("P"), sc("A", "One"), sc("B", "Two"), sc("C", "Two")];
+    expect(always(scenes)).toEqual(["s:P", "h:One(+)", "s:A", "h:Two(+)", "s:B", "s:C"]);
+  });
+
+  it("folds one, and keeps a chapter named like its scene apart from it", () => {
+    expect(always([sc("Storm", "Storm"), sc("B", "Two")], ["Storm"])).toEqual(["h:Storm(-)", "h:Two(+)", "s:B"]);
+  });
+
+  it("puts the chapter's number on the header", () => {
+    const items = navItems([sc("A", "One")], undefined, new Set(), readNumbering({ number: "digits" }), true);
+    expect(items[0]).toMatchObject({ kind: "head", title: "One", number: "1" });
+  });
+});
+
 describe("navItems chapter numbers (#93)", () => {
   /** "3:Title" for a numbered chapter (header or one-scene row), "-:Title" for an unnumbered one; plain scenes dropped. */
   const numbers = (scenes: NavScene[], options: Record<string, unknown>, chapters?: StructureGroup[]) =>

@@ -83,6 +83,7 @@ export const plan: Catalog = {
   "runway.synopsis.placeholder": "この章で起こること…",
   "runway.synopsis.scene": "{scene}：",
   "runway.synopsis.saveFailed": "あらすじを保存できませんでした。",
+  "runway.moveFailed": "章を移動できませんでした。",
   "runway.threads.add": "この章の伏線",
   "runway.threads.none": "伏線はまだありません。「伏線」タブかグリッドで追加してください。",
   "runway.threads.saveFailed": "章の伏線を更新できませんでした。",

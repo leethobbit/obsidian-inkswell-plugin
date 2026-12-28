@@ -40,19 +40,22 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.draft": "{name} (rascunho — ajude a revisar)",
   "settings.interfaceLanguage.applied": "Idioma alterado. Os nomes dos comandos, esta aba de configurações e a barra de abas do celular mudam depois que você reiniciar o Obsidian.",
   "settings.companionSceneTarget.name": "Abrir cenas da barra lateral em",
-  "settings.companionSceneTarget.desc":
-    "Onde uma cena abre quando você clica nela em um painel auxiliar da barra lateral. Ctrl/Cmd + clique sempre abre uma nova aba.",
+  "settings.companionSceneTarget.desc": "Onde uma cena abre quando você clica nela na barra lateral. Ctrl/Cmd + clique abre a cena no outro lugar, e um clique com o botão do meio sempre abre uma nova aba. Uma aba comum é a aba de nota que você tem aberta, como na lista de arquivos do Obsidian.",
   "settings.companionSceneTarget.write": "Escrever do Inkswell",
   "settings.companionSceneTarget.tab": "Uma aba comum",
 
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "Editor Escrever",
+  "settings.spellcheck.name": "Verificação ortográfica",
+  "settings.spellcheck.desc": "Sublinha as palavras com erro de ortografia no editor Escrever. No computador, clique com o botão direito em uma delas para ver sugestões. Os idiomas vêm da verificação ortográfica do próprio Obsidian, em Configurações → Editor, que também precisa estar ativada. Para desativá-la durante um sprint, use o comando “Alternar verificação ortográfica (editor Escrever)”.",
   "settings.typewriterMode.name": "Modo máquina de escrever",
   "settings.typewriterMode.desc":
     "Mantém a linha que você está digitando centralizada verticalmente no editor Escrever, para que seus olhos fiquem num só lugar. Cliques do mouse não recentralizam. Também disponível como o comando “Alternar modo máquina de escrever (editor Escrever)”.",
   "settings.manuscriptTypography.name": "Tipografia de manuscrito",
   "settings.manuscriptTypography.desc":
     "Layout de livro no editor Escrever: os parágrafos ganham recuo na primeira linha (exceto o primeiro parágrafo depois de um título ou de uma quebra de cena) e os títulos ficam centralizados. Apenas visual — seu texto não muda. A fonte segue Aparência → Fonte do texto, do Obsidian.",
+  "settings.chapterHeaders.name": "Sempre mostrar os cabeçalhos dos capítulos",
+  "settings.chapterHeaders.desc": "Um capítulo com uma única cena normalmente divide uma linha com ela. Ative para dar a cada capítulo o próprio cabeçalho, na lista de cenas de Escrever e no Fluxo.",
   "settings.smartDashes.name": "Travessões inteligentes",
   "settings.smartDashes.desc":
     "No editor Escrever, digitar -- vira meia-risca (–) e um terceiro - vira travessão (—). Uma linha só de hífens (---) não é alterada. Vale só para o editor Escrever do Inkswell, não para as notas do Obsidian.",

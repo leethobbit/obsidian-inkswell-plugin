@@ -66,6 +66,7 @@ import { ProjectStore } from "./src/projects/project-store";
 import { SelfWriteRegistry } from "./src/lib/self-write";
 import { Project, isMultiScene } from "./src/projects/types";
 import { promptNewScene } from "./src/outliner/create-scene";
+import { OutlineWriter } from "./src/outliner/outline-writer";
 import { sortProjectByChapter } from "./src/outliner/sort-actions";
 import { RevisionModal } from "./src/revisions/revision-modal";
 import { FeatureId, featureEnabled } from "./src/features";
@@ -115,6 +116,8 @@ import {
 } from "./src/tracking/types";
 import { WritingTracker } from "./src/tracking/writing-tracker";
 import { StatusBar } from "./src/views/status-bar";
+import { fillTemplate } from "./src/i18n/dom";
+import { obsidianSpellcheck } from "./src/views/spelling";
 import { CodexLookupModal } from "./src/codex/lookup-modal";
 import { Peek, entitiesForScene } from "./src/codex/peek";
 import { CodexCompanionView } from "./src/companions/codex-companion";
@@ -184,6 +187,8 @@ export default class InkswellPlugin extends Plugin {
   /** Paths the plugin's own inline forms just wrote — lets the view soften the
    *  store notify those writes produce instead of rebuilding the focused field. */
   selfWrites: SelfWriteRegistry = new SelfWriteRegistry();
+  /** Every outline edit (Structure, the Scenes companion) goes through this queue. */
+  outlineWriter!: OutlineWriter;
   /** Type the last Quick Codex entry was created as — the next dialog defaults
    *  to it. Session-only on purpose (not worth a settings key). */
   lastQuickCodexType: string | null = null;
@@ -222,6 +227,8 @@ export default class InkswellPlugin extends Plugin {
     if (this.manifest.dir) void backupPluginData(this.app, this.manifest.dir);
 
     this.store = new ProjectStore(this.app);
+    this.outlineWriter = new OutlineWriter(this.app, this.store, (p) => this.selfWrites.mark(p));
+    this.register(() => this.outlineWriter.dispose());
     this.stats = new ProjectStats(this.app);
 
     // Word-attribution classifier: prebuilt path index (refreshed on every
@@ -475,7 +482,7 @@ export default class InkswellPlugin extends Plugin {
         if (!project || !isMultiScene(project.draft)) return false;
         if (!checking) {
           promptNewScene(this.app, this.store, this.settings, project, {
-            onCreated: (file) => this.openSceneInWrite(file.path),
+            onCreated: (file) => this.openSceneInWrite(file.path, undefined, project.vaultPath),
           });
         }
         return true;
@@ -716,6 +723,18 @@ export default class InkswellPlugin extends Plugin {
         void this.saveSettings();
         this.applyEditorPrefs();
         new Notice(this.settings.typewriterMode ? t("app.typewriterOn") : t("app.typewriterOff"));
+      },
+    });
+    this.addCommand({
+      id: "toggle-spellcheck",
+      name: t("app.command.toggleSpellcheck"),
+      callback: () => {
+        this.settings.spellcheck = !this.settings.spellcheck;
+        void this.saveSettings();
+        this.applyEditorPrefs();
+        // On here but off in Obsidian shows no underlines: say why.
+        if (this.settings.spellcheck && !obsidianSpellcheck(this.app)) new Notice(t("app.spellcheckBlocked"));
+        else new Notice(this.settings.spellcheck ? t("app.spellcheckOn") : t("app.spellcheckOff"));
       },
     });
     // Sprints belong to the "tracking" feature: hidden with it. End/cancel stay
@@ -1302,10 +1321,32 @@ export default class InkswellPlugin extends Plugin {
       multiline: true,
       cta: t("app.capture.cta"),
     });
-    if (text) {
-      this.addIdea(text);
-      new Notice(t("app.capture.done"));
+    if (!text) return;
+    this.addIdea(text);
+    // The inbox isn't shown while a book is open: say where the idea went (#107).
+    let notice: Notice | null = null;
+    const body = createFragment((frag) => {
+      fillTemplate(frag.createSpan(), t("app.capture.saved"), {
+        show: (parent) => {
+          const link = parent.createEl("a", { text: t("app.capture.show") });
+          link.onclick = (ev) => {
+            ev.preventDefault();
+            notice?.hide();
+            void this.showIdeas();
+          };
+        },
+      });
+    });
+    notice = new Notice(body, 8000);
+  }
+
+  /** Home → All projects, with the ideas inbox unfolded and in view. */
+  private async showIdeas(): Promise<void> {
+    if (!this.settings.homeIdeasOpen) {
+      this.settings.homeIdeasOpen = true;
+      void this.persist();
     }
+    await this.openInkswell("home", (view) => view.showIdeas());
   }
 
   addIdea(text: string): void {
@@ -1825,9 +1866,10 @@ export default class InkswellPlugin extends Plugin {
     void workspace.revealLeaf(leaf);
   }
 
-  /** Reveal the Inkswell tab, switch to Write, and open the given scene there. */
-  openSceneInWrite(path: string, highlight?: SceneHighlight): void {
-    void this.openInkswell("write", (view) => view.openSceneInWrite(path, highlight));
+  /** Reveal the Inkswell tab, switch to Write, and open the given scene there.
+   *  `newIn` = the book it was just created in, which doesn't list it yet. */
+  openSceneInWrite(path: string, highlight?: SceneHighlight, newIn?: string): void {
+    void this.openInkswell("write", (view) => view.openSceneInWrite(path, highlight, newIn));
   }
 
   /** Reveal the Inkswell tab and show a codex entry in the Codex panel. */

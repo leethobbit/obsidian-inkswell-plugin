@@ -9,7 +9,9 @@
  *
  * Stored per draft under `inkswell.arcs`, like `inkswell.chapters` (whose
  * `firstScene` anchors work the same way): a scene rename rewrites the anchor
- * (`renameSceneInArcs`), a removed scene passes it on (`passArcAnchors`).
+ * (`renameSceneInArcs`), a removed scene passes it on (`passArcAnchors`), and a
+ * moved one leaves it behind (`settleArcs`, reorder.ts): arcs stay put when a chapter
+ * is dragged, they don't travel with it.
  */
 
 import type { ReleaseUnit } from "./units";
@@ -118,7 +120,8 @@ export function renameSceneInArcs(arcs: unknown, oldTitle: string, newTitle: str
 /**
  * A scene is leaving the manuscript: an arc it started passes its anchor to the
  * scene that followed it (`order` is the manuscript BEFORE the removal). With no
- * follower the arc becomes planned. Null when nothing changed.
+ * follower, or one that starts another arc, the arc has nothing left and becomes
+ * planned. Null when nothing changed.
  */
 export function passArcAnchors(
   arcs: unknown,
@@ -129,18 +132,30 @@ export function passArcAnchors(
   const list = arcs as unknown[];
   if (!list.some((a) => anchorOf(a) === removedTitle)) return null;
   const at = order.findIndex((s) => s.title === removedTitle);
-  const next = at >= 0 ? order[at + 1]?.title : undefined;
-  return list.map((a) => {
-    if (anchorOf(a) !== removedTitle) return a;
-    const copy = { ...(a as Record<string, unknown>) };
-    if (next) copy["firstScene"] = next;
-    else delete copy["firstScene"];
-    return copy;
-  });
+  const follower = at >= 0 ? order[at + 1]?.title : undefined;
+  const next = list.some((a) => anchorOf(a) === follower) ? undefined : follower;
+  return list.map((a) => (anchorOf(a) === removedTitle ? withAnchor(a, next) : a));
 }
 
 function anchorOf(a: unknown): unknown {
   return a && typeof a === "object" ? (a as Record<string, unknown>)["firstScene"] : undefined;
+}
+
+/** A stored arc entry started at `title` (undefined = planned); other fields kept. */
+export function withAnchor(a: unknown, title: string | undefined): unknown {
+  const copy = { ...(a as Record<string, unknown>) };
+  if (title) copy["firstScene"] = title;
+  else delete copy["firstScene"];
+  return copy;
+}
+
+/** Title → index (the first one, for a list that names a scene twice). */
+function positions(scenes: ReadonlyArray<{ title: string }>): Map<string, number> {
+  const at = new Map<string, number>();
+  scenes.forEach((s, i) => {
+    if (!at.has(s.title)) at.set(s.title, i);
+  });
+  return at;
 }
 
 /** One arc's run of units (`arc` null = the units before the first arc). */
@@ -164,44 +179,50 @@ export interface ArcLayout {
 /**
  * Lay the arcs over the units. `titles` is every scene title by manuscript
  * index (archived ones included): an arc anchored on an archived scene starts
- * at the next counted unit. Arcs sort by where they start, not by config order;
- * of two arcs starting at the same unit, the earlier config entry keeps it.
+ * at the next counted unit, unless another arc starts there or in between: then
+ * all its chapters are archived and it reads as planned. Arcs sort by where they
+ * start, not by config order; of two arcs anchored in the same unit, the earlier
+ * config entry keeps it.
  */
 export function arcRanges(units: readonly ReleaseUnit[], titles: readonly string[], arcs: readonly Arc[]): ArcLayout {
   const planned: Arc[] = [];
   const missing: Arc[] = [];
-  const indexOf = new Map<string, number>();
-  titles.forEach((t, i) => {
-    if (!indexOf.has(t)) indexOf.set(t, i);
-  });
-  const startOf = (sceneIndex: number): number => {
-    // The unit containing the scene, else the first unit after it.
+  const indexOf = positions(titles.map((title) => ({ title })));
+  /** The unit holding the scene (`own`), else the first unit after it. */
+  const startOf = (sceneIndex: number): { start: number; own: boolean } | null => {
     for (let u = 0; u < units.length; u++) {
       const ix = units[u].indices;
-      if (ix.includes(sceneIndex) || ix[0] > sceneIndex) return u;
+      if (ix.includes(sceneIndex)) return { start: u, own: true };
+      if (ix[0] > sceneIndex) return { start: u, own: false };
     }
-    return -1;
+    return null;
   };
-  const anchored: { arc: Arc; start: number }[] = [];
-  const taken = new Set<number>();
+  const found: { arc: Arc; at: number; start: number; own: boolean }[] = [];
+  const unplaced = new Set<Arc>();
   for (const arc of arcs) {
-    if (!arc.firstScene) {
-      planned.push(arc);
-      continue;
-    }
-    const at = indexOf.get(arc.firstScene);
-    if (at === undefined) {
+    const at = arc.firstScene ? indexOf.get(arc.firstScene) : undefined;
+    if (arc.firstScene && at === undefined) {
       missing.push(arc);
       continue;
     }
-    const start = startOf(at);
-    if (start < 0 || taken.has(start)) {
-      planned.push(arc);
+    const place = at === undefined ? null : startOf(at);
+    if (at === undefined || !place) unplaced.add(arc);
+    else found.push({ arc, at, ...place });
+  }
+  // Who gets a unit several arcs lead to: one anchored in it (config order),
+  // else the one anchored closest before it.
+  found.sort((a, b) => Number(b.own) - Number(a.own) || (a.own ? 0 : b.at - a.at));
+  const anchored: { arc: Arc; start: number }[] = [];
+  const taken = new Set<number>();
+  for (const { arc, start } of found) {
+    if (taken.has(start)) {
+      unplaced.add(arc);
       continue;
     }
     taken.add(start);
     anchored.push({ arc, start });
   }
+  planned.push(...arcs.filter((a) => unplaced.has(a)));
   anchored.sort((a, b) => a.start - b.start);
 
   const groups: ArcGroup[] = [];

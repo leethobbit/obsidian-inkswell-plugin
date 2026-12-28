@@ -16,6 +16,7 @@ import { MessageKey, t } from "../i18n";
 import { attachRowMenu } from "../lib/row-menu";
 import { DEFAULT_MARKERS, GapHit, MarkerSet, markerLabel } from "../lib/placeholders";
 import { Project } from "../projects/types";
+import { SceneClick, onSceneClick } from "../scenes/scene-clicks";
 import { decisionType, removeDecision, setDecisionStatus } from "./decisions";
 import { RevisionModal } from "./revision-modal";
 import { REVISION_TYPES, RevisionDecision, RevisionPriority } from "./types";
@@ -28,8 +29,8 @@ const PRIORITY_LABEL: Record<RevisionPriority, MessageKey> = {
   high: "revision.priority.high",
 };
 
-/** Jump into the Write editor at a marker's body offsets. */
-export type MarkerJump = (path: string, from: number, to: number) => void;
+/** Go to a marker in its scene: the surface decides where that click opens it. */
+export type MarkerJump = (path: string, hit: GapHit, click: SceneClick) => void;
 
 export interface DecisionRowContext {
   app: App;
@@ -69,7 +70,7 @@ export function renderMarkerRow(
   });
   row.createSpan({ cls: "inkswell-todos__line", text: t("todo.row.line", { line: hit.line }) });
   row.createSpan({ cls: "inkswell-todos__text", text: hit.excerpt });
-  row.onclick = () => onJump(path, hit.from, hit.to);
+  onSceneClick(row, (click) => onJump(path, hit, click));
   if (onMove) {
     const move = row.createEl("button", { cls: "clickable-icon inkswell-todos__move" });
     setIcon(move, "check");

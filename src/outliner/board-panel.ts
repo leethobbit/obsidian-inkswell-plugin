@@ -3,7 +3,7 @@
  * grouped into columns. Status/POV are flat scene fields — a drop writes the
  * field. Act/Chapter are STRUCTURAL: columns derive from the outline tree (the
  * same authoritative model the Tree and Grid render, so empty chapters/acts
- * show as columns) and a drop is an outline move via moveScene/applyOutline —
+ * show as columns) and a drop is an outline move via `OutlineWriter` —
  * the manuscript reorders, chapters stay contiguous, and all three Structure
  * views agree. Click a card to open the scene's metadata window.
  */
@@ -22,8 +22,8 @@ import { promptNewScene } from "./create-scene";
 import { EditSceneModal } from "../scenes/edit-scene-modal";
 import { readSceneMeta, sceneStatuses, statusLabel, writeSceneMeta } from "../scenes/scene-meta";
 import { renderEmptyState, renderEmptyStateAction } from "../views/panel-kit";
-import { applyOutline } from "./apply-outline";
-import { OutlineTree, buildOutline, moveScene } from "./outline";
+import { OutlineTree, buildOutline } from "./outline";
+import { opMoveScene } from "./outline-ops";
 import {
   BoardColumn,
   BoardItem,
@@ -267,27 +267,15 @@ export class BoardPanel {
 
   /**
    * Act/chapter drops are outline moves, not field writes: route through
-   * moveScene + applyOutline so the manuscript reorders, chapters stay
+   * the outline writer so the manuscript reorders, chapters stay
    * contiguous, and the Tree/Grid show the same structure.
    */
   private assignStructural(path: string, key: string, rendered: Project): void {
-    // The project as the store has it now, not as it was at render (#43): the
-    // acts/chapters config is written back whole from this tree.
+    // The outline as it is now, not as it was at render (#43).
     const project = this.store.getProject(rendered.vaultPath) ?? rendered;
     const sceneTitle = project.scenes.find((s) => s.path === path)?.title;
-    const indexFile = this.app.vault.getAbstractFileByPath(project.vaultPath);
-    if (!sceneTitle || !(indexFile instanceof TFile)) return;
-
-    // Rebuild the tree from current metadata (don't trust render-time state).
-    const items: BoardItem[] = [];
-    for (const scene of project.scenes) {
-      if (!scene.path) continue;
-      const file = this.app.vault.getAbstractFileByPath(scene.path);
-      if (!(file instanceof TFile)) continue;
-      const m = readSceneMeta(this.app, file);
-      items.push({ title: scene.title, path: scene.path, act: m.act, chapter: m.chapter });
-    }
-    const tree = this.outlineOf(project, items);
+    const tree = this.plugin.outlineWriter.outline(project.vaultPath);
+    if (!sceneTitle || !tree) return;
 
     let targetChapterId: string | null;
     if (!key) {
@@ -305,13 +293,8 @@ export class BoardPanel {
       targetChapterId = res.chapterId;
     }
 
-    const next = moveScene(tree, sceneTitle, targetChapterId);
-    if (next === tree) return; // scene/chapter not found — nothing to write
-    // applyOutline persists everything (scene strings, manuscript order, config)
-    // and the store notify re-renders every Structure view consistently. The
-    // self-write marks let the host soft-refresh in place (scroll survives).
-    void applyOutline(this.app, indexFile, project, next, (p) =>
-      this.plugin.selfWrites.mark(p)
-    );
+    // The writer persists everything (scene strings, manuscript order, config)
+    // and the store notify re-renders every Structure view consistently.
+    void this.plugin.outlineWriter.commit(project.vaultPath, opMoveScene(sceneTitle, targetChapterId));
   }
 }

@@ -153,6 +153,11 @@ describe("chapterHeadings (#83: one-scene chapters)", () => {
     ]);
   });
 
+  it("gives a one-scene chapter its own line when headers are always on (#106)", () => {
+    const rows = [row("p", { run: ch("c9", "Prologue", 1) }), row("i")];
+    expect(chapterHeadings(rows, true)).toEqual([{ title: "Prologue", inline: false }, null]);
+  });
+
   it("goes by the chapter's size, not by how many of its scenes a filter shows", () => {
     const shown = applyFilter(BOOK, { field: "pov", value: "corin" });
     expect(shown.map((r) => r.path)).toEqual(["b2"]);

@@ -53,6 +53,10 @@ export const app: Catalog = {
   "app.command.toggleTypewriter": "Alternar modo máquina de escribir (editor de Escribir)",
   "app.typewriterOn": "Modo máquina de escribir activado",
   "app.typewriterOff": "Modo máquina de escribir desactivado",
+  "app.command.toggleSpellcheck": "Alternar revisión ortográfica (editor de Escribir)",
+  "app.spellcheckOn": "Revisión ortográfica activada en Escribir",
+  "app.spellcheckOff": "Revisión ortográfica desactivada en Escribir",
+  "app.spellcheckBlocked": "La revisión ortográfica está activada en Escribir, pero la del propio Obsidian está desactivada. Actívala también, en Preferencias de Obsidian → Editor.",
   "app.command.startSprint": "Empezar un sprint de escritura",
   "app.command.endSprint": "Terminar ya el sprint actual",
   "app.command.cancelSprint": "Cancelar el sprint actual",
@@ -76,7 +80,8 @@ export const app: Catalog = {
   // --- Ideas inbox -----------------------------------------------------------
   "app.capture.title": "Captura rápida",
   "app.capture.cta": "Capturar",
-  "app.capture.done": "Idea capturada.",
+  "app.capture.saved": "Guardada en tus ideas, en Inicio, dentro de Todos los proyectos. {show}",
+  "app.capture.show": "Mostrar ideas",
   "app.idea.saveFailed": "No se pudo guardar la idea como nota.",
   "app.idea.saved": "Guardada en {path}",
 

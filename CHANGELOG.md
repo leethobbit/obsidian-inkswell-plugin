@@ -10,6 +10,31 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-12-28
+
+Move scenes and chapters around from the sidebar while you write, spellcheck your scenes, and drag a serial's chapters into a new order on the Runway.
+
+### Added
+- **Reorder a serial's chapters on the Runway.** Drag a chapter by its top line, or use Move up and Move down in its ⋯ menu, and the "Goes up" dates follow. Chapters readers have already seen stay where they are, and nothing can go ahead of them. A chapter joins the arc you drop it in. Until now you had to go to Structure → Tree or Home to change the order.
+- **Spellcheck in Write.** Misspelled words get a red underline, and on a computer a right-click offers corrections and "Add to dictionary" for names you made up. It uses the languages set for Obsidian's own Spellcheck (Settings → Editor), which has to be on. It's on by default: turn it off in Inkswell's settings, or for a sprint with the command "Toggle spellcheck (Write editor)". On phones and tablets, Write no longer switches off your keyboard's autocorrect and automatic capitals. (#107)
+- **Rearrange your book from the sidebar.** In the Scenes companion, drag a scene or a whole chapter to where it belongs, or use Move up and Move down in its right-click or ⋯ menu. It's the same move as in Plan → Structure: the scene joins the chapter you drop it in and the manuscript order follows. After each move a message offers Undo. Chapters without scenes are now listed there too, so you can drop scenes into them.
+- **Always show chapter headers.** In Write, a chapter with one scene shares a line with that scene, so a chapter you've just started looks different from the others. Turn on "Always show chapter headers" in Inkswell's settings to give every chapter its own header, in the scene list and in Stream. (#106)
+
+### Changed
+- **The sidebar works as a file list.** With "Open scenes from the sidebar in" set to a regular tab, clicking a scene now opens it in the note tab you have open, like Obsidian's file list, instead of one more tab each time, and Ctrl/Cmd-click opens it in Write. A middle click always opens a new tab. The setting also covers the to-dos in the Revision log companion, which always opened Write, and you can change it with the pointer button at the top of the companion.
+- **Arcs stay put when you move a chapter.** Dragging the first chapter of an arc, in Structure or on Home, used to take the start of the arc along with it, so other chapters ended up in the wrong arc. The arc now starts at its next chapter instead. An arc with no chapters left goes back to Planned.
+- **The six draft languages are up to date again.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 cover everything in this version.
+
+### Fixed
+- **Two quick edits in the outline could leave an empty chapter behind.** In Plan → Structure, a second edit made before Obsidian had caught up with the first could add an empty chapter with the same name as the one a scene had just moved to.
+- **Commands did nothing while you were typing.** With the cursor in Write or in any other field, a command or hotkey such as "Open plot grid" changed the page only once you clicked somewhere else. The page now changes at once, and what you typed is saved.
+- **The "New scene" command didn't open the scene it made.** It created the scene but left you where you were. The new scene now opens in Write.
+- **A note you had just closed didn't open again.** With Obsidian's Backlinks pane on that note, "Open in new tab" in Inkswell brought the pane forward instead of opening the note. A tab you hadn't looked at since starting Obsidian was missed too, so its note opened twice.
+- **An arc that lost its only chapter took over the next arc.** Deleting or archiving the only chapter of an arc gave it all the chapters of the arc after it, and that one went back to Planned. Now the arc without chapters is the one that goes back to Planned.
+- **The cover on Home was squeezed.** The cover beside a book's logline was stretched as tall as the fields next to it, so it came out narrow and lost the sides of the art. It now keeps its 2:3 shape and is larger where there's room. (#107)
+- **Escape no longer takes you out of Inkswell.** Pressing Escape in Inkswell, for example to close a right-click menu, jumped to the last note you had open.
+- **Quick capture didn't say where your idea went.** Ideas are kept on Home under All projects, which you can't see while a book is open. The message after saving one now says so, with a link that takes you there. (#107)
+
 ## [1.34.0] - 2026-12-26
 
 Codex entries can go in your own order, and scenes typed with one Enter between paragraphs keep their paragraphs when you compile to Word, PDF or EPUB.
@@ -715,7 +740,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.0...HEAD
+[1.35.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...1.35.0
 [1.34.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.4...1.34.0
 [1.33.4]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.3...1.33.4
 [1.33.3]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.2...1.33.3

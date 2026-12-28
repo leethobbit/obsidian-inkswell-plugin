@@ -22,7 +22,7 @@ import {
 } from "./types";
 import type { BeatAssignment, BeatSheet } from "../outliner/beat-templates";
 import { renameSceneInBeats, setAssignment } from "../outliner/beats";
-import { rebaseSceneOrder } from "../outliner/outline";
+import { OutlineWrites, blockScenes, buildOutline, moveBlock, rebaseSceneOrder, serializeOutline } from "../outliner/outline";
 import type { Plotline } from "../outliner/plotgrid";
 import { passChapterAnchors, pinChapterConfig, renameSceneInChapters } from "../outliner/structure";
 import type { StructureGroup } from "../outliner/structure";
@@ -34,6 +34,7 @@ import type { StyleEntry } from "../revisions/stylesheet";
 import { type StoryForm, storedForm } from "../serial/form";
 import { SerialPatch, SerialSettings, parseSerial } from "../serial/settings";
 import { Arc, parseArcs, passArcAnchors, renameSceneInArcs } from "../serial/arcs";
+import { SceneFacts, UnitMove, settleArcs } from "../serial/reorder";
 
 /**
  * Write a full draft object to the index note's `longform` frontmatter.
@@ -71,6 +72,10 @@ function currentDraft(fm: Record<string, unknown>, indexFile: TFile): Draft | nu
  * `chapters` (optional) transforms the CURRENT `inkswell.chapters` in the same
  * transaction — given the scene list before and after `transform` — e.g. to
  * anchor a new scene as its chapter's first; return `null` to leave it as is.
+ *
+ * `move` (for a drag or a Move up/down) names the scenes the writer moved,
+ * given the list before `transform`, so a serial's arcs stay where they are
+ * (`settleArcs`).
  */
 export async function updateScenes(
   app: App,
@@ -80,7 +85,8 @@ export async function updateScenes(
     current: StructureGroup[] | undefined,
     before: IndentedScene[],
     after: IndentedScene[]
-  ) => StructureGroup[] | null
+  ) => StructureGroup[] | null,
+  move?: { moved: (before: IndentedScene[]) => string[]; facts: SceneFacts }
 ): Promise<void> {
   await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
@@ -100,6 +106,19 @@ export async function updateScenes(
         changed = true;
       }
     }
+    if (move) {
+      const cfg = asArray<StructureGroup>(inkswell["chapters"]);
+      const settled = settleArcs(
+        arcs,
+        { scenes: withFacts(draft.scenes, move.facts), chapters: cfg },
+        { scenes: withFacts(after, move.facts), chapters: cfg },
+        move.moved(draft.scenes)
+      );
+      if (settled) {
+        arcs = settled;
+        changed = true;
+      }
+    }
     if (changed) inkswell["arcs"] = arcs;
     if (chapters) {
       const cur = Array.isArray(inkswell["chapters"]) ? (inkswell["chapters"] as StructureGroup[]) : undefined;
@@ -115,6 +134,9 @@ export async function updateScenes(
     else fm["inkswell"] = inkswell;
   });
 }
+
+const withFacts = (scenes: readonly IndentedScene[], facts: SceneFacts) =>
+  scenes.map((s) => ({ ...facts(s.title), title: s.title }));
 
 /**
  * Drop a scene from the index. A chapter that opened with it passes its anchor
@@ -192,29 +214,115 @@ export async function renameSceneInIndex(
  * scene list ({@link rebaseSceneOrder}), so an outline serialized from a stale
  * tree can't drop concurrently-created scenes or resurrect deleted ones. The
  * acts/chapters arrays are whole-array by design — the outline editor owns
- * them; the single transaction is the mitigation for that residual.
+ * them; the single transaction is the mitigation for that residual. `move`
+ * names the scenes the edit moved, for a serial's arcs (`settleArcs`): `facts`
+ * as they were before it, `outline.sceneChapter` their chapters after it.
+ * `undoing` = what the edit this one takes back did to the arcs: they go back
+ * exactly, unless they changed since. Returns the arcs before and after.
  */
 export async function persistOutline(
   app: App,
   indexFile: TFile,
-  outline: { order: IndentedScene[]; acts: StructureGroup[]; chapters: StructureGroup[] }
-): Promise<void> {
+  outline: Pick<OutlineWrites, "order" | "acts" | "chapters">,
+  move?: { moved: readonly string[]; facts: SceneFacts; sceneChapter: OutlineWrites["sceneChapter"] },
+  undoing?: ArcsChange
+): Promise<ArcsChange> {
+  const change: ArcsChange = { before: undefined, after: undefined };
   await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
-    if (draft && draft.format === "scenes") {
-      writeDraftToFrontmatter(fm, {
-        ...draft,
-        scenes: rebaseSceneOrder(outline.order, draft.scenes),
-      });
-    }
     const inkswell = { ...asRecord(fm["inkswell"]) };
-    if (outline.acts.length === 0) delete inkswell["acts"];
-    else inkswell["acts"] = outline.acts;
-    if (outline.chapters.length === 0) delete inkswell["chapters"];
-    else inkswell["chapters"] = outline.chapters;
+    change.before = inkswell["arcs"];
+    if (draft && draft.format === "scenes") {
+      const scenes = rebaseSceneOrder(outline.order, draft.scenes);
+      writeDraftToFrontmatter(fm, { ...draft, scenes });
+      if (undoing && JSON.stringify(undoing.after) === JSON.stringify(change.before)) {
+        if (undoing.before === undefined) delete inkswell["arcs"];
+        else inkswell["arcs"] = undoing.before;
+      } else if (move) {
+        const { facts, sceneChapter } = move;
+        const arcs = settleArcs(
+          inkswell["arcs"],
+          { scenes: withFacts(draft.scenes, facts), chapters: asArray<StructureGroup>(inkswell["chapters"]) },
+          {
+            scenes: withFacts(scenes, (title) => ({ ...facts(title), chapter: sceneChapter.get(title) ?? facts(title).chapter })),
+            chapters: outline.chapters,
+          },
+          move.moved
+        );
+        if (arcs) inkswell["arcs"] = arcs;
+      }
+    }
+    change.after = inkswell["arcs"];
+    putStructure(inkswell, outline);
     if (Object.keys(inkswell).length === 0) delete fm["inkswell"];
     else fm["inkswell"] = inkswell;
   });
+  return change;
+}
+
+/** `inkswell.arcs` around an outline write, as stored (undefined = no key). */
+export interface ArcsChange {
+  before: unknown;
+  after: unknown;
+}
+
+/** Set the acts and chapters arrays; an empty one deletes its key. */
+function putStructure(inkswell: Record<string, unknown>, w: Pick<OutlineWrites, "acts" | "chapters">): void {
+  for (const key of ["acts", "chapters"] as const) {
+    if (w[key].length === 0) delete inkswell[key];
+    else inkswell[key] = w[key];
+  }
+}
+
+/**
+ * Move one release unit of a serial (a whole chapter, or a scene without one)
+ * in ONE transaction, worked out on the CURRENT scene list, acts, chapters and
+ * arcs. Nothing to rebase and nothing stale: two quick moves compose. `facts`
+ * supplies what this note doesn't have (the scenes' strings, archived or not).
+ * An index whose chapters are only in those strings gets its config written, as
+ * with any outline edit; one with no chapters at all gets no new keys. Returns
+ * the `act` string to write per scene of a chapter that changed act (usually
+ * empty). Does nothing when either scene is gone.
+ */
+export async function persistUnitMove(
+  app: App,
+  indexFile: TFile,
+  move: UnitMove,
+  facts: (title: string) => ReturnType<SceneFacts> & { act?: string }
+): Promise<Map<string, string>> {
+  const acts = new Map<string, string>();
+  await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
+    const draft = currentDraft(fm, indexFile);
+    if (!draft || draft.format !== "scenes") return;
+    const inkswell = { ...asRecord(fm["inkswell"]) };
+    const chapters = asArray<StructureGroup>(inkswell["chapters"]);
+    const tree = buildOutline(
+      asArray<StructureGroup>(inkswell["acts"]),
+      chapters,
+      draft.scenes.map((s) => ({ ...facts(s.title), title: s.title, path: null, indent: s.indent }))
+    );
+    const moved = blockScenes(tree, move.scene);
+    if (moved.length === 0 || blockScenes(tree, move.target).length === 0) return;
+    const next = moveBlock(tree, move.scene, move.target, move.after);
+    const before = { scenes: withFacts(draft.scenes, facts), chapters };
+    let after = before;
+    if (next !== tree) {
+      const old = serializeOutline(tree);
+      const w = serializeOutline(next);
+      after = { scenes: withFacts(w.order, facts), chapters: w.chapters };
+      writeDraftToFrontmatter(fm, { ...draft, scenes: w.order });
+      putStructure(inkswell, w);
+      for (const title of moved) {
+        const act = w.sceneAct.get(title) ?? "";
+        if (act !== old.sceneAct.get(title)) acts.set(title, act);
+      }
+    }
+    const arcs = settleArcs(inkswell["arcs"], before, after, moved, move.into);
+    if (arcs) inkswell["arcs"] = arcs;
+    if (Object.keys(inkswell).length === 0) delete fm["inkswell"];
+    else fm["inkswell"] = inkswell;
+  });
+  return acts;
 }
 
 /**

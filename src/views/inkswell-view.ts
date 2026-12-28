@@ -134,6 +134,8 @@ export class InkswellView extends ItemView {
   private unsubs: Array<() => void> = [];
   /** Set while a body rebuild is deferred because an input is focused. */
   private pendingRender = false;
+  /** Scroll Home to the ideas inbox once it's drawn ({@link showIdeas}). */
+  private ideasWanted = false;
   /** Timer id for the pending-render safety sweep (0 = none scheduled). */
   private pendingSweep = 0;
   /** Timer id for the mid-click flush retry (0 = none scheduled). Tracked so a
@@ -336,6 +338,14 @@ export class InkswellView extends ItemView {
     });
     this.registerDomEvent(activeDocument, "pointercancel", () => (this.pointerDown = false), {
       capture: true,
+    });
+
+    // Obsidian sends Escape from a view that isn't for browsing files to the
+    // last note you had open, so closing a menu with it in Write left Write. Its
+    // listener is on the window; ours, on the document, hears the key first.
+    // (Not preventDefault: Escape still clears a search box.)
+    this.registerDomEvent(this.contentEl.doc, "keydown", (e) => {
+      if (e.key === "Escape" && this.app.workspace.getActiveViewOfType(InkswellView) === this) e.stopPropagation();
     });
 
     this.activeFile = this.app.workspace.getActiveFile();
@@ -545,6 +555,7 @@ export class InkswellView extends ItemView {
 
   /** Switch destination (and optionally a sub-tab within it). */
   setMode(mode: InkswellMode, subtab?: string): void {
+    if (mode !== this.renderedMode || (subtab && subtab !== this.effectiveSubtab(mode))) this.leaveField();
     this.mode = mode;
     if (subtab) this.subtab[mode] = subtab;
     this.renderActive();
@@ -577,6 +588,7 @@ export class InkswellView extends ItemView {
 
   /** Deep-link into Customize: select a section (and optional sub-target), then show it. */
   openCustomize(sectionId: string, target?: string): void {
+    this.leaveField();
     this.customize.open(sectionId, target);
     this.setMode("customize");
   }
@@ -586,14 +598,25 @@ export class InkswellView extends ItemView {
     void this.plugin.quickCaptureIdea();
   }
 
+  /** On Home: leave the open book for All projects and scroll to the ideas inbox. */
+  showIdeas(): void {
+    this.detail["home"] = null;
+    this.ideasWanted = true;
+    // Deselecting the book redraws Home; with none selected, do it here.
+    if (this.plugin.activeProject.get() === null) this.renderActive();
+    else this.plugin.activeProject.set(null);
+  }
+
   /** Phone drill-down: open a single-column detail screen for `mode`. */
   pushDetail(mode: InkswellMode, id: string): void {
+    this.leaveField();
     this.detail[mode] = id;
     this.renderActive();
   }
 
   /** Phone drill-down: return from a detail screen to its list. */
   popDetail(mode: InkswellMode): void {
+    this.leaveField();
     this.detail[mode] = null;
     this.renderActive();
   }
@@ -625,13 +648,16 @@ export class InkswellView extends ItemView {
   }
 
   /** Select a scene in the Write panel and switch to it (cross-panel navigation). */
-  openSceneInWrite(path: string, highlight?: SceneHighlight): void {
-    this.write.selectScene(path, highlight);
+  openSceneInWrite(path: string, highlight?: SceneHighlight, newIn?: string): void {
+    // The scene you're in, asked for again: your cursor stays where it is.
+    if (highlight || path !== this.write.currentScenePath()) this.leaveField();
+    this.write.selectScene(path, highlight, newIn);
     this.setMode("write");
   }
 
   /** Show a codex entry in the Codex panel (phones drill into its detail screen). */
   openCodexEntry(path: string): void {
+    this.leaveField();
     if (isPhone()) this.detail["codex"] = path;
     else this.codex.setSelected(path);
     this.setMode("codex");
@@ -707,6 +733,7 @@ export class InkswellView extends ItemView {
 
   /** Open Plan → Structure on a specific view (deep link for board/grid commands). */
   openPlanStructure(view: StructureView): void {
+    this.leaveField();
     this.structure.setView(view);
     this.setMode("plan", "structure");
   }
@@ -977,6 +1004,12 @@ export class InkswellView extends ItemView {
         this.updateInspector();
       }
     });
+
+    // After preserveUi, which puts the page back where it was.
+    if (this.ideasWanted) {
+      this.ideasWanted = false;
+      if (this.mode === "home") this.body.querySelector(".inkswell-ideas")?.scrollIntoView({ block: "start" });
+    }
   }
 
   /** Identity of the screen the page scroller shows, so a rebuild restores
@@ -1171,6 +1204,13 @@ export class InkswellView extends ItemView {
       this.body.contains(ae) &&
       (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT" || ae.isContentEditable)
     );
+  }
+
+  /** Leave the field being typed in, which saves it. For a page someone asked
+   *  for: a click leaves the field by itself, a command or hotkey doesn't, and
+   *  renderActive would hold the page back until they clicked somewhere. */
+  private leaveField(): void {
+    if (this.body && this.isEditingInBody()) (activeDocument.activeElement as HTMLElement).blur();
   }
 
   /** One-shot recheck while a deferred rebuild is pending; reschedules itself
