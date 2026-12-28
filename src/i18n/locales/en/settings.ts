@@ -57,6 +57,9 @@ export const settings = {
   "settings.manuscriptTypography.name": "Manuscript typography",
   "settings.manuscriptTypography.desc":
     "Book-style layout in the Write editor: paragraphs get a first-line indent (except the first paragraph after a heading or scene break), and headings are centered. Purely visual — your text is unchanged. The font follows Obsidian's Appearance → Text font.",
+  "settings.chapterHeaders.name": "Always show chapter headers",
+  "settings.chapterHeaders.desc":
+    "A chapter with a single scene normally shares one line with that scene. Turn this on to give every chapter its own header, in Write's scene list and in Stream.",
   "settings.smartDashes.name": "Smart dashes",
   "settings.smartDashes.desc":
     "In the Write editor, typing -- becomes an en dash (–) and a third - makes an em dash (—). A line of dashes (---) is left alone. Applies only to Inkswell's Write editor, not Obsidian's notes.",

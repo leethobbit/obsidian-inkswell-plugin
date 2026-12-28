@@ -13,6 +13,7 @@ time the version bump renames that section to the new version and date.
 ### Added
 - **Reorder a serial's chapters on the Runway.** Drag a chapter by its top line, or use Move up and Move down in its ⋯ menu, and the "Goes up" dates follow. Chapters readers have already seen stay where they are, and nothing can go ahead of them. A chapter joins the arc you drop it in. Until now you had to go to Structure → Tree or Home to change the order.
 - **Spellcheck in Write.** Misspelled words get a red underline, and on a computer a right-click offers corrections and "Add to dictionary" for names you made up. It uses the languages set for Obsidian's own Spellcheck (Settings → Editor), which has to be on. It's on by default: turn it off in Inkswell's settings, or for a sprint with the command "Toggle spellcheck (Write editor)". On phones and tablets, the keyboard's autocorrect and automatic capitals now work in Write as they do in your notes. (#107)
+- **Always show chapter headers.** In Write, a chapter with one scene shares a line with that scene, so a chapter you've just started looks different from the others. Turn on "Always show chapter headers" in Inkswell's settings to give every chapter its own header, in the scene list and in Stream. (#106)
 
 ### Changed
 - **Arcs stay put when you move a chapter.** Dragging the first chapter of an arc, in Structure or on Home, used to take the start of the arc along with it, so other chapters ended up in the wrong arc. The arc now starts at its next chapter instead. An arc with no chapters left goes back to Planned.

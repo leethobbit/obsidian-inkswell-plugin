@@ -156,6 +156,8 @@ export interface InkswellSettings {
   typewriterMode: boolean;
   /** Write editor: book-style paragraph indents and centered headings (CSS only). Off by default. */
   manuscriptTypography: boolean;
+  /** Write: a one-scene chapter gets its own header line too (scene list and Stream). Off by default. */
+  chapterHeaders: boolean;
   /** Write editor: gutter tag where the scene's running count passes each multiple of N. 0 = off. */
   milestoneWords: number;
   /**
@@ -224,6 +226,7 @@ export const DEFAULT_SETTINGS: InkswellSettings = {
   smartEllipsis: false,
   typewriterMode: false,
   manuscriptTypography: false,
+  chapterHeaders: false,
   milestoneWords: 0,
   forceTabletLayout: false,
   listOverrides: {},
@@ -270,7 +273,8 @@ type WriteEditorToggleKey =
   | "smartQuotes"
   | "smartEllipsis"
   | "typewriterMode"
-  | "manuscriptTypography";
+  | "manuscriptTypography"
+  | "chapterHeaders";
 
 /**
  * Settings-tab copy for the Write-editor toggles — one table feeding BOTH the
@@ -298,6 +302,11 @@ const WRITE_EDITOR_TOGGLES: {
     key: "manuscriptTypography",
     nameKey: "settings.manuscriptTypography.name",
     descKey: "settings.manuscriptTypography.desc",
+  },
+  {
+    key: "chapterHeaders",
+    nameKey: "settings.chapterHeaders.name",
+    descKey: "settings.chapterHeaders.desc",
   },
   {
     key: "smartDashes",
