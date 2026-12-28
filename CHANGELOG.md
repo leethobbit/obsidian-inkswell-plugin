@@ -22,6 +22,7 @@ time the version bump renames that section to the new version and date.
 - **An arc that lost its only chapter took over the next arc.** Deleting or archiving the only chapter of an arc gave it all the chapters of the arc after it, and that one went back to Planned. Now the arc without chapters is the one that goes back to Planned.
 - **The cover on Home was squeezed.** The cover beside a book's logline was stretched as tall as the fields next to it, so it came out narrow and lost the sides of the art. It now keeps its 2:3 shape and is larger where there's room. (#107)
 - **Escape no longer takes you out of Inkswell.** Pressing Escape in Inkswell, for example to close a right-click menu, jumped to the last note you had open.
+- **Quick capture didn't say where your idea went.** Ideas are kept on Home under All projects, which you can't see while a book is open. The message after saving one now says so, with a link that takes you there. (#107)
 
 ## [1.34.0] - 2026-12-26
 

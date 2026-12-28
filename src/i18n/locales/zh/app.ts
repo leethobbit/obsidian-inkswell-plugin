@@ -76,7 +76,6 @@ export const app: Catalog = {
   // --- Ideas inbox -----------------------------------------------------------
   "app.capture.title": "快速记录",
   "app.capture.cta": "记录",
-  "app.capture.done": "灵感已记录。",
   "app.idea.saveFailed": "无法将灵感保存为笔记。",
   "app.idea.saved": "已保存到 {path}",
 

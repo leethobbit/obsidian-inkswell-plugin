@@ -82,7 +82,8 @@ export const app = {
   // --- Ideas inbox -----------------------------------------------------------
   "app.capture.title": "Quick capture",
   "app.capture.cta": "Capture",
-  "app.capture.done": "Idea captured.",
+  "app.capture.saved": "Saved to your ideas, on Home under All projects. {show}",
+  "app.capture.show": "Show ideas",
   "app.idea.saveFailed": "Couldn't save the idea as a note.",
   "app.idea.saved": "Saved to {path}",
 
