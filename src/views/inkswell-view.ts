@@ -555,6 +555,7 @@ export class InkswellView extends ItemView {
 
   /** Switch destination (and optionally a sub-tab within it). */
   setMode(mode: InkswellMode, subtab?: string): void {
+    if (mode !== this.renderedMode || (subtab && subtab !== this.effectiveSubtab(mode))) this.leaveField();
     this.mode = mode;
     if (subtab) this.subtab[mode] = subtab;
     this.renderActive();
@@ -587,6 +588,7 @@ export class InkswellView extends ItemView {
 
   /** Deep-link into Customize: select a section (and optional sub-target), then show it. */
   openCustomize(sectionId: string, target?: string): void {
+    this.leaveField();
     this.customize.open(sectionId, target);
     this.setMode("customize");
   }
@@ -607,12 +609,14 @@ export class InkswellView extends ItemView {
 
   /** Phone drill-down: open a single-column detail screen for `mode`. */
   pushDetail(mode: InkswellMode, id: string): void {
+    this.leaveField();
     this.detail[mode] = id;
     this.renderActive();
   }
 
   /** Phone drill-down: return from a detail screen to its list. */
   popDetail(mode: InkswellMode): void {
+    this.leaveField();
     this.detail[mode] = null;
     this.renderActive();
   }
@@ -644,13 +648,16 @@ export class InkswellView extends ItemView {
   }
 
   /** Select a scene in the Write panel and switch to it (cross-panel navigation). */
-  openSceneInWrite(path: string, highlight?: SceneHighlight): void {
-    this.write.selectScene(path, highlight);
+  openSceneInWrite(path: string, highlight?: SceneHighlight, newIn?: string): void {
+    // The scene you're in, asked for again: your cursor stays where it is.
+    if (highlight || path !== this.write.currentScenePath()) this.leaveField();
+    this.write.selectScene(path, highlight, newIn);
     this.setMode("write");
   }
 
   /** Show a codex entry in the Codex panel (phones drill into its detail screen). */
   openCodexEntry(path: string): void {
+    this.leaveField();
     if (isPhone()) this.detail["codex"] = path;
     else this.codex.setSelected(path);
     this.setMode("codex");
@@ -726,6 +733,7 @@ export class InkswellView extends ItemView {
 
   /** Open Plan → Structure on a specific view (deep link for board/grid commands). */
   openPlanStructure(view: StructureView): void {
+    this.leaveField();
     this.structure.setView(view);
     this.setMode("plan", "structure");
   }
@@ -1196,6 +1204,13 @@ export class InkswellView extends ItemView {
       this.body.contains(ae) &&
       (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT" || ae.isContentEditable)
     );
+  }
+
+  /** Leave the field being typed in, which saves it. For a page someone asked
+   *  for: a click leaves the field by itself, a command or hotkey doesn't, and
+   *  renderActive would hold the page back until they clicked somewhere. */
+  private leaveField(): void {
+    if (this.body && this.isEditingInBody()) (activeDocument.activeElement as HTMLElement).blur();
   }
 
   /** One-shot recheck while a deferred rebuild is pending; reschedules itself

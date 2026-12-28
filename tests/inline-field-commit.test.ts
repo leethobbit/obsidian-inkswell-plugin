@@ -377,6 +377,87 @@ describe("inline fields commit before they go (#18)", () => {
   });
 });
 
+/**
+ * A click leaves the field by itself; a command or hotkey doesn't, and the
+ * host then held the page back until the writer clicked somewhere.
+ */
+describe("a page asked for while typing shows at once", () => {
+  beforeEach(() => vi.stubGlobal("activeDocument", document));
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** A view showing Write, with the pages it draws recorded instead of built. */
+  function showing(mode: string): { view: InkswellView; body: HTMLElement; drawn: string[]; asked: string[] } {
+    const { view, body } = viewShell();
+    const drawn: string[] = [];
+    const asked: string[] = [];
+    const v = view as unknown as Record<string, unknown> & { mode: string; isEditingInBody(): boolean };
+    Object.assign(v, {
+      mode,
+      renderedMode: mode,
+      subtab: {},
+      detail: {},
+      effectiveSubtab: (m: string) => (m === "plan" ? "overview" : undefined),
+      renderActive: () => drawn.push(v.isEditingInBody() ? "held back" : v.mode),
+      write: { currentScenePath: () => "S/One.md", selectScene: (path: string) => asked.push(path) },
+      structure: { setView: (name: string) => asked.push(name) },
+      codex: { setSelected: (path: string) => asked.push(path) },
+      customize: { open: (id: string) => asked.push(id) },
+    });
+    return { view, body, drawn, asked };
+  }
+
+  it("leaves the field, which saves it, before another page or sub-tab", () => {
+    const { view, body, drawn } = showing("plan");
+    const first = typeInto(body, "a logline");
+    view.setMode("codex");
+    expect(first.saved).toEqual(["a logline"]);
+    (view as unknown as { renderedMode: string }).renderedMode = "plan";
+    typeInto(body, "more");
+    view.setMode("plan", "beats");
+    expect(drawn).toEqual(["codex", "plan"]);
+  });
+
+  it("does so for a place inside the page you're on", () => {
+    const { view, body, drawn, asked } = showing("write");
+    const go: (() => void)[] = [
+      () => view.openSceneInWrite("S/Two.md"),
+      () => view.openSceneInWrite("S/One.md", { from: 1, to: 4 }),
+      () => view.openPlanStructure("board"),
+      () => view.openCodexEntry("Codex/Ada.md"),
+      () => view.openCustomize("statuses"),
+    ];
+    for (const open of go) {
+      typeInto(body, "x");
+      open();
+    }
+    expect(drawn).toEqual(["write", "write", "plan", "codex", "customize"]);
+    expect(asked).toEqual(["S/Two.md", "S/One.md", "board", "Codex/Ada.md", "statuses"]);
+  });
+
+  it("Write takes a scene the store doesn't list yet when told its book", () => {
+    const set = vi.fn();
+    const panel = Object.create(WritePanel.prototype) as WritePanel;
+    const p = Object.assign(panel as unknown as Record<string, unknown>, {
+      store: { findSceneByPath: () => null },
+      plugin: { activeProject: { set } },
+      selectedScene: "S/One.md",
+    });
+    panel.selectScene("S/Gone.md");
+    expect(p.selectedScene).toBe("S/One.md");
+    panel.selectScene("S/New.md", undefined, "Book.md");
+    expect([p.selectedScene, p.lastProject, set.mock.calls]).toEqual(["S/New.md", "Book.md", [["Book.md"]]]);
+  });
+
+  it("leaves your cursor alone when you're already there", () => {
+    const { view, body } = showing("write");
+    const { field, saved } = typeInto(body, "x");
+    view.setMode("write");
+    view.openSceneInWrite("S/One.md");
+    expect(document.activeElement).toBe(field);
+    expect(saved).toEqual([]);
+  });
+});
+
 describe("pending writes (what the quit flush waits for)", () => {
   it("settleWrites waits for every tracked write, including one started meanwhile", async () => {
     const done: string[] = [];
