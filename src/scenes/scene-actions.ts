@@ -8,7 +8,6 @@
 import {
   App,
   FileView,
-  MarkdownView,
   Menu,
   Modal,
   Notice,
@@ -132,35 +131,50 @@ export function confirmDestructive(app: App, message: string, cta: string): Prom
  * Inkswell never clobbers a different note the user has open.
  */
 export function openScene(app: App, file: TFile): void {
-  const existing = app.workspace
-    .getLeavesOfType("markdown")
-    .find((leaf) => leaf.view instanceof MarkdownView && leaf.view.file?.path === file.path);
-  if (existing) {
-    void app.workspace.revealLeaf(existing);
-    app.workspace.setActiveLeaf(existing, { focus: true });
-    return;
-  }
-  const leaf = app.workspace.getLeaf("tab");
-  void leaf.openFile(file, { active: true });
+  openFileAt(app, file, "tab");
 }
 
 /**
  * Open any vault file (a canvas, PDF, image or note) in Obsidian's own view
- * for it: reveal the tab already showing it, else a new tab. `openScene` only
- * looks for markdown tabs, so an open canvas would get a second tab.
+ * for it: reveal the tab already showing it, else a new tab.
  */
 export function openFileInTab(app: App, file: TFile): void {
+  openFileAt(app, file, "tab");
+}
+
+/** Whether `leaf` is a tab with the file itself in it. Backlinks and Outline
+ *  also have a `file`: the one they're about, even after its tab was closed. */
+function isTabOf(app: App, leaf: WorkspaceLeaf, path: string): boolean {
+  if (!leaf.isDeferred) {
+    return leaf.view instanceof FileView && leaf.view.navigation && leaf.view.file?.path === path;
+  }
+  // A tab not looked at since Obsidian started has no real view yet, only its state.
+  const { leftSplit, rightSplit } = app.workspace;
+  const root = leaf.getRoot();
+  return root !== leftSplit && root !== rightSplit && leaf.getViewState().state?.file === path;
+}
+
+/**
+ * Open a vault file the way Obsidian's own file list does ("here"): in the note
+ * tab you have open, or a new one when that's pinned or isn't a note (Obsidian
+ * never picks a tab hidden behind another). "tab" = always a new tab. Either
+ * way a tab already showing the file wins. `line` (0-based, whole file) scrolls
+ * to a place in it and flashes it.
+ */
+export function openFileAt(app: App, file: TFile, where: "here" | "tab", line?: number): void {
+  const eState = line === undefined ? undefined : { line };
   const open: WorkspaceLeaf[] = [];
   app.workspace.iterateAllLeaves((leaf) => {
-    if (leaf.view instanceof FileView && leaf.view.file?.path === file.path) open.push(leaf);
+    if (isTabOf(app, leaf, file.path)) open.push(leaf);
   });
   const existing = open[0];
   if (existing) {
-    void app.workspace.revealLeaf(existing);
+    const shown = app.workspace.revealLeaf(existing);
     app.workspace.setActiveLeaf(existing, { focus: true });
+    if (eState) void shown.then(() => existing.setEphemeralState(eState));
     return;
   }
-  void app.workspace.getLeaf("tab").openFile(file, { active: true });
+  void app.workspace.getLeaf(where === "tab" ? "tab" : false).openFile(file, { active: true, ...(eState ? { eState } : {}) });
 }
 
 /** Ctrl/Cmd-click or middle-click on `el` opens the scene at `path` in a

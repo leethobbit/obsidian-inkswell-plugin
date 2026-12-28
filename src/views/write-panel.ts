@@ -364,7 +364,9 @@ export class WritePanel implements HoverParent {
       this.app,
       store,
       plugin.activeProject,
-      (path, from, to) => this.jumpToRevision(path, from, to),
+      (path, { from, to }, click) => {
+        if (click !== "middle") this.jumpToRevision(path, from, to);
+      },
       () => this.markers(),
       {
         flush: () => this.flushPendingSave(),

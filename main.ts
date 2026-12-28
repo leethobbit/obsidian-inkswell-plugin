@@ -66,6 +66,7 @@ import { ProjectStore } from "./src/projects/project-store";
 import { SelfWriteRegistry } from "./src/lib/self-write";
 import { Project, isMultiScene } from "./src/projects/types";
 import { promptNewScene } from "./src/outliner/create-scene";
+import { OutlineWriter } from "./src/outliner/outline-writer";
 import { sortProjectByChapter } from "./src/outliner/sort-actions";
 import { RevisionModal } from "./src/revisions/revision-modal";
 import { FeatureId, featureEnabled } from "./src/features";
@@ -186,6 +187,8 @@ export default class InkswellPlugin extends Plugin {
   /** Paths the plugin's own inline forms just wrote — lets the view soften the
    *  store notify those writes produce instead of rebuilding the focused field. */
   selfWrites: SelfWriteRegistry = new SelfWriteRegistry();
+  /** Every outline edit (Structure, the Scenes companion) goes through this queue. */
+  outlineWriter!: OutlineWriter;
   /** Type the last Quick Codex entry was created as — the next dialog defaults
    *  to it. Session-only on purpose (not worth a settings key). */
   lastQuickCodexType: string | null = null;
@@ -224,6 +227,8 @@ export default class InkswellPlugin extends Plugin {
     if (this.manifest.dir) void backupPluginData(this.app, this.manifest.dir);
 
     this.store = new ProjectStore(this.app);
+    this.outlineWriter = new OutlineWriter(this.app, this.store, (p) => this.selfWrites.mark(p));
+    this.register(() => this.outlineWriter.dispose());
     this.stats = new ProjectStats(this.app);
 
     // Word-attribution classifier: prebuilt path index (refreshed on every

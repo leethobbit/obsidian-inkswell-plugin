@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ProjectStore } from "../src/projects/project-store";
 import { ActiveProject } from "../src/projects/active-project";
 import { OutlinePanel } from "../src/plan/outline-panel";
+import { OutlineWriter } from "../src/outliner/outline-writer";
 import { createScene } from "../src/outliner/create-scene";
 import { readSceneMeta } from "../src/scenes/scene-meta";
 import { parseNote } from "../src/lib/frontmatter";
@@ -42,6 +43,7 @@ async function mount(app: FakeApp) {
   await flushAsync();
   const plugin = {
     selfWrites: { mark: () => {} },
+    outlineWriter: new OutlineWriter(app.asApp(), store, () => {}),
     stats: { sceneWords: async () => 0 },
     settings: {},
     openBeats: () => {},

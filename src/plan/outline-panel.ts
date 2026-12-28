@@ -3,7 +3,7 @@
  * the Structure sub-tab, alongside Board and Grid).
  *
  * This tree is the authoritative structure. Dragging a scene into a chapter (or a
- * chapter into an act) writes the derived outputs via {@link applyOutline}: the
+ * chapter into an act) writes the derived outputs via `OutlineWriter`: the
  * scene's `chapter`/`act` strings AND the manuscript order (`longform.scenes`),
  * so the book reads in outline order and chapters stay contiguous. Nesting is
  * optional — a chapter can be act-less (shown where it reads, between the acts)
@@ -25,7 +25,6 @@ import { Project, isMultiScene } from "../projects/types";
 import { addSceneMenuItems, confirmDelete, openSceneOnModClick, promptText } from "../scenes/scene-actions";
 import { readSceneMeta } from "../scenes/scene-meta";
 import { renderEmptyState, renderEmptyStateAction } from "../views/panel-kit";
-import { applyOutline, currentOutline } from "../outliner/apply-outline";
 import { promptNewScene } from "../outliner/create-scene";
 import { sortProjectByChapter } from "../outliner/sort-actions";
 import {
@@ -52,8 +51,6 @@ import {
   opRenameAct,
   opRenameChapter,
   opSetChapterTarget,
-  replayPending,
-  sameOutline,
 } from "../outliner/outline-ops";
 import type InkswellPlugin from "../../main";
 
@@ -78,12 +75,6 @@ export class OutlinePanel {
    *  that survives host re-renders, because panels are constructed once
    *  (same pattern as PlotGridPanel.collapsedActs). */
   private collapsed = new Set<string>();
-  /** Edits run one at a time (see commit). */
-  private writing: Promise<void> = Promise.resolve();
-  /** Per index path, this panel's edits not yet seen in the store. */
-  private pending = new Map<string, OutlineOp[]>();
-  /** Store subscription that prunes `pending`; held only while it's non-empty. */
-  private unwatch: (() => void) | null = null;
 
   constructor(app: App, plugin: InkswellPlugin, store: ProjectStore, active: ActiveProject) {
     this.app = app;
@@ -446,67 +437,19 @@ export class OutlinePanel {
   }
 
   /**
-   * Apply an edit to the outline as the vault has it NOW, never to the tree
+   * Edit the outline through the plugin's one queue, which applies it to the
+   * outline as the vault has it NOW (`outline-writer.ts`), never to the tree
    * built at render: the host doesn't re-render while a field here has focus
-   * (a chapter target), and writing that tree back undid another device's
-   * scene moves and planned chapters (data-safety #43). Edits run one at a
-   * time; this panel's earlier edits the store doesn't show yet are replayed
-   * first ({@link replayPending}), so a quick second edit can't undo the first.
+   * (a chapter target).
    */
   private commit(op: OutlineOp): void {
     const path = this.project?.vaultPath;
     if (!path) return;
-    this.writing = this.writing.then(() => this.write(path, op));
-  }
-
-  private async write(path: string, op: OutlineOp): Promise<void> {
-    const project = this.store.getProject(path);
-    const file = this.app.vault.getAbstractFileByPath(path);
-    if (!project || !isMultiScene(project.draft) || !(file instanceof TFile)) return;
-    const { base, pending } = replayPending(currentOutline(this.app, project), this.pending.get(path) ?? []);
-    const next = op(base);
-    if (sameOutline(next, base)) {
-      this.setPending(path, pending);
-      return;
-    }
-    this.setPending(path, [...pending, op]);
-    if (this.project?.vaultPath === path) this.tree = next;
-    // Self-write marks → the host soft-refreshes the structure panel in place,
-    // so repeated drags don't reset the scroll position to the top each time.
-    const ok = await applyOutline(this.app, file, project, next, op.moved?.(base) ?? [], (p) => this.plugin.selfWrites.mark(p));
-    if (!ok) this.setPending(path, (this.pending.get(path) ?? []).filter((p) => p !== op));
-  }
-
-  /**
-   * Record the edits still pending for `path`. While any are, every store
-   * refresh drops the ones it now shows: an edit stays pending only until the
-   * store has it, so a later change made elsewhere to the same chapter or
-   * scene is never redone by this panel's next edit.
-   */
-  private setPending(path: string, ops: OutlineOp[]): void {
-    if (ops.length > 0) this.pending.set(path, ops);
-    else this.pending.delete(path);
-    if (this.pending.size > 0 && !this.unwatch) {
-      // subscribe() calls back at once, before `unwatch` is set: skip that call.
-      let ready = false;
-      const unsub = this.store.subscribe(() => {
-        if (ready) this.prunePending();
-      });
-      ready = true;
-      this.unwatch = unsub;
-    }
-    if (this.pending.size === 0 && this.unwatch) {
-      this.unwatch();
-      this.unwatch = null;
-    }
-  }
-
-  private prunePending(): void {
-    for (const [path, ops] of [...this.pending]) {
-      const project = this.store.getProject(path);
-      const left = project && isMultiScene(project.draft) ? replayPending(currentOutline(this.app, project), ops).pending : [];
-      if (left.length !== ops.length) this.setPending(path, left);
-    }
+    void this.plugin.outlineWriter.commit(path, op, {
+      planned: (tree) => {
+        if (this.project?.vaultPath === path) this.tree = tree;
+      },
+    });
   }
 
   // --- Row menus (also the touch fallback for drag-drop) -------------------

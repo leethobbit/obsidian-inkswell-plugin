@@ -18,6 +18,7 @@ import { preserveFocus } from "../lib/focus-preserve";
 import { resolveActive } from "../projects/active-project";
 import { Project } from "../projects/types";
 import { openFileInTab } from "../scenes/scene-actions";
+import { sceneDestination } from "../scenes/scene-clicks";
 import { RightPanel } from "./right-panel";
 
 abstract class ReferencePanel implements RightPanel {
@@ -40,9 +41,10 @@ abstract class ReferencePanel implements RightPanel {
       app: this.app,
       plugin: this.plugin,
       requestRender: () => this.requestRender(),
-      openScene: (file, newTab) => {
-        if (newTab) openFileInTab(this.app, file);
-        else this.plugin.openSceneInWrite(file.path);
+      // In Write already, so a click stays here whatever the sidebar setting says.
+      openScene: (file, click) => {
+        if (sceneDestination("write", click) === "write") this.plugin.openSceneInWrite(file.path);
+        else openFileInTab(this.app, file);
       },
     };
   }

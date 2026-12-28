@@ -8,10 +8,11 @@
  * in-memory FakeApp; it is NOT re-rendered on store notifies here, which is
  * exactly the host's deferral while the target box has focus.
  */
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { ProjectStore } from "../src/projects/project-store";
 import { ActiveProject } from "../src/projects/active-project";
 import { OutlinePanel } from "../src/plan/outline-panel";
+import { OutlineWriter } from "../src/outliner/outline-writer";
 import { readSceneMeta } from "../src/scenes/scene-meta";
 import { parseNote } from "../src/lib/frontmatter";
 import { FakeApp, flushAsync } from "./fakes/fake-app";
@@ -44,6 +45,7 @@ async function mount(app: FakeApp) {
   await flushAsync();
   const plugin = {
     selfWrites: { mark: () => {} },
+    outlineWriter: new OutlineWriter(app.asApp(), store, () => {}),
     stats: { sceneWords: async () => 0 },
     settings: {},
     openBeats: () => {},
@@ -121,10 +123,9 @@ describe("Outline tree edits apply to the current outline (#43)", () => {
     setTarget(target("c1"), "2500");
     await flushAsync();
     setTarget(target("c2"), "4000");
-    await flushAsync();
-    const chapters = chaptersOf(app);
-    expect(chapters.find((c) => c.id === "c1")?.targetWords).toBe(2500);
-    expect(chapters.find((c) => c.id === "c2")?.targetWords).toBe(4000);
+    // The second edit waits a moment for the first to show, then goes ahead.
+    await vi.waitFor(() => expect(chaptersOf(app).find((c) => c.id === "c2")?.targetWords).toBe(4000), 2000);
+    expect(chaptersOf(app).find((c) => c.id === "c1")?.targetWords).toBe(2500);
   });
 
   it("an edit that has landed is not redone after another device changes the same chapter", async () => {

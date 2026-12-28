@@ -27,16 +27,13 @@ import { RightPanel } from "../views/right-panel";
 import { decisionsOf, filterDecisions } from "./decisions";
 import { persistRevisions } from "./revisions";
 import { RevisionModal } from "./revision-modal";
-import { DecisionRowContext, renderRevisionGroupItems } from "./revision-rows";
+import { DecisionRowContext, MarkerJump, renderRevisionGroupItems } from "./revision-rows";
 import { MoveToLogHooks, moveMarkerToLog } from "./move-to-log";
 import { scanProjectTodos } from "./todos-scan";
 import { TodoScanCache } from "./todo-scan-cache";
 import { RevisionDecision } from "./types";
 import { RevisionGroup, buildRevisionGroups } from "./revision-work";
 import { bookSignature, groupSignature, placements, planGroups, uniqueKeys } from "./revision-list";
-
-/** Jump into the Write editor: markers carry body offsets, so from/to are set. */
-export type RevisionJump = (path: string, from?: number, to?: number) => void;
 
 /** The group list on screen, kept for in-place updates. */
 interface DrawnList {
@@ -72,7 +69,7 @@ export class RevisionSidebar implements RightPanel {
     private app: App,
     private store: ProjectStore,
     private active: ActiveProject,
-    private onJump: RevisionJump,
+    private onJump: MarkerJump,
     /** The effective to-do markers, read at render time (gotcha 17). */
     private getMarkers: () => MarkerSet = () => DEFAULT_MARKERS,
     /** Write's editor, which may hold a scene "Move to log" rewrites; no
@@ -243,9 +240,7 @@ export class RevisionSidebar implements RightPanel {
     const fill = () => {
       if (filled) return;
       filled = true;
-      renderRevisionGroupItems(box, project, g, this.rowContext(), (path, from, to) =>
-        this.onJump(path, from, to)
-      );
+      renderRevisionGroupItems(box, project, g, this.rowContext(), this.onJump);
     };
     if (expanded) fill();
     else {

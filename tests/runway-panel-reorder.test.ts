@@ -9,6 +9,7 @@ import { Menu } from "obsidian";
 import { ProjectStore } from "../src/projects/project-store";
 import { ActiveProject } from "../src/projects/active-project";
 import { OutlinePanel } from "../src/plan/outline-panel";
+import { OutlineWriter } from "../src/outliner/outline-writer";
 import { RunwayPanel } from "../src/plan/runway-panel";
 import { SceneRows } from "../src/views/explorer/scene-rows";
 import { parseNote } from "../src/lib/frontmatter";
@@ -49,6 +50,7 @@ async function mount(app: FakeApp, form: "runway" | "tree" | "home") {
   const plugin = {
     app: app.asApp(),
     selfWrites: { mark: (p: string) => marked.push(p) },
+    outlineWriter: new OutlineWriter(app.asApp(), store, (p) => marked.push(p)),
     stats: { sceneWords: async () => 0 },
     settings: { listOverrides: {}, showWordCounts: false },
     store,

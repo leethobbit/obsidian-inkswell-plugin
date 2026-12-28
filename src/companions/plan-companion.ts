@@ -37,6 +37,10 @@ export class PlanCompanionView extends CompanionView {
     return "plan";
   }
 
+  protected opensScenes(): boolean {
+    return true;
+  }
+
   protected openInInkswell(): void {
     void this.plugin.openInkswell("plan");
   }
