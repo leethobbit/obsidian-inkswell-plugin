@@ -117,6 +117,7 @@ import {
 } from "./src/tracking/types";
 import { WritingTracker } from "./src/tracking/writing-tracker";
 import { StatusBar } from "./src/views/status-bar";
+import { obsidianSpellcheck } from "./src/views/spelling";
 import { CodexLookupModal } from "./src/codex/lookup-modal";
 import { Peek, entitiesForScene } from "./src/codex/peek";
 import { CodexCompanionView } from "./src/companions/codex-companion";
@@ -737,6 +738,18 @@ export default class InkswellPlugin extends Plugin {
         void this.saveSettings();
         this.applyEditorPrefs();
         new Notice(this.settings.typewriterMode ? t("app.typewriterOn") : t("app.typewriterOff"));
+      },
+    });
+    this.addCommand({
+      id: "toggle-spellcheck",
+      name: t("app.command.toggleSpellcheck"),
+      callback: () => {
+        this.settings.spellcheck = !this.settings.spellcheck;
+        void this.saveSettings();
+        this.applyEditorPrefs();
+        // On here but off in Obsidian shows no underlines: say why.
+        if (this.settings.spellcheck && !obsidianSpellcheck(this.app)) new Notice(t("app.spellcheckBlocked"));
+        else new Notice(this.settings.spellcheck ? t("app.spellcheckOn") : t("app.spellcheckOff"));
       },
     });
     // Sprints belong to the "tracking" feature: hidden with it. End/cancel stay

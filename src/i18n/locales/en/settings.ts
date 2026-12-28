@@ -48,6 +48,9 @@ export const settings = {
 
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "Write editor",
+  "settings.spellcheck.name": "Spellcheck",
+  "settings.spellcheck.desc":
+    "Underline misspelled words in the Write editor. On a computer, right-click one for suggestions. The languages come from Obsidian's own Spellcheck, under Settings → Editor, which has to be on as well. To switch it off for a sprint, use the command “Toggle spellcheck (Write editor)”.",
   "settings.typewriterMode.name": "Typewriter mode",
   "settings.typewriterMode.desc":
     "Keep the line you're typing on vertically centered in the Write editor, so your eyes stay in one place. Mouse clicks don't recenter. Also available as the command “Toggle typewriter mode (Write editor)”.",

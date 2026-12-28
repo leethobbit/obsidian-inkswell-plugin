@@ -65,6 +65,8 @@ export const write = {
   "write.insert.menu": "Insert a to-do marker",
   "write.insert.marker": "Insert {name}",
   "write.menu.label": "Editing actions",
+  "write.menu.noSuggestions": "No spelling suggestions",
+  "write.menu.addToDictionary": "Add “{word}” to dictionary",
   "write.menu.cut": "Cut",
   "write.menu.copy": "Copy",
   "write.menu.paste": "Paste",

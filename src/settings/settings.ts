@@ -144,6 +144,8 @@ export interface InkswellSettings {
    * Beats panel shows a missing-template notice with all notes editable.
    */
   customBeatTemplates: BeatTemplateDef[];
+  /** Write editor: underline misspelled words. On by default; needs Obsidian's own Spellcheck on too. */
+  spellcheck: boolean;
   /** Write editor: typing `--` gives an en dash, a third `-` an em dash. Off by default. */
   smartDashes: boolean;
   /** Write editor: straight quotes/apostrophes typed become curly. Off by default. */
@@ -216,6 +218,7 @@ export const DEFAULT_SETTINGS: InkswellSettings = {
   customCategories: [],
   categoryOverrides: {},
   customBeatTemplates: [],
+  spellcheck: true,
   smartDashes: false,
   smartQuotes: false,
   smartEllipsis: false,
@@ -260,8 +263,9 @@ function normalizeMilestoneWords(raw: unknown): number {
   return n > 0 && n < 100 ? 100 : n;
 }
 
-/** The boolean Write-editor preferences (all default off). */
+/** The boolean Write-editor preferences (all off by default but spellcheck). */
 type WriteEditorToggleKey =
+  | "spellcheck"
   | "smartDashes"
   | "smartQuotes"
   | "smartEllipsis"
@@ -280,6 +284,11 @@ const WRITE_EDITOR_TOGGLES: {
   nameKey: MessageKey;
   descKey: MessageKey;
 }[] = [
+  {
+    key: "spellcheck",
+    nameKey: "settings.spellcheck.name",
+    descKey: "settings.spellcheck.desc",
+  },
   {
     key: "typewriterMode",
     nameKey: "settings.typewriterMode.name",
@@ -445,7 +454,7 @@ export class InkswellSettingTab extends PluginSettingTab {
           ...WRITE_EDITOR_TOGGLES.map((o) => ({
             name: t(o.nameKey),
             desc: t(o.descKey),
-            control: { type: "toggle" as const, key: o.key, defaultValue: false },
+            control: { type: "toggle" as const, key: o.key, defaultValue: DEFAULT_SETTINGS[o.key] },
           })),
           numberDef(t("settings.milestoneWords.name"), t("settings.milestoneWords.desc"), "milestoneWords"),
         ],

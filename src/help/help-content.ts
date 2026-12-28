@@ -83,6 +83,7 @@ export const HINTS: Record<string, HintEntry> = {
       p(el, "help.write.markers");
       examples(el, ["[TODO: ]", "[RESEARCH: ]", "[NOTE: ]", "[DIALOGUE: ]", "[SCENE: ]"]);
       p(el, "help.write.markerPicker");
+      p(el, "help.write.spellcheck");
       p(el, "help.write.peek");
       p(el, "help.write.companions");
       p(el, "help.write.customMarkers");
