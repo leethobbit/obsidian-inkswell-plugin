@@ -205,6 +205,28 @@ export function setTypewriter(view: EditorView, on: boolean, inStream = false): 
   });
 }
 
+/**
+ * The text attributes CodeMirror switches off by default. Spellcheck follows the
+ * writer's setting; autocorrect and sentence capitals are the phone keyboard's
+ * business and stay on, as in Obsidian's own editor. In a Compartment so the
+ * toggle reaches a live editor without a rebuild.
+ */
+const spellcheckCompartment = new Compartment();
+
+function spellcheckAttributes(on: boolean) {
+  return EditorView.contentAttributes.of({
+    spellcheck: String(on),
+    autocorrect: "on",
+    autocapitalize: "on",
+  });
+}
+
+/** Turn the red underlines on/off for a live editor; does nothing when they already are. */
+export function setSpellcheck(view: EditorView, on: boolean): void {
+  if (view.contentDOM.getAttribute("spellcheck") === String(on)) return;
+  view.dispatch({ effects: spellcheckCompartment.reconfigure(spellcheckAttributes(on)) });
+}
+
 /** Live-read editor preferences (see WritePanel.applyEditorPrefs for the push side). */
 export interface EditorPrefs {
   /** Keep the caret line vertically centered (typewriter scrolling). */
@@ -213,6 +235,8 @@ export interface EditorPrefs {
   manuscript: boolean;
   /** Gutter tag every N words of the scene (0 = off). */
   milestoneWords: number;
+  /** Underline misspelled words (the platform's spellchecker). */
+  spellcheck: boolean;
 }
 
 /**
@@ -391,8 +415,12 @@ export function insertPlaceholder(view: EditorView, marker: Pick<MarkerDef, "key
 export interface EditorShortcutHooks {
   /** Log a revision decision for the open scene (Mod-Shift-L). */
   onLogIssue?: () => void;
-  /** Right-click (or a long press) in the text: the host shows the editor's menu. */
-  onContextMenu?: (e: MouseEvent) => void;
+  /**
+   * Right-click (or a long press) in the text: the host shows the editor's
+   * menu. Returns false when the browser's own event has to go on, which the
+   * spelling suggestions need (`askMisspelling`); true ends it here.
+   */
+  onContextMenu?: (e: MouseEvent) => boolean;
   /** Create a codex entry from the selection / word at the cursor (Mod-Shift-C). */
   onQuickCodex?: () => void;
   /** Follow a wikilink (Mod-click on it, or the open-link command). */
@@ -525,8 +553,12 @@ export interface SceneEditorOptions {
   onLogIssue?: () => void;
   /** Fired by the Mod-Shift-C shortcut to create a codex entry from the selection. */
   onQuickCodex?: () => void;
-  /** Right-click (or a long press) in the text: the host shows the editor's menu. */
-  onContextMenu?: (e: MouseEvent) => void;
+  /**
+   * Right-click (or a long press) in the text: the host shows the editor's
+   * menu. Returns false when the browser's own event has to go on, which the
+   * spelling suggestions need (`askMisspelling`); true ends it here.
+   */
+  onContextMenu?: (e: MouseEvent) => boolean;
   /** Fired by Mod-click on a rendered wikilink. */
   onOpenLink?: (linktext: string) => void;
   /** Fired when the pointer enters a rendered wikilink. */
@@ -651,6 +683,7 @@ export function createSceneEditor(opts: SceneEditorOptions): EditorView {
         keymap.of([...defaultKeymap, ...historyKeymap]),
         ...(opts.getTypography ? [smartTypographyHandler(opts.getTypography)] : []),
         typewriterCompartment.of(opts.getPrefs?.().typewriter ? typewriterFor(inStream) : []),
+        spellcheckCompartment.of(spellcheckAttributes(opts.getPrefs?.().spellcheck ?? false)),
         // Not in the stream: its other scenes are static text with no gutter,
         // and a gutter appearing on click would reflow the scene under the pointer.
         ...(inStream ? [] : milestoneGutter(() => opts.getPrefs?.().milestoneWords ?? 0)),
@@ -683,9 +716,8 @@ export function createSceneEditor(opts: SceneEditorOptions): EditorView {
           },
           contextmenu: (e) => {
             if (!opts.onContextMenu) return false;
-            e.preventDefault();
-            opts.onContextMenu(e);
-            return true;
+            // CodeMirror calls preventDefault for a handler that returns true.
+            return opts.onContextMenu(e);
           },
           mouseover: (e) => {
             const el = linkElementAt(e.target);
