@@ -94,6 +94,10 @@ export class ItemView extends Component {
   }
 }
 
+export class FileView extends ItemView {
+  file: unknown = null;
+}
+
 // --- Notices (collected so tests can assert user-facing errors) -----------------
 
 export const capturedNotices: string[] = [];

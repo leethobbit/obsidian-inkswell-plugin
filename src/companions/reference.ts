@@ -9,6 +9,7 @@
 
 import type { App, TFile } from "obsidian";
 import type InkswellPlugin from "../../main";
+import type { SceneClick } from "../scenes/scene-clicks";
 
 export interface ReferenceHost {
   app: App;
@@ -16,8 +17,8 @@ export interface ReferenceHost {
   /** Draw this body again soon. The host coalesces calls and keeps scroll and
    *  a focused field across the redraw. */
   requestRender(): void;
-  /** Open a scene the way this host does (Write, or a regular tab). */
-  openScene(file: TFile, newTab: boolean): void;
+  /** Open a scene the way this host does for that click (`sceneDestination`). */
+  openScene(file: TFile, click: SceneClick): void;
 }
 
 /** Collapsible sections whose open/closed state outlives a redraw. */

@@ -16,6 +16,7 @@ import { resolveTemplate, synthesizeBeats } from "../outliner/custom-templates";
 import { findPlanningNote } from "../plan/planning-note";
 import { Project } from "../projects/types";
 import { openFileInTab } from "../scenes/scene-actions";
+import { onSceneClick } from "../scenes/scene-clicks";
 import { readSceneMeta } from "../scenes/scene-meta";
 import { beatsForScenes, chapterOf } from "./context";
 import { ReferenceHost, Sections, renderReferenceEmpty } from "./reference";
@@ -85,7 +86,7 @@ export class PlanDigest {
             name.addClass("is-link");
             name.setAttribute("role", "link");
             name.tabIndex = 0;
-            name.onclick = (e) => this.host.openScene(file, e.ctrlKey || e.metaKey);
+            onSceneClick(name, (click) => this.host.openScene(file, click));
           }
         });
       });

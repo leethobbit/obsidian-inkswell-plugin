@@ -217,20 +217,28 @@ export async function renameSceneInIndex(
  * them; the single transaction is the mitigation for that residual. `move`
  * names the scenes the edit moved, for a serial's arcs (`settleArcs`): `facts`
  * as they were before it, `outline.sceneChapter` their chapters after it.
+ * `undoing` = what the edit this one takes back did to the arcs: they go back
+ * exactly, unless they changed since. Returns the arcs before and after.
  */
 export async function persistOutline(
   app: App,
   indexFile: TFile,
   outline: Pick<OutlineWrites, "order" | "acts" | "chapters">,
-  move?: { moved: readonly string[]; facts: SceneFacts; sceneChapter: OutlineWrites["sceneChapter"] }
-): Promise<void> {
+  move?: { moved: readonly string[]; facts: SceneFacts; sceneChapter: OutlineWrites["sceneChapter"] },
+  undoing?: ArcsChange
+): Promise<ArcsChange> {
+  const change: ArcsChange = { before: undefined, after: undefined };
   await writeFrontmatter(app, indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     const inkswell = { ...asRecord(fm["inkswell"]) };
+    change.before = inkswell["arcs"];
     if (draft && draft.format === "scenes") {
       const scenes = rebaseSceneOrder(outline.order, draft.scenes);
       writeDraftToFrontmatter(fm, { ...draft, scenes });
-      if (move) {
+      if (undoing && JSON.stringify(undoing.after) === JSON.stringify(change.before)) {
+        if (undoing.before === undefined) delete inkswell["arcs"];
+        else inkswell["arcs"] = undoing.before;
+      } else if (move) {
         const { facts, sceneChapter } = move;
         const arcs = settleArcs(
           inkswell["arcs"],
@@ -244,10 +252,18 @@ export async function persistOutline(
         if (arcs) inkswell["arcs"] = arcs;
       }
     }
+    change.after = inkswell["arcs"];
     putStructure(inkswell, outline);
     if (Object.keys(inkswell).length === 0) delete fm["inkswell"];
     else fm["inkswell"] = inkswell;
   });
+  return change;
+}
+
+/** `inkswell.arcs` around an outline write, as stored (undefined = no key). */
+export interface ArcsChange {
+  before: unknown;
+  after: unknown;
 }
 
 /** Set the acts and chapters arrays; an empty one deletes its key. */

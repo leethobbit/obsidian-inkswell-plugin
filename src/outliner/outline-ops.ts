@@ -7,10 +7,11 @@
  * (data-safety #43). So an edit is an operation keyed by stable ids/titles,
  * applied to the outline as the vault has it NOW (`currentOutline`).
  *
- * The panel's own recent edits may not be in that outline yet (the metadata
- * cache re-indexes after each write), so the operations it committed are kept
- * and replayed first ({@link replayPending}); one that no longer changes
- * anything has landed and is dropped. Every operation is idempotent for that
+ * Our own recent edits may not be in that outline yet (the metadata cache
+ * re-indexes after each write), so the operations committed are kept (one
+ * queue for every surface, `outline-writer.ts`) and replayed first
+ * ({@link replayPending}); one that no longer changes anything has landed and
+ * is dropped. Every operation is idempotent for that
  * reason: applied to a tree that already has its effect, it returns an equal
  * tree (and returns the tree itself when its target is gone).
  */
@@ -106,6 +107,16 @@ export function opMoveAct(id: string, anchor: string | null = null, after = fals
     (tree) => moveAct(tree, id, anchor, after),
     (tree) => scenesOfAct(tree, id)
   );
+}
+
+/**
+ * Take an edit back: the outline it was applied to, but only while the outline
+ * is still exactly what the edit made of it. Anything changed since (here or by
+ * sync) stays, and this does nothing.
+ */
+export function opRestore(before: OutlineTree, after: OutlineTree, moved?: OutlineOp["moved"]): OutlineOp {
+  const op: OutlineOp = (tree) => (sameOutline(tree, after) ? before : tree);
+  return moved ? moving(op, moved) : op;
 }
 
 function mapChapter(tree: OutlineTree, id: string, fn: (c: ChapterNode) => ChapterNode): OutlineTree {

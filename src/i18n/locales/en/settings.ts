@@ -42,7 +42,7 @@ export const settings = {
   "settings.interfaceLanguage.applied": "Language changed. Command names, this settings tab, and the phone tab bar switch after you restart Obsidian.",
   "settings.companionSceneTarget.name": "Open scenes from the sidebar in",
   "settings.companionSceneTarget.desc":
-    "Where a scene opens when you click it in a sidebar companion. Ctrl/Cmd-click always opens a new tab.",
+    "Where a scene opens when you click it in the sidebar. Ctrl/Cmd-click opens it in the other one, and a middle click always opens a new tab. A regular tab means the note tab you have open, as in Obsidian's file list.",
   "settings.companionSceneTarget.write": "Inkswell Write",
   "settings.companionSceneTarget.tab": "A regular tab",
 

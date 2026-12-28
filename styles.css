@@ -6120,6 +6120,10 @@ button.inkswell-listedit__reset {
   padding: var(--size-4-2) var(--size-4-3);
   border-bottom: var(--border-width) solid var(--background-modifier-border);
 }
+.inkswell-companion__actions {
+  display: flex;
+  gap: var(--size-2-1);
+}
 .inkswell-companion__title {
   font-weight: var(--font-semibold);
   font-size: var(--font-ui-small);
@@ -6228,6 +6232,42 @@ button.inkswell-listedit__reset {
 .inkswell-companion__scenerow.is-missing {
   color: var(--text-faint);
   cursor: default;
+}
+/* Rearranging: a line where the scene or chapter will land, a frame around the
+   title it will go into. The chapter's lines sit outside its box, where its own
+   rows can't cover them. */
+.inkswell-companion__scenerow.is-dragging,
+.inkswell-companion__section > summary.is-dragging {
+  opacity: 0.4;
+}
+.inkswell-companion__scenerow.is-drop-above {
+  box-shadow: inset 0 2px 0 0 var(--interactive-accent);
+}
+.inkswell-companion__scenerow.is-drop-below {
+  box-shadow: inset 0 -2px 0 0 var(--interactive-accent);
+}
+.inkswell-companion__section.is-drop-above {
+  box-shadow: 0 -2px 0 0 var(--interactive-accent);
+}
+.inkswell-companion__section.is-drop-below {
+  box-shadow: 0 2px 0 0 var(--interactive-accent);
+}
+.inkswell-companion__section > summary.is-drop-target,
+.inkswell-companion__group.is-drop-target {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-s);
+}
+/* A chapter's ⋯ (touch only) is taller than its title: placed inside it, so it
+   doesn't push the scenes below aside. */
+body.is-mobile .inkswell-companion__section > .inkswell-companion__chapter {
+  position: relative;
+  padding: var(--size-4-3) 48px var(--size-4-3) 0;
+}
+.inkswell-companion__chapter > .inkswell-rowmenu {
+  position: absolute;
+  top: calc(50% - 22px);
+  right: 0;
 }
 .inkswell-companion__scenerow.is-indent-1 {
   padding-left: var(--size-4-5);
