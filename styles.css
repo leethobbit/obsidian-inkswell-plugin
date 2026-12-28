@@ -3017,9 +3017,12 @@ body.inkswell-phone .inkswell-write__count {
   margin-bottom: var(--size-4-2);
   border-bottom: 1px solid var(--background-modifier-border);
 }
+/* flex-start: stretched to the text column's height (the flex default), the
+   cover lost its 2:3 shape and the sides of the art with it (#107). */
 .inkswell-hero__cover {
   flex: 0 0 auto;
-  width: 120px;
+  align-self: flex-start;
+  width: clamp(120px, 24%, 200px);
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-m);
   overflow: hidden;

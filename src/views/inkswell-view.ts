@@ -338,6 +338,14 @@ export class InkswellView extends ItemView {
       capture: true,
     });
 
+    // Obsidian sends Escape from a view that isn't for browsing files to the
+    // last note you had open, so closing a menu with it in Write left Write. Its
+    // listener is on the window; ours, on the document, hears the key first.
+    // (Not preventDefault: Escape still clears a search box.)
+    this.registerDomEvent(this.contentEl.doc, "keydown", (e) => {
+      if (e.key === "Escape" && this.app.workspace.getActiveViewOfType(InkswellView) === this) e.stopPropagation();
+    });
+
     this.activeFile = this.app.workspace.getActiveFile();
     this.registerEvent(
       this.app.workspace.on("file-open", (file) => {
