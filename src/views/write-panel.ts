@@ -1779,7 +1779,13 @@ export class WritePanel implements HoverParent {
         chapter: meta?.chapter,
       };
     });
-    const items = navItems(scenes, project.inkswell?.chapters, this.navCollapsed, compileNumbering(project));
+    const items = navItems(
+      scenes,
+      project.inkswell?.chapters,
+      this.navCollapsed,
+      compileNumbering(project),
+      this.plugin.settings.chapterHeaders
+    );
     // Stream: a chapter header jumps to its first scene on the page, so the
     // page's scenes are part of what the list shows.
     const page = this.stream ? this.streamShown.map((r) => r.path).join("\n") : "";
@@ -2301,6 +2307,11 @@ export class WritePanel implements HoverParent {
       refreshMarkers(this.editor);
     }
     this.stream?.applyPrefs();
+    // "Always show chapter headers": both redraw only what changed.
+    if (!this.container?.isConnected) return;
+    const book = this.navBook();
+    if (this.stream) this.updateStream();
+    else if (book) this.refreshNav(book);
   }
 
   private updateCount(): void {
@@ -2546,7 +2557,7 @@ export class WritePanel implements HoverParent {
     const archivedLabel =
       inspectorFields(this.plugin.settings.listOverrides["scene.fields"]).find((f) => f.id === "inactive")
         ?.label ?? t("scene.field.inactive");
-    const heads = chapterHeadings(shown);
+    const heads = chapterHeadings(shown, this.plugin.settings.chapterHeaders);
     return shown.map((r, i) => ({
       path: r.path,
       title: r.title,
