@@ -53,6 +53,10 @@ export const app: Catalog = {
   "app.command.toggleTypewriter": "タイプライターモードの切り替え（執筆エディター）",
   "app.typewriterOn": "タイプライターモード：オン",
   "app.typewriterOff": "タイプライターモード：オフ",
+  "app.command.toggleSpellcheck": "スペルチェックの切り替え（執筆エディター）",
+  "app.spellcheckOn": "執筆のスペルチェック：オン",
+  "app.spellcheckOff": "執筆のスペルチェック：オフ",
+  "app.spellcheckBlocked": "執筆のスペルチェックはオンですが、Obsidian 本体のスペルチェックがオフになっています。Obsidian の設定 → エディタで、そちらもオンにしてください。",
   "app.command.startSprint": "執筆スプリントを開始",
   "app.command.endSprint": "現在のスプリントを今すぐ終了",
   "app.command.cancelSprint": "現在のスプリントをキャンセル",
@@ -76,6 +80,8 @@ export const app: Catalog = {
   // --- Ideas inbox -----------------------------------------------------------
   "app.capture.title": "クイックメモ",
   "app.capture.cta": "メモする",
+  "app.capture.saved": "アイデアに保存しました。ホームの「すべてのプロジェクト」にあります。{show}",
+  "app.capture.show": "アイデアを表示",
   "app.idea.saveFailed": "アイデアをノートとして保存できませんでした。",
   "app.idea.saved": "{path} に保存しました",
 

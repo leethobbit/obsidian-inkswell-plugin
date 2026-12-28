@@ -66,6 +66,8 @@ export const write: Catalog = {
   "write.insert.menu": "插入待办标记",
   "write.insert.marker": "插入{name}",
   "write.menu.label": "编辑操作",
+  "write.menu.noSuggestions": "没有拼写建议",
+  "write.menu.addToDictionary": "将“{word}”添加到词典",
   "write.menu.cut": "剪切",
   "write.menu.copy": "复制",
   "write.menu.paste": "粘贴",

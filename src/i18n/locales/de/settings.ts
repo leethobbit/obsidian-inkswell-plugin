@@ -40,19 +40,22 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.draft": "{name} (Entwurf – hilf beim Prüfen)",
   "settings.interfaceLanguage.applied": "Sprache geändert. Befehlsnamen, dieser Einstellungs-Tab und die Tableiste auf dem Smartphone wechseln nach einem Neustart von Obsidian.",
   "settings.companionSceneTarget.name": "Szenen aus der Seitenleiste öffnen in",
-  "settings.companionSceneTarget.desc":
-    "Wo sich eine Szene öffnet, wenn du sie in einer Begleitansicht der Seitenleiste anklickst. Strg/Cmd-Klick öffnet immer einen neuen Tab.",
+  "settings.companionSceneTarget.desc": "Wo sich eine Szene öffnet, wenn du sie in der Seitenleiste anklickst. Strg/Cmd-Klick öffnet sie am jeweils anderen Ort, und ein Klick mit der mittleren Maustaste öffnet immer einen neuen Tab. Ein normaler Tab ist der Notiz-Tab, den du gerade offen hast, wie in Obsidians Dateiliste.",
   "settings.companionSceneTarget.write": "Inkswell Schreiben",
   "settings.companionSceneTarget.tab": "Einem normalen Tab",
 
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "Schreibeditor",
+  "settings.spellcheck.name": "Rechtschreibprüfung",
+  "settings.spellcheck.desc": "Unterstreicht falsch geschriebene Wörter im Schreibeditor. Klicke am Computer mit der rechten Maustaste auf ein Wort, um Vorschläge zu sehen. Die Sprachen stammen aus Obsidians eigener Rechtschreibprüfung unter Einstellungen → Editor, die ebenfalls eingeschaltet sein muss. Um sie für einen Sprint auszuschalten, nutze den Befehl „Rechtschreibprüfung ein/aus (Schreibeditor)“.",
   "settings.typewriterMode.name": "Schreibmaschinenmodus",
   "settings.typewriterMode.desc":
     "Hält die Zeile, in der du tippst, im Schreibeditor vertikal mittig, damit deine Augen an einer Stelle bleiben. Mausklicks zentrieren nicht neu. Auch als Befehl „Schreibmaschinenmodus ein/aus (Schreibeditor)“ verfügbar.",
   "settings.manuscriptTypography.name": "Manuskript-Typografie",
   "settings.manuscriptTypography.desc":
     "Buchähnliches Layout im Schreibeditor: Absätze erhalten einen Erstzeileneinzug (außer dem ersten Absatz nach einer Überschrift oder einem Szenenwechsel), und Überschriften werden zentriert. Rein optisch – dein Text bleibt unverändert. Die Schrift folgt Obsidians Darstellung → Text-Schriftart.",
+  "settings.chapterHeaders.name": "Kapitelüberschriften immer anzeigen",
+  "settings.chapterHeaders.desc": "Ein Kapitel mit nur einer Szene teilt sich normalerweise eine Zeile mit ihr. Schalte dies ein, damit jedes Kapitel eine eigene Überschrift bekommt, in der Szenenliste von Schreiben und im Fluss.",
   "settings.smartDashes.name": "Intelligente Striche",
   "settings.smartDashes.desc":
     "Im Schreibeditor wird -- zum Halbgeviertstrich (–) und ein drittes - zum Geviertstrich (—). Eine Zeile aus Strichen (---) bleibt unverändert. Gilt nur für den Schreibeditor von Inkswell, nicht für Obsidians Notizen.",

@@ -83,6 +83,7 @@ export const plan: Catalog = {
   "runway.synopsis.placeholder": "Was in diesem Kapitel passiert …",
   "runway.synopsis.scene": "{scene}:",
   "runway.synopsis.saveFailed": "Die Synopsis konnte nicht gespeichert werden.",
+  "runway.moveFailed": "Das Kapitel konnte nicht verschoben werden.",
   "runway.threads.add": "Fäden in diesem Kapitel",
   "runway.threads.none": "Noch keine Fäden: Lege einen unter „Fäden“ oder im Raster an.",
   "runway.threads.saveFailed": "Die Fäden des Kapitels konnten nicht aktualisiert werden.",
