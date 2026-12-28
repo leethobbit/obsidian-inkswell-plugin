@@ -47,7 +47,7 @@ export const settings: Catalog = {
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "Schreibeditor",
   "settings.spellcheck.name": "Rechtschreibprüfung",
-  "settings.spellcheck.desc": "Unterstreicht falsch geschriebene Wörter im Schreibeditor. Klicke am Computer mit der rechten Maustaste auf ein Wort, um Vorschläge zu sehen. Die Sprachen stammen aus Obsidians eigener Rechtschreibprüfung unter Einstellungen → Editor, die ebenfalls eingeschaltet sein muss. Um sie für einen Sprint auszuschalten, nutze den Befehl „Rechtschreibprüfung ein/aus (Schreibeditor)“.",
+  "settings.spellcheck.desc": "Unterstreicht falsch geschriebene Wörter im Schreibeditor. Klicke am Computer bei gedrückter Umschalttaste mit der rechten Maustaste auf ein Wort, um Vorschläge zu sehen. Die Sprachen stammen aus Obsidians eigener Rechtschreibprüfung unter Einstellungen → Editor, die ebenfalls eingeschaltet sein muss. Um sie für einen Sprint auszuschalten, nutze den Befehl „Rechtschreibprüfung ein/aus (Schreibeditor)“.",
   "settings.typewriterMode.name": "Schreibmaschinenmodus",
   "settings.typewriterMode.desc":
     "Hält die Zeile, in der du tippst, im Schreibeditor vertikal mittig, damit deine Augen an einer Stelle bleiben. Mausklicks zentrieren nicht neu. Auch als Befehl „Schreibmaschinenmodus ein/aus (Schreibeditor)“ verfügbar.",

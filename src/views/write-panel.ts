@@ -90,8 +90,7 @@ import {
   setTypewriter,
 } from "./scene-editor";
 import { undoHistoryOf } from "./undo-history";
-import { Misspelling, askMisspelling, canAskMisspelling, obsidianSpellcheck } from "./spelling";
-import { WordRange, fitSuggestion, wordRangeAt } from "../lib/spelling";
+import { obsidianSpellcheck } from "./spelling";
 import { MarkKind } from "../lib/inline-format";
 import {
   MarkerDef,
@@ -143,9 +142,6 @@ import { RevisionSidebar } from "../revisions/revision-sidebar";
 import { SprintController } from "../sprints/sprint-controller";
 import type InkswellPlugin from "../../main";
 import { writeFrontmatter } from "../lib/frontmatter";
-
-/** How long the browser gets to put in a spelling correction before the editor does. */
-const SPELLING_FALLBACK_MS = 250;
 
 /**
  * A scroll-to + flash target handed to the Write panel by another panel (Todos,
@@ -580,96 +576,17 @@ export class WritePanel implements HoverParent {
   }
 
   /**
-   * A right-click in the text. With spellcheck on (desktop), ask what's
-   * misspelled under the pointer first, then open the menu with the
-   * suggestions on top. Returns false while asking: the native event has to go
-   * on for the answer to come (see `askMisspelling`).
-   */
-  private onEditorContextMenu(e: MouseEvent): boolean {
-    const view = this.editor;
-    if (!view || !this.editorPrefs().spellcheck || !canAskMisspelling(e)) {
-      this.openEditorMenu(e);
-      return true;
-    }
-    const doc = view.state.doc;
-    const pos = view.posAtCoords({ x: e.clientX, y: e.clientY }) ?? view.state.selection.main.head;
-    void askMisspelling(e).then((found) => {
-      if (this.editor !== view) return;
-      this.openEditorMenu(e, found && view.state.doc === doc ? { found, pos } : undefined);
-    });
-    return false;
-  }
-
-  /** Suggestions for the misspelled word at `pos`, at the top of the editor's menu. */
-  private addSpellingItems(menu: Menu, view: EditorView, found: Misspelling, pos: number): void {
-    const range = wordRangeAt(view.state.doc.toString(), pos, found.word);
-    if (range) {
-      for (const suggestion of found.suggestions) {
-        const insert = fitSuggestion(suggestion, found.word, this.plugin.settings.smartQuotes);
-        menu.addItem((item) =>
-          item
-            .setTitle(insert)
-            .setIcon("spell-check")
-            .onClick(() => this.correctSpelling(view, range, found, insert))
-        );
-      }
-    }
-    if (!range || found.suggestions.length === 0) {
-      menu.addItem((item) => item.setTitle(t("write.menu.noSuggestions")).setIcon("spell-check").setDisabled(true));
-    }
-    const { addToDictionary } = found;
-    if (addToDictionary) {
-      menu.addItem((item) =>
-        item
-          .setTitle(t("write.menu.addToDictionary", { word: found.word }))
-          .setIcon("book-plus")
-          .onClick(() => {
-            addToDictionary();
-            if (this.editor === view) view.focus();
-          })
-      );
-    }
-    menu.addSeparator();
-  }
-
-  /**
-   * Put `insert` in place of the misspelled word at `range`. The browser does it
-   * (see `Misspelling.replace`); if the text hasn't changed shortly after, the
-   * editor does.
-   */
-  private correctSpelling(view: EditorView, range: WordRange, found: Misspelling, insert: string): void {
-    // The menu can stay open while a synced copy reloads the scene.
-    if (this.editor !== view || view.state.sliceDoc(range.from, range.to) !== found.word) return;
-    view.focus();
-    // The browser replaces the word the cursor is in: make sure it's this one.
-    view.dispatch({ selection: { anchor: range.from, head: range.to } });
-    const doc = view.state.doc;
-    const edit = () => {
-      if (this.editor !== view || view.state.doc !== doc) return;
-      view.dispatch({
-        changes: { ...range, insert },
-        selection: { anchor: range.from + insert.length },
-        userEvent: "input.replace",
-      });
-    };
-    if (!found.replace) return edit();
-    found.replace(insert);
-    window.setTimeout(edit, SPELLING_FALLBACK_MS);
-  }
-
-  /**
    * The editor's menu: what you can do to the text at the cursor or with the
    * selection. Opened by right-clicking in the editor, and by the toolbar's
    * "⋯" button on touch devices (no right-click, and no Mod key for the
    * formatting shortcuts). One builder, so the two can't drift.
    */
-  openEditorMenu(e: MouseEvent, spelling?: { found: Misspelling; pos: number }): void {
+  openEditorMenu(e: MouseEvent): void {
     const view = this.editor;
     if (!view) return;
     const hasSelection = !view.state.selection.main.empty;
     const menu = new Menu();
 
-    if (spelling) this.addSpellingItems(menu, view, spelling.found, spelling.pos);
     menu.addItem((item) =>
       item
         .setTitle(t("write.menu.cut"))
@@ -844,7 +761,7 @@ export class WritePanel implements HoverParent {
   private hooks(): EditorShortcutHooks {
     return {
       onLogIssue: () => this.logDecision(),
-      onContextMenu: (e) => this.onEditorContextMenu(e),
+      onContextMenu: (e) => this.openEditorMenu(e),
       onQuickCodex: () => this.quickCodex(),
       onOpenLink: (linktext) => this.openLink(linktext),
       onHoverLink: (e, el, linktext) => this.hoverLink(e, el, linktext),

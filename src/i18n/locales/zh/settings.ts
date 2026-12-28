@@ -47,7 +47,7 @@ export const settings: Catalog = {
   // --- Settings → Write editor -----------------------------------------------
   "settings.writeEditor.heading": "写作编辑器",
   "settings.spellcheck.name": "拼写检查",
-  "settings.spellcheck.desc": "在写作编辑器中为拼写错误的单词加下划线。在电脑上，右键点击单词可查看建议。语言取自 Obsidian 自带的拼写检查（设置 → 编辑器），它也必须开启。想在冲刺时关闭，请使用命令“切换拼写检查（写作编辑器）”。",
+  "settings.spellcheck.desc": "在写作编辑器中为拼写错误的单词加下划线。在电脑上，按住 Shift 右键点击单词可查看建议。语言取自 Obsidian 自带的拼写检查（设置 → 编辑器），它也必须开启。想在冲刺时关闭，请使用命令“切换拼写检查（写作编辑器）”。",
   "settings.typewriterMode.name": "打字机模式",
   "settings.typewriterMode.desc":
     "让你正在输入的那一行在写作编辑器中保持垂直居中，视线不必移动。鼠标点击不会重新居中。也可以使用命令“切换打字机模式（写作编辑器）”。",
