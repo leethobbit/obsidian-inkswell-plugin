@@ -147,6 +147,7 @@ export const HINTS: Record<string, HintEntry> = {
       p(el, "help.codex.pins");
       p(el, "help.codex.order");
       p(el, "help.codex.appearsIn");
+      p(el, "help.codex.rename");
       p(el, "help.codex.places");
       p(el, "help.codex.links");
       p(el, "help.codex.portraits");
@@ -187,6 +188,7 @@ export const HINTS: Record<string, HintEntry> = {
     titleKey: "help.compile.title",
     body: (el) => {
       p(el, "help.compile.formats");
+      p(el, "help.compile.chapters");
       p(el, "help.compile.docx");
       p(el, "help.compile.steps");
       p(el, "help.compile.lines");

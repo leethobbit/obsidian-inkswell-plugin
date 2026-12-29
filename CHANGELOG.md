@@ -10,6 +10,12 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Added
+- **Compile some chapters.** Sending your editor a chapter or two? In Publish → Compile, click "Compile some chapters…", tick the ones you want and watch the word total. They go into a file of their own, in any format, with the same settings and the same chapter numbers as in the whole book, so your full manuscript stays as it is. A partial Word file has no "END" line. (#112)
+
+### Fixed
+- **Renaming a character now covers the POV field.** Obsidian updates links when you rename a Codex entry, but a scene's POV is plain text, so it kept the old name. Inkswell now tells you how many scenes still have it and updates them all with one click, in every draft. If you renamed someone before this version, rename them back and then again to get the offer. (#110)
+
 ## [1.35.1] - 2026-12-28
 
 ### Changed

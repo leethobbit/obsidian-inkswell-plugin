@@ -57,6 +57,8 @@ import { Project, countedScenes, isMultiScene } from "../projects/types";
 import { sanitizeSegment } from "../settings/folders";
 import type InkswellPlugin from "../../main";
 import { freeFilePath } from "../lib/images";
+import type { CompileExcerpt } from "../compile/excerpt";
+import { openCompileChapters } from "./compile-chapters-modal";
 import { offerLineParagraphs } from "./compile-line-paragraphs";
 
 const SCENE_STEPS = BUILTIN_STEPS.filter((s) => s.kind === "scene");
@@ -185,8 +187,14 @@ export class CompilePanel {
     };
 
     // Compile
-    const run = container.createEl("button", { cls: "mod-cta", text: t("compile.run") });
+    const actions = container.createDiv({ cls: "inkswell-publish__actions" });
+    const run = actions.createEl("button", { cls: "mod-cta", text: t("compile.run") });
     run.onclick = () => void this.compile(project);
+    if (isMultiScene(project.draft)) {
+      const some = actions.createEl("button", { text: t("compile.chapters.button") });
+      some.onclick = () =>
+        openCompileChapters(this.plugin, project, (excerpt) => void this.compile(project, undefined, excerpt));
+    }
 
     // Pre-export check.
     this.renderPreflight(container, project);
@@ -644,23 +652,33 @@ export class CompilePanel {
    * on confirmation back the displaced file up to "Inkswell conflicts" before
    * overwriting. Marker-bearing previous compiles are replaced silently.
    */
-  private async compile(project: Project, config: CompileConfig = this.configFor(project)): Promise<void> {
+  private async compile(
+    project: Project,
+    config: CompileConfig = this.configFor(project),
+    excerpt?: CompileExcerpt
+  ): Promise<void> {
     try {
       const result = await runCompile(this.app, project, config, {
         markers: this.markers(),
         author: this.author(),
+        excerpt,
       });
-      this.reportCompiled(project, result);
+      this.reportCompiled(project, result, excerpt);
     } catch (e) {
       if (e instanceof OutputExistsError) {
-        await this.confirmOverwriteAndCompile(project, config, e.path);
+        await this.confirmOverwriteAndCompile(project, config, e.path, excerpt);
         return;
       }
       new Notice(t("compile.failed", { error: (e as Error).message }), 8000);
     }
   }
 
-  private async confirmOverwriteAndCompile(project: Project, config: CompileConfig, path: string): Promise<void> {
+  private async confirmOverwriteAndCompile(
+    project: Project,
+    config: CompileConfig,
+    path: string,
+    excerpt?: CompileExcerpt
+  ): Promise<void> {
     const ok = await confirmDestructive(
       this.app,
       t("compile.overwrite.confirm", { path }),
@@ -691,8 +709,9 @@ export class CompilePanel {
         allowOverwrite: true,
         markers: this.markers(),
         author: this.author(),
+        excerpt,
       });
-      this.reportCompiled(project, result);
+      this.reportCompiled(project, result, excerpt);
     } catch (e) {
       new Notice(t("compile.failed", { error: (e as Error).message }), 8000);
     }
@@ -700,14 +719,14 @@ export class CompilePanel {
 
   /** Success notice, plus one for what went wrong on the way: images Word export
    *  left out, paragraphs that were run together. */
-  private reportCompiled(project: Project, result: CompileResult): void {
+  private reportCompiled(project: Project, result: CompileResult, excerpt?: CompileExcerpt): void {
     const words = countWords(result.wordCountSource);
     new Notice(tp("compile.done", words, { path: result.outputPath }));
     const skipped = result.docx?.skippedImages ?? [];
     if (skipped.length) {
       new Notice(t("compile.docx.skippedImages", { list: skipped.join(", ") }), 10000);
     }
-    offerLineParagraphs(this.plugin, project, result, (p, config) => this.compile(p, config));
+    offerLineParagraphs(this.plugin, project, result, (p, config) => this.compile(p, config, excerpt));
   }
 
   /** Mutate the compile config against its CURRENT stored value (delta write —

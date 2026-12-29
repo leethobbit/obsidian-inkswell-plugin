@@ -212,9 +212,14 @@ const groupByChapter: SceneStep = {
 
     return groups.map((g) => {
       const body = g.scenes
+        .filter((s) => !s.omitted)
         .map((s) => s.contents.replace(/^\s+/, ""))
         .join(`\n\n${sceneBreak}\n\n`);
       const text = g.chapter !== undefined ? headings[next++] : undefined;
+      // Counted for its number, but not part of this compile (#112).
+      if (g.scenes.every((s) => s.omitted)) {
+        return { title: text ?? g.scenes[0].title, indent: 0, contents: "", omitted: true };
+      }
       const heading = text ? `${hashes} ${text}\n\n` : "";
       return { title: text ?? g.scenes[0].title, indent: 0, contents: heading + body };
     });

@@ -32,6 +32,7 @@ import {
   withZipComment,
 } from "./docx";
 import { COMPILE_MARKER, bytesFingerprint, isOwnText, stampText } from "./output-ownership";
+import { CompileExcerpt, sameOutputName } from "./excerpt";
 import { runPandoc } from "./pandoc";
 import { pandocMetadataArgs } from "./pandoc-meta";
 import { paragraphsLostToJoining } from "./preflight";
@@ -75,6 +76,9 @@ export interface CompileOptions {
   markers?: MarkerSet;
   /** Settings `authorName` / `authorContact`, for the built-in Word title page. */
   author?: AuthorDetails;
+  /** Compile only these scenes, under their own file name (#112). A single-note
+   *  book has no scenes to pick from and ignores it. */
+  excerpt?: CompileExcerpt;
 }
 
 /** Load scene contents, assemble, render, and write. Returns the output path. */
@@ -84,8 +88,10 @@ export async function runCompile(
   config: CompileConfig,
   opts: CompileOptions = {}
 ): Promise<CompileResult> {
-  const scenes = await loadScenes(app, project);
-  if (scenes.length === 0) {
+  const excerpt = isMultiScene(project.draft) ? opts.excerpt : undefined;
+  const scenes = await loadScenes(app, project, excerpt?.paths);
+  const included = scenes.filter((s) => !s.omitted);
+  if (included.length === 0) {
     // Shown to the writer in the "Compile failed" notice, so it's translated here.
     throw new Error(t("compile.error.noScenes"));
   }
@@ -94,14 +100,20 @@ export async function runCompile(
   const joins = config.format === "docx" || config.format === "pandoc";
   const lost =
     joins && !config.sceneSteps.some((s) => s.id === LINE_PARAGRAPHS_STEP)
-      ? paragraphsLostToJoining(scenes.map((s) => s.contents), opts.markers)
+      ? paragraphsLostToJoining(included.map((s) => s.contents), opts.markers)
       : 0;
   const runTogether = lost > 0 ? { runTogether: lost } : {};
 
   // Defense in depth: the panel sanitizes on input, but the config is
   // hand-editable frontmatter — a name containing "/" would resolve the output
   // to a SIBLING path (e.g. a scene file) instead of a note in the project folder.
-  const basename = sanitizeSegment(config.targetBasename) || "manuscript";
+  const fullName = sanitizeSegment(config.targetBasename) || "manuscript";
+  const basename = excerpt ? sanitizeSegment(excerpt.basename) : fullName;
+  // Our own previous output is replaced without asking, so a few chapters under
+  // the manuscript's name would silently take the full manuscript's place.
+  if (excerpt && (!basename || sameOutputName(basename, fullName))) {
+    throw new Error(t("compile.chapters.sameName", { name: fullName }));
+  }
   const indexFolder = folderOf(project.vaultPath);
   const base = normalizePath(indexFolder ? `${indexFolder}/${basename}` : basename);
 
@@ -120,8 +132,10 @@ export async function runCompile(
 
   if (config.format === "docx") {
     const words = countWords(manuscript);
+    // "END" closes the book, so chapters taken out of it don't get one.
+    const partial = included.length < scenes.length;
     const options = resolveManuscriptOptions(
-      config.docx,
+      partial ? { ...config.docx, endMarker: false } : config.docx,
       opts.author ?? { name: "", contact: "" },
       project.draft.title,
       words
@@ -321,7 +335,12 @@ export function compiledChapterTitles(app: App, project: Project): string[] {
   return runs.filter((r) => r.indices.some((i) => files[i])).map((r) => r.title);
 }
 
-async function loadScenes(app: App, project: Project): Promise<CompileScene[]> {
+/**
+ * The book's scenes in order, archived and missing ones left out. With `only`,
+ * the other scenes are still listed but `omitted` (and not read), because
+ * chapter numbers are worked out over the whole book.
+ */
+async function loadScenes(app: App, project: Project, only?: ReadonlySet<string>): Promise<CompileScene[]> {
   if (!isMultiScene(project.draft)) {
     const file = app.vault.getAbstractFileByPath(project.vaultPath);
     if (!(file instanceof TFile)) return [];
@@ -337,13 +356,15 @@ async function loadScenes(app: App, project: Project): Promise<CompileScene[]> {
     if (archived(i)) continue;
     const file = files[i];
     if (!file) continue; // missing scene file — skip
-    const contents = await app.vault.cachedRead(file);
+    const omitted = only !== undefined && !only.has(file.path);
+    const contents = omitted ? "" : await app.vault.cachedRead(file);
     out.push({
       title: scene.title,
       indent: scene.indent,
       contents,
       chapter: chapters[i],
       ...(starts.has(i) ? { chapterStart: true } : {}),
+      ...(omitted ? { omitted: true } : {}),
     });
   }
   return out;

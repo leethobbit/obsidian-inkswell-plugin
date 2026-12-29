@@ -20,6 +20,10 @@ export interface CompileScene {
   /** True on the first scene of a chapter (from the outline's chapter runs) —
    *  lets two same-named chapters side by side get a heading each (#58). */
   chapterStart?: boolean;
+  /** Not in this compile (#112: only some chapters were picked). It stays in
+   *  the list, without its text, until the scene steps are done, so chapters
+   *  keep the numbers they have in the whole book. */
+  omitted?: boolean;
 }
 
 /** Options bag passed to a step instance (step-specific shape). */

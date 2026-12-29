@@ -164,6 +164,14 @@ export const codex = {
   "codex.scope.changeLabel": "Change where “{name}” is visible",
   "codex.rename.title": "Rename codex entry",
   "codex.rename.failed": "Couldn't rename \"{name}\".",
+  // After a rename: scenes whose POV (plain text, not a link) has the old name (#110).
+  "codex.povRename.offer.one": "“{old}” is now “{name}”, but {count} scene still has the old name as its POV.",
+  "codex.povRename.offer.other": "“{old}” is now “{name}”, but {count} scenes still have the old name as their POV.",
+  "codex.povRename.update": "Update POV",
+  "codex.povRename.progress": "Updating POV… {done} of {total}",
+  "codex.povRename.done.one": "POV changed to “{name}” in {count} scene.",
+  "codex.povRename.done.other": "POV changed to “{name}” in {count} scenes.",
+  "codex.povRename.stopped": "Stopped after {done} of {total} scenes.",
   "codex.delete.confirm": "Delete codex entry \"{name}\"? It will be moved to trash.",
   "codex.delete.failed": "Couldn't delete \"{name}\".",
 

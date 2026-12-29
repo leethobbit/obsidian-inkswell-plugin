@@ -71,6 +71,7 @@ import { sortProjectByChapter } from "./src/outliner/sort-actions";
 import { RevisionModal } from "./src/revisions/revision-modal";
 import { FeatureId, featureEnabled } from "./src/features";
 import { SNAPSHOT_LANG, linkPathOfSnapshot, readSnapshotMeta } from "./src/snapshots/snapshot-format";
+import { PovRenameOffers } from "./src/codex/pov-rename-offer";
 import { repairSnapshotLinks } from "./src/snapshots/snapshot-io";
 import { takeSnapshot } from "./src/snapshots/snapshot-actions";
 import { snapshotDate } from "./src/snapshots/snapshot-modals";
@@ -320,6 +321,15 @@ export default class InkswellPlugin extends Plugin {
     );
 
     this.registerSnapshots();
+
+    // A renamed Codex entry: its POV scenes hold the name as text (#110).
+    const povOffers = new PovRenameOffers(this);
+    this.register(() => povOffers.dispose());
+    this.registerEvent(
+      this.app.vault.on("rename", (file, oldPath) => {
+        if (file instanceof TFile) povOffers.noteRenamed(file, oldPath);
+      })
+    );
 
     this.registerView(
       VIEW_TYPE_INKSWELL,

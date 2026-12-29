@@ -71,6 +71,17 @@ export const publish = {
   "compile.refdoc.failed": "Couldn't generate reference doc: {error}",
   "compile.output.label": "Output file name",
   "compile.run": "Compile",
+  // Compile some chapters (#112).
+  "compile.chapters.button": "Compile some chapters…",
+  "compile.chapters.title": "Compile some chapters",
+  "compile.chapters.intro":
+    "Tick the chapters of “{title}” to put in the file. Everything else follows your compile settings, and chapters keep the numbers they have in the whole book.",
+  "compile.chapters.none": "Tick at least one chapter.",
+  "compile.chapters.total": "Ticked: {count}",
+  "compile.chapters.totalWords": "Ticked: {count} · {words} words",
+  "compile.chapters.nameDesc": "A separate file, so your full manuscript (“{name}”) stays as it is.",
+  "compile.chapters.noName": "Give the file a name.",
+  "compile.chapters.sameName": "“{name}” is your full manuscript's file name. Pick another one, so the manuscript isn't replaced.",
   "compile.preflight.button": "Check manuscript before export",
   "compile.preflight.checking": "Checking…",
   "compile.preflight.clean": "No issues found. Ready to export.",
