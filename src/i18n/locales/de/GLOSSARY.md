@@ -81,6 +81,12 @@ Machine-drafted catalog. Keep these terms consistent across all files in this fo
 | compile / compile step | Kompilieren / Kompilierschritt (as in Scrivener's German UI) |
 | Set order… (Codex entry menu) | Reihenfolge festlegen … (Feld „Nummer“) |
 | Treat every line as its own paragraph (compile) | Jede Zeile als eigenen Absatz behandeln |
+| Compile some chapters… (dialog, #112) | Einzelne Kapitel kompilieren … (tick = anhaken) |
+| Check again (pandoc) | Erneut prüfen |
+| PDF engine | PDF-Engine |
+| e-reader / e-book | E-Reader / E-Book |
+| table of contents | Inhaltsverzeichnis |
+| old name (after a rename) | alter Name |
 | Start fresh (settings file missing) | Neu anfangen |
 | reference doc | Referenzdokument |
 | scene break | Szenenwechsel |

@@ -166,6 +166,13 @@ export const codex: Catalog = {
   "codex.scope.changeLabel": "「{name}」を表示する範囲を変更",
   "codex.rename.title": "設定集の項目名を変更",
   "codex.rename.failed": "「{name}」の名前を変更できませんでした。",
+  "codex.povRename.offer.one": "「{old}」の名前は「{name}」に変わりましたが、{count} シーンの視点は以前の名前のままです。",
+  "codex.povRename.offer.other": "「{old}」の名前は「{name}」に変わりましたが、{count} シーンの視点は以前の名前のままです。",
+  "codex.povRename.update": "視点を更新",
+  "codex.povRename.progress": "視点を更新しています：{done}/{total}…",
+  "codex.povRename.done.one": "{count} シーンの視点を「{name}」に変更しました。",
+  "codex.povRename.done.other": "{count} シーンの視点を「{name}」に変更しました。",
+  "codex.povRename.stopped": "{total} シーンのうち {done} シーンで中断しました。",
   "codex.delete.confirm": "設定集の項目「{name}」を削除しますか？ ゴミ箱に移動します。",
   "codex.delete.failed": "「{name}」を削除できませんでした。",
 

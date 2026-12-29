@@ -96,6 +96,13 @@ Neutral Spanish for Spain and Latin America. Machine-drafted; reviewers, keep th
 | compile | compilar / compilación | |
 | Set order… (Codex entry menu) | Establecer orden… | |
 | Treat every line as its own paragraph (compile) | Tratar cada línea como un párrafo aparte | |
+| Compile some chapters… (dialog, #112) | Compilar algunos capítulos… | tick = *marcar* |
+| Check again (pandoc) | Comprobar de nuevo | |
+| PDF engine | motor de PDF | |
+| e-reader | lector de libros electrónicos | Not *lector* alone: that's a reader |
+| table of contents | índice | |
+| title page (of the EPUB) | página con el título | *portada* is the book's cover there, as on Home |
+| old name (after a rename) | nombre anterior | |
 | Start fresh (settings file missing) | Empezar de cero | |
 | manuscript | manuscrito | |
 | reference doc | documento de referencia | |

@@ -100,6 +100,12 @@ Brouillon traduit par machine, à relire. Les termes ci-dessous sont utilisés p
 | compile | compiler / compilation |
 | Set order… (Codex entry menu) | Définir l’ordre… (champ « Numéro ») |
 | Treat every line as its own paragraph (compile) | Traiter chaque ligne comme un paragraphe |
+| Compile some chapters… (dialog, #112) | Compiler certains chapitres… (tick = cocher) |
+| Check again (pandoc) | Vérifier à nouveau |
+| PDF engine | moteur PDF |
+| e-reader | liseuse |
+| table of contents | table des matières |
+| old name (after a rename) | ancien nom |
 | Start fresh (settings file missing) | Partir de zéro |
 | reference doc | document de référence |
 | pre-export check | vérification avant export |

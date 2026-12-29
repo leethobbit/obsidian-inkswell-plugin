@@ -16,11 +16,13 @@ time the version bump renames that section to the new version and date.
 
 ### Changed
 - **Pandoc is only needed for PDF and for Word with your own reference doc.** When Inkswell can't find it, Compile now says why those formats are greyed out, whichever format you're on, with a “Check again” button, so you don't have to restart Obsidian after installing it. (#111)
+- **The six draft languages are up to date again.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 cover everything in this version.
 
 ### Fixed
 - **Pandoc not found although it's installed.** Inkswell only looked where Obsidian told it to, which often leaves out Homebrew and MacTeX on a Mac. It now looks in the usual install folders too, on macOS, Windows and Linux. (#111)
 - **PDF export with an engine other than pdfLaTeX.** With only Typst, XeLaTeX or WeasyPrint installed, PDF was offered but always failed. Inkswell now tells pandoc which one to use.
 - **Renaming a character now covers the POV field.** Obsidian updates links when you rename a Codex entry, but a scene's POV is plain text, so it kept the old name. Inkswell now tells you how many scenes still have it and updates them all with one click, in every draft. If you renamed someone before this version, rename them back and then again to get the offer. (#110)
+- **The end line in Word, in Spanish, French and Portuguese.** The option said the file ends with “FIN” or “FIM”. It has always been “END”, and the option now says so.
 
 ## [1.35.1] - 2026-12-28
 

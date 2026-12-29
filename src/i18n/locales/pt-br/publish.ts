@@ -11,15 +11,17 @@ export const publish: Catalog = {
   "compile.format.md": "Markdown (.md)",
   "compile.format.html": "HTML (.html)",
   "compile.format.docx": "Word (.docx)",
+  "compile.format.epub": "EPUB (.epub)",
   "compile.format.pandocDocx": "Word via pandoc, com documento de referência (.docx)",
   "compile.format.pandocPdf": "PDF via pandoc (.pdf)",
   "compile.format.pandocEpub": "EPUB via pandoc (.epub)",
   "compile.format.needsPandoc": "{label} — requer pandoc",
-  "compile.note.desktopOnly": "PDF, EPUB e Word com documento de referência só funcionam no computador (precisam do pandoc).",
+  "compile.note.desktopOnly": "PDF e Word com documento de referência precisam do pandoc, que só funciona no computador.",
   "compile.note.checking": "Procurando o pandoc…",
-  "compile.note.noPandoc":
-    "A exportação para PDF e EPUB precisa do pandoc — instale-o em pandoc.org e reinicie o Obsidian. A exportação para Word já vem embutida.",
-  "compile.note.noPdfEngine": "A exportação para PDF também precisa de um motor LaTeX (ex.: MiKTeX ou TeX Live) no seu PATH.",
+  "compile.note.noPandoc": "PDF e Word com documento de referência precisam do pandoc, um programa gratuito que o Inkswell não encontrou neste computador. Instale-o em pandoc.org e verifique de novo.",
+  "compile.note.noPdfEngine": "A exportação para PDF também precisa de um motor de PDF, como MiKTeX, TeX Live ou Typst. Instale um deles e verifique de novo.",
+  "compile.note.checkAgain": "Verificar de novo",
+  "compile.note.epubBuiltIn": "O EPUB não precisa mais do pandoc: escolha “EPUB (.epub)”. Continue com este formato se você definiu suas próprias opções do pandoc para este livro.",
   "compile.steps.scene": "Etapas por cena",
   "compile.steps.manuscript": "Etapas do manuscrito",
   "compile.steps.headingExclusive":
@@ -68,6 +70,15 @@ export const publish: Catalog = {
   "compile.refdoc.failed": "Não foi possível gerar o documento de referência: {error}",
   "compile.output.label": "Nome do arquivo de saída",
   "compile.run": "Compilar",
+  "compile.chapters.button": "Compilar alguns capítulos…",
+  "compile.chapters.title": "Compilar alguns capítulos",
+  "compile.chapters.intro": "Marque os capítulos de “{title}” que vão para o arquivo. Todo o resto segue as suas configurações de compilação, e os capítulos mantêm os números que têm no livro inteiro.",
+  "compile.chapters.none": "Marque pelo menos um capítulo.",
+  "compile.chapters.total": "Marcados: {count}",
+  "compile.chapters.totalWords": "Marcados: {count} · {words} palavras",
+  "compile.chapters.nameDesc": "Um arquivo separado, para que o seu manuscrito completo (“{name}”) fique como está.",
+  "compile.chapters.noName": "Dê um nome ao arquivo.",
+  "compile.chapters.sameName": "“{name}” é o nome do arquivo do seu manuscrito completo. Escolha outro, para não substituir o manuscrito.",
   "compile.preflight.button": "Verificar o manuscrito antes de exportar",
   "compile.preflight.checking": "Verificando…",
   "compile.preflight.clean": "Nenhum problema encontrado. Pronto para exportar.",
@@ -95,7 +106,7 @@ export const publish: Catalog = {
   "compile.docx.paper.letter": "Carta americano (8,5 × 11 pol.)",
   "compile.docx.paper.a4": "A4",
   "compile.docx.titlePage": "Começar com uma folha de rosto: seu nome, dados de contato e contagem de palavras",
-  "compile.docx.endMarker": "“FIM” depois da última linha",
+  "compile.docx.endMarker": "“END” depois da última linha",
   "compile.docx.byline": "Nome de autor",
   "compile.docx.bylineHint": "O nome que os leitores veem. Deixe em branco para usar o seu nome das configurações.",
   "compile.docx.surname": "Sobrenome no cabeçalho",
@@ -103,10 +114,17 @@ export const publish: Catalog = {
   "compile.docx.noAuthor":
     "Adicione seu nome e seus dados de contato em Configurações → Inkswell → Manuscrito, para que a folha de rosto e o cabeçalho não fiquem em branco.",
   "compile.docx.skippedImages": "Imagens deixadas de fora (não encontradas, ou que não são PNG/JPEG/GIF): {list}",
-  "compile.docx.unsupported.one":
-    "{count} tabela, nota de rodapé ou bloco de código será exportado como parágrafo simples no Word.",
-  "compile.docx.unsupported.other":
-    "{count} tabelas, notas de rodapé ou blocos de código serão exportados como parágrafos simples no Word.",
+  "compile.docx.unsupported.one": "{count} tabela, nota de rodapé ou bloco de código será exportado como parágrafo simples.",
+  "compile.docx.unsupported.other": "{count} tabelas, notas de rodapé ou blocos de código serão exportados como parágrafos simples.",
+  "compile.epub.heading": "E-book",
+  "compile.epub.intro": "Cada capítulo começa em página nova e aparece no sumário. Uma folha de rosto vem no início.",
+  "compile.epub.noAuthor": "Adicione seu nome em Configurações → Inkswell → Manuscrito, ou um nome de autor aqui, para que os e-readers mostrem quem escreveu o livro.",
+  "compile.epub.language": "Idioma do livro",
+  "compile.epub.languageAuto": "Igual ao do Obsidian ({language})",
+  "compile.epub.languageHint": "Os e-readers usam o idioma para separar sílabas, consultar o dicionário e ler em voz alta.",
+  "compile.epub.cover": "Capa: {path}",
+  "compile.epub.coverType": "A capa ({path}) vai ficar de fora, porque muitos e-readers só mostram PNG e JPEG. Salve-a em um desses formatos e defina-a de novo no Início.",
+  "compile.epub.noCover": "Ainda não há capa. Adicione uma ao livro no Início e ela será a capa do e-book.",
   "compile.preflight.rule.joinedLines": "Parágrafos sem uma linha em branco entre eles — Word, PDF e EPUB os juntam em um só",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
@@ -130,8 +148,7 @@ export const publish: Catalog = {
   "compile.error.folderExists": "Não é possível gravar “{path}” — existe uma pasta com esse nome.",
   "compile.error.noNode": "APIs do Node indisponíveis (celular?) — a exportação via pandoc precisa do computador.",
   "compile.error.notLocal": "A exportação via pandoc exige um cofre local (no computador).",
-  "compile.error.pandocMissing":
-    "O pandoc não está instalado ou não está no seu PATH. Instale-o em https://pandoc.org e reinicie o Obsidian.",
+  "compile.error.pandocMissing": "O Inkswell não encontrou o pandoc. Instale-o em https://pandoc.org e compile de novo.",
   "compile.error.pandocFailed": "O pandoc falhou: {error}",
 
   // --- Publish → shared ------------------------------------------------------

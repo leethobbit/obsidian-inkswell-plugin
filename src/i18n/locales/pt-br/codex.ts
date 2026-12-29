@@ -166,6 +166,13 @@ export const codex: Catalog = {
   "codex.scope.changeLabel": "Alterar onde “{name}” aparece",
   "codex.rename.title": "Renomear verbete do Codex",
   "codex.rename.failed": "Não foi possível renomear “{name}”.",
+  "codex.povRename.offer.one": "“{old}” agora é “{name}”, mas {count} cena ainda tem o nome antigo como POV.",
+  "codex.povRename.offer.other": "“{old}” agora é “{name}”, mas {count} cenas ainda têm o nome antigo como POV.",
+  "codex.povRename.update": "Atualizar POV",
+  "codex.povRename.progress": "Atualizando POV: {done} de {total}…",
+  "codex.povRename.done.one": "POV alterado para “{name}” em {count} cena.",
+  "codex.povRename.done.other": "POV alterado para “{name}” em {count} cenas.",
+  "codex.povRename.stopped": "Parou após {done} de {total} cenas.",
   "codex.delete.confirm": "Excluir o verbete “{name}” do Codex? Ele será movido para a lixeira.",
   "codex.delete.failed": "Não foi possível excluir “{name}”.",
 
