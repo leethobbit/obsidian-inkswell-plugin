@@ -35,6 +35,7 @@ import {
   generateReferenceDoc,
   pandocAvailableCached,
   probePandocSupport,
+  resetPandocProbe,
 } from "../compile/pandoc";
 import { preflight, SceneText } from "../compile/preflight";
 import { BUILTIN_STEPS } from "../compile/steps";
@@ -49,7 +50,9 @@ import { countWords } from "../lib/wordcount";
 import { MarkerSet, markerSet } from "../lib/placeholders";
 import { confirmDestructive, openScene } from "../scenes/scene-actions";
 import { CompileConfig, DocxConfig, OutputFormat } from "../compile/types";
-import { MessageKey, isMessageKey, t, tp } from "../i18n";
+import { MessageKey, getLocale, isMessageKey, t, tp } from "../i18n";
+import { appLanguage } from "../i18n/detect";
+import { languageChoices, languageName } from "../lib/language-names";
 import { resolveActive } from "../projects/active-project";
 import { updateCompile } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
@@ -128,10 +131,13 @@ export class CompilePanel {
       ["md", "compile.format.md", true],
       ["html", "compile.format.html", true],
       ["docx", "compile.format.docx", true],
+      ["epub", "compile.format.epub", true],
       ["pandoc:docx", "compile.format.pandocDocx", pandocOk],
       ["pandoc:pdf", "compile.format.pandocPdf", pandocOk],
-      ["pandoc:epub", "compile.format.pandocEpub", pandocOk],
     ];
+    // EPUB is built in since 1.36. A book already set to pandoc's keeps it: the
+    // writer may have pandoc options of their own (a stylesheet, metadata).
+    if (fmtValue === "pandoc:epub") formatOptions.push(["pandoc:epub", "compile.format.pandocEpub", pandocOk]);
     for (const [val, key, enabled] of formatOptions) {
       const label = t(key);
       const o = fmt.createEl("option", {
@@ -165,6 +171,7 @@ export class CompilePanel {
     // built-in Word writer, a reference doc for pandoc Word.
     this.renderSeparator(container, config, project);
     if (config.format === "docx") this.renderDocx(container, config, project);
+    if (config.format === "epub") this.renderEpub(container, config, project);
     if (config.format === "pandoc" && config.pandoc?.to === "docx") {
       this.renderReferenceDoc(container, config, project);
     }
@@ -201,9 +208,9 @@ export class CompilePanel {
   }
 
   /**
-   * A muted line under the format dropdown when the selected pandoc export
-   * can't run here: no filesystem (mobile), pandoc missing, or (PDF) no LaTeX
-   * engine. Silent for the built-in formats, which always work.
+   * Muted lines under the format dropdown: why the pandoc formats are greyed
+   * out, whatever is selected (they can't be, so waiting for that hid the
+   * explanation, #111), and what the selected pandoc export still lacks here.
    */
   private renderFormatNote(
     parent: HTMLElement,
@@ -211,21 +218,26 @@ export class CompilePanel {
     support: PandocSupport | undefined,
     hasFs: boolean
   ): void {
-    if (config.format !== "pandoc") return;
     const note = (key: MessageKey) => parent.createDiv({ cls: "inkswell-stats__muted", text: t(key) });
+    const target = config.format === "pandoc" ? config.pandoc?.to : undefined;
+    if (target === "epub") note("compile.note.epubBuiltIn");
     if (!hasFs) {
       note("compile.note.desktopOnly");
       return;
     }
     if (support === undefined) {
-      note("compile.note.checking");
+      if (target) note("compile.note.checking");
       return;
     }
-    if (!support.pandoc) {
-      note("compile.note.noPandoc");
-      return;
-    }
-    if (config.pandoc?.to === "pdf" && !support.pdfEngine) note("compile.note.noPdfEngine");
+    if (!support.pandoc) note("compile.note.noPandoc");
+    else if (target === "pdf" && !support.pdfEngine) note("compile.note.noPdfEngine");
+    else return;
+    const again = parent.createEl("button", { text: t("compile.note.checkAgain") });
+    again.onclick = () => {
+      again.disabled = true;
+      resetPandocProbe();
+      void probePandocSupport().then(() => this.rerender());
+    };
   }
 
   private static readonly SEP_PRESETS: { label: MessageKey; value: string }[] = [
@@ -326,24 +338,77 @@ export class CompilePanel {
     check("compile.docx.titlePage", "titlePage");
     check("compile.docx.endMarker", "endMarker");
 
-    const text = (label: MessageKey, hint: MessageKey, key: "byline" | "surname", placeholder: string) => {
-      const row = field.createDiv({ cls: "inkswell-publish__docx-row" });
-      row.createSpan({ text: t(label) });
-      const input = row.createEl("input", { type: "text", placeholder });
-      tagField(input, `compile:docx:${key}`);
-      input.value = docx[key] ?? "";
-      field.createDiv({ cls: "inkswell-stats__muted", text: t(hint) });
-      input.onchange = () => {
-        const value = input.value.trim();
-        this.updateDocx(project, (d) => {
-          if (value) d[key] = value;
-          else delete d[key];
-        });
-      };
-    };
-    text("compile.docx.byline", "compile.docx.bylineHint", "byline", authorName);
+    this.nameRow(field, docx, project, "byline", authorName);
     const bylineShown = (docx.byline ?? "").trim() || authorName;
-    text("compile.docx.surname", "compile.docx.surnameHint", "surname", bylineShown.split(/\s+/).pop() ?? "");
+    this.nameRow(field, docx, project, "surname", bylineShown.split(/\s+/).pop() ?? "");
+  }
+
+  /** A name on the book's front (Word and EPUB share the byline). */
+  private nameRow(
+    field: HTMLElement,
+    docx: DocxConfig,
+    project: Project,
+    key: "byline" | "surname",
+    placeholder: string
+  ): void {
+    const row = field.createDiv({ cls: "inkswell-publish__docx-row" });
+    row.createSpan({ text: t(`compile.docx.${key}`) });
+    const input = row.createEl("input", { type: "text", placeholder });
+    tagField(input, `compile:docx:${key}`);
+    input.value = docx[key] ?? "";
+    field.createDiv({ cls: "inkswell-stats__muted", text: t(`compile.docx.${key}Hint`) });
+    input.onchange = () => {
+      const value = input.value.trim();
+      this.updateDocx(project, (d) => {
+        if (value) d[key] = value;
+        else delete d[key];
+      });
+    };
+  }
+
+  /** Built-in EPUB: whose name, which language, which cover (`inkswell.compile.epub`). */
+  private renderEpub(parent: HTMLElement, config: CompileConfig, project: Project): void {
+    const field = parent.createDiv({ cls: "inkswell-publish__field inkswell-publish__docx" });
+    field.createSpan({ cls: "inkswell-stats__muted", text: t("compile.epub.heading") });
+    field.createDiv({ cls: "inkswell-stats__muted", text: t("compile.epub.intro") });
+    const authorName = this.plugin.settings.authorName.trim();
+    if (!authorName && !config.docx?.byline?.trim()) {
+      field.createDiv({ cls: "inkswell-publish__finding", text: t("compile.epub.noAuthor") });
+    }
+    this.nameRow(field, config.docx ?? {}, project, "byline", authorName);
+
+    const row = field.createDiv({ cls: "inkswell-publish__docx-row" });
+    row.createSpan({ text: t("compile.epub.language") });
+    const sel = row.createEl("select", { cls: "dropdown" });
+    tagField(sel, "compile:epub:language");
+    const current = config.epub?.language?.trim() ?? "";
+    const locale = getLocale();
+    sel.createEl("option", {
+      text: t("compile.epub.languageAuto", { language: languageName(appLanguage(), locale) }),
+      value: "",
+    });
+    for (const { code, name } of languageChoices(locale, current)) sel.createEl("option", { text: name, value: code });
+    sel.value = current;
+    field.createDiv({ cls: "inkswell-stats__muted", text: t("compile.epub.languageHint") });
+    sel.onchange = () => {
+      const value = sel.value;
+      this.update(project, (cfg) => {
+        const next = { ...(cfg.epub ?? {}) };
+        if (value) next.language = value;
+        else delete next.language;
+        if (Object.keys(next).length) cfg.epub = next;
+        else delete cfg.epub;
+      });
+    };
+
+    const cover = project.inkswell?.overview?.cover?.trim() ?? "";
+    const usable = /\.(?:png|jpe?g|gif)$/i.test(cover);
+    field.createDiv({
+      cls: cover && !usable ? "inkswell-publish__finding" : "inkswell-stats__muted",
+      text: !cover
+        ? t("compile.epub.noCover")
+        : t(usable ? "compile.epub.cover" : "compile.epub.coverType", { path: cover }),
+    });
   }
 
   private renderReferenceDoc(parent: HTMLElement, config: CompileConfig, project: Project): void {
@@ -430,13 +495,13 @@ export class CompilePanel {
 
       const steps = this.configFor(project).sceneSteps.map((s) => s.id);
       const findings = preflight(scenes, this.markers(), steps);
-      const docxNotes = this.docxPreflight(project, scenes);
+      const formatNotes = this.formatPreflight(project, scenes);
       results.empty();
-      if (findings.length === 0 && missing.length === 0 && docxNotes.length === 0) {
+      if (findings.length === 0 && missing.length === 0 && formatNotes.length === 0) {
         results.createDiv({ cls: "inkswell-stats__muted", text: t("compile.preflight.clean") });
         return;
       }
-      for (const text of docxNotes) results.createDiv({ cls: "inkswell-publish__finding", text });
+      for (const text of formatNotes) results.createDiv({ cls: "inkswell-publish__finding", text });
       if (missing.length > 0) {
         results.createDiv({
           cls: "inkswell-publish__finding",
@@ -471,11 +536,15 @@ export class CompilePanel {
     };
   }
 
-  /** Word-only pre-export notes: missing author details, content Word will flatten. */
-  private docxPreflight(project: Project, scenes: SceneText[]): string[] {
-    if (this.configFor(project).format !== "docx") return [];
+  /** Pre-export notes for built-in Word and EPUB: no author yet, content they flatten. */
+  private formatPreflight(project: Project, scenes: SceneText[]): string[] {
+    const config = this.configFor(project);
+    if (config.format !== "docx" && config.format !== "epub") return [];
     const notes: string[] = [];
-    if (!this.plugin.settings.authorName.trim()) notes.push(t("compile.docx.noAuthor"));
+    if (!this.plugin.settings.authorName.trim()) {
+      if (config.format === "docx") notes.push(t("compile.docx.noAuthor"));
+      else if (!config.docx?.byline?.trim()) notes.push(t("compile.epub.noAuthor"));
+    }
     const unsupported = scenes.reduce((n, s) => n + parseManuscript(s.text).unsupported, 0);
     if (unsupported > 0) notes.push(tp("compile.docx.unsupported", unsupported));
     return notes;
@@ -717,12 +786,12 @@ export class CompilePanel {
     }
   }
 
-  /** Success notice, plus one for what went wrong on the way: images Word export
+  /** Success notice, plus one for what went wrong on the way: images Word or EPUB
    *  left out, paragraphs that were run together. */
   private reportCompiled(project: Project, result: CompileResult, excerpt?: CompileExcerpt): void {
     const words = countWords(result.wordCountSource);
     new Notice(tp("compile.done", words, { path: result.outputPath }));
-    const skipped = result.docx?.skippedImages ?? [];
+    const skipped = result.builtIn?.skippedImages ?? [];
     if (skipped.length) {
       new Notice(t("compile.docx.skippedImages", { list: skipped.join(", ") }), 10000);
     }

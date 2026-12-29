@@ -65,9 +65,10 @@ export interface ConfiguredStep {
   options: StepOptions;
 }
 
-/** `docx` = the built-in Word writer (src/compile/docx/); `pandoc` = the optional
- *  external converter (docx with a reference doc, pdf, epub). */
-export type OutputFormat = "md" | "html" | "docx" | "pandoc";
+/** `docx` = the built-in Word writer (src/compile/docx/); `epub` = the built-in
+ *  e-book writer (src/compile/epub/); `pandoc` = the optional external converter
+ *  (pdf, docx with a reference doc, and epub for books set up before 1.36). */
+export type OutputFormat = "md" | "html" | "docx" | "epub" | "pandoc";
 
 /**
  * Built-in Word (standard manuscript format) options, per project. Every field
@@ -88,6 +89,13 @@ export interface DocxConfig {
   titlePage?: boolean;
   /** "END" after the last line. Default true. */
   endMarker?: boolean;
+}
+
+/** Built-in EPUB options, per project. The author name is Word's `byline`: it's
+ *  the same name on the same book. */
+export interface EpubConfig {
+  /** Language of the book (BCP 47). Default: the language Obsidian is in. */
+  language?: string;
 }
 
 export interface PandocOutput {
@@ -123,6 +131,8 @@ export interface CompileConfig {
   pandoc?: PandocOutput;
   /** Built-in Word options (kept when switching formats, so they survive a detour). */
   docx?: DocxConfig;
+  /** Built-in EPUB options (kept when switching formats, like `docx`). */
+  epub?: EpubConfig;
 }
 
 export const DEFAULT_COMPILE_CONFIG: CompileConfig = {

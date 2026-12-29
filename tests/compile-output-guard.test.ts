@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as nodePath from "node:path";
 import { OutputExistsError, runCompile } from "../src/compile/engine";
-import { generateReferenceDoc } from "../src/compile/pandoc";
+import { generateReferenceDoc, resetPandocProbe } from "../src/compile/pandoc";
 import { isOwnCompile, zip } from "../src/compile/docx/zip";
 import { CompileConfig, DEFAULT_COMPILE_CONFIG } from "../src/compile/types";
 import type { Project } from "../src/projects/types";
@@ -19,15 +19,22 @@ const enc = (s: string): Uint8Array => new TextEncoder().encode(s);
 const same = (a: Uint8Array | undefined, b: Uint8Array): boolean =>
   !!a && a.length === b.length && a.every((v, i) => v === b[i]);
 
+interface Run {
+  bin: string;
+  args: string[];
+  path?: string;
+}
+
 /** In-memory disk + the Node modules pandoc.ts reaches via window.require.
- *  `pandocOut` is what `pandoc -o` writes. */
-function fakeNode(files: Map<string, Uint8Array>, pandocOut: () => Uint8Array) {
+ *  `pandocOut` is what `pandoc -o` writes; `installed` = the programs that run. */
+function fakeNode(files: Map<string, Uint8Array>, pandocOut: () => Uint8Array, installed: string[], runs: Run[]) {
   const missing = (p: string) => Object.assign(new Error(`ENOENT: ${p}`), { code: "ENOENT" });
   const toBytes = (d: unknown): Uint8Array =>
     typeof d === "string" ? enc(d) : d instanceof Uint8Array ? new Uint8Array(d) : new Uint8Array(d as ArrayBuffer);
   const fs = {
     writeFileSync: (p: string, d: unknown) => void files.set(p, toBytes(d)),
     existsSync: (p: string) => files.has(p),
+    statSync: (p: string) => ({ isDirectory: () => p === "/opt/homebrew/bin" }),
     unlinkSync: (p: string) => void files.delete(p),
     readFileSync: (p: string) => {
       const v = files.get(p);
@@ -36,8 +43,15 @@ function fakeNode(files: Map<string, Uint8Array>, pandocOut: () => Uint8Array) {
     },
   };
   const child_process = {
-    execFile: (_b: string, args: string[], _o: unknown, cb: (e: Error | null, out: string | Buffer, err: string) => void) => {
+    execFile: (
+      bin: string,
+      args: string[],
+      o: { env?: Record<string, string> },
+      cb: (e: Error | null, out: string | Buffer, err: string) => void
+    ) => {
+      runs.push({ bin, args, path: o.env?.PATH });
       setTimeout(() => {
+        if (!installed.includes(bin)) return cb(missing(bin), "", "");
         if (args.includes("--print-default-data-file")) return cb(null, Buffer.from("PANDOC DEFAULT"), "");
         const o = args.indexOf("-o");
         if (o >= 0) files.set(args[o + 1], pandocOut());
@@ -45,7 +59,7 @@ function fakeNode(files: Map<string, Uint8Array>, pandocOut: () => Uint8Array) {
       }, 0);
     },
   };
-  const mods: Record<string, unknown> = { fs, child_process, path: nodePath.posix, os: { tmpdir: () => "/tmp" } };
+  const mods: Record<string, unknown> = { fs, child_process, path: nodePath.posix, os: { tmpdir: () => "/tmp", homedir: () => "/Users/jane" }, process: { platform: "darwin", env: { PATH: "/usr/bin" } } };
   return (id: string) => mods[id];
 }
 
@@ -89,12 +103,17 @@ describe("pandoc output guard", () => {
   let out: Uint8Array;
   let storage: Map<string, string>;
   let app: FakeApp;
+  let installed: string[];
+  let runs: Run[];
   beforeEach(async () => {
+    resetPandocProbe();
+    installed = ["pandoc", "pdflatex"];
+    runs = [];
     files = new Map();
     storage = new Map();
     out = await zip([{ name: "word/document.xml", data: enc("<w:document/>") }], { compress: false });
     vi.stubGlobal("window", {
-      require: fakeNode(files, () => out),
+      require: fakeNode(files, () => out, installed, runs),
       localStorage: { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v) },
     });
     app = book();
@@ -134,6 +153,35 @@ describe("pandoc output guard", () => {
 
     existing("Book/manuscript.pdf", enc("%PDF-1.7 compiled, then annotated"));
     await expect(runCompile(app.asApp(), project, pandoc("pdf", "pdf"))).rejects.toBeInstanceOf(OutputExistsError);
+  });
+
+  it("looks in the usual install folders too, and hands them on so pandoc finds the PDF engine (#111)", async () => {
+    await runCompile(app.asApp(), project, pandoc("pdf", "pdf"));
+    await generateReferenceDoc(app.asApp(), "Book/reference.docx");
+    expect(runs.length).toBeGreaterThan(2);
+    for (const run of runs) expect(run.path).toBe("/usr/bin:/opt/homebrew/bin");
+  });
+
+  it("names the PDF engine it found, since pandoc only tries pdflatex by itself", async () => {
+    const engine = () => runs.find((r) => r.args.includes("-o"))?.args.filter((a) => a.startsWith("--pdf-engine"));
+    installed.splice(0, 2, "pandoc", "weasyprint", "typst");
+    await runCompile(app.asApp(), project, pandoc("pdf", "pdf"));
+    expect(engine()).toEqual(["--pdf-engine=typst"]);
+
+    runs.length = 0;
+    const own = pandoc("pdf", "pdf");
+    own.pandoc!.extraArgs = ["--pdf-engine", "weasyprint"];
+    await runCompile(app.asApp(), project, own);
+    expect(engine()).toEqual(["--pdf-engine"]); // the writer's own choice stands
+
+    runs.length = 0;
+    await runCompile(app.asApp(), project, pandoc("docx", "docx"));
+    expect(engine()).toEqual([]);
+  });
+
+  it("says what to do when pandoc isn't there", async () => {
+    installed.length = 0;
+    await expect(runCompile(app.asApp(), project, pandoc("docx", "docx"))).rejects.toThrow(/couldn't find pandoc/);
   });
 
   it("Generate reference doc never replaces an existing (styled) reference.docx", async () => {

@@ -7,7 +7,7 @@
 
 import { Project } from "../projects/types";
 import { ChapterNumbering, readNumbering } from "./chapter-numbers";
-import { BUILTIN_STEPS } from "./steps";
+import { BUILTIN_STEPS, clampLevel } from "./steps";
 import {
   COMPILE_CONFIG_VERSION,
   CompileConfig,
@@ -103,6 +103,12 @@ export function compileNumbering(project: Project): ChapterNumbering | null {
  * exclusive — turning one on turns the others off.
  */
 export const EXCLUSIVE_HEADING_STEPS = ["prepend-title", "group-by-chapter"];
+
+/** The heading level a compile gives chapters, or undefined when no step adds headings. */
+export function chapterHeadingLevel(config: CompileConfig): number | undefined {
+  const step = config.sceneSteps.find((s) => EXCLUSIVE_HEADING_STEPS.includes(s.id));
+  return step ? clampLevel(step.options?.level) : undefined;
+}
 
 /**
  * Toggle one step in a config's step list, IN PLACE (designed to run inside

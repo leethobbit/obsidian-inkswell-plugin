@@ -1,5 +1,5 @@
 /**
- * Minimal ZIP writer for the built-in .docx export. PURE (no Obsidian, no Node).
+ * Minimal ZIP writer for the built-in .docx and .epub exports. PURE (no Obsidian, no Node).
  *
  * A .docx is a ZIP of XML parts; Word, LibreOffice, Google Docs and Pages all
  * accept STORED (uncompressed) entries. When the platform has
@@ -16,6 +16,8 @@ export interface ZipEntry {
   /** Path inside the archive, forward slashes, no leading slash. */
   name: string;
   data: Uint8Array;
+  /** Never compress this one (an EPUB's `mimetype` must be readable as is). */
+  store?: boolean;
 }
 
 export interface ZipOptions {
@@ -85,7 +87,7 @@ export async function zip(entries: ZipEntry[], opts: ZipOptions = {}): Promise<U
     const crc = crc32(entry.data);
     let body = entry.data;
     let method = 0;
-    if (deflate && entry.data.length > 64) {
+    if (deflate && !entry.store && entry.data.length > 64) {
       const packed = await deflateRaw(entry.data);
       if (packed.length < entry.data.length) {
         body = packed;

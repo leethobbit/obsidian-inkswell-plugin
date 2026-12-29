@@ -254,7 +254,8 @@ export const STEP_REGISTRY: Map<string, CompileStep> = new Map(
   BUILTIN_STEPS.map((s) => [s.id, s])
 );
 
-function clampLevel(raw: unknown): number {
+/** A stored heading level as the steps read it (1 to 6, 1 when it isn't a number). */
+export function clampLevel(raw: unknown): number {
   const n = typeof raw === "number" ? raw : Number(raw);
   if (!Number.isFinite(n)) return 1;
   return Math.max(1, Math.min(6, Math.floor(n)));

@@ -11,9 +11,15 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
+- **EPUB without pandoc.** Compile now makes e-books by itself, on phones and tablets too. Pick “EPUB (.epub)”: every chapter starts on a new page and is listed in the table of contents, and your book's cover, title and byline go in front. You can also set the book's language, which e-readers use to hyphenate and read aloud. Books already set to EPUB via pandoc stay as they are. (#111)
 - **Compile some chapters.** Sending your editor a chapter or two? In Publish → Compile, click "Compile some chapters…", tick the ones you want and watch the word total. They go into a file of their own, in any format, with the same settings and the same chapter numbers as in the whole book, so your full manuscript stays as it is. A partial Word file has no "END" line. (#112)
 
+### Changed
+- **Pandoc is only needed for PDF and for Word with your own reference doc.** When Inkswell can't find it, Compile now says why those formats are greyed out, whichever format you're on, with a “Check again” button, so you don't have to restart Obsidian after installing it. (#111)
+
 ### Fixed
+- **Pandoc not found although it's installed.** Inkswell only looked where Obsidian told it to, which often leaves out Homebrew and MacTeX on a Mac. It now looks in the usual install folders too, on macOS, Windows and Linux. (#111)
+- **PDF export with an engine other than pdfLaTeX.** With only Typst, XeLaTeX or WeasyPrint installed, PDF was offered but always failed. Inkswell now tells pandoc which one to use.
 - **Renaming a character now covers the POV field.** Obsidian updates links when you rename a Codex entry, but a scene's POV is plain text, so it kept the old name. Inkswell now tells you how many scenes still have it and updates them all with one click, in every draft. If you renamed someone before this version, rename them back and then again to get the offer. (#110)
 
 ## [1.35.1] - 2026-12-28

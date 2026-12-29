@@ -167,6 +167,9 @@ export function debounce<A extends unknown[]>(
   return debounced;
 }
 
+/** Obsidian's own interface language. */
+export const getLanguage = (): string => "en";
+
 // --- UI shells (imported at value level by some modules; inert here) -------------
 
 export class Modal {

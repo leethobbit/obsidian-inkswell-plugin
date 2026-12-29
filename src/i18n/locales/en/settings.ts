@@ -32,7 +32,8 @@ export const settings = {
   "settings.compileFormat.md": "Markdown",
   "settings.compileFormat.html": "HTML",
   "settings.compileFormat.docx": "Word (.docx)",
-  "settings.compileFormat.pandoc": "Pandoc (docx/pdf/epub)",
+  "settings.compileFormat.epub": "EPUB (.epub)",
+  "settings.compileFormat.pandoc": "Pandoc (docx/pdf)",
   "settings.interfaceLanguage.name": "Interface language",
   "lib.rowMenu.openInTabHint": "Ctrl/Cmd-click to open in a new tab",
   "settings.interfaceLanguage.desc":

@@ -12,10 +12,12 @@ import {
   Component,
   FileSystemAdapter,
   MarkdownRenderer,
+  TAbstractFile,
   TFile,
   normalizePath,
 } from "obsidian";
 import { t } from "../i18n";
+import { appLanguage } from "../i18n/detect";
 import type { MarkerSet } from "../lib/placeholders";
 import { Project, isMultiScene } from "../projects/types";
 import { chapterRuns, countedRuns } from "../outliner/outline";
@@ -33,6 +35,8 @@ import {
 } from "./docx";
 import { COMPILE_MARKER, bytesFingerprint, isOwnText, stampText } from "./output-ownership";
 import { CompileExcerpt, sameOutputName } from "./excerpt";
+import { chapterHeadingLevel } from "./config";
+import { buildEpub } from "./epub";
 import { runPandoc } from "./pandoc";
 import { pandocMetadataArgs } from "./pandoc-meta";
 import { paragraphsLostToJoining } from "./preflight";
@@ -43,8 +47,8 @@ export interface CompileResult {
   /** Vault-relative path written, or absolute path for pandoc output. */
   outputPath: string;
   wordCountSource: string;
-  /** Built-in Word only: what didn't make it into the document as-is. */
-  docx?: { unsupported: number; skippedImages: string[] };
+  /** Built-in Word and EPUB only: what didn't make it into the file as-is. */
+  builtIn?: { unsupported: number; skippedImages: string[] };
   /** Word, PDF and EPUB only: paragraphs run together because the scenes have
    *  no blank lines between them (#104). Absent when there were none. */
   runTogether?: number;
@@ -74,7 +78,7 @@ export interface CompileOptions {
   /** The vault's effective to-do markers (`markerSet(settings.listOverrides.markers)`);
    *  the shipped five when omitted. */
   markers?: MarkerSet;
-  /** Settings `authorName` / `authorContact`, for the built-in Word title page. */
+  /** Settings `authorName` / `authorContact`, for the Word and EPUB title pages. */
   author?: AuthorDetails;
   /** Compile only these scenes, under their own file name (#112). A single-note
    *  book has no scenes to pick from and ignores it. */
@@ -97,7 +101,7 @@ export async function runCompile(
   }
   const manuscript = assembleManuscript(scenes, config, undefined, opts.markers);
   // Markdown and HTML keep a single line break; the other writers join the lines.
-  const joins = config.format === "docx" || config.format === "pandoc";
+  const joins = config.format !== "md" && config.format !== "html";
   const lost =
     joins && !config.sceneSteps.some((s) => s.id === LINE_PARAGRAPHS_STEP)
       ? paragraphsLostToJoining(included.map((s) => s.contents), opts.markers)
@@ -148,7 +152,40 @@ export async function runCompile(
     return {
       outputPath: path,
       wordCountSource: manuscript,
-      docx: { unsupported: built.unsupported, skippedImages: built.skippedImages },
+      builtIn: { unsupported: built.unsupported, skippedImages: built.skippedImages },
+      ...runTogether,
+    };
+  }
+
+  // The Word byline (a pen name, when set) is the author of the e-book too.
+  const author = config.docx?.byline?.trim() || opts.author?.name || "";
+
+  if (config.format === "epub") {
+    const { title } = project.draft;
+    const cover = project.inkswell?.overview?.cover?.trim();
+    const built = await buildEpub(
+      manuscript,
+      {
+        title,
+        author,
+        language: config.epub?.language?.trim() || appLanguage(),
+        // The file's own path: some chapters (#112) are a book of their own.
+        identity: [base, title, author].join("\n"),
+        chapterLevel: chapterHeadingLevel(config),
+        cover,
+      },
+      // The cover is stored as a vault path, not as a link.
+      (src) =>
+        src === cover
+          ? readBytes(app, app.vault.getAbstractFileByPath(src))
+          : readImage(app, src, project.vaultPath)
+    );
+    const path = `${base}.epub`;
+    await writeBinaryOutput(app, path, built.bytes, opts);
+    return {
+      outputPath: path,
+      wordCountSource: manuscript,
+      builtIn: { unsupported: built.unsupported, skippedImages: built.skippedImages },
       ...runTogether,
     };
   }
@@ -172,13 +209,9 @@ export async function runCompile(
     }
   }
   // An EPUB needs the book's title and author, or readers list it as untitled.
-  // The Word byline (a pen name, when set) is the author here too.
   const meta = pandocMetadataArgs(
     config.pandoc.to,
-    {
-      title: project.draft.title,
-      author: config.docx?.byline?.trim() || opts.author?.name || "",
-    },
+    { title: project.draft.title, author },
     config.pandoc.extraArgs
   );
   const outputPath = await runPandoc(app, manuscript, base, {
@@ -249,7 +282,7 @@ async function writeOutput(
 }
 
 /**
- * Binary twin of {@link writeOutput}, for the built-in .docx. Our own previous
+ * Binary twin of {@link writeOutput}, for the built-in .docx and .epub. Our own previous
  * output carries the ZIP-comment marker and is replaced silently; anything
  * else (a file the writer made, or our output re-saved in Word, which drops the
  * comment — so their Word edits are at stake) throws {@link OutputExistsError}.
@@ -290,9 +323,14 @@ async function readImage(app: App, src: string, sourcePath: string): Promise<Uin
   } catch {
     /* keep it raw */
   }
-  const file =
+  return readBytes(
+    app,
     app.metadataCache.getFirstLinkpathDest(link, sourcePath) ??
-    app.vault.getAbstractFileByPath(normalizePath(link));
+      app.vault.getAbstractFileByPath(normalizePath(link))
+  );
+}
+
+async function readBytes(app: App, file: TAbstractFile | null): Promise<Uint8Array | null> {
   if (!(file instanceof TFile)) return null;
   try {
     return new Uint8Array(await app.vault.readBinary(file));
