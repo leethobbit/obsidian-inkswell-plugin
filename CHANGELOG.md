@@ -10,6 +10,10 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.36.0] - 2026-12-29
+
+Make an EPUB without installing anything, compile only the chapters you need, and update a renamed character's POV scenes in one click.
+
 ### Added
 - **EPUB without pandoc.** Compile now makes e-books by itself, on phones and tablets too. Pick “EPUB (.epub)”: every chapter starts on a new page and is listed in the table of contents, and your book's cover, title and byline go in front. You can also set the book's language, which e-readers use to hyphenate and read aloud. Books already set to EPUB via pandoc stay as they are. (#111)
 - **Compile some chapters.** Sending your editor a chapter or two? In Publish → Compile, click "Compile some chapters…", tick the ones you want and watch the word total. They go into a file of their own, in any format, with the same settings and the same chapter numbers as in the whole book, so your full manuscript stays as it is. A partial Word file has no "END" line. (#112)
@@ -759,7 +763,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.1...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.36.0...HEAD
+[1.36.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.1...1.36.0
 [1.35.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.0...1.35.1
 [1.35.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...1.35.0
 [1.34.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.4...1.34.0
