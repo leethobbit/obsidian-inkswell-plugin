@@ -70,6 +70,7 @@ export const write: Catalog = {
   "write.menu.cut": "切り取り",
   "write.menu.copy": "コピー",
   "write.menu.paste": "貼り付け",
+  "write.menu.spellingHint": "つづりの候補：Shift + 右クリック",
   "write.menu.bold": "太字",
   "write.menu.italic": "斜体",
   "write.menu.strike": "取り消し線",

@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Changed
+- **The right-click menu says where the spelling corrections are.** With spellcheck on, Write's right-click menu on a computer now has a line pointing to Shift+right-click, which opens the corrections for an underlined word. They moved there in 1.35.1, and nothing in the menu told you. (#114)
+
 ## [1.36.0] - 2026-12-30
 
 Make an EPUB without installing anything, compile only the chapters you need, and update a renamed character's POV scenes in one click.

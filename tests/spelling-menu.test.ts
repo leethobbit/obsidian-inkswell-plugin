@@ -6,8 +6,10 @@
  */
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Platform } from "obsidian";
+import { Menu, Platform } from "obsidian";
+import { t } from "../src/i18n";
 import { createSceneEditor } from "../src/views/scene-editor";
+import { WritePanel } from "../src/views/write-panel";
 
 let view: EditorView | null = null;
 
@@ -60,5 +62,53 @@ describe("right-click in Write", () => {
     const { fire, onContextMenu } = editor();
     expect(fire("contextmenu", { shiftKey: true }).defaultPrevented).toBe(true);
     expect(onContextMenu).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the way to the corrections, in Write's menu (#114)", () => {
+  /** The menu's rows, top to bottom; greyed-out ones in brackets. */
+  function rows(on: { inkswell?: boolean; obsidian?: boolean } = {}): string[] {
+    const { view } = editor();
+    const out: string[] = [];
+    const add = vi.spyOn(Menu.prototype, "addItem").mockImplementation(function (this: Menu, cb) {
+      let title = "";
+      let disabled = false;
+      const item = {
+        setTitle: (s: string) => ((title = s), item),
+        setIcon: () => item,
+        setDisabled: (d: boolean) => ((disabled = d), item),
+        onClick: () => item,
+      };
+      cb(item as never);
+      out.push(disabled ? `[${title}]` : title);
+      return this;
+    });
+    const panel = Object.assign(Object.create(WritePanel.prototype) as object, {
+      editor: view,
+      app: { vault: { getConfig: () => on.obsidian ?? true } },
+      plugin: { settings: { disabledFeatures: [], spellcheck: on.inkswell ?? true } },
+      showEditorMenu: () => {},
+    }) as unknown as WritePanel;
+    panel.openEditorMenu(new MouseEvent("contextmenu"));
+    add.mockRestore();
+    return out;
+  }
+  const hint = `[${t("write.menu.spellingHint")}]`;
+
+  it("is a greyed-out row under Paste", () => {
+    const shown = rows();
+    expect(shown.indexOf(hint)).toBe(shown.indexOf(t("write.menu.paste")) + 1);
+  });
+
+  it("is left out when no underlines can show", () => {
+    expect(rows({ inkswell: false })).not.toContain(hint);
+    expect(rows({ obsidian: false })).not.toContain(hint);
+  });
+
+  it("is left out on phones and tablets, which have no Shift+right-click", () => {
+    (Platform as { isMobileApp: boolean }).isMobileApp = true;
+    const shown = rows();
+    expect(shown).toContain(t("write.menu.paste"));
+    expect(shown).not.toContain(hint);
   });
 });
