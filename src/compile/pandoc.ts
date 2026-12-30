@@ -1,5 +1,5 @@
 /**
- * Optional pandoc-backed export (docx / pdf / epub …).
+ * Optional pandoc-backed export (PDF, and Word styled by a reference doc).
  *
  * Desktop-only and best-effort: everything here feature-detects the filesystem
  * adapter and the pandoc binary, and throws a clear, user-facing error when
@@ -8,6 +8,7 @@
 
 import { App, FileSystemAdapter } from "obsidian";
 import { t } from "../i18n";
+import { ToolHost, toolEnv } from "./tool-path";
 import { PandocOutput } from "./types";
 
 type ExecFile = (
@@ -35,32 +36,60 @@ function basePath(app: App): string {
   return adapter.getBasePath();
 }
 
+/** This computer, for {@link toolEnv}: PATH plus the usual install folders (#111). */
+function childEnv(): Record<string, string> {
+  const proc = nodeRequire("process") as NodeJS.Process;
+  const fs = nodeRequire("fs") as typeof import("fs");
+  const os = nodeRequire("os") as typeof import("os");
+  const host: ToolHost = {
+    platform: proc.platform,
+    home: os.homedir(),
+    env: proc.env,
+    isDir: (path) => {
+      try {
+        return fs.statSync(path).isDirectory();
+      } catch {
+        return false;
+      }
+    },
+    list: (path) => {
+      try {
+        return fs.readdirSync(path);
+      } catch {
+        return [];
+      }
+    },
+  };
+  return toolEnv(host);
+}
+
 /** Probe for a working pandoc binary. Resolves false rather than throwing. */
 export async function isPandocAvailable(): Promise<boolean> {
   return probeBinary("pandoc");
 }
 
-/** PDF engines pandoc can drive, in rough order of prevalence. */
+/** PDF engines pandoc can drive, in the order they're tried (pandoc's own default first). */
 const PDF_ENGINES = [
   "pdflatex",
   "xelatex",
   "lualatex",
   "tectonic",
+  "typst",
   "wkhtmltopdf",
   "weasyprint",
   "context",
 ];
 
 /**
- * Probe for a PDF engine pandoc can use. `pandoc -t pdf` shells out to one of
- * these (LaTeX by default), so pandoc alone is NOT enough for PDF export.
- * Resolves false rather than throwing.
+ * The first PDF engine that runs here, or null. `pandoc -t pdf` hands the work
+ * to one of these, so pandoc alone is NOT enough for PDF export, and it only
+ * ever tries pdflatex by itself: the compile names the one found.
  */
-export async function isPdfEngineAvailable(): Promise<boolean> {
+async function findPdfEngine(): Promise<string | null> {
   for (const engine of PDF_ENGINES) {
-    if (await probeBinary(engine)) return true;
+    if (await probeBinary(engine)) return engine;
   }
-  return false;
+  return null;
 }
 
 /** True if `bin --version` runs without error. Never throws. */
@@ -68,7 +97,7 @@ async function probeBinary(bin: string): Promise<boolean> {
   try {
     const { execFile } = nodeRequire("child_process") as { execFile: ExecFile };
     return await new Promise<boolean>((resolve) => {
-      execFile(bin, ["--version"], {}, (err) => resolve(!err));
+      execFile(bin, ["--version"], { env: childEnv() }, (err) => resolve(!err));
     });
   } catch {
     return false;
@@ -77,10 +106,10 @@ async function probeBinary(bin: string): Promise<boolean> {
 
 /** What this machine can actually export via pandoc. */
 export interface PandocSupport {
-  /** A pandoc binary is on PATH. */
+  /** Pandoc runs (from PATH or one of the usual install folders). */
   pandoc: boolean;
-  /** A PDF engine is available (only meaningful when `pandoc` is true). */
-  pdfEngine: boolean;
+  /** The PDF engine to use, or null for none (only looked for when `pandoc` is true). */
+  pdfEngine: string | null;
 }
 
 let cachedSupport: PandocSupport | undefined;
@@ -95,12 +124,18 @@ export function pandocAvailableCached(): PandocSupport | undefined {
   return cachedSupport;
 }
 
+/** Forget the last probe, so the next one looks again (the writer just installed it). */
+export function resetPandocProbe(): void {
+  cachedSupport = undefined;
+  probePromise = null;
+}
+
 /** Probe pandoc + PDF-engine availability once and cache it for the session. */
 export function probePandocSupport(): Promise<PandocSupport> {
   if (!probePromise) {
     probePromise = (async () => {
       const pandoc = await isPandocAvailable();
-      const pdfEngine = pandoc ? await isPdfEngineAvailable() : false;
+      const pdfEngine = pandoc ? await findPdfEngine() : null;
       cachedSupport = { pandoc, pdfEngine };
       return cachedSupport;
     })();
@@ -114,6 +149,13 @@ function pandocErrorMessage(err: Error, stderr: string): string {
     return t("compile.error.pandocMissing");
   }
   return t("compile.error.pandocFailed", { error: stderr || err.message });
+}
+
+/** The arguments that name the PDF engine, unless the writer's own already do. */
+async function pdfEngineArgs(pandoc: PandocOutput): Promise<string[]> {
+  if (pandoc.to !== "pdf" || pandoc.extraArgs.some((a) => a.startsWith("--pdf-engine"))) return [];
+  const { pdfEngine } = await probePandocSupport();
+  return pdfEngine ? [`--pdf-engine=${pdfEngine}`] : [];
 }
 
 /**
@@ -142,14 +184,15 @@ export async function runPandoc(
   );
   const outputPath = `${absBase}.${pandoc.extension}`;
 
+  const engine = await pdfEngineArgs(pandoc);
   fs.writeFileSync(inputPath, manuscript, "utf8");
   try {
     await new Promise<void>((resolve, reject) => {
       execFile(
         "pandoc",
-        [inputPath, "-f", "markdown", "-t", pandoc.to, "-o", outputPath, ...pandoc.extraArgs],
+        [inputPath, "-f", "markdown", "-t", pandoc.to, "-o", outputPath, ...engine, ...pandoc.extraArgs],
         // Run from the vault root so relative args (e.g. --reference-doc) resolve.
-        { cwd: root, maxBuffer: 16 * 1024 * 1024 },
+        { cwd: root, env: childEnv(), maxBuffer: 16 * 1024 * 1024 },
         (err, _stdout, stderr) => {
           if (err) {
             reject(new Error(pandocErrorMessage(err, stderr)));
@@ -188,7 +231,7 @@ export async function generateReferenceDoc(
     execFile(
       "pandoc",
       ["--print-default-data-file", "reference.docx"],
-      { encoding: "buffer", maxBuffer: 16 * 1024 * 1024 },
+      { encoding: "buffer", env: childEnv(), maxBuffer: 16 * 1024 * 1024 },
       (err, stdout) => {
         if (err) reject(new Error(pandocErrorMessage(err, "")));
         else resolve(stdout as Buffer);

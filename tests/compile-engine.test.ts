@@ -11,6 +11,7 @@ import { CompileConfig, DEFAULT_COMPILE_CONFIG } from "../src/compile/types";
 import { Project } from "../src/projects/types";
 import { TFile } from "./fakes/obsidian";
 import { FakeApp } from "./fakes/fake-app";
+import { unzip } from "./fakes/unzip";
 
 /** Output with its fingerprint stamp put back to the bare marker (the stamp itself is tested below). */
 const unstamp = (text: string | undefined): string =>
@@ -316,7 +317,7 @@ describe("runCompile (built-in docx)", () => {
     expect(app.vault.getAbstractFileByPath("Book/manuscript.docx")).toBeInstanceOf(TFile);
     const bytes = app.vault.binary("Book/manuscript.docx");
     expect(bytes && isOwnCompile(bytes)).toBe(true);
-    expect(result.docx).toEqual({ unsupported: 0, skippedImages: [] });
+    expect(result.builtIn).toEqual({ unsupported: 0, skippedImages: [] });
   });
 
   it("replaces its own previous output silently", async () => {
@@ -345,7 +346,7 @@ describe("runCompile (built-in docx)", () => {
       "Prose.\n\n![[Book/map.png]]\n\n![](https://example.com/x.png)\n"
     );
     const result = await runCompile(app.asApp(), both(app), DOCX, AUTHOR);
-    expect(result.docx?.skippedImages).toEqual(["https://example.com/x.png"]);
+    expect(result.builtIn?.skippedImages).toEqual(["https://example.com/x.png"]);
   });
 });
 
@@ -369,5 +370,64 @@ describe("runCompile: paragraphs run together (#104)", () => {
     const sceneSteps = [...CONFIG.sceneSteps, { id: "line-paragraphs", options: {} }];
     expect((await run({ ...CONFIG, format: "docx", sceneSteps })).runTogether).toBeUndefined();
     expect((await run(CONFIG)).runTogether).toBeUndefined();
+  });
+});
+
+describe("runCompile (built-in epub)", () => {
+  const EPUB: CompileConfig = { ...DEFAULT_COMPILE_CONFIG, format: "epub" };
+  const AUTHOR = { author: { name: "Jane Writer", contact: "jane@example.com" } };
+  const book = (app: FakeApp, cover?: string): Project => ({
+    ...project(app, [
+      { title: "One", path: "Book/Scenes/One.md" },
+      { title: "Two", path: "Book/Scenes/Two.md" },
+    ]),
+    ...(cover ? { inkswell: { overview: { cover } } as never } : {}),
+  });
+  const read = (app: FakeApp, path: string, entry: string): string =>
+    new TextDecoder().decode(unzip(app.vault.binary(path) ?? new Uint8Array()).get(entry));
+
+  it("writes a marked .epub beside the index and replaces it silently next time", async () => {
+    const app = seededApp();
+    const result = await runCompile(app.asApp(), book(app), EPUB, AUTHOR);
+    expect(result).toMatchObject({ outputPath: "Book/manuscript.epub", builtIn: { unsupported: 0, skippedImages: [] } });
+    const opf = read(app, "Book/manuscript.epub", "OEBPS/content.opf");
+    expect(opf).toContain("<dc:title>Book</dc:title>");
+    expect(opf).toContain("<dc:creator>Jane Writer</dc:creator>");
+    expect(opf).toContain("<dc:language>en</dc:language>");
+    await expect(runCompile(app.asApp(), book(app), EPUB, AUTHOR)).resolves.toBeTruthy();
+  });
+
+  it("asks before replacing an .epub it didn't write", async () => {
+    const app = seededApp();
+    app.vault.setBinary("Book/manuscript.epub", new Uint8Array([0x50, 0x4b, 3, 4, 1, 2, 3]));
+    await expect(runCompile(app.asApp(), book(app), EPUB, AUTHOR)).rejects.toThrow(OutputExistsError);
+  });
+
+  it("uses the book's byline, language and cover", async () => {
+    const app = seededApp();
+    const png = new Uint8Array(24);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
+    new DataView(png.buffer).setUint32(16, 10);
+    new DataView(png.buffer).setUint32(20, 10);
+    app.vault.setBinary("Book/Cover%20final.png", png); // a path, so nothing in it is decoded
+    const config: CompileConfig = { ...EPUB, docx: { byline: "J. W. Pen" }, epub: { language: "de" } };
+    const result = await runCompile(app.asApp(), book(app, "Book/Cover%20final.png"), config, AUTHOR);
+    expect(result.builtIn?.skippedImages).toEqual([]);
+    const opf = read(app, "Book/manuscript.epub", "OEBPS/content.opf");
+    expect(opf).toContain("<dc:creator>J. W. Pen</dc:creator>");
+    expect(opf).toContain("<dc:language>de</dc:language>");
+    expect(opf).toContain('properties="cover-image"');
+  });
+
+  it("some chapters are a book of their own (#112)", async () => {
+    const app = seededApp();
+    await runCompile(app.asApp(), book(app), EPUB, AUTHOR);
+    const excerpt = { paths: new Set(["Book/Scenes/Two.md"]), basename: "manuscript - Two" };
+    await runCompile(app.asApp(), book(app), EPUB, { ...AUTHOR, excerpt });
+    const id = (path: string) => /<dc:identifier[^>]*>([^<]*)/.exec(read(app, path, "OEBPS/content.opf"))?.[1];
+    expect(id("Book/manuscript - Two.epub")).toMatch(/^urn:uuid:/);
+    expect(id("Book/manuscript - Two.epub")).not.toBe(id("Book/manuscript.epub"));
+    expect(read(app, "Book/manuscript - Two.epub", "OEBPS/section-001.xhtml")).toContain("Scene two prose");
+    expect(read(app, "Book/manuscript - Two.epub", "OEBPS/section-001.xhtml")).not.toContain("Scene one prose");
   });
 });

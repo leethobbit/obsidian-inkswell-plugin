@@ -11,15 +11,17 @@ export const publish: Catalog = {
   "compile.format.md": "Markdown (.md)",
   "compile.format.html": "HTML (.html)",
   "compile.format.docx": "Word (.docx)",
+  "compile.format.epub": "EPUB (.epub)",
   "compile.format.pandocDocx": "通过 pandoc 生成 Word，使用参考文档 (.docx)",
   "compile.format.pandocPdf": "通过 pandoc 生成 PDF (.pdf)",
   "compile.format.pandocEpub": "通过 pandoc 生成 EPUB (.epub)",
   "compile.format.needsPandoc": "{label}（需要 pandoc）",
-  "compile.note.desktopOnly": "PDF、EPUB 和使用参考文档的 Word 仅限桌面端（需要 pandoc）。",
+  "compile.note.desktopOnly": "PDF 和使用参考文档的 Word 需要 pandoc，而 pandoc 只能在电脑上运行。",
   "compile.note.checking": "正在检查 pandoc…",
-  "compile.note.noPandoc":
-    "导出 PDF 和 EPUB 需要 pandoc：请从 pandoc.org 安装，然后重启 Obsidian。Word 导出为内置功能。",
-  "compile.note.noPdfEngine": "导出 PDF 还需要 PATH 中有 LaTeX 引擎（例如 MiKTeX 或 TeX Live）。",
+  "compile.note.noPandoc": "PDF 和使用参考文档的 Word 需要 pandoc。这是一款免费程序，Inkswell 在这台电脑上没有找到它。请从 pandoc.org 安装，然后重新检查。",
+  "compile.note.noPdfEngine": "导出 PDF 还需要 PDF 引擎，例如 MiKTeX、TeX Live 或 Typst。请安装其中一个，然后重新检查。",
+  "compile.note.checkAgain": "重新检查",
+  "compile.note.epubBuiltIn": "EPUB 不再需要 pandoc：请选择“EPUB (.epub)”。如果你为这本书设置过自己的 pandoc 选项，请继续使用当前格式。",
   "compile.steps.scene": "场景步骤",
   "compile.steps.manuscript": "书稿步骤",
   "compile.steps.headingExclusive":
@@ -68,6 +70,15 @@ export const publish: Catalog = {
   "compile.refdoc.failed": "无法生成参考文档：{error}",
   "compile.output.label": "输出文件名",
   "compile.run": "编译",
+  "compile.chapters.button": "编译部分章节…",
+  "compile.chapters.title": "编译部分章节",
+  "compile.chapters.intro": "勾选“{title}”中要放进文件的章节。其他一切都按你的编译设置处理，章节编号与整本书中的相同。",
+  "compile.chapters.none": "请至少勾选一章。",
+  "compile.chapters.total": "已勾选：{count}",
+  "compile.chapters.totalWords": "已勾选：{count} · {words} 字",
+  "compile.chapters.nameDesc": "这是一个单独的文件，完整书稿（“{name}”）保持不变。",
+  "compile.chapters.noName": "请为文件命名。",
+  "compile.chapters.sameName": "“{name}”是完整书稿的文件名。请换一个名称，以免书稿被替换。",
   "compile.preflight.button": "导出前检查书稿",
   "compile.preflight.checking": "正在检查…",
   "compile.preflight.clean": "未发现问题，可以导出。",
@@ -103,10 +114,17 @@ export const publish: Catalog = {
   "compile.docx.noAuthor":
     "请在“设置 → Inkswell → 书稿”中填写你的姓名和联系方式，以免扉页和页眉为空。",
   "compile.docx.skippedImages": "已略去的图片（找不到，或不是 PNG/JPEG/GIF）：{list}",
-  "compile.docx.unsupported.one":
-    "{count} 个表格、脚注或代码块将在 Word 中导出为普通段落。",
-  "compile.docx.unsupported.other":
-    "{count} 个表格、脚注或代码块将在 Word 中导出为普通段落。",
+  "compile.docx.unsupported.one": "{count} 个表格、脚注或代码块将导出为普通段落。",
+  "compile.docx.unsupported.other": "{count} 个表格、脚注或代码块将导出为普通段落。",
+  "compile.epub.heading": "电子书",
+  "compile.epub.intro": "每章另起一页，并列入目录。最前面是扉页。",
+  "compile.epub.noAuthor": "请在“设置 → Inkswell → 书稿”中填写你的姓名，或在这里填写署名，这样电子书阅读器才会显示作者。",
+  "compile.epub.language": "书的语言",
+  "compile.epub.languageAuto": "与 Obsidian 相同（{language}）",
+  "compile.epub.languageHint": "电子书阅读器用它来断词、查词和朗读。",
+  "compile.epub.cover": "封面：{path}",
+  "compile.epub.coverType": "封面（{path}）不会放进文件，因为许多电子书阅读器只能显示 PNG 和 JPEG。请将它另存为其中一种格式，然后在主页重新设置。",
+  "compile.epub.noCover": "还没有封面。在主页为这本书添加封面，它就会成为电子书的封面。",
   "compile.preflight.rule.joinedLines": "段落之间没有空行：Word、PDF 和 EPUB 会把它们连成一段",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
@@ -130,8 +148,7 @@ export const publish: Catalog = {
   "compile.error.folderExists": "无法写入“{path}”：已存在同名文件夹。",
   "compile.error.noNode": "Node API 不可用（是否在移动端？），pandoc 导出需要桌面端。",
   "compile.error.notLocal": "pandoc 导出需要本地（桌面端）仓库。",
-  "compile.error.pandocMissing":
-    "未安装 pandoc，或它不在 PATH 中。请从 https://pandoc.org 安装，然后重启 Obsidian。",
+  "compile.error.pandocMissing": "Inkswell 找不到 pandoc。请从 https://pandoc.org 安装，然后重新编译。",
   "compile.error.pandocFailed": "pandoc 运行失败：{error}",
 
   // --- Publish → shared ------------------------------------------------------

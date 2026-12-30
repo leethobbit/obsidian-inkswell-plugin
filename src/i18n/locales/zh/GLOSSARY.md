@@ -79,6 +79,12 @@ Sub-tabs: Overview 概览 · Beats 节拍 · Structure 结构 (Tree 树状 / Boa
 | compile | 编译 | as in Scrivener's Chinese UI |
 | Set order… (Codex entry menu) | 设置顺序…（字段为“序号”） | |
 | Treat every line as its own paragraph (compile) | 将每一行作为单独的段落 | |
+| Compile some chapters… (dialog, #112) | 编译部分章节… | tick = 勾选 |
+| Check again (pandoc) | 重新检查 | |
+| PDF engine | PDF 引擎 | |
+| e-reader / e-book | 电子书阅读器 / 电子书 | |
+| table of contents | 目录 | |
+| old name (after a rename) | 旧名称 | |
 | Start fresh (settings file missing) | 全新开始 | |
 | reference doc (pandoc) | 参考文档 | |
 | title page | 扉页 | |

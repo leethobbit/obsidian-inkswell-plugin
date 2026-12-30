@@ -128,6 +128,12 @@ Machine-drafted catalog. These are the terms used throughout `locales/ja/`. If y
 | compile | コンパイル |
 | Set order… (Codex entry menu) | 順番を設定…（欄は「番号」） |
 | Treat every line as its own paragraph (compile) | 1 行を 1 段落として扱う |
+| Compile some chapters… (dialog, #112) | 一部の章をコンパイル…（tick = チェックを入れる） |
+| Check again (pandoc) | もう一度確認 |
+| PDF engine | PDF エンジン |
+| e-reader / e-book | 電子書籍リーダー / 電子書籍 |
+| table of contents | 目次 |
+| old name (after a rename) | 以前の名前 |
 | Start fresh (settings file missing) | 新しく始める |
 | export | 書き出す / 書き出し |
 | pre-export check | 書き出し前チェック |

@@ -14,6 +14,24 @@ time the version bump renames that section to the new version and date.
 - **Import a book from Word, Google Docs or Markdown.** **Import…** on Home turns a manuscript file (`.docx`, `.md` or `.txt`; from Google Docs, download it as Word) into a new book split into chapters and scenes. Before anything is written, a preview shows every chapter and scene it found and what won't become part of the text. You can split by another heading level, by "Chapter" lines or by page breaks, and rename, merge or skip parts. Italics, bold, footnotes and images come along, and comments become `[NOTE: …]` markers. It's always a new book in a new folder, and your file is never changed. It works on phones too, and you can also start it from New project, a series' ⋯ menu, a file's right-click menu, or the "Import a book from Word, Markdown or text…" command.
 - **Take an import back.** If the book didn't come out the way you wanted, "Remove import…" in its ⋯ menu moves it to the trash so you can try again. It lists the notes you've changed or added since, and they stay unless you tick them. If Obsidian closes in the middle of an import, the next import offers to clean up what was left.
 
+## [1.36.0] - 2026-12-30
+
+Make an EPUB without installing anything, compile only the chapters you need, and update a renamed character's POV scenes in one click.
+
+### Added
+- **EPUB without pandoc.** Compile now makes e-books by itself, on phones and tablets too. Pick “EPUB (.epub)”: every chapter starts on a new page and is listed in the table of contents, and your book's cover, title and byline go in front. You can also set the book's language, which e-readers use to hyphenate and read aloud. Books already set to EPUB via pandoc stay as they are. (#111)
+- **Compile some chapters.** Sending your editor a chapter or two? In Publish → Compile, click "Compile some chapters…", tick the ones you want and watch the word total. They go into a file of their own, in any format, with the same settings and the same chapter numbers as in the whole book, so your full manuscript stays as it is. A partial Word file has no "END" line. (#112)
+
+### Changed
+- **Pandoc is only needed for PDF and for Word with your own reference doc.** When Inkswell can't find it, Compile now says why those formats are greyed out, whichever format you're on, with a “Check again” button, so you don't have to restart Obsidian after installing it. (#111)
+- **The six draft languages are up to date again.** 简体中文, Español, Deutsch, Français, Português (Brasil) and 日本語 cover everything in this version.
+
+### Fixed
+- **Pandoc not found although it's installed.** Inkswell only looked where Obsidian told it to, which often leaves out Homebrew and MacTeX on a Mac. It now looks in the usual install folders too, on macOS, Windows and Linux. (#111)
+- **PDF export with an engine other than pdfLaTeX.** With only Typst, XeLaTeX or WeasyPrint installed, PDF was offered but always failed. Inkswell now tells pandoc which one to use.
+- **Renaming a character now covers the POV field.** Obsidian updates links when you rename a Codex entry, but a scene's POV is plain text, so it kept the old name. Inkswell now tells you how many scenes still have it and updates them all with one click, in every draft. If you renamed someone before this version, rename them back and then again to get the offer. (#110)
+- **The end line in Word, in Spanish, French and Portuguese.** The option said the file ends with “FIN” or “FIM”. It has always been “END”, and the option now says so.
+
 ## [1.35.1] - 2026-12-28
 
 ### Changed
@@ -749,7 +767,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.1...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.36.0...HEAD
+[1.36.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.1...1.36.0
 [1.35.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.0...1.35.1
 [1.35.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...1.35.0
 [1.34.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.33.4...1.34.0

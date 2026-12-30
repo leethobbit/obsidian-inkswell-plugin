@@ -57,7 +57,7 @@ Keep your story beside you while you draft. Hold Ctrl/Cmd and point at a charact
 
 ### Publish — manuscript to market
 
-A configurable **compile/export** pipeline (Markdown, HTML and Word built in — Word as a standard manuscript with title page and running header; `.pdf` / `.epub` via pandoc when installed) with a step editor, chapter grouping, and a pre-export check. Plus a self-publishing **Checklist** (master checklist + book-metadata worksheet) and a **Launch** planner — pre-order timeline, budget, cover, marketing, and ARC trackers.
+A configurable **compile/export** pipeline (Markdown, HTML, Word and EPUB built in — Word as a standard manuscript with title page and running header, EPUB with cover and table of contents; `.pdf` via pandoc when installed) with a step editor, chapter grouping, and a pre-export check. Plus a self-publishing **Checklist** (master checklist + book-metadata worksheet) and a **Launch** planner — pre-order timeline, budget, cover, marketing, and ARC trackers.
 
 ![Publish: the compile step editor, with format, scene and manuscript steps, scene separator, and output file name](assets/publish.png)
 
@@ -85,8 +85,8 @@ Daily / weekly / monthly word goals, habit streaks, a GitHub-style heatmap, life
 
 - **Local-first.** No network calls, no telemetry, no account. Everything is stored in your vault's frontmatter and the plugin's local `data.json`.
 - **No AI.** By design — Inkswell is tooling around your writing. It cannot generate any text.
-- **Optional pandoc.** Markdown, HTML and Word (`.docx`) export are built in. Exporting to `.pdf` / `.epub` (or Word styled by your own reference doc) shells out to a [pandoc](https://pandoc.org/) binary on your machine. It's feature-detected and disabled gracefully when pandoc isn't present.
-- **Runs on mobile.** Inkswell installs on Obsidian mobile. On tablets and iPad the full suite is available with a responsive layout; on phones it focuses on drafting (a single-column editor with a slide-in scene list), while the planning/reference/publish surfaces point you to a larger screen. The only desktop-only piece is pandoc-based `.pdf` / `.epub` export, which disables itself gracefully elsewhere; built-in Word export works everywhere.
+- **Optional pandoc.** Markdown, HTML, Word (`.docx`) and EPUB export are built in. Exporting to `.pdf` (or Word styled by your own reference doc) shells out to a [pandoc](https://pandoc.org/) binary on your machine, looked for on your PATH and in the usual install folders. It's feature-detected and disabled gracefully when pandoc isn't present.
+- **Runs on mobile.** Inkswell installs on Obsidian mobile. On tablets and iPad the full suite is available with a responsive layout; on phones it focuses on drafting (a single-column editor with a slide-in scene list), while the planning/reference/publish surfaces point you to a larger screen. The only desktop-only piece is pandoc-based `.pdf` export, which disables itself gracefully elsewhere; built-in Word and EPUB export work everywhere.
 
 ## Where your data lives — backups & recovery
 
@@ -108,7 +108,7 @@ Recovery options, should anything ever go wrong:
 
 ## Install
 
-**Requirements:** Obsidian 1.7.4+ (pandoc optional, for `.pdf` / `.epub`).
+**Requirements:** Obsidian 1.7.4+ (pandoc optional, for `.pdf`).
 
 - **Community plugins:** Settings → *Community plugins* → *Browse* → search **Inkswell** → Install → Enable.
 - **Manual:** download `main.js`, `manifest.json`, and `styles.css` from the latest [release](https://github.com/leethobbit/obsidian-inkswell-plugin/releases) into `<vault>/.obsidian/plugins/inkswell/`, then enable Inkswell in *Community plugins*.

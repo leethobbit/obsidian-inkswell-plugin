@@ -31,7 +31,8 @@ export const settings: Catalog = {
   "settings.compileFormat.md": "Markdown",
   "settings.compileFormat.html": "HTML",
   "settings.compileFormat.docx": "Word (.docx)",
-  "settings.compileFormat.pandoc": "Pandoc (docx/pdf/epub)",
+  "settings.compileFormat.epub": "EPUB (.epub)",
+  "settings.compileFormat.pandoc": "Pandoc (docx/pdf)",
   "settings.interfaceLanguage.name": "Idioma de la interfaz",
   "lib.rowMenu.openInTabHint": "Ctrl/Cmd + clic para abrir en una pestaña nueva",
   "settings.interfaceLanguage.desc":

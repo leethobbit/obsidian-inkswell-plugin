@@ -11,15 +11,17 @@ export const publish: Catalog = {
   "compile.format.md": "Markdown（.md）",
   "compile.format.html": "HTML（.html）",
   "compile.format.docx": "Word（.docx）",
+  "compile.format.epub": "EPUB（.epub）",
   "compile.format.pandocDocx": "pandoc 経由の Word、参照ドキュメント付き（.docx）",
   "compile.format.pandocPdf": "pandoc 経由の PDF（.pdf）",
   "compile.format.pandocEpub": "pandoc 経由の EPUB（.epub）",
   "compile.format.needsPandoc": "{label} — pandoc が必要",
-  "compile.note.desktopOnly": "PDF、EPUB、参照ドキュメント付きの Word はデスクトップ版でのみ使えます（pandoc が必要です）。",
+  "compile.note.desktopOnly": "PDF と参照ドキュメント付きの Word には、パソコンでしか動かない pandoc が必要です。",
   "compile.note.checking": "pandoc を確認しています…",
-  "compile.note.noPandoc":
-    "PDF と EPUB の書き出しには pandoc が必要です。pandoc.org からインストールして、Obsidian を再起動してください。Word の書き出しは組み込みで使えます。",
-  "compile.note.noPdfEngine": "PDF の書き出しには、PATH の通った LaTeX エンジン（MiKTeX や TeX Live など）も必要です。",
+  "compile.note.noPandoc": "PDF と参照ドキュメント付きの Word には無料のプログラム pandoc が必要ですが、このパソコンでは見つかりませんでした。pandoc.org からインストールして、もう一度確認してください。",
+  "compile.note.noPdfEngine": "PDF の書き出しには、MiKTeX、TeX Live、Typst などの PDF エンジンも必要です。いずれかをインストールして、もう一度確認してください。",
+  "compile.note.checkAgain": "もう一度確認",
+  "compile.note.epubBuiltIn": "EPUB に pandoc は必要なくなりました。「EPUB（.epub）」を選んでください。この本に独自の pandoc オプションを設定している場合は、今の形式のままにしてください。",
   "compile.steps.scene": "シーンごとの処理",
   "compile.steps.manuscript": "原稿全体の処理",
   "compile.steps.headingExclusive":
@@ -68,6 +70,15 @@ export const publish: Catalog = {
   "compile.refdoc.failed": "参照ドキュメントを生成できませんでした：{error}",
   "compile.output.label": "出力ファイル名",
   "compile.run": "コンパイル",
+  "compile.chapters.button": "一部の章をコンパイル…",
+  "compile.chapters.title": "一部の章をコンパイル",
+  "compile.chapters.intro": "「{title}」のうち、ファイルに入れる章にチェックを入れてください。そのほかはコンパイルの設定に従い、章番号は本全体のときと同じです。",
+  "compile.chapters.none": "1 つ以上の章にチェックを入れてください。",
+  "compile.chapters.total": "選択中：{count}",
+  "compile.chapters.totalWords": "選択中：{count} · {words}語",
+  "compile.chapters.nameDesc": "別のファイルになるので、原稿全体（「{name}」）はそのまま残ります。",
+  "compile.chapters.noName": "ファイル名を入力してください。",
+  "compile.chapters.sameName": "「{name}」は原稿全体のファイル名です。原稿が置き換えられないように、別の名前にしてください。",
   "compile.preflight.button": "書き出し前に原稿をチェック",
   "compile.preflight.checking": "チェックしています…",
   "compile.preflight.clean": "問題は見つかりませんでした。書き出しの準備ができています。",
@@ -103,10 +114,17 @@ export const publish: Catalog = {
   "compile.docx.noAuthor":
     "扉ページとヘッダーが空欄にならないよう、設定 → Inkswell → 原稿 で氏名と連絡先を入力してください。",
   "compile.docx.skippedImages": "省いた画像（見つからない、または PNG/JPEG/GIF 以外）：{list}",
-  "compile.docx.unsupported.one":
-    "{count} 個の表、脚注、コードブロックは、Word では通常の段落として書き出されます。",
-  "compile.docx.unsupported.other":
-    "{count} 個の表、脚注、コードブロックは、Word では通常の段落として書き出されます。",
+  "compile.docx.unsupported.one": "{count} 個の表、脚注、コードブロックは、通常の段落として書き出されます。",
+  "compile.docx.unsupported.other": "{count} 個の表、脚注、コードブロックは、通常の段落として書き出されます。",
+  "compile.epub.heading": "電子書籍",
+  "compile.epub.intro": "章ごとに新しいページから始まり、目次にも載ります。先頭に扉ページが入ります。",
+  "compile.epub.noAuthor": "電子書籍リーダーに著者が表示されるように、設定 → Inkswell → 原稿 で氏名を入力するか、ここで著者名を入力してください。",
+  "compile.epub.language": "本の言語",
+  "compile.epub.languageAuto": "Obsidian と同じ（{language}）",
+  "compile.epub.languageHint": "電子書籍リーダーが、単語の分割、辞書の検索、読み上げに使います。",
+  "compile.epub.cover": "表紙：{path}",
+  "compile.epub.coverType": "PNG と JPEG しか表示できない電子書籍リーダーが多いため、表紙（{path}）は入りません。どちらかの形式で保存し、ホームで設定し直してください。",
+  "compile.epub.noCover": "表紙はまだありません。ホームで本に表紙を追加すると、電子書籍の表紙になります。",
   "compile.preflight.rule.joinedLines": "間に空行のない段落 — Word、PDF、EPUB では 1 つの段落につながります",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
@@ -130,8 +148,7 @@ export const publish: Catalog = {
   "compile.error.folderExists": "「{path}」に書き込めません。同じ名前のフォルダーが存在します。",
   "compile.error.noNode": "Node API が使えません（モバイル版？）。pandoc での書き出しにはデスクトップ版が必要です。",
   "compile.error.notLocal": "pandoc での書き出しには、ローカル（デスクトップ）の保管庫が必要です。",
-  "compile.error.pandocMissing":
-    "pandoc がインストールされていないか、PATH が通っていません。https://pandoc.org からインストールして、Obsidian を再起動してください。",
+  "compile.error.pandocMissing": "pandoc が見つかりませんでした。https://pandoc.org からインストールして、もう一度コンパイルしてください。",
   "compile.error.pandocFailed": "pandoc が失敗しました：{error}",
 
   // --- Publish → shared ------------------------------------------------------
