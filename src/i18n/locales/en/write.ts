@@ -68,6 +68,7 @@ export const write = {
   "write.menu.cut": "Cut",
   "write.menu.copy": "Copy",
   "write.menu.paste": "Paste",
+  "write.menu.spellingHint": "Spelling corrections: Shift+right-click",
   "write.menu.bold": "Bold",
   "write.menu.italic": "Italic",
   "write.menu.strike": "Strikethrough",

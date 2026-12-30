@@ -607,6 +607,12 @@ export class WritePanel implements HoverParent {
         .setIcon("clipboard-paste")
         .onClick(() => this.clipboard("paste"))
     );
+    // The corrections are in Obsidian's menu (see `opensObsidianMenu`), and
+    // nothing here says which word is misspelled: point there whenever
+    // underlines can show.
+    if (!isMobileApp() && this.editorPrefs().spellcheck) {
+      menu.addItem((item) => item.setTitle(t("write.menu.spellingHint")).setIcon("spell-check").setDisabled(true));
+    }
 
     menu.addSeparator();
     for (const { kind, labelKey, icon } of FORMAT_ACTIONS) {
