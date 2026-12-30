@@ -10,7 +10,7 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
-## [1.36.0] - 2026-12-29
+## [1.36.0] - 2026-12-30
 
 Make an EPUB without installing anything, compile only the chapters you need, and update a renamed character's POV scenes in one click.
 
