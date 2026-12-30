@@ -166,6 +166,13 @@ export const codex: Catalog = {
   "codex.scope.changeLabel": "更改“{name}”的可见范围",
   "codex.rename.title": "重命名设定集条目",
   "codex.rename.failed": "无法重命名“{name}”。",
+  "codex.povRename.offer.one": "“{old}”现已改名为“{name}”，但仍有 {count} 个场景的视角使用旧名称。",
+  "codex.povRename.offer.other": "“{old}”现已改名为“{name}”，但仍有 {count} 个场景的视角使用旧名称。",
+  "codex.povRename.update": "更新视角",
+  "codex.povRename.progress": "正在更新视角：{done} / {total}…",
+  "codex.povRename.done.one": "已将 {count} 个场景的视角改为“{name}”。",
+  "codex.povRename.done.other": "已将 {count} 个场景的视角改为“{name}”。",
+  "codex.povRename.stopped": "处理了 {total} 个场景中的 {done} 个后停止。",
   "codex.delete.confirm": "删除设定集条目“{name}”？它将被移到回收站。",
   "codex.delete.failed": "无法删除“{name}”。",
 

@@ -37,7 +37,10 @@ export function assembleManuscript(
     working = step.run(working, cfg.options, ctx);
   }
 
-  let manuscript = working.map((s) => s.contents).join(config.separator);
+  let manuscript = working
+    .filter((s) => !s.omitted)
+    .map((s) => s.contents)
+    .join(config.separator);
 
   for (const cfg of config.manuscriptSteps) {
     const step = resolveStep(registry, cfg.id, "manuscript") as ManuscriptStep;

@@ -138,6 +138,12 @@ Termos recorrentes da tradução do Inkswell. Se mudar um termo, mude em todos o
 | compile | compilar / compilação | |
 | Set order… (Codex entry menu) | Definir ordem… | |
 | Treat every line as its own paragraph (compile) | Tratar cada linha como um parágrafo | |
+| Compile some chapters… (dialog, #112) | Compilar alguns capítulos… | tick = marcar |
+| Check again (pandoc) | Verificar de novo | |
+| PDF engine | motor de PDF | |
+| e-reader / e-book | e-reader / e-book | “Leitor” é a pessoa |
+| table of contents | sumário | |
+| old name (after a rename) | nome antigo | |
 | Start fresh (settings file missing) | Começar do zero | |
 | reference doc | documento de referência | |
 | scene separator / scene break | separador de cenas / quebra de cena | |

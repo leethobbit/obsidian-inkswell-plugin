@@ -167,6 +167,9 @@ export function debounce<A extends unknown[]>(
   return debounced;
 }
 
+/** Obsidian's own interface language. */
+export const getLanguage = (): string => "en";
+
 // --- UI shells (imported at value level by some modules; inert here) -------------
 
 export class Modal {
@@ -240,7 +243,19 @@ class FakeButtonComponent {
 }
 
 export class Setting {
-  constructor(_el: unknown) {}
+  private control: HTMLElement | null = null;
+  constructor(private el: unknown) {}
+  setName(_name: string): this {
+    return this;
+  }
+  setDesc(_desc: string): this {
+    return this;
+  }
+  /** Built on first use, so node-env tests need no DOM. */
+  get controlEl(): HTMLElement {
+    this.control ??= (this.el as HTMLElement).appendChild(document.createElement("div"));
+    return this.control;
+  }
   addButton(cb: (b: FakeButtonComponent) => unknown): this {
     cb(new FakeButtonComponent());
     return this;

@@ -9,15 +9,20 @@ export const publish = {
   "compile.format.md": "Markdown (.md)",
   "compile.format.html": "HTML (.html)",
   "compile.format.docx": "Word (.docx)",
+  "compile.format.epub": "EPUB (.epub)",
   "compile.format.pandocDocx": "Word via pandoc, with a reference doc (.docx)",
   "compile.format.pandocPdf": "PDF via pandoc (.pdf)",
   "compile.format.pandocEpub": "EPUB via pandoc (.epub)",
   "compile.format.needsPandoc": "{label} — needs pandoc",
-  "compile.note.desktopOnly": "PDF, EPUB, and Word with a reference doc are desktop-only (they need pandoc).",
+  "compile.note.desktopOnly": "PDF and Word with a reference doc need pandoc, which only runs on a computer.",
   "compile.note.checking": "Checking for pandoc…",
   "compile.note.noPandoc":
-    "PDF and EPUB export need pandoc — install it from pandoc.org, then restart Obsidian. Word export is built in.",
-  "compile.note.noPdfEngine": "PDF export also needs a LaTeX engine (e.g. MiKTeX or TeX Live) on your PATH.",
+    "PDF and Word with a reference doc need pandoc, a free program Inkswell didn't find on this computer. Install it from pandoc.org, then check again.",
+  "compile.note.noPdfEngine":
+    "PDF export also needs a PDF engine, such as MiKTeX, TeX Live or Typst. Install one, then check again.",
+  "compile.note.checkAgain": "Check again",
+  "compile.note.epubBuiltIn":
+    "EPUB no longer needs pandoc: choose “EPUB (.epub)”. Stay on this one if you've set pandoc options of your own for this book.",
   "compile.steps.scene": "Scene steps",
   "compile.steps.manuscript": "Manuscript steps",
   "compile.steps.headingExclusive":
@@ -71,6 +76,17 @@ export const publish = {
   "compile.refdoc.failed": "Couldn't generate reference doc: {error}",
   "compile.output.label": "Output file name",
   "compile.run": "Compile",
+  // Compile some chapters (#112).
+  "compile.chapters.button": "Compile some chapters…",
+  "compile.chapters.title": "Compile some chapters",
+  "compile.chapters.intro":
+    "Tick the chapters of “{title}” to put in the file. Everything else follows your compile settings, and chapters keep the numbers they have in the whole book.",
+  "compile.chapters.none": "Tick at least one chapter.",
+  "compile.chapters.total": "Ticked: {count}",
+  "compile.chapters.totalWords": "Ticked: {count} · {words} words",
+  "compile.chapters.nameDesc": "A separate file, so your full manuscript (“{name}”) stays as it is.",
+  "compile.chapters.noName": "Give the file a name.",
+  "compile.chapters.sameName": "“{name}” is your full manuscript's file name. Pick another one, so the manuscript isn't replaced.",
   "compile.preflight.button": "Check manuscript before export",
   "compile.preflight.checking": "Checking…",
   "compile.preflight.clean": "No issues found. Ready to export.",
@@ -109,9 +125,23 @@ export const publish = {
     "Add your name and contact details under Settings → Inkswell → Manuscript so the title page and header aren't blank.",
   "compile.docx.skippedImages": "Images left out (not found, or not PNG/JPEG/GIF): {list}",
   "compile.docx.unsupported.one":
-    "{count} table, footnote, or code block will be exported as plain paragraphs in Word.",
+    "{count} table, footnote, or code block will be exported as plain paragraphs.",
   "compile.docx.unsupported.other":
-    "{count} tables, footnotes, or code blocks will be exported as plain paragraphs in Word.",
+    "{count} tables, footnotes, or code blocks will be exported as plain paragraphs.",
+
+  // --- Publish → Compile: built-in EPUB -------------------------------------
+  "compile.epub.heading": "E-book",
+  "compile.epub.intro":
+    "Each chapter starts on a new page and is listed in the table of contents. A title page goes in front.",
+  "compile.epub.noAuthor":
+    "Add your name under Settings → Inkswell → Manuscript, or a byline here, so e-readers show who wrote the book.",
+  "compile.epub.language": "Book language",
+  "compile.epub.languageAuto": "Same as Obsidian ({language})",
+  "compile.epub.languageHint": "E-readers use it to hyphenate, look up words and read aloud.",
+  "compile.epub.cover": "Cover: {path}",
+  "compile.epub.coverType":
+    "The cover ({path}) will be left out, because many e-readers only show PNG and JPEG. Save it as one of those and set it again on Home.",
+  "compile.epub.noCover": "No cover yet. Add one to the book on Home and it becomes the e-book's cover.",
 
   // --- Publish → Compile: pre-export check findings (src/compile/preflight.ts)
   "compile.preflight.rule.joinedLines":
@@ -137,8 +167,7 @@ export const publish = {
   "compile.error.folderExists": "Can't write \"{path}\" — a folder with that name exists.",
   "compile.error.noNode": "Node APIs unavailable (mobile?) — pandoc export needs desktop.",
   "compile.error.notLocal": "Pandoc export requires a local (desktop) vault.",
-  "compile.error.pandocMissing":
-    "pandoc isn't installed or isn't on your PATH. Install it from https://pandoc.org, then restart Obsidian.",
+  "compile.error.pandocMissing": "Inkswell couldn't find pandoc. Install it from https://pandoc.org, then compile again.",
   "compile.error.pandocFailed": "pandoc failed: {error}",
 
   // --- Publish → shared ------------------------------------------------------

@@ -166,6 +166,13 @@ export const codex: Catalog = {
   "codex.scope.changeLabel": "Cambiar dónde es visible «{name}»",
   "codex.rename.title": "Cambiar nombre de la entrada del códice",
   "codex.rename.failed": "No se pudo cambiar el nombre de «{name}».",
+  "codex.povRename.offer.one": "«{old}» ahora es «{name}», pero {count} escena todavía tiene el nombre anterior como POV.",
+  "codex.povRename.offer.other": "«{old}» ahora es «{name}», pero {count} escenas todavía tienen el nombre anterior como POV.",
+  "codex.povRename.update": "Actualizar POV",
+  "codex.povRename.progress": "Actualizando POV: {done} de {total}…",
+  "codex.povRename.done.one": "POV cambiado a «{name}» en {count} escena.",
+  "codex.povRename.done.other": "POV cambiado a «{name}» en {count} escenas.",
+  "codex.povRename.stopped": "Se detuvo tras {done} de {total} escenas.",
   "codex.delete.confirm": "¿Eliminar la entrada del códice «{name}»? Irá a la papelera.",
   "codex.delete.failed": "No se pudo eliminar «{name}».",
 

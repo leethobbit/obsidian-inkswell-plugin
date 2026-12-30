@@ -1621,6 +1621,60 @@ button.inkswell-challenge__total {
   font-size: var(--font-ui-small);
   color: var(--text-normal);
 }
+.inkswell-publish__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+}
+/* Compile some chapters (src/views/compile-chapters-modal.ts, #112). */
+.inkswell-compile-chapters {
+  max-height: 45vh;
+  overflow-y: auto;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.inkswell-compile-chapters__row {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding: var(--size-4-1) var(--size-4-3);
+}
+.inkswell-compile-chapters__row:hover {
+  background: var(--background-modifier-hover);
+}
+.inkswell-compile-chapters__row > input {
+  flex-shrink: 0;
+  margin: 0;
+}
+.inkswell-compile-chapters__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inkswell-compile-chapters__words {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.inkswell-compile-chapters__total {
+  margin: var(--size-4-2) 0;
+  font-weight: var(--font-semibold);
+}
+/* The suggested names are long: the box gets its own line, full width. */
+.inkswell-compile-chapters__output .setting-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--size-4-2);
+}
+.inkswell-compile-chapters__output .setting-item-control {
+  width: 100%;
+}
+input.inkswell-compile-chapters__file {
+  width: 100%;
+}
+body.is-mobile .inkswell-compile-chapters__row {
+  min-height: 44px;
+}
 .inkswell-publish__refrow {
   display: flex;
   align-items: center;

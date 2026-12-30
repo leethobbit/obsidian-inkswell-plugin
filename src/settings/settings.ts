@@ -1048,6 +1048,7 @@ function compileFormatOptions(): Record<OutputFormat, string> {
     md: t("settings.compileFormat.md"),
     html: t("settings.compileFormat.html"),
     docx: t("settings.compileFormat.docx"),
+    epub: t("settings.compileFormat.epub"),
     pandoc: t("settings.compileFormat.pandoc"),
   };
 }

@@ -166,6 +166,13 @@ export const codex: Catalog = {
   "codex.scope.changeLabel": "Changer l’endroit où « {name} » est visible",
   "codex.rename.title": "Renommer la fiche du codex",
   "codex.rename.failed": "Impossible de renommer « {name} ».",
+  "codex.povRename.offer.one": "« {old} » s’appelle maintenant « {name} », mais {count} scène a encore l’ancien nom comme PDV.",
+  "codex.povRename.offer.other": "« {old} » s’appelle maintenant « {name} », mais {count} scènes ont encore l’ancien nom comme PDV.",
+  "codex.povRename.update": "Mettre à jour le PDV",
+  "codex.povRename.progress": "Mise à jour du PDV : {done} sur {total}…",
+  "codex.povRename.done.one": "PDV remplacé par « {name} » dans {count} scène.",
+  "codex.povRename.done.other": "PDV remplacé par « {name} » dans {count} scènes.",
+  "codex.povRename.stopped": "Arrêté après {done} sur {total} scènes.",
   "codex.delete.confirm": "Supprimer la fiche du codex « {name} » ? Elle sera mise à la corbeille.",
   "codex.delete.failed": "Impossible de supprimer « {name} ».",
 

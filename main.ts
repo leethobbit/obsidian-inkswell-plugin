@@ -71,6 +71,7 @@ import { sortProjectByChapter } from "./src/outliner/sort-actions";
 import { RevisionModal } from "./src/revisions/revision-modal";
 import { FeatureId, featureEnabled } from "./src/features";
 import { SNAPSHOT_LANG, linkPathOfSnapshot, readSnapshotMeta } from "./src/snapshots/snapshot-format";
+import { PovRenameOffers } from "./src/codex/pov-rename-offer";
 import { repairSnapshotLinks } from "./src/snapshots/snapshot-io";
 import { takeSnapshot } from "./src/snapshots/snapshot-actions";
 import { snapshotDate } from "./src/snapshots/snapshot-modals";
@@ -166,7 +167,7 @@ function readSettings(stored: Partial<InkswellSettings> | undefined): InkswellSe
   settings.seriesOrder = normalizeSeriesOrder(settings.seriesOrder);
   settings.authorName = typeof settings.authorName === "string" ? settings.authorName : "";
   settings.authorContact = typeof settings.authorContact === "string" ? settings.authorContact : "";
-  if (!["md", "html", "docx", "pandoc"].includes(settings.defaultCompileFormat)) {
+  if (!["md", "html", "docx", "epub", "pandoc"].includes(settings.defaultCompileFormat)) {
     settings.defaultCompileFormat = "md";
   }
   if (settings.companionSceneTarget !== "tab") settings.companionSceneTarget = "write";
@@ -320,6 +321,15 @@ export default class InkswellPlugin extends Plugin {
     );
 
     this.registerSnapshots();
+
+    // A renamed Codex entry: its POV scenes hold the name as text (#110).
+    const povOffers = new PovRenameOffers(this);
+    this.register(() => povOffers.dispose());
+    this.registerEvent(
+      this.app.vault.on("rename", (file, oldPath) => {
+        if (file instanceof TFile) povOffers.noteRenamed(file, oldPath);
+      })
+    );
 
     this.registerView(
       VIEW_TYPE_INKSWELL,
@@ -1697,6 +1707,8 @@ export default class InkswellPlugin extends Plugin {
       });
       const words = countWords(result.wordCountSource);
       new Notice(tp("compile.done", words, { path: result.outputPath }));
+      const skipped = result.builtIn?.skippedImages ?? [];
+      if (skipped.length) new Notice(t("compile.docx.skippedImages", { list: skipped.join(", ") }), 10000);
       offerLineParagraphs(this, project, result, (p, c) => this.compileProject(p, c));
     } catch (e) {
       new Notice(t("compile.failed", { error: (e as Error).message }), 8000);
