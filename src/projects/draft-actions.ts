@@ -143,12 +143,9 @@ export async function createDraft(
         draftTitle: renameTo,
         titleInFrontmatter: true,
       }));
-      // Backfill the original's creation stamp only if it never had one — never
-      // clobber a real earlier value. Absent stays absent (pre-existing/unknown).
-      if (!current.inkswell?.draftCreated) {
-        await persistDraftCreated(app, sourceIndex, new Date().toISOString());
-      }
     }
+    // No creation stamp for an original without one: nobody knows its date, and
+    // "now" would make it younger than its own copy (#115, `draftsOldestFirst`).
     return index;
   }, t("project.draft.createFailed", { name: newName.trim(), path: plan.indexPath }));
   if (!newIndex) return null;

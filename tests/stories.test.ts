@@ -4,6 +4,7 @@ import {
   baseDraft,
   baseDraftFor,
   draftLabel,
+  draftsOldestFirst,
   groupIntoStories,
   projectArchived,
   representativeDrafts,
@@ -134,6 +135,69 @@ describe("baseDraft", () => {
     const root = project("Novel.md", "Novel", "Draft 1");
     const nested = project("Drafts/Editor/Novel — Editor.md", "Novel", "Editor");
     expect(baseDraft({ title: "Novel", drafts: [nested, root] }).vaultPath).toBe("Novel.md");
+  });
+});
+
+describe("draftsOldestFirst (#115)", () => {
+  const dated = (path: string, draftTitle: string, draftCreated?: string): Project => ({
+    ...project(path, "Story", draftTitle),
+    inkswell: draftCreated ? { draftCreated } : null,
+  });
+  const order = (drafts: Project[]) =>
+    draftsOldestFirst({ title: "Story", drafts }).map((d) => d.project.draft.draftTitle);
+
+  // As 1.4.0 to 1.36.0 wrote them: the copy's stamp, then "now" on the original
+  // once its scenes were copied.
+  const dev = dated("S/Drafts/Dev Edits/Story — Dev Edits.md", "Dev Edits", "2026-11-20T10:00:00.000Z");
+  const line = dated("S/Drafts/Line Edits/Story — Line Edits.md", "Line Edits", "2026-12-15T10:00:00.000Z");
+  const STAMPED_LATE = "2026-11-20T10:00:09.000Z";
+
+  it("a first draft stamped just after its own copy is still the first draft", () => {
+    const first = dated("S/Story.md", "Draft 1", STAMPED_LATE);
+    expect(order([dev, line, first])).toEqual(["Draft 1", "Dev Edits", "Line Edits"]);
+    expect(order([first, line, dev])).toEqual(["Draft 1", "Dev Edits", "Line Edits"]);
+  });
+
+  it("wherever that first draft was moved, and whatever it's called now", () => {
+    const moved = dated("S/Drafts/Draft 1/Story.md", "Draft 1", STAMPED_LATE);
+    expect(order([dev, line, moved])).toEqual(["Draft 1", "Dev Edits", "Line Edits"]);
+    const renamed = { ...moved, draft: { ...moved.draft, draftTitle: "Zero" } };
+    expect(order([dev, line, renamed])).toEqual(["Zero", "Dev Edits", "Line Edits"]);
+  });
+
+  it("the false stamp is no age; real ones are kept", () => {
+    const first = dated("S/Story.md", "Draft 1", STAMPED_LATE);
+    const got = draftsOldestFirst({ title: "Story", drafts: [dev, line, first] });
+    expect(got.map((d) => d.created)).toEqual([
+      null,
+      Date.parse("2026-11-20T10:00:00.000Z"),
+      Date.parse("2026-12-15T10:00:00.000Z"),
+    ]);
+    // The index in the story's own order survives: unnamed drafts are labelled by it.
+    expect(got.map((d) => d.storyIndex)).toEqual([2, 0, 1]);
+  });
+
+  it("two copies made minutes apart keep their order and their ages", () => {
+    const first = dated("S/Story.md", "Draft 1", "2026-11-20T09:00:00.000Z");
+    const soon = dated("S/Drafts/Alt/Story — Alt.md", "Alt", "2026-11-20T10:01:00.000Z");
+    const got = draftsOldestFirst({ title: "Story", drafts: [soon, dev, first] });
+    expect(got.map((d) => d.project.draft.draftTitle)).toEqual(["Draft 1", "Dev Edits", "Alt"]);
+    expect(got.every((d) => d.created !== null)).toBe(true);
+  });
+
+  it("a later date the writer or another tool set is believed", () => {
+    const first = dated("S/Story.md", "Current", "2026-12-01T10:00:00.000Z");
+    expect(order([first, dev])).toEqual(["Dev Edits", "Current"]);
+  });
+
+  it("drafts without a stamp come first: the base draft, then by path, in any listing order", () => {
+    const novel = dated("S/Story.md", "Draft 1");
+    const a = dated("S/Drafts/A/Story — A.md", "A");
+    const b = dated("S/Drafts/B/Story — B.md", "B");
+    const broken = dated("S/Drafts/C/Story — C.md", "C", "not a date");
+    for (const drafts of [[novel, a, b, broken, line], [line, broken, b, a, novel], [b, line, novel, broken, a]]) {
+      expect(order(drafts)).toEqual(["Draft 1", "A", "B", "C", "Line Edits"]);
+    }
   });
 });
 

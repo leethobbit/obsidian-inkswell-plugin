@@ -110,6 +110,57 @@ export function baseDraftFor(projects: Project[], project: Project): Project {
   return story ? baseDraft(story) : project;
 }
 
+/** A draft with its place in the story's own order and when it was made, in ms. */
+export interface DatedDraft {
+  project: Project;
+  storyIndex: number;
+  /** Null when unknown: no stamp, an unreadable one, or a false one. */
+  created: number | null;
+}
+
+/** How soon after its copy 1.4.0 to 1.36.0 stamped the original: the time it
+ *  took to copy the scenes, with room for a long book on a slow phone. */
+const LATE_STAMP_MS = 10 * 60_000;
+
+/** Did New draft make this one? Its index is `<Title> — <name>.md` in a folder
+ *  `<name>` (see `planDraftCopy`), and neither renaming the draft nor the
+ *  project changes that. */
+function madeByNewDraft(p: Project): boolean {
+  const folder = projectFolder(p).split("/").pop();
+  return !!folder && p.vaultPath.endsWith(` — ${folder}.md`);
+}
+
+/**
+ * A story's drafts, oldest first, so the first is the one the others can be
+ * measured against. An unknown date sorts as oldest: New draft has always
+ * stamped its copies, so what has no stamp was there before them. Among those,
+ * the base draft leads and the rest go by path, never by listing order.
+ *
+ * 1.4.0 to 1.36.0 also stamped the ORIGINAL on the first split, once its scenes were
+ * copied: a few seconds later than the copy, so the copy passed for the first
+ * draft (#115). Such a stamp is read as unknown; the notes are left alone.
+ */
+export function draftsOldestFirst(story: Story): DatedDraft[] {
+  const stamps = story.drafts.map((p) => {
+    const ms = new Date(p.inkswell?.draftCreated ?? "").getTime();
+    return Number.isNaN(ms) ? null : ms;
+  });
+  const stampedLate = (p: Project, ms: number) =>
+    !madeByNewDraft(p) && stamps.some((o) => o !== null && o < ms && ms - o <= LATE_STAMP_MS);
+  const base = baseDraft(story);
+  return story.drafts
+    .map((project, storyIndex) => {
+      const ms = stamps[storyIndex];
+      return { project, storyIndex, created: ms !== null && stampedLate(project, ms) ? null : ms };
+    })
+    .sort((a, b) => {
+      if (a.created !== b.created) return (a.created ?? -Infinity) - (b.created ?? -Infinity);
+      if (a.project === base) return -1;
+      if (b.project === base) return 1;
+      return compareIndexPaths(a.project.vaultPath, b.project.vaultPath);
+    });
+}
+
 /** All drafts of the story containing `project` (or just `project` if ungrouped). */
 export function storyDrafts(project: Project, allProjects: Project[]): Project[] {
   const story = groupIntoStories(allProjects).find((s) =>

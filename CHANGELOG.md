@@ -14,8 +14,13 @@ time the version bump renames that section to the new version and date.
 - **Import a book from Word, Google Docs or Markdown.** **Import…** on Home turns a manuscript file (`.docx`, `.md` or `.txt`; from Google Docs, download it as Word) into a new book split into chapters and scenes. Before anything is written, a preview shows every chapter and scene it found and what won't become part of the text. You can split by another heading level, by "Chapter" lines or by page breaks, and rename, merge or skip parts. Italics, bold, footnotes and images come along, and comments become `[NOTE: …]` markers. It's always a new book in a new folder, and your file is never changed. It works on phones too, and you can also start it from New project, a series' ⋯ menu, a file's right-click menu, or the "Import a book from Word, Markdown or text…" command.
 - **Take an import back.** If the book didn't come out the way you wanted, "Remove import…" in its ⋯ menu moves it to the trash so you can try again. It lists the notes you've changed or added since, and they stay unless you tick them. If Obsidian closes in the middle of an import, the next import offers to clean up what was left.
 
+## [1.36.1] - 2027-01-01
+
 ### Changed
 - **The right-click menu says where the spelling corrections are.** With spellcheck on, Write's right-click menu on a computer now has a line pointing to Shift+right-click, which opens the corrections for an underlined word. They moved there in 1.35.1, and nothing in the menu told you. (#114)
+
+### Fixed
+- **Track compared your drafts with the wrong one.** When you made a book's second draft, Inkswell dated the first one a few seconds later than its copy, so Track → Drafts took the copy for the first draft and counted every + and − from there. Your first draft is the starting point again, in books you've already split too. Its age shows as "—" if Inkswell doesn't know when you started it. (#115)
 
 ## [1.36.0] - 2026-12-30
 
@@ -770,7 +775,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.36.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.36.1...HEAD
+[1.36.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.36.0...1.36.1
 [1.36.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.1...1.36.0
 [1.35.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.0...1.35.1
 [1.35.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...1.35.0
