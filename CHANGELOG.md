@@ -13,6 +13,9 @@ time the version bump renames that section to the new version and date.
 ### Changed
 - **The right-click menu says where the spelling corrections are.** With spellcheck on, Write's right-click menu on a computer now has a line pointing to Shift+right-click, which opens the corrections for an underlined word. They moved there in 1.35.1, and nothing in the menu told you. (#114)
 
+### Fixed
+- **Track compared your drafts with the wrong one.** When you made a book's second draft, Inkswell dated the first one a few seconds later than its copy, so Track → Drafts took the copy for the first draft and counted every + and − from there. Your first draft is the starting point again, in books you've already split too. Its age shows as "—" if Inkswell doesn't know when you started it. (#115)
+
 ## [1.36.0] - 2026-12-30
 
 Make an EPUB without installing anything, compile only the chapters you need, and update a renamed character's POV scenes in one click.
