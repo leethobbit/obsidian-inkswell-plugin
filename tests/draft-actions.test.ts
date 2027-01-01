@@ -6,7 +6,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { ProjectStore } from "../src/projects/project-store";
-import { baseDraftFor } from "../src/projects/stories";
+import { baseDraftFor, draftsOldestFirst } from "../src/projects/stories";
 import { createDraft, deleteDraft } from "../src/projects/draft-actions";
 import { renameSceneInIndex, updateScenes } from "../src/projects/index-writer";
 import { parseNote } from "../src/lib/frontmatter";
@@ -38,6 +38,38 @@ function book(scenes: string[]): string {
     .map((s) => `    - ${s}`)
     .join("\n")}\n---\n# Book\n`;
 }
+
+describe("New draft leaves the original's creation date alone (#115)", () => {
+  const INDEX = "Book/Book.md";
+  const created = (app: FakeApp, path: string) =>
+    (parseNote(app.vault.raw(path) ?? "").data["inkswell"] as { draftCreated?: string } | undefined)?.draftCreated;
+  const split = async (index: string) => {
+    const app = new FakeApp({ [INDEX]: index, "Book/Scenes/One.md": "One.\n" });
+    const store = await startStore(app);
+    const source = store.getProject(INDEX) as Project;
+    const made = await createDraft(app.asApp(), source, source, "Second", "First");
+    await flushAsync();
+    return { app, made: made!.path };
+  };
+
+  it("an original without one gets none: it only has to be older than its copy", async () => {
+    const { app, made } = await split(book(["One"]));
+    expect(longformOf(app, INDEX).draftTitle).toBe("First");
+    expect(created(app, INDEX)).toBeUndefined();
+    expect(Date.parse(created(app, made)!)).toBeGreaterThan(0);
+
+    const store = await startStore(app);
+    const drafts = draftsOldestFirst({ title: "Book", drafts: [store.getProject(made)!, store.getProject(INDEX)!] });
+    expect(drafts.map((d) => d.project.vaultPath)).toEqual([INDEX, made]);
+  });
+
+  it("an original that has one keeps it", async () => {
+    const stamped = book(["One"]).replace("---\n# Book", "inkswell:\n  draftCreated: 2026-07-01T09:00:00.000Z\n---\n# Book");
+    const { app, made } = await split(stamped);
+    expect(Date.parse(String(created(app, INDEX)))).toBe(Date.parse("2026-07-01T09:00:00.000Z"));
+    expect(Date.parse(created(app, made)!)).toBeGreaterThan(Date.parse("2026-07-01T09:00:00.000Z"));
+  });
+});
 
 describe("New draft works from the index as it is now (#32 #44)", () => {
   it("the first New draft keeps a scene added to the original after the menu opened", async () => {

@@ -74,6 +74,7 @@ export const write: Catalog = {
   "write.menu.cut": "Cortar",
   "write.menu.copy": "Copiar",
   "write.menu.paste": "Pegar",
+  "write.menu.spellingHint": "Correcciones ortográficas: Mayús + clic derecho",
   "write.menu.bold": "Negrita",
   "write.menu.italic": "Cursiva",
   "write.menu.strike": "Tachado",

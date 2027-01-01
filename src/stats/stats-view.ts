@@ -31,7 +31,7 @@ import { formatReadTime, heatLevel } from "./format";
 import { resolveActive } from "../projects/active-project";
 import { ProjectStats } from "../projects/project-stats";
 import { ProjectStore } from "../projects/project-store";
-import { baseDraft, draftLabel, groupIntoStories, projectArchived, storyOf } from "../projects/stories";
+import { baseDraft, draftLabel, draftsOldestFirst, groupIntoStories, projectArchived, storyOf } from "../projects/stories";
 import { Project, countedScenes, isMultiScene } from "../projects/types";
 import { SCENE_STATUSES, readSceneMeta, statusLabel, visibleStatuses } from "../scenes/scene-meta";
 import { sprintSeconds, sprintStats, sprintWpm } from "../sprints/sprint-stats";
@@ -616,14 +616,10 @@ export class StatsPanel {
     if (!story || story.drafts.length <= 1) return;
     const activePath = this.plugin.activeProject.get();
 
-    // Order chronologically by creation stamp so "the first draft" (the delta
-    // baseline) is genuinely the earliest, not whatever the store happened to list
-    // first. Undated drafts (created before the stamp existed) sort as oldest.
-    // Labels keep each draft's story-order index so unnamed "Draft N" labels still
-    // match the header switcher.
-    const ordered = story.drafts
-      .map((d, storyIndex) => ({ d, storyIndex, t: this.createdMs(d) }))
-      .sort((a, b) => a.t - b.t);
+    // Oldest first, so the delta baseline is the book's first draft. Labels keep
+    // each draft's story-order index so unnamed "Draft N" labels still match the
+    // header switcher.
+    const ordered = draftsOldestFirst(story);
 
     this.section(container, "drafts", t("stats.section.drafts"), (body) => {
       body.createDiv({
@@ -642,7 +638,7 @@ export class StatsPanel {
 
       const wordCells: HTMLElement[] = [];
       const deltaCells: HTMLElement[] = [];
-      ordered.forEach(({ d, storyIndex }) => {
+      ordered.forEach(({ project: d, storyIndex, created }) => {
         const row = table.createDiv({ cls: "inkswell-draft-row" });
         if (d.vaultPath === activePath) row.addClass("is-active");
         row.createSpan({ cls: "inkswell-draft__label", text: draftLabel(d, storyIndex) });
@@ -651,12 +647,12 @@ export class StatsPanel {
         const scenes = isMultiScene(d.draft) ? countedScenes(d).length : 1;
         row.createSpan({ cls: "inkswell-draft__num", text: `${scenes}` });
         this.statusMix(row.createSpan({ cls: "inkswell-draft__mix" }), d);
-        row.createSpan({ cls: "inkswell-draft__num", text: this.draftAge(d) });
+        row.createSpan({ cls: "inkswell-draft__num", text: this.draftAge(created) });
       });
 
       // Word counts are async (mtime-cached); fill once all resolve so the delta
       // can reference the first (earliest) draft's total.
-      void Promise.all(ordered.map(({ d }) => this.stats.projectWords(d))).then((counts) => {
+      void Promise.all(ordered.map(({ project }) => this.stats.projectWords(project))).then((counts) => {
         const base = counts[0];
         counts.forEach((w, i) => {
           wordCells[i].setText(formatNumber(w));
@@ -706,20 +702,10 @@ export class StatsPanel {
     }
   }
 
-  /** Creation time in ms for ordering; undated drafts sort oldest (−Infinity). */
-  private createdMs(project: Project): number {
-    const created = project.inkswell?.draftCreated;
-    const ms = created ? new Date(created).getTime() : NaN;
-    return Number.isNaN(ms) ? -Infinity : ms;
-  }
-
-  /** Human "age" of a draft from its `draftCreated` stamp, or "—" when absent. */
-  private draftAge(project: Project): string {
-    const created = project.inkswell?.draftCreated;
-    if (!created) return "—";
-    const ms = new Date(created).getTime();
-    if (Number.isNaN(ms)) return "—";
-    const days = Math.floor((Date.now() - ms) / 86_400_000);
+  /** Human "age" of a draft, or "—" when nobody knows when it was made. */
+  private draftAge(created: number | null): string {
+    if (created === null) return "—";
+    const days = Math.floor((Date.now() - created) / 86_400_000);
     if (days <= 0) return t("stats.drafts.age.today");
     if (days < 30) return tp("stats.drafts.age.days", days);
     return tp("stats.drafts.age.months", Math.floor(days / 30));

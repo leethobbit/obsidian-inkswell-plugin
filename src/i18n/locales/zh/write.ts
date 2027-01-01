@@ -69,6 +69,7 @@ export const write: Catalog = {
   "write.menu.cut": "剪切",
   "write.menu.copy": "复制",
   "write.menu.paste": "粘贴",
+  "write.menu.spellingHint": "拼写建议：Shift + 右键点击",
   "write.menu.bold": "粗体",
   "write.menu.italic": "斜体",
   "write.menu.strike": "删除线",
