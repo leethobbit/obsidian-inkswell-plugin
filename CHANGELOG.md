@@ -10,6 +10,8 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+## [1.36.1] - 2027-01-01
+
 ### Changed
 - **The right-click menu says where the spelling corrections are.** With spellcheck on, Write's right-click menu on a computer now has a line pointing to Shift+right-click, which opens the corrections for an underlined word. They moved there in 1.35.1, and nothing in the menu told you. (#114)
 
@@ -769,7 +771,8 @@ First community-store release — the full local-first writer's suite.
 - Drop-in compatibility with Longform's `longform` frontmatter (zero migration);
   Inkswell-only data lives under a separate `inkswell` key.
 
-[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.36.0...HEAD
+[Unreleased]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.36.1...HEAD
+[1.36.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.36.0...1.36.1
 [1.36.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.1...1.36.0
 [1.35.1]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.35.0...1.35.1
 [1.35.0]: https://github.com/leethobbit/obsidian-inkswell-plugin/compare/1.34.0...1.35.0
